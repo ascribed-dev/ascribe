@@ -6,14 +6,14 @@ version = 1
 name = "how-to"
 summary = "A how-to is a concise set of numbered steps to do one task with the product."
 repository = "https://gitlab.com/tgdp/templates"
-tag = "v1.6.0"
-commit = "41645d9cc4b7d80db06d03cd7b862c16ece849b8"
+tag = "v1.7.0"
+commit = "af9bae0951d7f09f24cc7639639760699a10b5e9"
 license = "MIT No Attribution License"
-ascribe = "0.3.2+dev (8b66d38e1640)"
+ascribe = "0.4.5"
 
 [template.files]
 "templates/how-to.md" = "sha256:75ed0c14d3fcf92f1a71304c651f1e3aae76ede4907e7ba5236047aeca511207"
-"templates/how-to.guide.md" = "sha256:df5131d0547ae2c4d164f6078ecb87170e36d86676a7f22a6ed858775e7196ff"
+"templates/how-to.guide.md" = "sha256:17ceb45b88bc09526efea2b51881874f98665870b7b8c8ab6915db5d0425a0d9"
 
 [template.ascribe-files]
 "templates/how-to.ascribe.md" = "sha256:a68945ebc6c55dbea89b911081c95598c53f2bef4394047bc5b8799b5eb54075"
@@ -22,30 +22,30 @@ ascribe = "0.3.2+dev (8b66d38e1640)"
 name = "concept"
 summary = "An explanation of a concept, context, or background information about a product or its features."
 repository = "https://gitlab.com/tgdp/templates"
-tag = "v1.6.0"
-commit = "41645d9cc4b7d80db06d03cd7b862c16ece849b8"
+tag = "v1.7.0"
+commit = "af9bae0951d7f09f24cc7639639760699a10b5e9"
 license = "MIT No Attribution License"
-ascribe = "0.3.2+dev (8b66d38e1640)"
+ascribe = "0.4.5"
 
 [template.files]
 "templates/concept.md" = "sha256:f8e0db6716c97b3a5f9f317c49a495bab14e9180fbf9b38568a58682eecef347"
-"templates/concept.guide.md" = "sha256:f8dbbc7d22767132398444bedd913a83f6cd0cbefa289669f9fb92b6172a008b"
+"templates/concept.guide.md" = "sha256:923e068d507b36739aac741b3fb162394f49f9985d05a7ae8a71479c6ad56d06"
 
 [template.ascribe-files]
-"templates/concept.ascribe.md" = "sha256:ad6f04ff6560666a628588300e1e713accd006ba572a6067e69e4292a427538c"
+"templates/concept.ascribe.md" = "sha256:94059d72ea208a7b9047583a8ea7e01f0fb42de38cca586fe9c4d967ebda4cbd"
 
 [[template]]
 name = "tutorial"
 summary = "Instructions for setting up an example project using the product, intended for the purpose of hands-on learning."
 repository = "https://gitlab.com/tgdp/templates"
-tag = "v1.6.0"
-commit = "41645d9cc4b7d80db06d03cd7b862c16ece849b8"
+tag = "v1.7.0"
+commit = "af9bae0951d7f09f24cc7639639760699a10b5e9"
 license = "MIT No Attribution License"
-ascribe = "0.3.2+dev (8b66d38e1640)"
+ascribe = "0.4.5"
 
 [template.files]
 "templates/tutorial.md" = "sha256:708875c79c6cb3b5f61bbf53a33e51934e7deda780368b279e561b116e2cdf05"
-"templates/tutorial.guide.md" = "sha256:f6fd7a466c461645eb3c5fcb97124c9c28006ff2b1fa070c49cfa6443355d18b"
+"templates/tutorial.guide.md" = "sha256:87b7c3f6b16cd1ac71e5f199f5553eecaaf5db8f6307ed96a03de903adebbca8"
 
 [template.ascribe-files]
 "templates/tutorial.ascribe.md" = "sha256:c86841f0f22e64d9ec65dc10ec1220f211319698fc7d95fa02c44284cf51f84f"
@@ -54,14 +54,14 @@ ascribe = "0.3.2+dev (8b66d38e1640)"
 name = "reference"
 summary = "A reference article provides users with descriptions of specific components or characteristics of an application."
 repository = "https://gitlab.com/tgdp/templates"
-tag = "v1.6.0"
-commit = "41645d9cc4b7d80db06d03cd7b862c16ece849b8"
+tag = "v1.7.0"
+commit = "af9bae0951d7f09f24cc7639639760699a10b5e9"
 license = "MIT No Attribution License"
-ascribe = "0.3.2+dev (8b66d38e1640)"
+ascribe = "0.4.5"
 
 [template.files]
-"templates/reference.md" = "sha256:0c2991fbb6c2e83efd4bf2f9bffb22e66556b7e0566a44e94d654a5aa840aa3c"
-"templates/reference.guide.md" = "sha256:1f7296d6eb5883abffab43d694c82cac7c8f2c2a0b325921caa0a713a137b3ff"
+"templates/reference.md" = "sha256:254a1cc08a4212052d7ce5da55b7e7ffcce80522db2980eecd6be513b11f18f1"
+"templates/reference.guide.md" = "sha256:073a4f73054be8bf01f130b77154b98cc6fb30bbd48f44fddeaea7346e09d247"
 
 [template.ascribe-files]
 "templates/reference.ascribe.md" = "sha256:f7aa2cc47c90c902378c0a056b48631b7bd63943c47e498d85b0ea40f6c13637"
@@ -70,14 +70,14 @@ ascribe = "0.3.2+dev (8b66d38e1640)"
 name = "troubleshooting"
 summary = "A list of common problems (referred to as symptoms) experienced by users, an explanation of the causes, and steps to resolve the issue."
 repository = "https://gitlab.com/tgdp/templates"
-tag = "v1.6.0"
-commit = "41645d9cc4b7d80db06d03cd7b862c16ece849b8"
+tag = "v1.7.0"
+commit = "af9bae0951d7f09f24cc7639639760699a10b5e9"
 license = "MIT No Attribution License"
-ascribe = "0.3.2+dev (8b66d38e1640)"
+ascribe = "0.4.5"
 
 [template.files]
 "templates/troubleshooting.md" = "sha256:293df371d9186640b9f7979ff11782e3fb400b09babc6acdc412e29e9c91fa84"
-"templates/troubleshooting.guide.md" = "sha256:8a80f32d8e4c4cf68ac051dfa38b58ba71a2a4b144f80dc159040f8ab46844a6"
+"templates/troubleshooting.guide.md" = "sha256:3a07cad653a50567b7ce53040c945bd4539ef4d47c8a9e567bdb7865768a1e56"
 
 [template.ascribe-files]
 "templates/troubleshooting.ascribe.md" = "sha256:0182aee0e6da5780f234fc1886a3c6988375418ecbd45e79207e35e178458e25"
@@ -86,14 +86,14 @@ ascribe = "0.3.2+dev (8b66d38e1640)"
 name = "release-notes"
 summary = "Release notes communicate new features, improvements, bug fixes, and known issues about a product to users and stakeholders."
 repository = "https://gitlab.com/tgdp/templates"
-tag = "v1.6.0"
-commit = "41645d9cc4b7d80db06d03cd7b862c16ece849b8"
+tag = "v1.7.0"
+commit = "af9bae0951d7f09f24cc7639639760699a10b5e9"
 license = "MIT No Attribution License"
-ascribe = "0.3.2+dev (8b66d38e1640)"
+ascribe = "0.4.5"
 
 [template.files]
 "templates/release-notes.md" = "sha256:212bf8e6eb1e3cae5a8f39856069718c408fca19940a700690b24a55480134f0"
-"templates/release-notes.guide.md" = "sha256:9ed139afdcbd046ca22da3ecb86740b1e9eb33733710f3cfc465588ed02bfcd2"
+"templates/release-notes.guide.md" = "sha256:f9288152ac94bb283ab17c34111b785084fb0702d20b36fbed63d70559da8362"
 
 [template.ascribe-files]
 "templates/release-notes.ascribe.md" = "sha256:170f10ccb6a8f03a097a1ef0691601cefc4733a10bd9271453ff7d255b430bfc"

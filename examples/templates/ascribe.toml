@@ -3,41 +3,34 @@ spec = "0.1"
 [project]
 content-root = "docs"
 
-[types.page.frontmatter]
-title = "string"
+[types.page]
 
 [types.how-to]
 
 [types.how-to.frontmatter]
-title = "string"
 description = "string"
 
 [types.concept]
 
 [types.concept.frontmatter]
-title = "string"
 description = "string"
 
 [types.tutorial]
 
 [types.tutorial.frontmatter]
-title = "string"
 description = "string"
 
 [types.reference]
 
 [types.reference.frontmatter]
-title = "string"
 description = "string"
 
 [types.troubleshooting]
 
 [types.troubleshooting.frontmatter]
-title = "string"
 description = "string"
 
 [types.release-notes]
 
 [types.release-notes.frontmatter]
-title = "string"
 description = "string"
