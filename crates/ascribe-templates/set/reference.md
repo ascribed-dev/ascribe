@@ -12,14 +12,14 @@ description: "{One sentence that says what this page lists and what a reader loo
 @memo: Choose this reference format if you want to organize the data for clarity and usability. Use tables for structured information, lists for quick references, or other structured formats that align with the reference material. Ensure consistency in formatting throughout the document.
 \{Table or other structured entry. Organize the tables or structured entries so that they appear in the same order as in the reference material.}
 
-| Field | Description | Example  |
+| Field | Description | Example |
 | :---- | :---- | :---- |
-|  |  |  |
+| | | |
 
 ## (Optional) Commands
 
 @memo: Choose this reference format if you want to present the command information clearly and consistently. Use tables for structured command details, lists for quick references, or code blocks for readability. Ensure formatting aligns with the reference material and maintains consistency throughout the document.
-\{Short description including code or code blocks.} 
+\{Short description including code or code blocks.}
 
 | Command | Description | Argument | Example |
 | :---- | :---- | :---- | :---- |
