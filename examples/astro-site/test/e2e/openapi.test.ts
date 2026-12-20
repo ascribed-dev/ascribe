@@ -40,8 +40,9 @@ async function follow(
   const link = page.getByRole("link", { name, exact: true });
   const href = await link.getAttribute("href");
   await link.click();
-  // Redoc's heading for an operation is an h2 of its summary.
-  const heading = page.locator("h2").filter({ hasText: name });
+  // Redoc's heading for an operation is its summary: an h3 under its tag's
+  // h2 since Redoc 3.3, an h2 before.
+  const heading = page.locator("h2, h3").filter({ hasText: name });
   await heading.waitFor({ state: "visible", timeout: 30_000 });
   // Redoc scrolls once it has drawn the whole spec.
   await expect

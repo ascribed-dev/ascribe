@@ -28,7 +28,7 @@ pub const COMMAND: &str = "afdocs";
 /// The version of the checker Ascribe's output is tested with, and which
 /// `ascribe report delivery` asks for when it isn't installed: the one
 /// `examples/astro-site` pins.
-pub const VERSION: &str = "0.22.2";
+pub const VERSION: &str = "0.24.0";
 
 /// How long the checker may take, in all.
 pub const TIMEOUT: Duration = Duration::from_secs(15 * 60);

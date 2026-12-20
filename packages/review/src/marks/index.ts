@@ -767,8 +767,9 @@ export function goTo(element: HTMLElement): void {
     element.scrollIntoView({ block: "center", behavior: "smooth" });
   }
   element.classList.remove(CLASS_FLASH);
-  // Restart the animation.
-  void element.offsetWidth;
+  // Restart the animation: reading the layout makes the browser apply the
+  // removal before the class is added again.
+  element.getBoundingClientRect();
   element.classList.add(CLASS_FLASH);
   if (!element.hasAttribute("tabindex")) element.setAttribute("tabindex", "-1");
   element.focus({ preventScroll: true });
