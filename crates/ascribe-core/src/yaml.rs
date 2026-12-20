@@ -28,7 +28,7 @@ pub fn from_str<T: de::DeserializeOwned>(text: &str) -> Result<T, Error> {
         strict_booleans: true,
         // `0755` and `1_000` aren't numbers in YAML 1.2.
         leading_zero_numbers_as_strings: true,
-        underscored_numbers_as_strings: true,
+        allow_numeric_underscores: false,
         // `.inf` and `.nan` are floats, as YAML says.
         non_finite_float_policy: serde_saphyr::NonFiniteFloatPolicy::PassThrough,
         // `<<` is a key like any other, as YAML 1.2 has it.
