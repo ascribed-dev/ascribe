@@ -883,7 +883,7 @@
       element.scrollIntoView({ block: "center", behavior: "smooth" });
     }
     element.classList.remove(CLASS_FLASH);
-    void element.offsetWidth;
+    element.getBoundingClientRect();
     element.classList.add(CLASS_FLASH);
     if (!element.hasAttribute("tabindex")) element.setAttribute("tabindex", "-1");
     element.focus({ preventScroll: true });

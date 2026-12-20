@@ -344,8 +344,6 @@ describe("ReviewServer", () => {
   it("answers a failure with its message and code", async () => {
     const { channel, calls } = serve();
     await channel.request("start");
-    const { session } = fakeSession();
-    void session;
     const answer = await channel.request("submit", { path: "guide.md", event: "MERGE" });
     expect(answer.error?.message).toContain("can't be submitted");
     expect(answer.error?.code).toBe("refused");

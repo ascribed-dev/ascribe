@@ -23,7 +23,7 @@ Reports what state a project is in, section by section: what's too slow, needs t
 | `builds` | For each build, the pages and the content it leaves out that another build keeps, and why | Nothing |
 | `pages` | Every page's record, by build and sorted by address: its title, description, canonical address, and listing, and where the listing comes from | Nothing |
 | `links` | The external links that fail, time out, or moved permanently, each at its place in the source | [lychee](https://lychee.cli.rs), installed, and the network |
-| `delivery` | The [delivery spec](https://agentdocsspec.com/spec/web/)'s checks on a built site | `afdocs`, installed (`npm install -g afdocs@0.22.2`); the network; `--site` |
+| `delivery` | The [delivery spec](https://agentdocsspec.com/spec/web/)'s checks on a built site | `afdocs`, installed (`npm install -g afdocs@0.24.0`); the network; `--site` |
 
 With no section named, it runs the first three; `pages` lists every page rather than saying what state the project is in, so it runs when it's named. Each section is independent: one that can't run, because its program isn't installed or `--site` is missing, says why and what would let it, and the others still run. `ascribe report` makes no request itself: `links` and `delivery` run the programs the project installs, which do.
 

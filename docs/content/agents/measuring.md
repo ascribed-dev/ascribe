@@ -22,7 +22,7 @@ None of these is a score. Each problem is listed at its file, with what to do ab
 
 ## Check what the site delivers to agents
 
-`ascribe report delivery --site <URL>` runs the [delivery spec](https://agentdocsspec.com/spec/web/)'s checker, `afdocs`, on a built site, the published one or a preview of it, and lists each check as passing, warning, failing, or skipped. Install it with `npm install -g afdocs@0.22.2`.
+`ascribe report delivery --site <URL>` runs the [delivery spec](https://agentdocsspec.com/spec/web/)'s checker, `afdocs`, on a built site, the published one or a preview of it, and lists each check as passing, warning, failing, or skipped. Install it with `npm install -g afdocs@0.24.0`.
 
 A check that fails or warns is reported by who changes what it checks, and none of it asks you to edit a page:
 
