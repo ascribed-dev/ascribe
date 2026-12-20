@@ -1,4 +1,4 @@
-Generated from [The Good Docs Project's guide](https://gitlab.com/tgdp/templates/-/blob/v1.6.0/release-notes/guide_release-notes.md), in their repository on GitLab at the tag v1.6.0, under the MIT No Attribution License.
+Generated from [The Good Docs Project's guide](https://gitlab.com/tgdp/templates/-/blob/v1.7.0/release-notes/guide_release-notes.md), in their repository on GitLab at the tag v1.7.0, under the MIT No Attribution License.
 
 # Release Notes Template Guide
 
@@ -28,14 +28,14 @@ Release notes are important for the following reasons:
 
 The following table describes the differences between changelogs and release notes:
 
-| Release Notes                                                                                                                                                                              | Changelogs                                                                                                                                                                                                                 |
-|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Customer focused                                                                                                                                                                           | Developer focused                                                                                                                                                                                                          |
-| Use plain language.                                                                                                                                                                       | Use technical language.                                                                                                                                                                                                   |
-| Typically requires research to understand the features, functionality, and user experience.                                                                                               | Typically a light effort as it is closely related to developers' current work.                                                                                                                                            |
+| Release Notes | Changelogs |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Customer focused | Developer focused |
+| Use plain language. | Use technical language. |
+| Typically requires research to understand the features, functionality, and user experience. | Typically a light effort as it is closely related to developers' current work. |
 | Describes the changes to features and functionality. <ul><li>Can include media to enhance descriptions.</li><li> Often includes links to the user documentation for more information.</li> | A reverse chronological list that describes code changes and their impact on the features. <ul><li>Can include links to merge requests, issue numbers, or commits.</li><li>Can list contributors to the release.</li></ul> |
-| Includes what changed and why.                                                                                                                                                            | Links to the developer who made the change and specific issues.                                                                                                                                                           |
-| Typically written by a Technical Writer or Product Manager.                                                                                                                               | Typically written by a Software Developer derived from commit messages to a version control system.                                                                                                                       |
+| Includes what changed and why. | Links to the developer who made the change and specific issues. |
+| Typically written by a Technical Writer or Product Manager. | Typically written by a Software Developer derived from commit messages to a version control system. |
 
 ## About this template
 

@@ -1,4 +1,4 @@
-Generated from [The Good Docs Project's guide](https://gitlab.com/tgdp/templates/-/blob/v1.6.0/how-to/guide_how-to.md), in their repository on GitLab at the tag v1.6.0, under the MIT No Attribution License.
+Generated from [The Good Docs Project's guide](https://gitlab.com/tgdp/templates/-/blob/v1.7.0/how-to/guide_how-to.md), in their repository on GitLab at the tag v1.7.0, under the MIT No Attribution License.
 
 # How-to guide
 
@@ -19,7 +19,7 @@ How-tos are often confused with [tutorials](https://gitlab.com/tgdp/templates/-/
 | Tutorial | How-to |
 | -------- | ------ |
 | Learning-oriented: Helps beginners or expert users learn a new feature in a hands-on way. | Task-oriented: Helps an expert user accomplish a task or troubleshoot an issue. |
-| Follows a carefully managed part from the start to the end. | Aims for a successful result and guides the user along the safest, surest way to the goal.|
+| Follows a carefully managed part from the start to the end. | Aims for a successful result and guides the user along the safest, surest way to the goal. |
 | Eliminates any unexpected scenarios and provides users with a successful finish. | Alerts the user to the possibility of unexpected scenarios and guides how to deal with them. |
 | Assumes that users do not have any practical knowledge and must explicitly state any tools, file configurations, conceptual details, and so on. | Assumes that users have practical knowledge of tools, file configurations, applications, and so on. |
 
@@ -158,7 +158,7 @@ If you're including code samples in your steps, make sure they are also indented
 * Use plain language and define the terminology of any technical term next to it.
 * Include one action in a step.
 
-For additional tips on writing steps, see [Writing Procedural Steps](https://gitlab.com/tgdp/templates/-/blob/v1.6.0/writing-tips.md#writing-procedural-steps) from The Good Docs Project.
+For additional tips on writing steps, see [Writing Procedural Steps](https://gitlab.com/tgdp/templates/-/blob/v1.7.0/writing-tips.md#writing-procedural-steps) from The Good Docs Project.
 
 ## About the "See also" section
 

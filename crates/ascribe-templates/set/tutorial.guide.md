@@ -1,4 +1,4 @@
-Generated from [The Good Docs Project's guide](https://gitlab.com/tgdp/templates/-/blob/v1.6.0/tutorial/guide_tutorial.md), in their repository on GitLab at the tag v1.6.0, under the MIT No Attribution License.
+Generated from [The Good Docs Project's guide](https://gitlab.com/tgdp/templates/-/blob/v1.7.0/tutorial/guide_tutorial.md), in their repository on GitLab at the tag v1.7.0, under the MIT No Attribution License.
 
 # The tutorial template
 
@@ -18,12 +18,12 @@ Tutorials are often confused with how-to guides because they do help users achie
 In comparison, tutorials give your users hands-on experience with your product so that they can understand key concepts about your product in a more practical context. Hands-on learning often helps learners gain a deeper understanding of the product by helping them see how they can use a tool to accomplish a task they care about.
 The table below identifies the differences between the two.
 
-| Tutorials                                                                                                                                       | How-to                                                                                                   |
+| Tutorials | How-to |
 | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Learning oriented                                                                                                                               | Task oriented                                                                                            |
-| Helps beginners or expert users learn a new feature, in a practical way.                                                                       | Helps an expert user accomplish a task or troubleshoot an issue.                                        |
-| Follows a carefully managed path, from the start to the end.                                                                                   | Aims for a successful result, and guides the user along the safest, surest way to the goal.             |
-| Eliminates any unexpected scenarios and provides users with a successful finish.                                                               | Alerts the user to the possibility of unexpected scenarios and provides guidance on how to deal with it. |
+| Learning oriented | Task oriented |
+| Helps beginners or expert users learn a new feature, in a practical way. | Helps an expert user accomplish a task or troubleshoot an issue. |
+| Follows a carefully managed path, from the start to the end. | Aims for a successful result, and guides the user along the safest, surest way to the goal. |
+| Eliminates any unexpected scenarios and provides users with a successful finish. | Alerts the user to the possibility of unexpected scenarios and provides guidance on how to deal with it. |
 | Assumes that users do not have any practical knowledge and must explicitly state any tools, file configurations, conceptual details, and so on. | Assumes that users have the practical knowledge of tools, file configurations, applications, and so on. |
 
 ## Helpful tips when writing your tutorial
