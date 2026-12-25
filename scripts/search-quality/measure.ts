@@ -19,7 +19,10 @@ import { parse } from "smol-toml";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 /** The question sets, each measured on its own: #1464's, and the held-out set fixed before #1465's ranking ran. */
-export const QUESTIONS = ["tests/search-quality/questions.toml", "tests/search-quality/questions-2.toml"];
+export const QUESTIONS = [
+  "tests/search-quality/questions.toml",
+  "tests/search-quality/questions-2.toml",
+];
 
 // The command run and how its order is read are here alone, so a new order
 // (a ranked one, or another command) changes these two and nothing else.
@@ -27,7 +30,18 @@ export const QUESTIONS = ["tests/search-quality/questions.toml", "tests/search-q
 /** The arguments that ask the binary one question. */
 function command(query: string, sort: string): string[] {
   // Everything, not the first 100 or 500, so a page listed late still counts as listed.
-  return ["search", query, "--config", "docs", "--format", "json", "--limit", "1000000", "--order", sort];
+  return [
+    "search",
+    query,
+    "--config",
+    "docs",
+    "--format",
+    "json",
+    "--limit",
+    "1000000",
+    "--order",
+    sort,
+  ];
 }
 
 interface SearchReport {
@@ -113,7 +127,9 @@ function ask(binary: string, query: string, sort: string): string[] {
   });
   // Search exits non-zero when nothing matches, and still writes its report.
   if (result.stdout.trim() === "") {
-    throw new Error(`\`ascribe ${command(query, sort).join(" ")}\` wrote nothing:\n${result.stderr}`);
+    throw new Error(
+      `\`ascribe ${command(query, sort).join(" ")}\` wrote nothing:\n${result.stderr}`,
+    );
   }
   return order(result.stdout);
 }
