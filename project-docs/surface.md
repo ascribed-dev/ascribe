@@ -994,6 +994,7 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `examples/docs-repository.md` | Keep the docs in another repository | how-to |
 | `examples/drift.md` | Report the pages whose examples changed | how-to |
 | `examples/index.md` | Examples and drift | concept |
+| `examples/pictures.md` | Keep pictures current | how-to |
 | `examples/snippets.md` | Show an example from the code | how-to |
 | `examples/sources.md` | `ascribe sources` and `observe` | reference |
 | `examples/tested.md` | Show what an example was tested with | how-to |
