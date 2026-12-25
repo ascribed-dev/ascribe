@@ -443,7 +443,9 @@ impl OutputDir {
     /// `build`, written at its top rather than under a build's folder, by
     /// the same rules as a build's output, through the manifest
     /// `archive.manifest.json` beside them. A directory that has anything in it besides the lock, and no
-    /// manifest, isn't an archive Ascribe wrote, and is refused.
+    /// manifest, isn't an archive Ascribe wrote, and is refused. The files
+    /// are moved into place in the order of `files`, so one that should go
+    /// live after the rest, as the preview's stamp does, comes last.
     ///
     /// # Errors
     ///

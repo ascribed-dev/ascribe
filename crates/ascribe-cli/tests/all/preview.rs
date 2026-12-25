@@ -163,11 +163,25 @@ fn a_fresh_project_is_served_with_its_problems_printed_and_rendered_again_on_a_c
     assert!(dir.path().join(".ascribe/preview/index.html").is_file());
     let (status, _) = get(&address, "/style.css");
     assert_eq!(status, "HTTP/1.1 200 OK");
+    // Each page loads the reload script, which watches the stamp.
+    assert!(
+        body.contains(
+            "<script src=\"./reload.js\" data-stamp=\"./reload-stamp.txt\" defer></script>"
+        ),
+        "{body}"
+    );
+    let (status, _) = get(&address, "/reload.js");
+    assert_eq!(status, "HTTP/1.1 200 OK");
+    let (status, stamp) = get(&address, "/reload-stamp.txt");
+    assert_eq!(status, "HTTP/1.1 200 OK");
 
-    // A new page fixes the link, and the build is rendered again.
+    // A new page fixes the link, and the build is rendered again, with a
+    // new stamp, so the browser reloads.
     page(dir.path(), "setup.md", "Setup", "Set it up.");
     preview.until("checked 2 files for every build, 2 with problems: 0 errors");
     preview.until("rendered build `site`: 2 pages");
+    let (_, again) = get(&address, "/reload-stamp.txt");
+    assert_ne!(stamp, again);
     let (status, body) = get(&address, "/setup.html");
     assert_eq!(status, "HTTP/1.1 200 OK");
     assert!(body.contains("<p>Set it up.</p>"), "{body}");

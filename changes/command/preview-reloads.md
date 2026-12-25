@@ -1,0 +1,1 @@
+- **`ascribe preview` reloads the page in the browser after each render.** The open page shows the change within a second of saving it, at the place you were reading. See [`ascribe preview`](docs/content/checks/check.md).

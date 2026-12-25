@@ -210,7 +210,7 @@ previewing build `site` at http://127.0.0.1:4880/
 it renders again as the project's files change; Ctrl-C stops it
 ```
 
-When a page, a fragment, `ascribe.toml`, or a file a snippet takes code from changes, it checks and renders the build again, and prints what it found; reload the page in the browser to see it. It runs until you stop it.
+When a page, a fragment, `ascribe.toml`, or a file a snippet takes code from changes, it checks and renders the build again, and prints what it found. A page open in the browser reloads within a second of the render, at the place you were reading, and a render with errors reloads it too, to show them. It runs until you stop it.
 
 @include: ../_generated/cli-preview-options.md
 
