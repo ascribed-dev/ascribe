@@ -1,1 +1,1 @@
-- **Fixed:** With `[checks.vale] in-check = true`, `ascribe report` runs Vale as `ascribe check` does, so its problems match the check's. See [Act on the project report](docs/content/checks/report.md#problems).
+- **Fixed:** `ascribe report` counts Vale's findings when `in-check` is set, as `ascribe check` does. Its problems then match the check's. See [Act on the project report](docs/content/checks/report.md#problems).
