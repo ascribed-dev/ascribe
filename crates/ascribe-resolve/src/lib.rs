@@ -30,7 +30,9 @@
 //! Each `@snippet` becomes a code block in the expansion: the code its
 //! address names, read through a source when the project is loaded (SPEC
 //! §4.8). The [`snippet`] module holds the rules, shared with the file-level
-//! checks.
+//! checks. Each `@table` becomes a table the same way, from the array of
+//! objects its address names in a JSON file (SPEC §4.14), by the rules in
+//! [`table`].
 //!
 //! Nothing above depends on a build. What does is [`build`]:
 //!
@@ -99,6 +101,7 @@ mod replaces;
 pub mod side_file;
 pub mod slug;
 pub mod snippet;
+pub mod table;
 mod uses;
 
 pub use astro::AstroRouter;
@@ -154,5 +157,9 @@ pub use snippet::examples::{
 pub use snippet::{
     Address, AddressError, CodeFile, CodeFiles, Snippet, SnippetUse, SourceFile, resolve_snippet,
     snippet_issues, source_files,
+};
+pub use table::{
+    Cell, CellKind, Column, DataTable, TableAddress, TableReading, TableUse, parse_table_address,
+    read_table, table_target,
 };
 pub use uses::{Usable, Use, UseKind};

@@ -12,8 +12,8 @@
 //! a block resolve from that file, not from the page (SPEC §4.2).
 //!
 //! A `@snippet` that resolves becomes a fenced code block holding its code
-//! (SPEC §4.8); one that doesn't stays as its directive, and its problem is
-//! a file-level one.
+//! (SPEC §4.8), and a `@table` a table of its data (SPEC §4.14); one that
+//! doesn't stays as its directive, and its problem is a file-level one.
 //!
 //! A page expands to at most [`MAX_EXPANDED_BLOCKS`] blocks and
 //! [`MAX_EXPANDED_BYTES`] of text. A few files that each include the next
@@ -32,6 +32,7 @@ use ascribe_syntax::{Block, BlockKind, CodeBlock, DirectiveLine, EndLine};
 use crate::index::{FileIndex, Heading, Include, walk};
 use crate::project::Project;
 use crate::snippet::Snippet;
+use crate::table::DataTable;
 
 /// An `@include` directive an expanded block came through.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -87,6 +88,9 @@ pub struct ExpandedBlock {
     /// For a code block a `@snippet` became, the snippet (SPEC §4.8): the
     /// block's span is the directive's, and its code is the snippet's.
     pub snippet: Option<Arc<Snippet>>,
+    /// For a table a `@table` became, the data it shows (SPEC §4.14): the
+    /// block's span, and every span in the table, is the directive's.
+    pub table: Option<Arc<DataTable>>,
 }
 
 /// The kinds of expanded block. A block that holds other blocks holds their
@@ -235,7 +239,8 @@ impl ExpandedPage {
 pub const MAX_EXPANDED_BLOCKS: usize = 100_000;
 
 /// The most text one page may expand to, in bytes: the source text of every
-/// block that isn't a container, and the code of every snippet (SPEC §4.2).
+/// block that isn't a container, the code of every snippet, and the cells
+/// of every table from a data file (SPEC §4.2).
 /// Without it, a fragment of one long paragraph included the most times
 /// [`MAX_EXPANDED_BLOCKS`] allows is that many copies of the paragraph.
 ///
@@ -325,6 +330,11 @@ impl<'p> Expander<'p> {
                     self.measure(&code);
                     out.push(code);
                 }
+                BlockKind::Directive(line) if line.name == "table" => {
+                    let table = self.table(file, block, line, via);
+                    self.measure(&table);
+                    out.push(table);
+                }
                 _ => {
                     let expanded = self.block(file, block, via);
                     self.measure(&expanded);
@@ -339,10 +349,11 @@ impl<'p> Expander<'p> {
     /// as they're expanded.
     fn measure(&mut self, block: &ExpandedBlock) {
         self.count += 1;
-        self.bytes += match (&block.snippet, &block.kind) {
-            (Some(snippet), _) => snippet.code.len(),
-            (None, ExpandedKind::Leaf(_)) => block.span.len(),
-            (None, _) => 0,
+        self.bytes += match (&block.snippet, &block.table, &block.kind) {
+            (Some(snippet), _, _) => snippet.code.len(),
+            (None, Some(table), _) => table.bytes(),
+            (None, None, ExpandedKind::Leaf(_)) => block.span.len(),
+            (None, None, _) => 0,
         };
         if self.full.is_none() {
             if self.count > MAX_EXPANDED_BLOCKS {
@@ -403,6 +414,7 @@ impl<'p> Expander<'p> {
             via: via.clone(),
             kind,
             snippet: None,
+            table: None,
         }
     }
 
@@ -438,6 +450,32 @@ impl<'p> Expander<'p> {
             via: via.clone(),
             kind: ExpandedKind::Leaf(code),
             snippet: Some(snippet.clone()),
+            table: None,
+        }
+    }
+
+    /// A `@table` as the table it becomes, or, when it doesn't show one, as
+    /// its directive.
+    fn table(
+        &self,
+        file: &FileIndex,
+        block: &Block,
+        line: &DirectiveLine,
+        via: &Arc<[IncludeSite]>,
+    ) -> ExpandedBlock {
+        let Some(table) = self.project.table_at(&file.path, line.span) else {
+            return Self::leaf(file, block, via);
+        };
+        ExpandedBlock {
+            file: file.file,
+            span: block.span,
+            via: via.clone(),
+            kind: ExpandedKind::Leaf(Block {
+                span: block.span,
+                kind: BlockKind::Table(table.as_syntax(block.span)),
+            }),
+            snippet: None,
+            table: Some(table.clone()),
         }
     }
 
@@ -448,6 +486,7 @@ impl<'p> Expander<'p> {
             via: via.clone(),
             kind: ExpandedKind::Leaf(block.clone()),
             snippet: None,
+            table: None,
         }
     }
 
@@ -468,6 +507,7 @@ impl<'p> Expander<'p> {
                 via: via.clone(),
                 kind: ExpandedKind::Leaf(block.clone()),
                 snippet: None,
+                table: None,
             });
         };
         let Some(include) = file.include_at(line.span) else {

@@ -604,6 +604,11 @@ fn builtin_line(builtin: Builtin) -> String {
                                API `[apis]` declares: its method, path, and summary, linked to \
                                its reference"
             .to_owned(),
+        Builtin::Table => "`@table {columns=\"<key>: <header>, <key>\"}: <source>:<path>.json#/<key>`: \
+                           a table of the array of objects the JSON Pointer names, one row for \
+                           each object; `markdown=<key>` reads a column as Markdown, `code=<key>` \
+                           writes it as code"
+            .to_owned(),
     }
 }
 

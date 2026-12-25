@@ -78,11 +78,13 @@ pub enum Builtin {
     Summary,
     /// `@operation` (§4.13).
     Operation,
+    /// `@table` (§4.14).
+    Table,
 }
 
 impl Builtin {
     /// Every built-in directive, in SPEC §4 order.
-    pub const ALL: [Builtin; 13] = [
+    pub const ALL: [Builtin; 14] = [
         Builtin::Id,
         Builtin::Include,
         Builtin::Variant,
@@ -96,6 +98,7 @@ impl Builtin {
         Builtin::Term,
         Builtin::Summary,
         Builtin::Operation,
+        Builtin::Table,
     ];
 
     /// The keyword, without `@`.
@@ -114,6 +117,7 @@ impl Builtin {
             Builtin::Term => "term",
             Builtin::Summary => "summary",
             Builtin::Operation => "operation",
+            Builtin::Table => "table",
         }
     }
 
@@ -282,6 +286,7 @@ impl Builtin {
                 ..base
             },
             Builtin::Operation => operation_schema(base),
+            Builtin::Table => table_schema(base),
         }
     }
 }
@@ -295,6 +300,46 @@ fn operation_schema(base: DirectiveSchema) -> DirectiveSchema {
         description: Some(
             "Put an operation of a declared API in the page: its method, path, \
              and summary, linked to its reference."
+                .into(),
+        ),
+        ..base
+    }
+}
+
+/// `@table`'s schema (SPEC §4.14), apart from what every built-in shares:
+/// a data file's address, the columns to show, and how to show them.
+fn table_schema(base: DirectiveSchema) -> DirectiveSchema {
+    let columns = |key: &str, description: &str| AttributeSchema {
+        key: key.into(),
+        ty: AttributeType::Set(SetMember::String),
+        required: false,
+        default: None,
+        description: Some(description.into()),
+    };
+    DirectiveSchema {
+        primary: Primary::Identifier { required: true },
+        binding: Some(Binding::SelfBound),
+        attributes: Attributes::Declared(vec![
+            AttributeSchema {
+                key: "columns".into(),
+                ty: AttributeType::String,
+                required: true,
+                default: None,
+                description: Some(
+                    "The keys to show, in order, separated by commas, each with its \
+                     header after a colon when it isn't the key: `name: Option, default`."
+                        .into(),
+                ),
+            },
+            columns(
+                "markdown",
+                "The columns whose cells are read as inline Markdown, with phrases.",
+            ),
+            columns("code", "The columns whose cells are written as code."),
+        ]),
+        description: Some(
+            "Show a table of rows from a JSON file: one row for each object, \
+             one column for each key named."
                 .into(),
         ),
         ..base
@@ -538,7 +583,7 @@ mod tests {
     /// SPEC §4's table, row by row: name, forms, primary, binding.
     #[test]
     fn builtins_match_the_spec_table() {
-        let table: [(&str, Forms, Primary, Option<Binding>); 13] = [
+        let table: [(&str, Forms, Primary, Option<Binding>); 14] = [
             (
                 "id",
                 Forms::LINE,
@@ -593,6 +638,12 @@ mod tests {
             ),
             (
                 "operation",
+                Forms::LINE,
+                Primary::Identifier { required: true },
+                Some(Binding::SelfBound),
+            ),
+            (
+                "table",
                 Forms::LINE,
                 Primary::Identifier { required: true },
                 Some(Binding::SelfBound),

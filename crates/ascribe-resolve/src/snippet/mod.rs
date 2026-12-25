@@ -417,6 +417,40 @@ pub fn resolve_snippet(
     fs: &dyn FileSystem,
     code: &CodeFiles,
 ) -> Result<Snippet, SnippetError> {
+    let (source, file) = source_file(address, model, fs, code)?;
+    if !file.tags.problems.is_empty() {
+        return Err(SnippetError::Tags(file));
+    }
+    let Some(extracted) = file.extract(address.region.as_deref()) else {
+        return Err(SnippetError::RegionMissing(file));
+    };
+    let example = examples::example(source, &address.path, &file.text, fs, code);
+    let tested = example.as_ref().and_then(|e| e.tested.as_deref());
+    Ok(Snippet {
+        address: snippet.written.clone(),
+        path: file.path.clone(),
+        file: file.id,
+        info: snippet.info(&file, tested),
+        code: extracted.code,
+        lines: extracted.lines,
+        text: file.text.clone(),
+        spans: extracted.spans,
+        example,
+    })
+}
+
+/// The text file an address names through its source (SPEC §4.8), read
+/// through `fs` once per `code`, with the source: as a `@snippet` reads it,
+/// and a `@table` (SPEC §4.14). The error is one of the file's:
+/// [`SnippetError::UnknownSource`], [`SnippetError::Missing`],
+/// [`SnippetError::NotIncluded`], [`SnippetError::Link`], or
+/// [`SnippetError::NotText`].
+pub(crate) fn source_file<'m>(
+    address: &Address,
+    model: &'m ContentModel,
+    fs: &dyn FileSystem,
+    code: &CodeFiles,
+) -> Result<(&'m Source, Arc<CodeFile>), SnippetError> {
     let source = model
         .source(&address.source)
         .ok_or(SnippetError::UnknownSource)?;
@@ -446,25 +480,7 @@ pub fn resolve_snippet(
         },
         ReadError::NotText(reason) => SnippetError::NotText(reason),
     })?;
-    if !file.tags.problems.is_empty() {
-        return Err(SnippetError::Tags(file));
-    }
-    let Some(extracted) = file.extract(address.region.as_deref()) else {
-        return Err(SnippetError::RegionMissing(file));
-    };
-    let example = examples::example(source, &address.path, &file.text, fs, code);
-    let tested = example.as_ref().and_then(|e| e.tested.as_deref());
-    Ok(Snippet {
-        address: snippet.written.clone(),
-        path: file.path.clone(),
-        file: file.id,
-        info: snippet.info(&file, tested),
-        code: extracted.code,
-        lines: extracted.lines,
-        text: file.text.clone(),
-        spans: extracted.spans,
-        example,
-    })
+    Ok((source, file))
 }
 
 /// Whether a file of a source is still in it once its links are followed.
