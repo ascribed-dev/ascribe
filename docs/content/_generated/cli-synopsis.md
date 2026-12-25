@@ -6,6 +6,7 @@ ascribe check             [PATHS]... [--stdin] [--path <PATH>] [--build <NAME>].
 ascribe fmt               [--check] [--dry-run] [--force] [PATHS]... [--format text|json|github]
 ascribe build             [--build <NAME>]... [--emit site,plain,json] [--format text|json] [--anchors] [--no-baseline]
 ascribe preview           [--build <NAME>] [--port <PORT>] [--open]
+ascribe export            [--build <NAME>] --to <DIR> [--format text|json]
 ascribe diff              [PAGE] [--base <REV>] [--base-exact] [--build <NAME>]... [--format text|json|html|prompt] [--exit-code] [--pages-only]
 ascribe drift             [--base <REV>] [--build <NAME>]... [--format text|json|markdown] [--exit-code]
 ascribe report            [SECTION]... [--format text|markdown|json|prompt] [--build <NAME>]... [--not-listed] [--site <URL>] [--limit <N>] [--recheck] [--no-history] [--no-baseline] [--exit-code[=advice|warning|error]]

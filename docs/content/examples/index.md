@@ -18,6 +18,7 @@ A snippet keeps the code on the page current, but not the sentence around it, an
 - [](docs-repository.md): take the examples from the code's repository when the docs have one of their own, and keep them up to date with a pull request.
 - [](drift.md): list, on each pull request, the pages whose examples changed.
 - [](tested.md): have each page say what its examples were tested with.
+- [](pictures.md): have `ascribe check` say when a screenshot no longer matches what it was taken from.
 
 ## See also
 

@@ -5495,3 +5495,40 @@ reference = "writing/directives.md#table"
 row = "`@table` | Pointer that steps into an array by position"
 message = "`{pointer}` steps into an array by position, at `{step}`, so an item added before it changes which rows the table shows; key the data by name, and name it in the pointer"
 fix = "Write the data with an object keyed by name where the array is, such as `\"commands\": {\"build\": {…}}`, and point at the name: `#/commands/build/options`. A pointer by position shows other rows, and passes every check, once an item is added above the one it means."
+
+[[diagnostic]]
+code = "ASC303"
+slug = "image-stale"
+severity = "advice"
+level = "file"
+next = "outside"
+evidence = []
+configurable = true
+area = "examples"
+spec = "5.3"
+reference = "content-model/checks.md#22-checks"
+when = "An image has a record beside it, `<image>.taken.toml`, and the picture has changed since the record was written, a file its `[files]` names has, or the line its `[release]` names is more lines behind its target's current line than `[checks.image-stale] limit`, which is 0 unless set. Reported at each place a page shows the image, for the first of those that's true"
+summary = "An image's record, `<image>.taken.toml`, says it may no longer show what it did: the picture, a file it was taken from, or the release it was taken at has moved on"
+message = "`{path}` isn't the picture its record was written for; take it again, or write its record again if it was replaced on purpose"
+messages.command = "`{path}` isn't the picture its record was written for; take it again with `{command}`"
+messages.files = "`{path}` was taken from `{file}`, which changed since, so it may not show what the page says; take it again"
+messages.files-command = "`{path}` was taken from `{file}`, which changed since, so it may not show what the page says; take it again with `{command}`"
+messages.release = "`{path}` was taken at {target} {line}, {behind} behind the current line, {current}; take it again"
+messages.release-command = "`{path}` was taken at {target} {line}, {behind} behind the current line, {current}; take it again with `{command}`"
+fix = "Take the picture again, with the record's `command` when it has one, and write its record again beside it: the picture's hash in `image`, and the hashes of its `[files]` and the lines of its `[release]` as they are now. A record is written by whatever takes the picture; Ascribe never runs `command`. When a file changed in a way the picture doesn't show, writing the record again with the new hash is enough. To let a picture stay longer behind a release, raise `[checks.image-stale] limit`, the number of lines it may be behind."
+
+[[diagnostic]]
+code = "ASC304"
+slug = "image-record-invalid"
+severity = "warning"
+level = "file"
+next = "outside"
+evidence = []
+configurable = true
+area = "examples"
+spec = "5.3"
+reference = "content-model/checks.md#22-checks"
+when = "An image has a record beside it, `<image>.taken.toml`, that can't be read: it isn't TOML, has a `version` this Ascribe doesn't read, has a key or value the format doesn't have, has neither `[release]` nor `[files]`, or names a release target or a source `ascribe.toml` doesn't declare. Reported at each place a page shows the image, with the record's first problem"
+summary = "An image's record, `<image>.taken.toml`, can't be read, so nothing says whether the picture is stale"
+message = "`{record}`, the record of `{path}`, can't be read: {detail}"
+fix = "Fix the record named, or write it again with the script that takes the picture. The format is on the page about keeping pictures current: `version = 1`, the picture's hash in `image`, an optional `command`, and at least one of `[release]` (a line of each release target, as `[releases.<target>]` declares them) and `[files]` (a hash for each file it was taken from, by its address, `<source>:<path>`, as a `@snippet` names it). Until the record can be read, nothing says whether the picture is stale."

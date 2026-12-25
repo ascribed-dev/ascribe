@@ -1,0 +1,1 @@
+- **A picture's record says when a screenshot is stale.** Beside an image, `<image>.taken.toml` names its hash and the files or release it was taken from, and `ascribe check` reports `image-stale` when any moved on. See [Keep pictures current](docs/content/examples/pictures.md).

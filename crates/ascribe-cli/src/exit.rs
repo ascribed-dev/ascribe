@@ -295,6 +295,10 @@ mod tests {
             "archive_folder_not_empty",
             "archive's folder has files and isn't an archive",
         ),
+        (
+            "archive_folder_other_command",
+            "the folder holds an export where an archive was to go, or an archive where an export was",
+        ),
         ("retire_no_lines", "retire's target has no lines"),
         ("retire_line_not_live", "retire's line isn't live"),
         ("retire_line_current", "retire's line is the current one"),
@@ -445,6 +449,7 @@ mod tests {
                 | StoreError::BadEntry { .. }
                 | StoreError::Link { .. }
                 | StoreError::NotEmpty { .. }
+                | StoreError::OtherFolder { .. }
                 | StoreError::Conflicts(_)
                 | StoreError::Io { .. } => {}
             }
@@ -702,6 +707,11 @@ mod tests {
                 },
                 StoreError::Link { path: text() },
                 StoreError::NotEmpty { dir: text() },
+                StoreError::OtherFolder {
+                    dir: text(),
+                    command: "ascribe export",
+                    this: "ascribe versions export",
+                },
                 StoreError::Conflicts(vec![text()]),
                 StoreError::Io {
                     action: "write",

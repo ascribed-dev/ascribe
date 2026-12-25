@@ -20,6 +20,10 @@
 //! under the site that no page of the line has, is written as its text,
 //! and listed in [`Archive::unlinked`].
 //!
+//! [`export`] renders any build the same way, for `ascribe export`, with
+//! no statement, and each page's title ending with the documentation's
+//! name where an archive's ends with its line.
+//!
 //! [`preview`] renders any build the same way, for `ascribe preview`: the
 //! same files, under a statement that the folder is a preview, and two of
 //! its own: the reload script, which each page loads, and the stamp it
@@ -93,6 +97,10 @@ pub struct Archive {
     pub files: Vec<EmittedFile>,
     /// How many pages it has.
     pub pages: usize,
+    /// What the folder is, as each page's title ends with it: an archive's
+    /// line, `self-managed 3.4`; an export's documentation name, its root
+    /// page's title; a preview's build.
+    pub name: String,
     /// The contents page: `index.html`, or `contents.html` when the line's
     /// root page is `index.html`.
     pub contents: RelPath,
@@ -196,6 +204,44 @@ pub fn preview(project: &Project, root: &Path, build: &Build) -> Result<Archive,
     render(index, root, build, &resolved, statement)
 }
 
+/// Renders `build`, any build, as an archive renders a line, for `ascribe
+/// export`: every file, in memory, with no statement, since the folder is
+/// the documentation itself, not a copy of it that warns (decision #1426).
+/// [`crate::OutputDir::replace_export`] writes them.
+///
+/// Each page's title ends with the documentation's name, the root page's
+/// title, where an archive's ends with its line.
+///
+/// # Errors
+///
+/// A page can't be rendered.
+pub fn export(project: &Project, root: &Path, build: &Build) -> Result<Archive, EmitError> {
+    let index = project.for_build(build);
+    let index = index.as_ref();
+    let router = AstroRouter::from_consumer(&index.model().consumer);
+    let resolved = index.resolve_build(build, &router);
+    let what = docs_name(build, &resolved);
+    let statement = Statement {
+        search: Some(format!("Search {what}")),
+        what,
+        html: String::new(),
+        reload: false,
+    };
+    render(index, root, build, &resolved, statement)
+}
+
+/// The documentation's name, as an export's page titles end with it: the
+/// title of the root page, the one written as `index.html`, or the build's
+/// name as it's declared when there's none, or it has no title.
+fn docs_name(build: &Build, resolved: &ResolvedBuild) -> String {
+    resolved
+        .pages
+        .iter()
+        .find(|p| page_file(&p.path).as_str() == INDEX)
+        .and_then(|p| p.title.clone())
+        .unwrap_or_else(|| build.declared_name().to_owned())
+}
+
 /// Renders a resolved build as an archive's files, under `statement`.
 fn render(
     index: &Project,
@@ -205,6 +251,7 @@ fn render(
     statement: Statement,
 ) -> Result<Archive, EmitError> {
     let reload = statement.reload;
+    let name = statement.what.clone();
     let emitter = ArchiveEmitter::new(index, resolved, statement);
     let cx = EmitContext::new(index, root, build);
     let mut emission = emit(&emitter, &cx, resolved)?;
@@ -244,6 +291,7 @@ fn render(
     Ok(Archive {
         files: emission.files,
         pages,
+        name,
         contents: emitter.nav.contents,
         unlinked: unlinked.into_iter().collect(),
         search_index,
@@ -600,7 +648,12 @@ impl ArchiveEmitter {
         main.push_str(&on_this_page(page));
         main.push_str(body);
         main.push_str(&self.pager(at, &dir));
-        let title = format!("{} · {}", title_text(page), self.statement.what);
+        // A page whose title is what the folder is, as an export's root
+        // page is, isn't named twice.
+        let title = match title_text(page) {
+            title if title == self.statement.what => title,
+            title => format!("{title} · {}", self.statement.what),
+        };
         self.document(&title, &dir, Some(output), &main)
     }
 
