@@ -805,3 +805,35 @@ fn the_new_page_prompt_puts_the_page_where_path_says() {
     assert_eq!(code, 2);
     assert!(err.contains("it's a fragment's path"), "{err}");
 }
+
+/// A type eject gives its files through the lock reads `[project] guide` in
+/// place of the lock's guide, so eject's last line names what `ascribe new`
+/// will (#1440).
+#[test]
+fn eject_names_the_projects_guide_for_a_type_the_lock_gives_its_files() {
+    let dir = project();
+    let config = dir.path().join("ascribe.toml");
+    let text = fs::read_to_string(&config).unwrap().replacen(
+        "content-root = \"docs\"\n",
+        "content-root = \"docs\"\nguide = [\"writing/rules.md\"]\n",
+        1,
+    );
+    fs::write(&config, text).unwrap();
+    fs::create_dir_all(dir.path().join("writing")).unwrap();
+    fs::write(dir.path().join("writing/rules.md"), "Our rules.\n").unwrap();
+    let output = ascribe(dir.path(), &["templates", "eject", "how-to"]);
+    assert_eq!(code_of(&output), 0, "{}", stderr(&output));
+    assert!(
+        stdout(&output).ends_with(
+            "To start a page, run `ascribe new how-to <PATH>`, which writes the template there as a draft, and read writing/rules.md first.\n"
+        ),
+        "{}",
+        stdout(&output)
+    );
+    let output = ascribe(dir.path(), &["new", "how-to", "docs/a.md", "--title", "A"]);
+    assert!(
+        stdout(&output).contains("Read its guide before you write: writing/rules.md\n"),
+        "{}",
+        stdout(&output)
+    );
+}

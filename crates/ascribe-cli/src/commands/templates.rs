@@ -305,7 +305,23 @@ fn run_eject(global: &Global, args: &EjectArgs, out: &mut dyn Write, err: &mut d
     }
     let result = match args.format {
         Format::Json => answer::write_json(out, &ejected),
-        Format::Text => write_eject(out, err, &file.root, &ejected, args.guard.dry_run),
+        Format::Text => {
+            let project_guide: Vec<String> = file
+                .model
+                .project
+                .guide
+                .iter()
+                .map(|g| g.path.clone())
+                .collect();
+            write_eject(
+                out,
+                err,
+                &file.root,
+                &ejected,
+                &project_guide,
+                args.guard.dry_run,
+            )
+        }
     };
     if let Some(code) = answer::written(result, err) {
         return code;
@@ -330,6 +346,7 @@ fn write_eject(
     err: &mut dyn Write,
     root: &Path,
     ejected: &EjectAnswer,
+    project_guide: &[String],
     dry_run: bool,
 ) -> io::Result<()> {
     if !ejected.refused.is_empty() {
@@ -342,7 +359,7 @@ fn write_eject(
     if dry_run {
         return Ok(());
     }
-    write_added(out, root, ejected, true)
+    write_added(out, root, ejected, project_guide, true)
 }
 
 /// What eject refused, on standard error.
@@ -359,11 +376,13 @@ const PAGES_LISTED: usize = 10;
 
 /// The types eject added, and how to start a page of one. With `untyped`,
 /// the project's pages that name no type are listed; a project just started
-/// has none to list.
+/// has none to list. `project_guide` is `[project] guide`, which a type that
+/// takes its files from the lock reads in place of the lock's guide.
 pub(crate) fn write_added(
     out: &mut dyn Write,
     root: &Path,
     ejected: &EjectAnswer,
+    project_guide: &[String],
     untyped: bool,
 ) -> io::Result<()> {
     if ejected.page_declared {
@@ -455,10 +474,30 @@ pub(crate) fn write_added(
                 .join(" and ")
         )
     };
+    // A type the lock gives its files reads `[project] guide`, when there is
+    // one, in place of the lock's; one eject named its files for reads its
+    // own.
+    let project = from_lock && !project_guide.is_empty();
+    let guide = |own: &'_ [String]| -> Vec<String> {
+        if project {
+            project_guide.to_vec()
+        } else {
+            own.to_vec()
+        }
+    };
     match (ejected.added.as_slice(), ejected.kept.as_slice()) {
         ([], []) => {}
-        ([], [one]) => writeln!(out, "{}", start(&one.name, &one.guide))?,
-        ([one], []) => writeln!(out, "{}", start(&one.name, &one.guide))?,
+        ([], [one]) => writeln!(out, "{}", start(&one.name, &guide(&one.guide)))?,
+        ([one], []) => writeln!(out, "{}", start(&one.name, &guide(&one.guide)))?,
+        _ if project => writeln!(
+            out,
+            "To start a page, run `ascribe new <TYPE> <PATH>`, which writes its type's template there as a draft, and read {} first.",
+            project_guide
+                .iter()
+                .map(|g| from_here(root, g))
+                .collect::<Vec<_>>()
+                .join(" and ")
+        )?,
         _ => writeln!(
             out,
             "To start a page, run `ascribe new <TYPE> <PATH>`, which writes its type's template there as a draft, and read its guide and Ascribe's notes on it first."

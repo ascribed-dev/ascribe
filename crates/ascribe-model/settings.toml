@@ -96,7 +96,7 @@ kind = "list"
 type = "array of paths"
 default = []
 available = "ascribe planned"
-description = '''What to read before writing a page of any type, in the order to read it, such as a project's own writing rules: files from the folder `ascribe.toml` is in, outside the content root, as a type's `guide` is (below). A type with no `guide` of its own, the implicit `page` included, takes it; a type's own `guide` replaces it.'''
+description = '''What to read before writing a page of any type, in the order to read it, such as a project's own writing rules: files from the folder `ascribe.toml` is in, outside the content root, as a type's `guide` is (below). A type that writes no `guide`, the implicit `page` included, takes it; a type's own `guide` replaces it, and `guide = []` reads none.'''
 
 # ---- 4. `[types.<name>]` and `[fragments]` ----------------------------------
 
@@ -144,8 +144,8 @@ table = "types.<name>"
 key = "guide"
 kind = "list"
 type = "array of paths"
-default = []
-description = '''What to read before writing a page of the type, in the order to read it, such as a guide and a project's own notes on it: files from the folder `ascribe.toml` is in, outside the content root (below). It replaces `[project] guide` for the type. Without it, the type takes `[project] guide`; without that too, and without `template`, it takes its guide from `templates/templates.lock`, as `template` is.'''
+default-text = "`[project] guide`, else the lock's (below)"
+description = '''What to read before writing a page of the type, in the order to read it, such as a guide and a project's own notes on it: files from the folder `ascribe.toml` is in, outside the content root (below). It replaces `[project] guide` for the type, and `[]` reads none. Without it, the type takes `[project] guide`; without that too, and without `template`, it takes its guide from `templates/templates.lock`, as `template` is.'''
 
 [[setting]]
 table = ""

@@ -152,7 +152,7 @@ impl ascribe_model::TakenFiles for Taking<'_> {
 /// status` says what's wrong with it. Whether each file is there is
 /// [`check`]'s.
 pub fn from_lock(model: &mut ContentModel, fs: &dyn FileSystem) {
-    let takes = |t: &ContentType| !t.implicit && t.template.is_none() && t.guide.is_empty();
+    let takes = |t: &ContentType| !t.implicit && t.template.is_none() && !t.guide_written;
     if !model.types.iter().any(takes) {
         return;
     }
