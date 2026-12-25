@@ -10563,7 +10563,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Export any build as a folder of HTML, for docs that never go online"
     },
     {
@@ -10621,7 +10621,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "ascribe preview: open the browser, say where it's serving, and don't start twice"
     },
     {
@@ -10717,7 +10717,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "ascribe outline with no page: the whole project's outline"
     },
     {
@@ -10868,7 +10868,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVFVrw",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "ascribe report doesn't count Vale's findings when in-check is set"
     },
     {
