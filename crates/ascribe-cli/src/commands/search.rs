@@ -63,8 +63,10 @@ pub struct Args {
     /// them: `ascribe search '"rate limit"'`.
     ///
     /// By default, the sections that have any of the words are listed best
-    /// first, and a word matches the same word with a simple English ending
-    /// (`sign` finds "signs" and "signed"). With `--order path`, the words
+    /// first, and a word scores for itself with a simple English ending
+    /// (`sign` for "signs" and "signed"); sections that have the words only
+    /// inside longer ones, as `--order path` finds them, come after. With
+    /// `--order path`, the words
     /// must all be in one block, apart from common words such as `how` and
     /// `the`, and a word matches inside a longer one unless `--word`. Case
     /// is ignored unless `--case`.

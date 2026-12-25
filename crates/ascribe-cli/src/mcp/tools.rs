@@ -255,8 +255,11 @@ pub const TOOLS: &[Spec] = &[
             best first, before writing a page about it, with the line to edit for each place: \
             phrases, fragments, and snippets resolved, which a text search of the source can't. \
             Ask in plain words: a section that has any of them is listed, those with more of \
-            them, in the title or a heading, ranked higher, and a word matches its simple English \
-            endings. Read the first sections with `ascribe_resolve`, giving `page.md#id`. A phrase \
+            them, in the title or a heading, ranked higher. A word scores for itself with `-s`, \
+            `-es`, `-ed`, or `-ing` (`sign`: \"signs\", \"signed\"), though not always a word \
+            ending in `e` for its plural (`page`, \"pages\"); sections that have the words only \
+            inside longer ones, as path order finds them, are listed after, with a score of 0. \
+            Read the first sections with `ascribe_resolve`, giving `page.md#id`. A phrase \
             in double quotes is matched as written. With `order` of `path`, every place that has \
             all the words in one block is listed, in path order, for finding each place a \
             wording is used. Example: {\"query\": \"install windows\", \"project\": \

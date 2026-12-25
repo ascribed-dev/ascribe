@@ -187,7 +187,7 @@ How a section is ranked:
 - **Where the words are.** A word in the page's title, its description, or the section's heading counts three times as much as one in the text.
 - **How many of the words.** A section's score is multiplied by how many of the query's words it has, so one with every word comes before one with a single word many times.
 - **How rare a word is.** A word few sections have counts for more than one most have, and a word counts for less in a long section than in a short one. This is BM25, the measure most search engines start from.
-- **Word endings.** A word matches its simple English endings, `-ing`, `-ed`, `-es`, and `-s`: `sign` finds "signs", "signed", and "signing". Words are scored whole, so `sync` doesn't score for "synchronize".
+- **Word endings.** A word scores for itself with a simple English ending, `-ing`, `-ed`, `-es`, or `-s`: `sign` for "signs", "signed", and "signing". The endings are taken off as written, so a word ending in `e` doesn't always score for its plural: `pages` is read as `pag`, apart from `page`. Words are scored whole, so `sync` doesn't score for "synchronize". Both are still listed, after the ranked sections, as the next paragraph says.
 - **Common words.** Common English words outside quotes, such as `how`, `why`, and `the`, help a section that has them rank higher, but a section doesn't match by them alone, unless they're all the query has.
 - **Phrases.** A phrase in double quotes is matched as written, as in path order, so `"page type"` finds "page types" too.
 - **Case.** Case is ignored unless `--case`.
