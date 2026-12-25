@@ -6,19 +6,24 @@
 //! The archive is a fourth emitter, `archive`, that `ascribe build` never
 //! writes. Each page is one complete HTML file, `install.md` as
 //! `install.html`: the page rendered as [`render_site_html`] renders the
-//! site output, with no script, under a statement of what it is, with a
+//! site output, without its scripts, under a statement of what it is, with a
 //! sidebar of the line's navigation, the contents of the page from its
 //! headings, and links to the previous and next pages in reading order.
 //! Beside the pages are the assets they use, mirrored as the plain output
 //! places them, the stylesheet (the element library's, then the archive's
 //! own), a contents page, every page in one document for printing
-//! (`all.html`), a `robots.txt`, and the search: its script and its index
-//! ([`search`]).
+//! (`all.html`), a `robots.txt`, the search: its script and its index
+//! ([`search`]), and the script that links each picture shown narrower than
+//! its file to the file, [`IMAGES_SCRIPT`].
 //!
 //! Every link between pages is relative, so the folder works from a disk
 //! and at any address. A link out of the line, and a link to an address
 //! under the site that no page of the line has, is written as its text,
 //! and listed in [`Archive::unlinked`].
+//!
+//! [`export`] renders any build the same way, for `ascribe export`, with
+//! no statement, and each page's title ending with the documentation's
+//! name where an archive's ends with its line.
 //!
 //! [`preview`] renders any build the same way, for `ascribe preview`: the
 //! same files, under a statement that the folder is a preview, and two of
@@ -68,6 +73,13 @@ pub const RELOAD_STAMP: &str = "reload-stamp.txt";
 /// --filter @ascribed/archive embed`.
 const RELOAD_JS: &str = include_str!("reload.js");
 
+/// The script that links each picture shown narrower than its file to the
+/// file, at the top of the folder: every archive, export, and preview has it.
+pub const IMAGES_SCRIPT: &str = "images.js";
+/// That script, from `packages/archive`'s `src/images.ts` by `pnpm --filter
+/// @ascribed/archive embed`.
+const IMAGES_JS: &str = include_str!("images.js");
+
 /// The id of each page's `<main>`, which the skip link leads to: prefixed,
 /// as no heading's id of a page is in practice.
 const MAIN_ID: &str = "archive-main";
@@ -93,6 +105,10 @@ pub struct Archive {
     pub files: Vec<EmittedFile>,
     /// How many pages it has.
     pub pages: usize,
+    /// What the folder is, as each page's title ends with it: an archive's
+    /// line, `self-managed 3.4`; an export's documentation name, its root
+    /// page's title; a preview's build.
+    pub name: String,
     /// The contents page: `index.html`, or `contents.html` when the line's
     /// root page is `index.html`.
     pub contents: RelPath,
@@ -196,6 +212,44 @@ pub fn preview(project: &Project, root: &Path, build: &Build) -> Result<Archive,
     render(index, root, build, &resolved, statement)
 }
 
+/// Renders `build`, any build, as an archive renders a line, for `ascribe
+/// export`: every file, in memory, with no statement, since the folder is
+/// the documentation itself, not a copy of it that warns (decision #1426).
+/// [`crate::OutputDir::replace_export`] writes them.
+///
+/// Each page's title ends with the documentation's name, the root page's
+/// title, where an archive's ends with its line.
+///
+/// # Errors
+///
+/// A page can't be rendered.
+pub fn export(project: &Project, root: &Path, build: &Build) -> Result<Archive, EmitError> {
+    let index = project.for_build(build);
+    let index = index.as_ref();
+    let router = AstroRouter::from_consumer(&index.model().consumer);
+    let resolved = index.resolve_build(build, &router);
+    let what = docs_name(build, &resolved);
+    let statement = Statement {
+        search: Some(format!("Search {what}")),
+        what,
+        html: String::new(),
+        reload: false,
+    };
+    render(index, root, build, &resolved, statement)
+}
+
+/// The documentation's name, as an export's page titles end with it: the
+/// title of the root page, the one written as `index.html`, or the build's
+/// name as it's declared when there's none, or it has no title.
+fn docs_name(build: &Build, resolved: &ResolvedBuild) -> String {
+    resolved
+        .pages
+        .iter()
+        .find(|p| page_file(&p.path).as_str() == INDEX)
+        .and_then(|p| p.title.clone())
+        .unwrap_or_else(|| build.declared_name().to_owned())
+}
+
 /// Renders a resolved build as an archive's files, under `statement`.
 fn render(
     index: &Project,
@@ -205,6 +259,7 @@ fn render(
     statement: Statement,
 ) -> Result<Archive, EmitError> {
     let reload = statement.reload;
+    let name = statement.what.clone();
     let emitter = ArchiveEmitter::new(index, resolved, statement);
     let cx = EmitContext::new(index, root, build);
     let mut emission = emit(&emitter, &cx, resolved)?;
@@ -244,6 +299,7 @@ fn render(
     Ok(Archive {
         files: emission.files,
         pages,
+        name,
         contents: emitter.nav.contents,
         unlinked: unlinked.into_iter().collect(),
         search_index,
@@ -600,7 +656,12 @@ impl ArchiveEmitter {
         main.push_str(&on_this_page(page));
         main.push_str(body);
         main.push_str(&self.pager(at, &dir));
-        let title = format!("{} · {}", title_text(page), self.statement.what);
+        // A page whose title is what the folder is, as an export's root
+        // page is, isn't named twice.
+        let title = match title_text(page) {
+            title if title == self.statement.what => title,
+            title => format!("{title} · {}", self.statement.what),
+        };
         self.document(&title, &dir, Some(output), &main)
     }
 
@@ -661,8 +722,13 @@ impl ArchiveEmitter {
         out.push_str(
             "<meta http-equiv=\"Content-Security-Policy\" content=\"script-src 'self' file:\">\n",
         );
+        let file = |name: &str| RelPath::parse(name).unwrap_or_else(|_| RelPath::root());
+        // Each picture shown narrower than its file, linked to the file.
+        out.push_str(&format!(
+            "<script src=\"{}\" defer></script>\n",
+            encode(&relative(dir, &file(IMAGES_SCRIPT))),
+        ));
         if self.statement.reload {
-            let file = |name: &str| RelPath::parse(name).unwrap_or_else(|_| RelPath::root());
             out.push_str(&format!(
                 "<script src=\"{}\" data-stamp=\"{}\" defer></script>\n",
                 encode(&relative(dir, &file(RELOAD_SCRIPT))),
@@ -883,6 +949,7 @@ impl Emitter for ArchiveEmitter {
             generated(ARCHIVE_ALL, self.all_html(cx, build))?,
             generated(SEARCH_SCRIPT, search::SCRIPT.to_owned())?,
             generated(SEARCH_INDEX, self.search_index(build))?,
+            generated(IMAGES_SCRIPT, IMAGES_JS.to_owned())?,
         ];
         if self.statement.reload {
             files.push(generated(RELOAD_SCRIPT, RELOAD_JS.to_owned())?);

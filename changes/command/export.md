@@ -1,0 +1,1 @@
+- **`ascribe export` renders a build into a folder of HTML that needs nothing else.** For docs read from a disk or a file share and never published. See [`ascribe export`](docs/content/checks/check.md#cli-export).

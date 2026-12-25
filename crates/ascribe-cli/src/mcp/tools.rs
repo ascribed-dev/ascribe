@@ -147,23 +147,29 @@ pub const TOOLS: &[Spec] = &[
     },
     Spec {
         name: "ascribe_outline",
-        title: "Outline a page",
+        title: "Outline a page or the project",
         command: "ascribe outline",
         description: "List a page's title, type, and headings with their ids, to write a link \
             to one of them, and the memo files about the page and each heading, to read before \
             changing it. Example: {\"page\": \"docs/keys.md\"} returns `headings` such as \
-            `{\"text\": \"Rotate keys\", \"id\": \"rotate-keys\", \"line\": 11}`.",
+            `{\"text\": \"Rotate keys\", \"id\": \"rotate-keys\", \"line\": 11}`. With no \
+            page, `pages` lists every page's outline in the navigation's order, to plan where \
+            a page goes.",
         input: || {
             json!({
                 "type": "object",
                 "properties": {
                     "page": page(),
+                    "project": {
+                        "type": "string",
+                        "description": "With no `page`, a file or folder in the project. By \
+                            default, the server's working directory.",
+                    },
                     "build": {
                         "type": "string",
-                        "description": "Only the headings this build publishes.",
+                        "description": "Only the pages and headings this build publishes.",
                     },
                 },
-                "required": ["page"],
                 "additionalProperties": false,
             })
         },
@@ -323,6 +329,9 @@ pub const TOOLS: &[Spec] = &[
             With `emit` of `site`, read it as the site output gives it to a site, with \
             Ascribe's elements, to see what a reader of the site gets: {\"page\": \
             \"docs/keys.md\", \"emit\": \"site\"} shows what a switcher or a badge becomes. \
+            With `#` and a heading's id after the page, read that section alone, to read \
+            part of a long page: {\"page\": \"docs/keys.md#rotate-keys\"} returns the \
+            heading and everything under it. \
             With `go:` and a permalink's name, read what a product that links to the docs by \
             that permalink shows: {\"page\": \"go:rotate-keys\"} returns its `title`, \
             `summary`, `text`, and `address`.",
@@ -333,8 +342,9 @@ pub const TOOLS: &[Spec] = &[
                     "page": {
                         "type": "string",
                         "description": "The page: a path from the server's working directory, \
-                            or from the content root. Or `go:` and a permalink's name, for the \
-                            help a product shows for it.",
+                            or from the content root, with `#` and a heading's id after it for \
+                            that section alone. Or `go:` and a permalink's name, for the help a \
+                            product shows for it.",
                     },
                     "project": {
                         "type": "string",
@@ -351,7 +361,7 @@ pub const TOOLS: &[Spec] = &[
                         "enum": ["plain", "site"],
                         "description": "Which output to write the page as: `plain` (the \
                             default), or `site`, as the site output writes it. Not for \
-                            `go:<name>`, whose help has one form.",
+                            `go:<name>`, whose help has one form, nor `site` for a section.",
                     },
                     "frontmatter": {
                         "type": "boolean",
@@ -900,12 +910,13 @@ fn call_model(_server: &Server, a: &Arguments<'_>) -> Result<ToolResult, String>
 }
 
 fn call_outline(server: &Server, a: &Arguments<'_>) -> Result<ToolResult, String> {
+    let global = global_at(a.path("project")?.as_deref())?;
     let args = outline::Args {
-        page: a.path("page")?.unwrap_or_default(),
+        page: a.path("page")?,
         build: a.string("build")?,
         format: Format::Json,
     };
-    json_result(&outline::answer(&server.cache, &global(), &args).map_err(|s| s.message())?)
+    json_result(&outline::answer(&server.cache, &global, &args).map_err(|s| s.message())?)
 }
 
 fn call_link(server: &Server, a: &Arguments<'_>) -> Result<ToolResult, String> {
@@ -987,7 +998,11 @@ fn call_resolve(server: &Server, a: &Arguments<'_>) -> Result<ToolResult, String
                 .to_owned();
         // Outside FileSystem: whether the argument names a file, for the
         // error's suggested call, before any project is found.
-        if server.cwd.join(&args.page).is_file() {
+        if server
+            .cwd
+            .join(resolve::page_and_id(&args.page).0)
+            .is_file()
+        {
             let mut call = a.map.clone();
             call.remove("project");
             message.push_str(&format!(". Call it with `{}`", Value::Object(call)));
@@ -1002,7 +1017,9 @@ fn call_resolve(server: &Server, a: &Arguments<'_>) -> Result<ToolResult, String
             help: ascribe_query::PermalinkHelp::Found(help),
             ..
         } => json_result(help),
-        resolve::Answer::Help { .. } => Err(answer.no_help().unwrap_or_default()),
+        resolve::Answer::Help { .. } | resolve::Answer::NoHeading { .. } => {
+            Err(answer.no_answer().unwrap_or_default())
+        }
     }
 }
 

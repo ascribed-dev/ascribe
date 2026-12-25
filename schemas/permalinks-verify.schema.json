@@ -1,5 +1,29 @@
 {
   "$defs": {
+    "NamePlace": {
+      "description": "A name found in a file, `go:<name>`, and where.",
+      "properties": {
+        "file": {
+          "description": "The file, as a path from the current folder.",
+          "type": "string"
+        },
+        "line": {
+          "description": "The line, from 1.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "description": "The name, without `go:`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "file",
+        "line"
+      ],
+      "type": "object"
+    },
     "RetiredName": {
       "description": "A name the list has as retired.",
       "properties": {
@@ -45,6 +69,13 @@
       },
       "type": "array"
     },
+    "places": {
+      "description": "Each place `--in` found a name, `go:<name>`, in the order found: a\nname found twice is here twice. Empty without `--in`.",
+      "items": {
+        "$ref": "#/$defs/NamePlace"
+      },
+      "type": "array"
+    },
     "retired": {
       "description": "The names the list has as retired, in the order given, each once.",
       "items": {
@@ -64,7 +95,8 @@
     "list",
     "found",
     "retired",
-    "missing"
+    "missing",
+    "places"
   ],
   "title": "PermalinksVerifyReport",
   "type": "object"

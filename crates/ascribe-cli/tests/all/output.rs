@@ -1090,6 +1090,11 @@ fn answers() {
         "outline.json",
         &json(&run(&root, &["outline", keys, "--format", "json"], 0)),
     );
+    // With no page, every page's, in the navigation's order.
+    expect(
+        "outline-project.txt",
+        &stdout(&run(&root, &["outline", "--config", quill], 0)),
+    );
     // A page with a memo file about one of its sections.
     expect(
         "outline-memos.txt",
@@ -1572,6 +1577,36 @@ fn versions_export() {
                 "https://docs.quill.dev/",
                 "--format",
                 "json",
+            ],
+            0,
+        )),
+    );
+}
+
+/// `ascribe export` on a copy of `examples/quill`, its `cloud` build into a
+/// folder in it: the command reference's example.
+#[test]
+fn export() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    copy_tree(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/quill"),
+        root,
+    );
+    expect(
+        "export.txt",
+        &stdout(&run(
+            root,
+            &["export", "--build", "cloud", "--to", "handbook"],
+            0,
+        )),
+    );
+    expect(
+        "export.json",
+        &json(&run(
+            root,
+            &[
+                "export", "--build", "cloud", "--to", "handbook", "--format", "json",
             ],
             0,
         )),

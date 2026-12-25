@@ -388,6 +388,21 @@ pub struct VerifyAnswer {
     pub retired: Vec<RetiredName>,
     /// The names it doesn't have at all, in the order given, each once.
     pub missing: Vec<String>,
+    /// Each place `--in` found a name, `go:<name>`, in the order found: a
+    /// name found twice is here twice. Empty without `--in`.
+    pub places: Vec<NamePlace>,
+}
+
+/// A name found in a file, `go:<name>`, and where.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
+pub struct NamePlace {
+    /// The name, without `go:`.
+    pub name: String,
+    /// The file, as a path from the current folder.
+    pub file: String,
+    /// The line, from 1.
+    pub line: usize,
 }
 
 /// A name the list has as retired.
@@ -400,14 +415,20 @@ pub struct RetiredName {
     pub reason: String,
 }
 
-/// Which of `names` the list `text` has, as a permalink, or moved, and
-/// which it has as retired. Only the list is read, so a product's
-/// repository can check its links against a copy of it.
+/// Which of `names`, and of the names found at `places`, the list `text`
+/// has, as a permalink, or moved, and which it has as retired. Only the
+/// list is read, so a product's repository can check its links against a
+/// copy of it.
 ///
 /// # Errors
 ///
 /// `text` isn't a list this version of Ascribe reads.
-pub fn verify(text: &str, shown_as: &str, names: &[String]) -> Result<VerifyAnswer, QueryError> {
+pub fn verify(
+    text: &str,
+    shown_as: &str,
+    names: &[String],
+    places: Vec<NamePlace>,
+) -> Result<VerifyAnswer, QueryError> {
     let list =
         PermalinkList::parse(text, FileId::new(0)).map_err(|issues| invalid(shown_as, &issues))?;
     let mut answer = VerifyAnswer {
@@ -417,8 +438,10 @@ pub fn verify(text: &str, shown_as: &str, names: &[String]) -> Result<VerifyAnsw
         found: Vec::new(),
         retired: Vec::new(),
         missing: Vec::new(),
+        places: Vec::new(),
     };
-    for name in names {
+    let found_at = places.iter().map(|place| &place.name);
+    for name in names.iter().chain(found_at) {
         if answer.found.contains(name)
             || answer.missing.contains(name)
             || answer.retired.iter().any(|r| r.name == *name)
@@ -439,7 +462,37 @@ pub fn verify(text: &str, shown_as: &str, names: &[String]) -> Result<VerifyAnsw
             answer.missing.push(name.clone());
         }
     }
+    answer.places = places;
     Ok(answer)
+}
+
+/// The names `text` refers to as `go:<name>`, each with its line, from 1,
+/// in the order they're in. A name is the characters a permalink's name can
+/// hold, up to the first it can't; periods it ends with are a sentence's,
+/// so `go:binding.` is `binding`. `go:` straight after a letter, a digit, or
+/// another character a name can hold is part of a word, and `//go:` is a Go
+/// compiler directive, as `//go:build`; neither is a name.
+pub fn names_in(text: &str) -> Vec<(usize, String)> {
+    let is_name_char = |c: char| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.');
+    let mut names = Vec::new();
+    for (index, line) in text.lines().enumerate() {
+        let mut from = 0;
+        while let Some(at) = line[from..].find(ascribe_model::PERMALINK_PREFIX) {
+            let start = from + at;
+            let rest = &line[start + ascribe_model::PERMALINK_PREFIX.len()..];
+            from = start + ascribe_model::PERMALINK_PREFIX.len();
+            let before = &line[..start];
+            if before.chars().next_back().is_some_and(is_name_char) || before.ends_with("//") {
+                continue;
+            }
+            let end = rest.find(|c: char| !is_name_char(c)).unwrap_or(rest.len());
+            let name = rest[..end].trim_end_matches('.');
+            if ascribe_core::is_id(name) {
+                names.push((index + 1, name.to_owned()));
+            }
+        }
+    }
+    names
 }
 
 /// What to retire: names, and every permalink a page or the pages under a
@@ -715,5 +768,37 @@ fn invalid(file: &str, issues: &[Issue]) -> QueryError {
     QueryError::PermalinksListInvalid {
         file: file.to_owned(),
         detail,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::names_in;
+
+    fn names(text: &str) -> Vec<(usize, String)> {
+        names_in(text)
+    }
+
+    fn at(line: usize, name: &str) -> (usize, String) {
+        (line, name.to_owned())
+    }
+
+    #[test]
+    fn a_name_ends_at_the_first_character_it_cant_hold() {
+        assert_eq!(
+            names("// See go:the-binding, and go:anchor_size.\n\"go:v1.2\""),
+            [at(1, "the-binding"), at(1, "anchor_size"), at(2, "v1.2")]
+        );
+        assert_eq!(names("(go:install)"), [at(1, "install")]);
+        assert_eq!(names("go:install...\r\nend"), [at(1, "install")]);
+    }
+
+    #[test]
+    fn go_inside_a_word_or_a_go_directive_is_no_name() {
+        assert_eq!(names("ergo:install cargo:rerun"), []);
+        assert_eq!(names("//go:build linux\n//go:generate x"), []);
+        // A comment with a space before it is a name.
+        assert_eq!(names("// go:install"), [at(1, "install")]);
+        assert_eq!(names("go: go:. go:)"), []);
     }
 }

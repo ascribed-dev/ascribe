@@ -1,0 +1,5 @@
+---
+section: The binary
+---
+
+**`ascribe outline` with no page answers the project's outline as a list of the page outline's own shape: `{"schema_version", "ascribe_version", "build", "pages": [<page outline>, …]}`, its pages in the navigation's reading order.** Each entry of `pages` is what `ascribe outline <PAGE> --format json` writes for that page, `schema_version` and `ascribe_version` included, in a schema of its own, `schemas/outline-project.schema.json`, so the page's schema doesn't change. The order is the sidebar's, read depth first: `ascribe.nav`'s order over the default, which is the default order where the project has no `ascribe.nav`. Fragments aren't listed; with `--build`, nor are the pages the build doesn't publish, and each page's headings are those it publishes, so the command exits with 0 where a page's outline would exit with 1. The MCP tool `ascribe_outline` takes no `page` the same way, with `project` to name the project. _Why:_ a tool that reads one page's outline then reads the project's, with nothing new to learn. _From:_ Kyle's answer on [#1434](https://github.com/ascribed-dev/ascribe/issues/1434), 25 December 2026.

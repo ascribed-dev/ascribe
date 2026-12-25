@@ -8,6 +8,7 @@ pub mod check;
 pub mod diff;
 pub mod drift;
 pub mod explain;
+pub mod export;
 pub mod fmt;
 pub mod init;
 pub mod link;

@@ -1,0 +1,37 @@
+// The measurement's pure parts, and that each question's pages are pages of
+// the docs. The measurement itself is run by hand: tests/search-quality/README.md.
+import { existsSync } from "node:fs";
+import { expect, test } from "vitest";
+import { order, questions, score, totals } from "./measure.ts";
+
+test("an answer's pages are in the order a reader meets them, each once", () => {
+  const report = {
+    places: [
+      { pages: [{ page: "b.md" }] },
+      { pages: [{ page: "a.md" }, { page: "b.md" }] },
+      { pages: [{ page: "c.md" }] },
+    ],
+  };
+  expect(order(JSON.stringify(report))).toEqual(["b.md", "a.md", "c.md"]);
+});
+
+test("the first right page's place counts, from 1", () => {
+  expect(score(["a.md", "b.md", "c.md"], ["c.md", "b.md"])).toEqual({ listed: 3, position: 2 });
+  expect(score(["a.md"], ["z.md"])).toEqual({ listed: 1, position: null });
+});
+
+test("the totals count listed, first, and in the first five", () => {
+  const scores = [1, 3, 5, 6, null].map((position) => ({ listed: 9, position }));
+  expect(totals(scores)).toEqual({ listed: 4, first: 1, firstFive: 3 });
+});
+
+test("each question's right pages are pages of the docs", () => {
+  const all = questions();
+  expect(all.length).toBeGreaterThanOrEqual(30);
+  for (const { query, pages } of all) {
+    expect(pages.length, query).toBeGreaterThan(0);
+    for (const page of pages) {
+      expect(existsSync(new URL(`../../docs/content/${page}`, import.meta.url)), page).toBe(true);
+    }
+  }
+});

@@ -1,0 +1,1 @@
+- **`ascribe outline` with no page outlines the whole project.** It lists every page in the navigation's order, with its title, type, and headings; `--build` limits it to one build's pages. See [`ascribe outline`](docs/content/command/questions.md#cli-outline).

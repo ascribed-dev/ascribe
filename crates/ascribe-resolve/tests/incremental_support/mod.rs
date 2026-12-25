@@ -218,6 +218,7 @@ pub fn render(front: usize, body: &[usize]) -> String {
 /// its spec, and version marks. The comparison's test doesn't write them.
 pub const USES: &[&str] = &[
     "@snippet: code:app.py#main\n",
+    "![s](shot.png)\n",
     "@snippet: code:app.py\n",
     "@snippet: code:lib.py\n",
     "@snippet: code:gone.py\n",
@@ -322,6 +323,23 @@ pub static TEXTS: LazyLock<Vec<(&'static str, Vec<String>)>> = LazyLock::new(|| 
                 "paths: [\n",
             ]),
         ),
+        // A screenshot, and its record, `<image>.taken.toml`: current,
+        // naming a file of the code source as it was, naming a release
+        // line, and one that can't be read.
+        ("docs/shot.png", owned(&["", "a new shot\n"])),
+        (
+            "docs/shot.png.taken.toml",
+            vec![
+                taken("", "[files]\n\"code:lib.py\" = \"{}\"\n", "pass\n"),
+                taken(
+                    "",
+                    "command = \"shoot\"\n[files]\n\"code:lib.py\" = \"{}\"\n",
+                    "x = 1\n",
+                ),
+                taken("a new shot\n", "[release]\nself-managed = \"3.4\"\n{}", ""),
+                "version = 1\n".to_owned(),
+            ],
+        ),
         (
             "memos/setup.md",
             owned(&[
@@ -349,6 +367,17 @@ pub static TEXTS: LazyLock<Vec<(&'static str, Vec<String>)>> = LazyLock::new(|| 
         ),
     ]
 });
+
+/// A picture's record of an image whose bytes are `image`: `rest`, with `{}`
+/// replaced by the hash of `file`.
+fn taken(image: &str, rest: &str, file: &str) -> String {
+    let hash = |text: &str| ascribe_model::examples::example_hash(text.as_bytes());
+    format!(
+        "version = 1\nimage = \"{}\"\n{}",
+        hash(image),
+        rest.replace("{}", &hash(file))
+    )
+}
 
 pub fn path(text: &str) -> RelPath {
     RelPath::parse(text).expect("a valid path")
@@ -681,18 +710,41 @@ fn snippets<'a>(
         .collect()
 }
 
+/// Where each image a file shows stands against its record, as the check
+/// reads it (`ascribe_resolve::pictures`).
+fn pictures(
+    project: &Project,
+    index: &ascribe_resolve::FileIndex,
+    fs: &dyn FileSystem,
+) -> Vec<Option<ascribe_resolve::pictures::Picture>> {
+    let layout = project.layout();
+    index
+        .references
+        .iter()
+        .zip(project.resolutions(&index.path))
+        .filter(|(reference, _)| reference.kind == ascribe_resolve::RefKind::Image)
+        .map(|(_, resolution)| match resolution {
+            ascribe_resolve::Resolution::Asset { path, .. } => {
+                ascribe_resolve::pictures::picture(&layout.project_path(path), project.model(), fs)
+            }
+            _ => None,
+        })
+        .collect()
+}
+
 /// What a consumer that re-checks only [`Affected::recheck`] would hold for a
 /// file: everything file-level, plus the page-level problems in a page.
-pub fn file_result(project: &Project, path: &RelPath) -> String {
+pub fn file_result(project: &Project, path: &RelPath, fs: &dyn FileSystem) -> String {
     let Some(index) = project.file(path) else {
         return String::from("(no file)");
     };
     let mut out = format!(
-        "{:?}\n{:?}\n{:?}\n{:?}\n",
+        "{:?}\n{:?}\n{:?}\n{:?}\n{:?}\n",
         index,
         project.resolutions(path),
         project.problems(path),
-        snippets(project, index)
+        snippets(project, index),
+        pictures(project, index, fs)
     );
     if index.kind == ascribe_resolve::FileKind::Page {
         let router = router(project);
@@ -720,13 +772,19 @@ pub struct Consumer {
 
 impl Consumer {
     /// Recomputes exactly what `affected` lists, and drops the removed.
-    pub fn update(&mut self, project: &Project, affected: &ascribe_resolve::Affected) {
+    pub fn update(
+        &mut self,
+        project: &Project,
+        affected: &ascribe_resolve::Affected,
+        fs: &dyn FileSystem,
+    ) {
         for path in &affected.removed {
             self.files.remove(path);
             self.pages.retain(|(_, p), _| p != path);
         }
         for path in &affected.recheck {
-            self.files.insert(path.clone(), file_result(project, path));
+            self.files
+                .insert(path.clone(), file_result(project, path, fs));
         }
         for path in &affected.re_resolve {
             for build in &project.model().builds {
@@ -748,12 +806,12 @@ impl Consumer {
     }
 
     /// Everything, computed from scratch.
-    pub fn from_scratch(project: &Project) -> Consumer {
+    pub fn from_scratch(project: &Project, fs: &dyn FileSystem) -> Consumer {
         let mut consumer = Consumer::default();
         for index in project.files() {
             consumer
                 .files
-                .insert(index.path.clone(), file_result(project, &index.path));
+                .insert(index.path.clone(), file_result(project, &index.path, fs));
             if index.kind == ascribe_resolve::FileKind::Page {
                 for build in &project.model().builds {
                     consumer.pages.insert(

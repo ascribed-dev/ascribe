@@ -16,12 +16,13 @@ For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `doc
 | `ascribe fmt` | Rewrites Ascribe constructs into canonical form: the spacing of directive lines and attribute blocks, attribute order, quoting, and blank lines between directives and their blocks. | `[--check] [--dry-run] [--force] [PATHS]...` | `text`, `json`, `github` |
 | `ascribe build` | Checks the project, then writes each build's outputs. | `[--build <NAME>]... [--emit site,plain,json] [--anchors] [--no-baseline]` | `text`, `json` |
 | `ascribe preview` | Shows a build's pages as readers see them, with nothing but the `ascribe` command: no Node, no editor, and no Astro. | `[--build <NAME>] [--port <PORT>] [--open]` |  |
+| `ascribe export` | Renders a build once into a folder of HTML that needs nothing else, for documentation that's read from a disk or a file share and never published. | `[--build <NAME>] --to <DIR>` | `text`, `json` |
 | `ascribe diff` | Shows what changed between a git revision and the working tree, as readers will see it: which pages of each build changed, and which blocks on them were added, removed, changed, or moved. | `[PAGE] [--base <REV>] [--base-exact] [--build <NAME>]... [--exit-code] [--pages-only]` | `text`, `json`, `html`, `prompt` |
 | `ascribe drift` | Lists the pages whose code examples changed between a git revision and the working tree, and whether the words around them changed too, and the pages whose examples no longer resolve. | `[--base <REV>] [--build <NAME>]... [--exit-code]` | `text`, `json`, `markdown` |
 | `ascribe report` | Reports what state a project is in, section by section: what's too slow, needs the network, or is too broad for `ascribe check`. | `[SECTION]... [--build <NAME>]... [--not-listed] [--site <URL>] [--limit <N>] [--recheck] [--no-history] [--no-baseline] [--exit-code[=advice\|warning\|error]]` | `text`, `markdown`, `json`, `prompt` |
 | `ascribe explain` | Says what a diagnostic means: its severity, its messages, how to fix it, a link to its entry in Diagnostics, and, for the diagnostics people meet most, a short page that has the problem and the same page without it. | `[CODE] [--list]` | `text`, `json` |
 | `ascribe model` | Shows the content model as `ascribe` reads it, with the defaults filled in: page types with their files and frontmatter fields, dimensions, phrases, features, glossary terms, project widgets, builds, and sources with their folders and the files they make readable. | `[PATH] [--section types\|frontmatter\|fragments\|dimensions\|lifecycle\|phrases\|features\|notes\|glossary\|images\|widgets\|releases\|builds\|sources\|apis\|from\|intended\|project\|versions\|consumer\|editor\|checks\|crawlers\|listing\|navigation]` | `text`, `json` |
-| `ascribe outline` | Shows a page's title and type, and the headings a link to it can name, with the ids links write after `#`: the page's own headings and those that come from the fragments it includes. | `PAGE [--build <NAME>]` | `text`, `json` |
+| `ascribe outline` | Shows a page's title and type, and the headings a link to it can name, with the ids links write after `#`: the page's own headings and those that come from the fragments it includes. | `[PAGE] [--build <NAME>]` | `text`, `json` |
 | `ascribe link` | Says whether a link works, written on a given page: whether its target exists, the page's title or the heading's text, and the destination to write there. | `TARGET --from <PAGE>` | `text`, `json` |
 | `ascribe refs` |  | `TARGET [--limit <N>]` | `text`, `json` |
 | `ascribe search` | Finds where the pages say something, as their readers read it, and names the line to edit for each place. | `QUERY [PATHS]... [--type <NAME>] [--case] [--word] [--summary] [--build <NAME>]... [--limit <N>]` | `text`, `json` |
@@ -36,7 +37,7 @@ For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `doc
 | `ascribe versions retire` | Takes the oldest live line out of the window once its archive is hosted. | `LINE [--url <URL>] [--dry-run] [--force] [--show-unused] [--remove-unused]` | `text`, `json` |
 | `ascribe permalinks sync` | Brings `ascribe.permalinks` up to date with the project, and makes it when there's none. | `[--check] [--dry-run] [--force]` | `text`, `json` |
 | `ascribe permalinks list` | Shows every permalink the content declares, with the file and line it's declared on, and each name `ascribe.addresses` moves or retires, and says which ones `ascribe.permalinks` doesn't have yet, has somewhere else, or has that the project no longer has. |  | `text`, `json` |
-| `ascribe permalinks verify` | Checks that each name is a permalink or an alias in a list, and names each one that isn't, and each one that was retired, with the reason the docs give. | `[NAME]... [--from <FILE>] [--against <PATH>]` | `text`, `json` |
+| `ascribe permalinks verify` | Checks that each name is a permalink or an alias in a list, and names each one that isn't, and each one that was retired, with the reason the docs give. | `[NAME]... [--from <FILE>] [--in <PATH>]... [--against <PATH>]` | `text`, `json` |
 | `ascribe permalinks retire` | Retires permalinks on purpose, with a reason, or moves them to `--to`. | `[NAME]... [--reason <TEXT>] [--to <PAGE>] [--page <PAGE>] [--under <FOLDER>] [--dry-run] [--force]` | `text`, `json` |
 | `ascribe addresses init` | Makes `ascribe.addresses`, with its header, its `version`, and empty tables. | `[--dry-run] [--force]` | `text`, `json` |
 | `ascribe addresses move` | Records that a page, or a heading's id, moved, after a move made without Ascribe, as with `git mv`. | `[OLD] [NEW] [--from-git] [--base <REV>] [--base-exact] [--dry-run] [--force]` | `text`, `json` |
@@ -52,7 +53,7 @@ For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `doc
 | `ascribe vale eject` | Writes the preset `[checks.vale]` names out as the project's own Vale configuration: `.vale.ini` and a `.vale/` styles folder in the project's folder, with the rules `off` names turned off in `.vale.ini`. | `[--dry-run] [--force]` | `text`, `json` |
 | `ascribe agents sync` | Writes your project's rules and the Ascribe skill where each `--target`'s agents read them. | `[--check] [--dry-run] [--force] [--target agents-md\|skills\|claude\|claude-rules\|copilot\|codex]... [--with-hook] [--cloud] [--agent] [--command <COMMAND>]` | `text`, `json` |
 | `ascribe agents rules` | Prints your project's rules: the block `sync` writes into the `AGENTS.md` beside `ascribe.toml`, as it would write it now. | `[PATH]` |  |
-| `ascribe agents index` | Writes a compact index of one build's docs, for the `AGENTS.md` of the product they're about: one line a page, with its title, its address, and its description, grouped in sections as the build's `llms.txt` is. | `[--build <NAME>] [--into <FILE>] [--pages <DIR>] [--dry-run] [--force]` | `text`, `json` |
+| `ascribe agents index` | Writes a compact index of one build's docs, for the `AGENTS.md` of the product they're about: one line a page, with its title, its address, and its description, grouped in sections as the build's `llms.txt` is. | `[--build <NAME>] [--into <FILE>] [--pages <DIR>] [--paths] [--dry-run] [--force]` | `text`, `json` |
 | `ascribe agents skill` | Prints a file of the Ascribe skill, the same for every project: its `SKILL.md`, or its directive reference, `references/directives.md`. | `[FILE]` |  |
 | `ascribe agents prompt` | Prints a named prompt for an agent, in the same form as Prompt agent's. | `[NAME] [--arg <KEY=VALUE>]... [--list]` | `text`, `json` |
 | `ascribe agents hook` | Checks an agent's work as its hook runs it: after the agent writes a file, or before it finishes. | `HARNESS [--event edit\|stop] [--command <COMMAND>]` |  |
@@ -119,7 +120,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 
 For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 
-291 in all. By severity: 65 advice, 195 error, 31 warning. By level: 260 file, 31 page. By kind of next step: 61 choose, 23 fix, 12 outside, 13 review, 182 write.
+293 in all. By severity: 66 advice, 195 error, 32 warning. By level: 262 file, 31 page. By kind of next step: 61 choose, 23 fix, 14 outside, 13 review, 182 write.
 
 | Code | Name | Severity | Next step | Message |
 |---|---|---|---|---|
@@ -410,6 +411,8 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC298` | `table-cell` | error | write | the `{column}` of row {row} in {at} is an object, which a table can't show in a cell; show it in a table of its own, with `#{pointer}` |
 | `ASC299` | `table-columns` | error | write | `{attribute}` names `{column}`, which `columns` doesn't list; the columns are: {columns} |
 | `ASC300` | `table-pointer-position` | advice | write | `{pointer}` steps into an array by position, at `{step}`, so an item added before it changes which rows the table shows; key the data by name, and name it in the pointer |
+| `ASC303` | `image-stale` | advice | outside | `{path}` isn't the picture its record was written for; take it again, or write its record again if it was replaced on purpose |
+| `ASC304` | `image-record-invalid` | warning | outside | `{record}`, the record of `{path}`, can't be read: {detail} |
 | `ASC307` | `link-source-file-missing` | error | choose | `{path}` doesn't exist in source `{source}` |
 | `ASC308` | `link-source-file-not-included` | error | write | `{path}` is in source `{source}`'s folder, but the source's `include` and `ignore` patterns don't make it readable |
 | `ASC309` | `link-source-id-missing` | error | choose | `{path}` in source `{source}` has no heading with the id `{id}`; its headings' ids are: {ids} |
@@ -644,7 +647,7 @@ Tools:
 | `ascribe_check` | Check pages | `ascribe check` |
 | `ascribe_explain` | Explain a diagnostic | `ascribe explain` |
 | `ascribe_model` | Show the content model | `ascribe model` |
-| `ascribe_outline` | Outline a page | `ascribe outline` |
+| `ascribe_outline` | Outline a page or the project | `ascribe outline` |
 | `ascribe_link` | Check a link | `ascribe link` |
 | `ascribe_refs` | Find uses | `ascribe refs` |
 | `ascribe_search` | Search pages | `ascribe search` |
@@ -860,6 +863,7 @@ The JSON the commands and the language server write, each with a schema:
 | `schemas/drift.schema.json` | DriftReport | The report, as `ascribe drift --format json` writes it. |
 | `schemas/explain-list.schema.json` | ExplainListReport | What `ascribe explain --list` answers: every diagnostic. |
 | `schemas/explain.schema.json` | ExplainReport | What `ascribe explain <CODE>` answers: one diagnostic. |
+| `schemas/export.schema.json` | ExportReport | What `ascribe export --format json` writes: the build, the folder, and what's in it. |
 | `schemas/fmt.schema.json` | FmtReport | What `ascribe fmt --format json` writes: one document. |
 | `schemas/init.schema.json` | InitReport | What `ascribe init` did. |
 | `schemas/json-page.schema.json` | JsonPage | A page of the JSON output: the page as the build resolved it, with every node's place in its source (the JSON output contract). |
@@ -882,6 +886,7 @@ The JSON the commands and the language server write, each with a schema:
 | `schemas/model.schema.json` | ModelReport | What `ascribe model --format json` answers: the content model's sections, or the one asked for. |
 | `schemas/new.schema.json` | NewReport | What `ascribe new` wrote, or with `--dry-run` would write. |
 | `schemas/observe.schema.json` | ObserveReport | What `ascribe observe --format json` writes: the commands it ran, how the test ended, the observation it wrote, and what changed since the one it replaced. |
+| `schemas/outline-project.schema.json` | OutlineProjectReport | What `ascribe outline` with no page answers: every page's outline, in the order its readers meet them. |
 | `schemas/outline.schema.json` | OutlineReport | What `ascribe outline <PAGE>` answers. |
 | `schemas/permalinks-list.schema.json` | PermalinksListReport | What `ascribe permalinks list` answers. |
 | `schemas/permalinks-retire.schema.json` | PermalinksRetireReport | What `ascribe permalinks retire` did. |
@@ -966,7 +971,7 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `content-model/page-types.md` | Define your page types and fields | how-to |
 | `content-model/sources.md` | `ascribe.toml`: what pages draw from | reference |
 | `content-model/variation.md` | `ascribe.toml`: how content varies | reference |
-| `contracts/archive.md` | Archive contract | reference |
+| `contracts/archive.md` | Archive and export contract | reference |
 | `contracts/assets.md` | Asset contract | reference |
 | `contracts/content-model.md` | `ascribe.toml` format contract | reference |
 | `contracts/content-model/checks.md` | `ascribe.toml` format contract: checks and the editor | reference |
@@ -1005,6 +1010,7 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `examples/docs-repository.md` | Keep the docs in another repository | how-to |
 | `examples/drift.md` | Report the pages whose examples changed | how-to |
 | `examples/index.md` | Examples and drift | concept |
+| `examples/pictures.md` | Keep pictures current | how-to |
 | `examples/snippets.md` | Show an example from the code | how-to |
 | `examples/sources.md` | `ascribe sources` and `observe` | reference |
 | `examples/tested.md` | Show what an example was tested with | how-to |

@@ -592,6 +592,39 @@ fn resolve_takes_emit() {
     assert!(message.contains("`plain` or `site`"), "{message}");
 }
 
+/// `ascribe_resolve` with `<page>#<id>` returns what `ascribe resolve
+/// <page>#<id> --format json` writes: one section, with its `id`. A heading
+/// the page lacks is the command's error, with the closest ids.
+#[test]
+fn resolve_reads_one_section() {
+    let repo = repository();
+    let root = repo.path();
+    let mut server = Server::start(root);
+    let page = "site/docs/install.md#configure";
+    let (text, structured) =
+        server.call_ok("ascribe_resolve", json!({ "page": page, "build": "cloud" }));
+    let expected = stdout(
+        root,
+        &["resolve", page, "--build", "cloud", "--format", "json"],
+    );
+    assert_eq!(text, expected);
+    assert_eq!(structured["id"], "configure", "{structured}");
+    let section = structured["text"].as_str().unwrap();
+    assert!(section.starts_with("## Configure\n"), "{section}");
+    assert!(!section.contains("You need Quill"), "{section}");
+
+    let message = server.call_error(
+        "ascribe_resolve",
+        json!({ "page": "site/docs/install.md#configur", "build": "cloud" }),
+    );
+    assert!(
+        message.starts_with(
+            "`install.md` has no heading `#configur`; the closest are: `#configure`, "
+        ),
+        "{message}"
+    );
+}
+
 #[test]
 fn unsaved_text_is_checked_as_the_file_it_names() {
     let repo = repository();
@@ -844,8 +877,8 @@ fn bad_calls_are_errors_with_what_to_do() {
     );
     assert_eq!(reply["error"]["code"], -32602, "{reply}");
 
-    let message = server.call_error("ascribe_outline", json!({}));
-    assert!(message.contains("needs `page`"), "{message}");
+    let message = server.call_error("ascribe_explain", json!({}));
+    assert!(message.contains("needs `code`"), "{message}");
     let message = server.call_error("ascribe_outline", json!({ "page": 3 }));
     assert!(message.contains("`page` is a string"), "{message}");
     let message = server.call_error("ascribe_outline", json!({ "page": "a.md", "depth": 2 }));
@@ -882,6 +915,13 @@ fn one_server_serves_two_projects_and_says_when_a_path_is_in_neither() {
     assert_eq!(guides["headings"][0]["id"], "rotate-keys", "{guides}");
     let (_, api) = server.call_ok("ascribe_outline", json!({ "page": "api/docs/keys.md" }));
     assert_eq!(api["headings"][0]["id"], "revoke-keys", "{api}");
+    // With no page, the project's outline: each page's, as above.
+    let (_, project) = server.call_ok("ascribe_outline", json!({ "project": "api" }));
+    assert_eq!(project["pages"][0]["page"], "keys.md", "{project}");
+    assert_eq!(
+        project["pages"][0]["headings"][0]["id"], "revoke-keys",
+        "{project}"
+    );
 
     let message = server.call_error("ascribe_outline", json!({ "page": "notes/todo.md" }));
     assert!(message.contains("ascribe.toml"), "{message}");

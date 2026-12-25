@@ -70,11 +70,13 @@ Prints your project's rules: the block `sync` writes into the `AGENTS.md` beside
 
 Writes a compact index of one build's docs, for the `AGENTS.md` of the product they're about: one line a page, with its title, its address, and its description, grouped in sections as the build's `llms.txt` is. It's for your product's agents, where `sync` is for the agents that write your docs; [Index your docs for your product's agents](product-index.md) says when it's worth it.
 
-It lists the pages the build offers, the ones in `llms.txt`: a page that's `unlisted` isn't in it. A page's address is its Markdown version's, when the build publishes the outputs for agents (on by default with a `[consumer] site`), or else its own. Its heading and summary are the title and description of the page at the base path; without one, they're the site's host and a sentence saying which of the two the addresses lead to. The index holds to 8 KB: past that, it leaves out descriptions, from the last page back, then pages, from the last back, and ends with a sentence saying how many it left out and where every page is.
+It lists the pages the build offers, the ones in `llms.txt`: a page that's `unlisted` isn't in it. A page's address is its Markdown version's, when the build publishes the outputs for agents (on by default with a `[consumer] site`), or else its own. Its heading and summary are the title and description of the page at the base path; without one, they're the site's host, or "Documentation" when there's no `site`, and a sentence saying what the addresses lead to. The index holds to 8 KB: past that, it leaves out descriptions, from the last page back, then pages, from the last back, and ends with a sentence saying how many it left out and where every page is.
+
+With `--paths`, a page's address is its source file instead, as a path from the folder the index is read in, such as `docs/guides/setup.md`: for the agents of the repository the docs are in, where nothing is published.
 
 Of a [versioned build](../versions/lines.md#for-agents), `--build site@3.4` names an older line, and without `--build` it's the current line's. When the build has more than one live line, the index's heading names the line, as that line's `llms.txt` does: `## Loom (Self-managed 3.4)`.
 
-`--into` writes between markers as `sync` writes its block, so a second run replaces the first, and says whether the file changed. With `--dry-run`, it says what it would write and writes nothing; and like [every command that writes](../command/index.md#commands-that-write), it won't change a file git couldn't put back unless given `--force`. `--pages` writes each page's Markdown version as the build's `plain` output writes it. A file in the `--pages` folder that isn't one of the index's pages, such as a page from an earlier run that the build no longer offers, is named, and left there.
+`--into` writes between markers as `sync` writes its block, so a second run replaces the first, and says whether the file changed. With `--dry-run`, it says what it would write and writes nothing; and like [every command that writes](../command/index.md#commands-that-write), it won't change a file git couldn't put back unless given `--force`. `--pages` writes each page's Markdown version as the build's `plain` output writes it, and doesn't go with `--paths`. A file in the `--pages` folder that isn't one of the index's pages, such as a page from an earlier run that the build no longer offers, is named, and left there.
 
 @include: ../_generated/cli-agents-index-options.md
 
@@ -199,11 +201,11 @@ Each tool's result is what its command writes, as its text and as `structuredCon
 | `ascribe_check` | `ascribe check`, on `paths`, or on unsaved `text` as the file `path` names, narrowed to the diagnostics in `code` (`--code`) when it's given. It leaves out what [`ascribe.baseline`](../checks/baseline.md#for-agents) baselines, and counts it, as the command does. `response_format` is `concise` (the default, `--format concise`) or `detailed` (`--format json`). |
 | `ascribe_explain` | `ascribe explain` |
 | `ascribe_model` | `ascribe model` |
-| `ascribe_outline` | `ascribe outline` |
+| `ascribe_outline` | `ascribe outline`, and with no `page` the whole project's outline, with `project` to find the project |
 | `ascribe_link` | `ascribe link`, which answers a link to an API's operation with the operation |
 | `ascribe_refs` | `ascribe refs`, with `response_format` as for `ascribe_check` |
 | `ascribe_search` | `ascribe search`, with `response_format` as for `ascribe_check`, and `project` to find the project when no `paths` are given |
-| `ascribe_resolve` | `ascribe resolve`, and its `go:<name>` with `project` to find the project. A page's path finds its own project: with `project`, it's an error that gives the call to make without it. `emit` is its `--emit`, `plain` (the default) or `site`, to read the page [as the site output gives it](../command/site-output.md), and isn't for `go:<name>` |
+| `ascribe_resolve` | `ascribe resolve`, and its `go:<name>` with `project` to find the project. A page's path finds its own project: with `project`, it's an error that gives the call to make without it. A page's path with `#<id>` after it reads that heading's section alone. `emit` is its `--emit`, `plain` (the default) or `site`, to read the page [as the site output gives it](../command/site-output.md), and isn't for `go:<name>`, nor `site` for a section |
 | `ascribe_fmt` | `ascribe fmt --check --format json`: the edits, and nothing written |
 | `ascribe_diff` | `ascribe diff --format json --pages-only`, or with `blocks` each changed block too |
 | `ascribe_rename` | `ascribe rename --format json`, with `target` and `new`, and `project` to find the project for a target that isn't a path: each changed file's whole `text`, the page that `moved`, and the entries `recorded` in `ascribe.addresses`, with `written` false and nothing written or moved |

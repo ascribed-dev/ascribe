@@ -188,7 +188,9 @@ fn write_init(
         )?;
     }
     if let Some(ejected) = &started.templates {
-        write_added(out, root, ejected, false)?;
+        // The `ascribe.toml` init writes has no `[project] guide`, and no
+        // type that writes `guide`.
+        write_added(out, root, ejected, None, false)?;
     }
     if started.pages > 0 {
         write_adopted(out, err, global, root, started)?;

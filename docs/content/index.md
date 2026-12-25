@@ -131,7 +131,7 @@ These contracts say what an emitter writes and what a consumer can rely on. They
 - [Output layout](contracts/output-layout.md): where `ascribe build` writes each build's output, how it records what it wrote, and how it replaces a previous output.
 - [Assets](contracts/assets.md): where assets go in each output and how pages refer to them.
 - [Navigation](contracts/navigation.md): what `_ascribe/nav.json` holds, the sections and pages in order with their labels, and how a site draws a sidebar from it.
-- [Archive](contracts/archive.md): what `ascribe versions export` writes into a folder, and what each page holds.
+- [Archive and export](contracts/archive.md): what `ascribe versions export` and `ascribe export` write into a folder, and what each page holds.
 - [JSON reports](contracts/json-reports.md): the schemas of what the commands write with `--format json`.
 - [JSON output](contracts/json-output.md): what each page of the `json` output holds, with its schema.
 - [The permalinks list](contracts/permalinks-list.md): the format of `ascribe.permalinks`, the list of a project's permalinks a product can check its links against.

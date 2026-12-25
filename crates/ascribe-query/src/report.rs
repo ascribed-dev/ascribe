@@ -116,7 +116,26 @@ impl Tools<'static> {
 }
 
 /// What a caller finds beside the checks, given the builds checked.
-pub type MoreProblems<'a> = dyn Fn(&[String]) -> Vec<Diagnostic> + 'a;
+pub type MoreProblems<'a> = dyn Fn(&[String]) -> More + 'a;
+
+/// What [`MoreProblems`] finds beside the checks, as `ascribe check` finds
+/// it.
+#[derive(Debug, Default)]
+pub struct More {
+    /// The problems in the project: the addresses compared with the base,
+    /// and Vale's findings. They're set at the levels `[checks]` sets, and
+    /// the baseline and acknowledgements are applied to them, as to the
+    /// rest.
+    pub diagnostics: Vec<Diagnostic>,
+    /// What's about the project's setup and not its pages, such as a Vale
+    /// that couldn't be run: reported as found, as `ascribe check` reports
+    /// it.
+    pub apart: Vec<Diagnostic>,
+    /// Whether Vale ran, and its findings are among
+    /// [`More::diagnostics`]: only then is an entry of Vale's in the
+    /// baseline that matches nothing stale.
+    pub vale_ran: bool,
+}
 
 /// What to report.
 pub struct Options<'a> {
@@ -134,9 +153,8 @@ pub struct Options<'a> {
     pub site: Option<&'a str>,
     /// What `problems` and `inventory` find beside the checks, as
     /// `ascribe check` does, given the builds checked: the project's
-    /// addresses compared with the base's. It's set at the levels `[checks]`
-    /// sets, and the baseline and acknowledgements are applied to it, as to
-    /// the rest. None to find nothing more.
+    /// addresses compared with the base's, and Vale's findings when
+    /// `[checks.vale] in-check` is set ([`More`]). None to find nothing more.
     pub more_problems: Option<&'a MoreProblems<'a>>,
     /// The programs to run.
     pub tools: &'a Tools<'a>,
@@ -473,7 +491,7 @@ pub fn report(project: &Project, options: &Options<'_>) -> Result<Report, Diagno
     // What this run found, for the history to keep.
     let mut kept = report_history::Found::default();
     if asked(Section::Problems) || asked(Section::Inventory) {
-        let request = Request {
+        let mut request = Request {
             builds: options.builds,
             baseline: options.baseline,
             ..Request::default()
@@ -484,16 +502,20 @@ pub fn report(project: &Project, options: &Options<'_>) -> Result<Report, Diagno
             .baseline_of(project)
             .map_err(DiagnoseError::Baseline)?;
         let mut found = Found::from(request.find(project)?);
+        let mut apart = Vec::new();
         if let Some(more) = options.more_problems {
             let more = more(&found.builds);
-            found.diagnostics.extend(more);
+            found.diagnostics.extend(more.diagnostics);
+            apart = more.apart;
+            request.vale_ran = more.vale_ran;
         }
         let mut checked = request
             .settle(project, found)
             .map_err(DiagnoseError::Baseline)?;
         let baselined = checked.baselined.len();
         let acknowledged = std::mem::take(&mut checked.acknowledged);
-        let diagnostics = checked.into_diagnostics();
+        let mut diagnostics = checked.into_diagnostics();
+        diagnostics.extend(apart);
         if asked(Section::Inventory) {
             out.inventory = Some(inventory(project, &diagnostics));
         }

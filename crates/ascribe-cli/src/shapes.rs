@@ -261,6 +261,13 @@ const SHAPES: &[Shape] = &[
         schema: |g| g.root_schema_for::<ascribe_query::Outline>(),
     },
     Shape {
+        file: "outline-project",
+        title: "OutlineProjectReport",
+        written_by: "`ascribe outline --format json` with no page",
+        published: true,
+        schema: |g| g.root_schema_for::<ascribe_query::ProjectOutline>(),
+    },
+    Shape {
         file: "link",
         title: "LinkReport",
         written_by: "`ascribe link --format json`",
@@ -350,6 +357,13 @@ const SHAPES: &[Shape] = &[
         written_by: "`ascribe versions release --format json`",
         published: true,
         schema: |g| g.root_schema_for::<crate::commands::versions::ReleaseJson>(),
+    },
+    Shape {
+        file: "export",
+        title: "ExportReport",
+        written_by: "`ascribe export --format json`",
+        published: true,
+        schema: |g| g.root_schema_for::<crate::commands::export::ExportJson>(),
     },
     Shape {
         file: "versions-export",

@@ -25,6 +25,7 @@
     "surface/**/*.ts",
     "templates/**/*.ts",
     "crawlers/**/*.ts",
-    "openapi-corpus/**/*.ts"
+    "openapi-corpus/**/*.ts",
+    "search-quality/**/*.ts"
   ]
 }

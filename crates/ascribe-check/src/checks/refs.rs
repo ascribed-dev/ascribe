@@ -9,9 +9,13 @@
 //! This module runs those rules on each reference of a file, and adds
 //! the image checks that need the content model.
 
+use ascribe_core::RelPath;
 use ascribe_core::{Issue, Location, Span, diagnostics};
+use ascribe_model::examples::shown_text;
+use ascribe_model::pictures::record_path;
 use ascribe_model::short_commit;
 use ascribe_resolve::openapi::operation_issue;
+use ascribe_resolve::pictures::{PictureState, picture};
 use ascribe_resolve::{
     ExampleStatus, RefKind, Resolution, SnippetUse, destination_phrases, destination_span, example,
     include_fixes, include_issue, include_target, offer_closest, reference_issue, reference_target,
@@ -286,6 +290,11 @@ impl Ctx<'_> {
         {
             self.report(issue);
         }
+        if r.kind == RefKind::Image
+            && let Resolution::Asset { path, .. } = &resolution
+        {
+            self.check_picture(path, at);
+        }
         // Whether the spec has the operation takes the specs the source
         // index read, so it's only asked of a link to one.
         if matches!(resolution, Resolution::Operation { .. })
@@ -300,6 +309,76 @@ impl Ctx<'_> {
         {
             self.report(issue);
         }
+    }
+
+    /// An image with a record beside it (`<image>.taken.toml`): the record
+    /// can be read, and says the picture is current (decision #1423).
+    fn check_picture(&mut self, image: &RelPath, at: Location) {
+        let checks = &self.model.checks;
+        if checks.is_off(diagnostics::IMAGE_STALE)
+            && checks.is_off(diagnostics::IMAGE_RECORD_INVALID)
+        {
+            return;
+        }
+        let project = self.project;
+        let fs = project.file_system();
+        let Some(found) = picture(&project.layout().project_path(image), self.model, fs) else {
+            return;
+        };
+        let comparison = match found.state {
+            PictureState::Unreadable(detail) => {
+                let issue = Issue::new(diagnostics::IMAGE_RECORD_INVALID, at)
+                    .with_arg("record", record_path(image.as_str()))
+                    .with_arg("path", image.to_string())
+                    .with_arg("detail", detail);
+                self.report(issue);
+                return;
+            }
+            PictureState::Read(comparison) => comparison,
+        };
+        let allowed = checks
+            .limit(diagnostics::IMAGE_STALE)
+            .or_else(|| crate::levels::default_limit(diagnostics::IMAGE_STALE))
+            .unwrap_or(0);
+        let issue = Issue::new(diagnostics::IMAGE_STALE, at).with_arg("path", image.to_string());
+        let (issue, variant) = if comparison.image_changed {
+            (issue, None)
+        } else if let Some(file) = comparison.changed_files.first() {
+            (issue.with_arg("file", file.clone()), Some("files"))
+        } else if let Some(behind) = comparison
+            .releases
+            .iter()
+            .find(|b| u64::try_from(b.lines).unwrap_or(u64::MAX) > allowed)
+        {
+            let lines = if behind.lines == 1 {
+                "1 line".to_owned()
+            } else {
+                format!("{} lines", behind.lines)
+            };
+            let issue = issue
+                .with_arg("target", behind.target.clone())
+                .with_arg("line", behind.line.clone())
+                .with_arg("current", behind.current.clone())
+                .with_arg("behind", lines);
+            (issue, Some("release"))
+        } else {
+            return;
+        };
+        let issue = match (variant, &comparison.command) {
+            (None, None) => issue,
+            (None, Some(command)) => issue
+                .with_variant("command")
+                .with_arg("command", shown_text(command)),
+            (Some("files"), None) => issue.with_variant("files"),
+            (Some("files"), Some(command)) => issue
+                .with_variant("files-command")
+                .with_arg("command", shown_text(command)),
+            (Some(_), None) => issue.with_variant("release"),
+            (Some(_), Some(command)) => issue
+                .with_variant("release-command")
+                .with_arg("command", shown_text(command)),
+        };
+        self.report(issue);
     }
 
     /// The code blocks marked as examples of an operation's request or

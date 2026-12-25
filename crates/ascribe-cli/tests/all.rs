@@ -33,6 +33,8 @@ mod check;
 mod diff;
 #[path = "all/drift.rs"]
 mod drift;
+#[path = "all/export.rs"]
+mod export;
 #[path = "all/fmt.rs"]
 mod fmt;
 #[path = "all/guard.rs"]

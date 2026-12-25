@@ -118,7 +118,7 @@ The element contract ([`packages/elements/CONTRACT.md`]({repo}/blob/v{version}/p
 
 ## 5. Everything else
 
-Apart from markers, both implementations render CommonMark with raw HTML passed through unchanged (SPEC §9.5, "HTML passthrough"). In particular, the site output's custom elements are HTML blocks, and the markdown they wrap is parsed as markdown because the emitter puts blank lines around it (SPEC §9.4). An element with nothing inside, such as an empty widget, is its opening tag on one line and its closing tag on the next, so it's an HTML block of its own, never in a paragraph (element contract §0). An implementation may also enable GFM and typographic replacements, as Astro does by default; the fixtures avoid content those would change, except inside markers, which they must not change.
+Apart from markers, both implementations render CommonMark with raw HTML passed through unchanged (SPEC §9.5, "HTML passthrough"). In particular, the site output's custom elements are HTML blocks, and the markdown they wrap is parsed as markdown because the emitter puts blank lines around it (SPEC §9.4). An element with nothing inside, such as an empty widget, is its opening tag on one line and its closing tag on the next, so it's an HTML block of its own, never in a paragraph (element contract §0). An implementation may also enable GFM and typographic replacements, as Astro does by default. Typographic replacements leave a character escaped with a backslash as it is, as CommonMark has it, so the `\--out` the site output writes for literal text renders `--out`, never a dash. The fixtures avoid other content those would change, except inside markers, which they must not change.
 
 ### 5.1 A tested code block
 
@@ -166,6 +166,7 @@ Each construct below has at least one fixture in [`tests/render/`]({repo}/tree/m
 | `availability-row` | §5 | A table row's availability ends its first cell, its targets between the hidden `(Available: ` and `)` (element contract §4) |
 | `availability-planned` | §5 | A planned target keeps its empty `planned` attribute, in a block's availability and a row's (element contract §4) |
 | `code-tested` | §5.1 | A code block with a tested line alone, and with a title and a tested line, each in a figure with its caption |
+| `escaped-dash` | §5 | An escaped `-` stays a hyphen in a paragraph, a link's text, and a table cell, where typographic replacements would make a dash of `--` |
 | `operation` | §5 | An operation from `@operation` (element contract §11) is an HTML block holding its link, with an id and a summary, and deprecated with neither |
 
 ## 7. Source anchors

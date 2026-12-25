@@ -216,6 +216,21 @@ When a page, a fragment, `ascribe.toml`, or a file a snippet takes code from cha
 
 @include: ../_generated/cli-preview-options.md
 
+### A page's addresses
+
+@available: ascribe planned
+
+Each page is the file of its path with `.html`, and the preview serves it at that address and at the address without `.html`, so a script that fetches each page by its route needs no extension:
+
+| Address | What it serves |
+|---|---|
+| `/guide/setup.html` | The page `guide/setup.html` |
+| `/guide/setup` | The same page, when there's no folder `guide/setup/` |
+| `/guide/setup/` | A redirect to `/guide/setup.html`, so the page's relative links lead where they should |
+| `/guide/` | The folder's `index.html`; `/guide` redirects to it |
+
+A folder comes first: when `guide/` and `guide.html` are both there, `/guide` is the folder. An address with nothing there answers `404 Not Found` with a page that links to the closest page the preview has, by its path or its file name, when one is close.
+
 ### One preview of a project at a time
 
 @available: ascribe planned
@@ -255,6 +270,35 @@ The preview isn't the published site, which looks the way its Astro project styl
 | `130` | You stopped it |
 
 Once it's serving, problems in the pages never stop it, and a content model that stops loading leaves the last preview served until it loads again.
+
+## `ascribe export`
+@id {permalink=true}: cli-export
+@available: ascribe planned
+
+@summary
+Renders a build once into a folder of HTML that needs nothing else, for documentation that's read from a disk or a file share and never published. Open its `index.html` in a browser.
+
+It checks the build as `ascribe build --build` does, and prints each error in full; with an error, it writes nothing. Then it renders every page into the folder `--to` names, with the renderer [`ascribe preview`](#cli-preview) uses: each page is one HTML file with the element library's styles, a sidebar of the build's navigation with a search box, the page's contents, and the previous and next pages. Beside them are a contents page and `all.html`, every page in one document for printing. Every link between them is relative, so the folder works opened from a disk, copied anywhere, or served at any address.
+
+In a copy of `examples/quill`, `ascribe export --build cloud --to handbook` writes the `cloud` build:
+
+@snippet {lang=text}: code:crates/ascribe-cli/tests/output/export.txt
+
+`--build` is needed only when `ascribe.toml` has more than one build; of a versioned build, it's the current line, and [`ascribe versions export`](../versions/release.md#cli-versions-export) exports another. The pages carry no statement of what they are, as an archive's and a preview's do. Each page's title ends with the documentation's name, the title of the root page, or the build's name when there's no root page. Every page asks search engines not to list it, and the folder has a `robots.txt` that keeps crawlers out, since a folder like this is rarely meant for them. The [archive and export contract](../contracts/archive.md) has the folder's layout.
+
+Run it again with the same `--to`, and it replaces what it wrote there before, removing the files of pages that are gone and nothing else. A folder that has other files in it is refused, and so is one `ascribe versions export` wrote, so an export never replaces an archive.
+
+@include: ../_generated/cli-export-options.md
+
+With `--format json`, it writes the document its [schema](../contracts/json-reports.md#ascribe-export) describes:
+
+@snippet {lang=json, phrases=true}: code:crates/ascribe-cli/tests/output/export.json
+
+| Code | Meaning |
+|---|---|
+| `0` | The folder is written |
+| `1` | The checks found errors in the build; nothing was written |
+| `2` | It couldn't run: no `ascribe.toml`, a content model with errors, a build that isn't the model's, several builds and no `--build`, or a folder that has other files in it or holds an archive |
 
 ## `ascribe fmt`
 @id {permalink=true}: cli-fmt

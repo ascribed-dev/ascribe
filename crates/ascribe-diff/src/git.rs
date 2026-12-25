@@ -328,6 +328,32 @@ impl Repository {
             .collect())
     }
 
+    /// The files under the folder `git` runs in that git tracks or would
+    /// add, so not the ones `.gitignore` leaves out, by their path from that
+    /// folder, through one `git ls-files`. A tracked file the working tree
+    /// no longer has is listed too.
+    ///
+    /// # Errors
+    ///
+    /// [`DiffError::Git`] when the files can't be listed.
+    pub fn files_here(&self) -> Result<Vec<RelPath>, DiffError> {
+        let out = self.run(&[
+            "ls-files",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+            "-z",
+        ])?;
+        let mut files: Vec<RelPath> = out
+            .split(|b| *b == 0)
+            .filter_map(|path| std::str::from_utf8(path).ok())
+            .filter_map(|path| RelPath::parse(path).ok())
+            .collect();
+        // A file with changes in a merge is listed once for each stage.
+        files.dedup();
+        Ok(files)
+    }
+
     /// Which of `paths` git couldn't put back as they are now: each one that
     /// isn't tracked, is ignored, or differs from `HEAD`, staged or not, by
     /// its path from the repository's root, through one `git status`. The

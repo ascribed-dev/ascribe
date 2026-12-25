@@ -83,6 +83,10 @@
       "description": "The code, such as `ASC036`.",
       "type": "string"
     },
+    "configurable": {
+      "description": "Whether a project can set its level, or turn it off, in `[checks]`,\nby its slug. A diagnostic about whether the project is valid can't be.",
+      "type": "boolean"
+    },
     "docs": {
       "description": "The address of its entry in the diagnostics reference: the docs'\npermalink for its code, such as `https://ascribed-dev.com/go/ASC036/`,\nwhich forwards to the entry wherever it is.",
       "type": "string"
@@ -149,6 +153,7 @@
     "severity",
     "next",
     "level",
+    "configurable",
     "message",
     "variants",
     "fix",

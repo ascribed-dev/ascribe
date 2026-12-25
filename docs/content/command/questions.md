@@ -18,6 +18,8 @@ Says what a diagnostic means: its severity, its messages, how to fix it, a link 
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/explain.txt
 
+The first line ends by saying whether a project can set the diagnostic's level, or turn it off, in [`[checks]`](../content-model/checks.md#22-checks), and under what name. When it can't, as for every diagnostic about whether the project is valid, the next line says what to do instead: fix what it reports, or, for advice, put it off with [`ascribe baseline write`](../checks/baseline.md#cli-baseline-write).
+
 The text output is for a terminal, so a link in the fix is written as its text, with the address after it when it leads off the docs; `--format json` keeps the Markdown, links and all. An example that needs something in `ascribe.toml` to go wrong shows that too: a few lines of the model it was checked against. Every example is checked, so each wrong page reports its diagnostic and nothing else, and each right page reports nothing.
 
 | Code | Meaning |
@@ -64,7 +66,7 @@ The rest of `ascribe.toml` is there too, a section of settings for each of its t
 @id {permalink=true}: cli-outline
 
 @summary
-Shows a page's title and type, and the headings a link to it can name, with the ids links write after `#`: the page's own headings and those that come from the fragments it includes. They're the headings the editor offers after `page.md#`.
+Shows a page's title and type, and the headings a link to it can name, with the ids links write after `#`: the page's own headings and those that come from the fragments it includes. They're the headings the editor offers after `page.md#`. With no page, it shows every page's outline, in the navigation's order.
 
 @include: ../_generated/cli-outline-options.md
 
@@ -87,6 +89,16 @@ With `--format json`, the document is:
 `page` is the path from the content root, as links write it, and `file` is from the project's folder, as `ascribe check` reports it. `type` is null for a fragment. `explicit_id` is true when the heading has an `@id`, which stays when its text changes; prefer those in links. `fragment` is the fragment a heading comes from, or null.
 
 `memos`, on the page and on each heading, lists the memo files about it, in path order: `file`, from the project's folder; `state`, `placed` or `outdated`; `quote`, or null; `first_line`, the first line of its text; and `personal`, which is false for the project's `memos/`.
+
+### The whole project
+
+With no page, `ascribe outline` shows every page of the project in the order its readers meet them, the [navigation](../navigation/index.md)'s order read from top to bottom, to plan where a new page goes. Each page has its title, its file, its type, and its headings, indented by level. Fragments aren't listed.
+
+@snippet {lang=text}: code:crates/ascribe-cli/tests/output/outline-project.txt
+
+With `--build`, it lists only the pages that build publishes, each with the headings the build publishes, and exits with `0`. Run it from the project's folder, or name the project with `--config`.
+
+With `--format json`, the document has `build` and `pages`, a list of the documents `ascribe outline <page>` writes, in the same order. The [schema](../contracts/json-reports/questions.md#ascribe-outline-with-no-page) has the fields. The text leaves out the memo files; the JSON has them.
 
 ## `ascribe resolve`
 @id {permalink=true}: cli-resolve
@@ -124,18 +136,32 @@ A name the build doesn't publish exits with `1`, and standard error names the cl
 | Code | Meaning |
 |---|---|
 | `0` | It wrote the page, or the permalink's help |
-| `1` | The build doesn't publish the page, or the permalink; or the permalink is retired |
-| `2` | It couldn't run: no `ascribe.toml`, one with errors, a path that isn't a page, more than one build and no `--build`, an unknown build, an `--emit` that isn't one output or is given with `go:<name>`, or a page that can't be written |
+| `1` | The build doesn't publish the page, the section, or the permalink; the page has no heading with the id; or the permalink is retired |
+| `2` | It couldn't run: no `ascribe.toml`, one with errors, a path that isn't a page, more than one build and no `--build`, an unknown build, an `--emit` that isn't one output or is given with `go:<name>`, `--emit site` with a section, or a page that can't be written |
 
 With `--format json`, the document is as follows, and its [schema](../contracts/json-reports/questions.md#ascribe-resolve) has every field:
 
 @snippet {lang=json, phrases=true}: code:crates/ascribe-cli/tests/output/resolve.json
 
-`emit` says which output `text` is written as: `plain`, or `site` under `--emit site`, where `text` is the site output's file, with its frontmatter under `--frontmatter`.
+`emit` says which output `text` is written as: `plain`, or `site` under `--emit site`, where `text` is the site output's file, with its frontmatter under `--frontmatter`. For one section, `id` is the heading's id as asked for, and `text` is the section; `id` is absent for the whole page.
 
 For `go:<name>`, the document is the entry as `help.json` writes it, with the file's `version`, `build`, and `line`, and the `name` asked for, after `schema_version` and `ascribe_version`. `version` is `help.json`'s format version, which a reader checks as it checks the file's. Its [schema](../contracts/json-reports/questions.md#ascribe-resolve-go) has every field:
 
 @snippet {lang=json, phrases=true}: code:crates/ascribe-cli/tests/output/resolve-permalink.json
+
+### One section
+@available: ascribe planned
+
+`#` and a heading's id after the page, as a link writes it, writes that heading's section alone: the heading and everything under it, to the next heading at its level or above, in the plain form. It's how to read part of a long page without reading all of it, with phrases, includes, and the build's variants filled in as they are in the page. `ascribe outline <page>` lists the ids, and a heading's anchor on the published page names it too, such as the `-1` id a heading an include brings in can have. The page's path ends at its first `#`, as a link's does.
+
+```text
+$ ascribe resolve guides/install.md#configure --build cloud
+## Configure
+
+Set the API key, then start Quill.
+```
+
+An id the page has no heading for writes nothing, names the closest ids the page has on standard error, and exits with `1`, as does a heading the page has but the build leaves out, such as one available only to another build, which standard error says. A section has one form: `--emit site` with it is an error, exit `2`, and `--frontmatter` adds nothing. Its JSON has `id`, the id asked for, and `text` is the section.
 
 ## `ascribe search`
 @id {permalink=true}: cli-search

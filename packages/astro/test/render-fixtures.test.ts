@@ -155,6 +155,16 @@ describe("tests/render fixtures", () => {
     });
   }
 
+  // The fixtures hold nothing typography changes outside an escape (README),
+  // so this checks it here: the plugin keeps an escaped `-` a hyphen and
+  // leaves smart punctuation to make a dash of an unescaped `--`, in both
+  // processors.
+  it("still makes a dash of an unescaped --", async () => {
+    const input = "Write \\--out, then -- a dash, and a\\---b.";
+    expect(await withUnified(input)).toBe("<p>Write --out, then — a dash, and a-—b.</p>");
+    expect(await withSatteri(input)).toBe("<p>Write --out, then – a dash, and a-–b.</p>\n");
+  });
+
   // Without the plugin, an anchored page is the same page plus invisible
   // comments, and the attributes on the elements Ascribe writes.
   it("degrades quietly without the plugin", () => {

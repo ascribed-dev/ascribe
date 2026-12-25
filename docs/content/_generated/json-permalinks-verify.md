@@ -13,3 +13,7 @@ The fields of [`schemas/permalinks-verify.schema.json`]({repo}/blob/v{version}/s
 | `retired[].name` | `string` | yes | no | The name. |
 | `retired[].reason` | `string` | yes | no | Why it was retired, as the docs' writers wrote it. |
 | `missing` | `string[]` | yes | no | The names it doesn't have at all, in the order given, each once. |
+| `places` | `object[]` | yes | no | Each place `--in` found a name, `go:<name>`, in the order found: a name found twice is here twice. Empty without `--in`. |
+| `places[].name` | `string` | yes | no | The name, without `go:`. |
+| `places[].file` | `string` | yes | no | The file, as a path from the current folder. |
+| `places[].line` | `integer` | yes | no | The line, from 1. |

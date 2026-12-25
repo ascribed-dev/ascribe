@@ -252,7 +252,8 @@ fn every_address_the_binary_builds_is_a_permalink_of_the_docs() {
         })
         .collect();
     let verified =
-        ascribe_query::permalinks::verify(&text, "docs/ascribe.permalinks", &names).unwrap();
+        ascribe_query::permalinks::verify(&text, "docs/ascribe.permalinks", &names, Vec::new())
+            .unwrap();
     assert!(
         verified.missing.is_empty(),
         "the docs' list has no permalink {:?}: mark the heading, then run `ascribe permalinks sync --config docs`",

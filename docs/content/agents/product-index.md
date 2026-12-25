@@ -19,6 +19,16 @@ The agents that write your docs read `AGENTS.md` and the skill. The agents of th
 2. Above the markers, write what the agent should do with it. Vercel's version said "Prefer retrieval-led reasoning over pre-training-led reasoning".
 3. Run the command again in CI or before a release: it replaces only the index.
 
+## Index the docs for your own repository's agents
+
+When the docs live in the repository the agents work in, and nobody publishes them, a published address leads nowhere. Give `--paths`, and each line links the page's source file instead, from the folder of the file the index goes into:
+
+```shell
+ascribe agents index --into AGENTS.md --paths
+```
+
+Use `--paths` for the agents of the repository the docs are in, `--pages` for a package that ships its docs to the people who install it, and neither for docs that are published, which agents can fetch.
+
 [`ascribe agents index`](commands.md#cli-agents-index) has each option, and what the index leaves out to stay under its limit.
 
 ## Is it worth it

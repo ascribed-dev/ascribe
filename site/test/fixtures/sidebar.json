@@ -420,6 +420,10 @@
         "label": "Show what an example was tested with"
       },
       {
+        "href": "/docs/examples/pictures/",
+        "label": "Keep pictures current"
+      },
+      {
         "href": "/docs/examples/sources/",
         "label": "ascribe sources and observe"
       }
@@ -587,7 +591,7 @@
       },
       {
         "href": "/docs/contracts/archive/",
-        "label": "Archive contract"
+        "label": "Archive and export contract"
       },
       {
         "href": "/docs/contracts/tested-examples/",

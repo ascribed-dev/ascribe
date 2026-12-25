@@ -38,6 +38,8 @@ mod page_index;
 mod parity;
 #[path = "all/permalinks_list.rs"]
 mod permalinks_list;
+#[path = "all/pictures.rs"]
+mod pictures;
 #[path = "all/prompt.rs"]
 mod prompt;
 #[path = "all/snippets.rs"]

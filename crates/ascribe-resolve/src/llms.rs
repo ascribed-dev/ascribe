@@ -246,15 +246,28 @@ fn name_and_summary(
     root: Option<&Entry<'_>>,
     markdown: bool,
 ) -> (String, String) {
-    let name = root.map_or_else(|| site_name(model), |e| e.title.clone());
-    let summary = root.and_then(|e| e.description.clone()).unwrap_or_else(|| {
+    name_and_summary_of(
+        model,
+        root,
         if markdown {
             "Every page of this documentation, each linked to its Markdown version."
         } else {
             "Every page of this documentation, each linked to its page."
-        }
-        .to_owned()
-    });
+        },
+    )
+}
+
+/// An index's name and summary, as [`name_and_summary`] says, with `links`
+/// as the sentence saying what each page's link leads to.
+fn name_and_summary_of(
+    model: &ContentModel,
+    root: Option<&Entry<'_>>,
+    links: &str,
+) -> (String, String) {
+    let name = root.map_or_else(|| site_name(model), |e| e.title.clone());
+    let summary = root
+        .and_then(|e| e.description.clone())
+        .unwrap_or_else(|| links.to_owned());
     (name, summary)
 }
 
@@ -619,16 +632,32 @@ pub struct CompactIndex {
     pub without_description: Vec<RelPath>,
 }
 
+/// What a compact index's addresses are ([`compact_index`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Addresses<'a> {
+    /// Each page's Markdown version's, absolute when the content model has a
+    /// `site`, or the page's own when the build publishes no Markdown
+    /// versions.
+    Published,
+    /// Its Markdown version's path in this folder
+    /// (`folder/guides/setup.md`), for an index beside a copy of the pages.
+    Copies(&'a str),
+    /// Its source file's path, from the folder the index is read in, through
+    /// this folder, the content root's path from there (`docs/guides/setup.md`):
+    /// for an index in the repository the docs are in.
+    Sources(&'a str),
+}
+
 /// A compact index of the pages a build offers, from its page records
 /// ([`crate::pages::records`]): the index's name and summary, then a line a
 /// page, with its title, its address, and its description, grouped in
 /// sections as `llms.txt` is ([`llms_files`]), at most `limit` bytes long.
 ///
-/// A page's address is its Markdown version's, absolute when the content
-/// model has a `site`, or the page's own when the build publishes no
-/// Markdown versions; with `folder`, it's the Markdown version's path in
-/// that folder (`folder/guides/setup.md`), for an index beside a copy of the
-/// pages.
+/// A page's address is as `addresses` says ([`Addresses`]).
+///
+/// Its heading and summary are the title and description of the page at the
+/// base path; without one, the site's host, or "Documentation" when there's
+/// no `site`, and a sentence saying what the addresses lead to.
 ///
 /// Of a line of a versioned build, its heading names the line as that
 /// line's `llms.txt` does. An index longer than `limit` leaves out
@@ -640,14 +669,14 @@ pub fn compact_index(
     build: &Build,
     records: &PageRecords,
     navigation: &BuildNavigation<'_>,
-    folder: Option<&str>,
+    addresses: Addresses<'_>,
     limit: usize,
 ) -> CompactIndex {
     let router = AstroRouter::from_consumer(&model.consumer);
-    let folder = folder.map(|f| f.trim_end_matches('/'));
-    let entries = entries(&router, records, |record| match folder {
-        Some(folder) => folder_path(folder, &router.markdown_path(&record.source)),
-        None => match &record.markdown {
+    let entries = entries(&router, records, |record| match addresses {
+        Addresses::Copies(folder) => folder_path(folder, &router.markdown_path(&record.source)),
+        Addresses::Sources(folder) => folder_path(folder, record.source.as_str()),
+        Addresses::Published => match &record.markdown {
             Some(markdown) => absolute_url(model, markdown),
             None => record
                 .canonical
@@ -656,14 +685,29 @@ pub fn compact_index(
         },
     });
     let root = entries.iter().find(|e| e.id == "index");
-    // A page's link is its Markdown version's in a folder, or when the build
-    // publishes them, and else the page's own.
-    let markdown = folder.is_some() || records.pages.iter().any(|r| r.markdown.is_some());
-    let (name, summary) = name_and_summary(model, root, markdown);
+    let (mut name, summary) = match addresses {
+        Addresses::Sources(_) => name_and_summary_of(
+            model,
+            root,
+            "Every page of this documentation, each linked to its source file.",
+        ),
+        // A page's link is its Markdown version's in a folder, or when the
+        // build publishes them, and else the page's own.
+        Addresses::Copies(_) => name_and_summary(model, root, true),
+        Addresses::Published => {
+            let markdown = records.pages.iter().any(|r| r.markdown.is_some());
+            name_and_summary(model, root, markdown)
+        }
+    };
+    if name.trim().is_empty() {
+        "Documentation".clone_into(&mut name);
+    }
     let sections = sections(entries, navigation);
-    let everywhere = match folder {
-        Some(folder) => Some(format!("`{}`", folder_path(folder, ""))),
-        None => model.consumer.agents.then(|| {
+    let everywhere = match addresses {
+        Addresses::Copies(folder) | Addresses::Sources(folder) => {
+            Some(format!("`{}`", folder_path(folder, "")))
+        }
+        Addresses::Published => model.consumer.agents.then(|| {
             format!(
                 "[llms.txt]({})",
                 absolute_url(model, &router.url_of("llms.txt"))
@@ -727,7 +771,7 @@ fn largest(count: usize, fits: impl Fn(usize) -> bool) -> usize {
 /// A path in a folder, as an index's address: `folder/path`, or `path` when
 /// the folder is the index's own.
 fn folder_path(folder: &str, path: &str) -> String {
-    match folder {
+    match folder.trim_end_matches('/') {
         "" | "." => path.to_owned(),
         folder => format!("{folder}/{path}"),
     }

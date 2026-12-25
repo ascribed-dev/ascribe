@@ -551,3 +551,43 @@ fn a_long_lived_project_follows_the_file_as_it_changes() {
     project.apply([side(None)]).expect("it applies");
     assert_eq!(folders(&project), ["Guides/", "Reference/"]);
 }
+
+#[test]
+fn the_projects_reading_order_is_a_build_s_that_publishes_every_page() {
+    // Nested sections placed by a page beside their folder, one with only
+    // an `index.md`, and a top section whose page is beside its folder.
+    let files = vec![
+        ("index.md", page("guide", "Home")),
+        ("a.md", page("guide", "Alpha")),
+        ("guides.md", page("guide", "Guides")),
+        ("guides/one.md", page("guide", "One")),
+        ("checks/check.md", page("guide", "Check")),
+        ("checks/diagnostics.md", page("guide", "Diagnostics")),
+        ("checks/diagnostics/pages.md", page("guide", "Pages")),
+        ("checks/vale.md", page("guide", "Vale")),
+        ("checks/more/index.md", page("guide", "More")),
+        ("checks/more/one.md", page("guide", "One more")),
+    ];
+    let nav = "version = 1\n[[sections]]\nfolder = \"checks/\"\npages = [\"vale.md\", \"diagnostics.md\"]\n";
+    for nav in [None, Some(nav)] {
+        let p = project(&files, nav);
+        let navigation = p.navigation();
+        let own: Vec<&str> = navigation
+            .root
+            .reading_order()
+            .into_iter()
+            .map(|path| path.as_str())
+            .collect();
+        let build = p.model().build("site").expect("a build");
+        let resolved = p.resolve_build(build, &DefaultRouter::new());
+        let share = navigation.share(&p, &resolved);
+        let shared: Vec<&str> = share
+            .root
+            .reading_order()
+            .into_iter()
+            .map(|nav| nav.page.path.as_str())
+            .collect();
+        assert_eq!(own, shared, "{nav:?}");
+        assert_eq!(own.len(), files.len(), "every page once: {own:?}");
+    }
+}

@@ -1,0 +1,1 @@
+- **`ascribe preview` serves a page at its address without `.html`.** `/change` serves `change.html`, `/change/` redirects to it, and a 404 links to the closest page. See [`ascribe preview`](docs/content/checks/check.md).

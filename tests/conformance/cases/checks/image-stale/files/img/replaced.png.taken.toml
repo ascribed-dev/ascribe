@@ -1,0 +1,6 @@
+version = 1
+image = "sha256-lf:7debf72ec675ea3db85d472a4d8fae053b037d978b4fa29c6fae245e3378cc96"
+command = "node scripts/pictures.ts replaced"
+
+[release]
+app = "2.5"
