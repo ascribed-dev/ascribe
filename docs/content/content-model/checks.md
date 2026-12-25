@@ -24,12 +24,13 @@ Each key is a check's name, as the [diagnostics reference](../checks/diagnostics
 
 @include: ../_generated/content-model-checks.md
 
-Only a check the [diagnostics reference](../checks/diagnostics.md#setting-a-checks-level) marks configurable can be named; that section lists them, with their settings. Four have one, `limit`:
+Only a check the [diagnostics reference](../checks/diagnostics.md#setting-a-checks-level) marks configurable can be named; that section lists them, with their settings. Five have one, `limit`:
 
 - `page-size`: a whole number of characters above 0, `50_000` unless set.
 - `image-large`: a size, as a number of bytes or a string such as `"1.5 MB"` (a kilobyte is 1,000 bytes), `"500 KB"` unless set.
 - `memo-long`: a whole number of characters above 0, `2_000` unless set.
 - `summary-long`: a whole number of characters above 0, `300` unless set.
+- `image-stale`: a whole number of release lines above 0 that a [picture's record](../examples/pictures.md#when-a-picture-is-stale) may be behind its target's current line, `0` unless set.
 
 `[checks.vale]` and `[checks.links]` are reserved for the settings of tools Ascribe runs.
 
@@ -50,7 +51,7 @@ A check the diagnostics reference marks off by default, such as `summary-missing
 
 In VS Code, the sidebar's [This page](../editor/sidebar.md#this-page) shows a page's size against `page-size`'s limit, measured the same way, whether or not the page is over it.
 
-**Rules.** A key that isn't a check is an unknown key, with the closest check suggested (`model-unknown-key`), and so is a setting the check doesn't have. A check that isn't configurable can't be named (`model-check-not-configurable`). A level is one of the four (`model-invalid-value`). `page-size`'s, `memo-long`'s, and `summary-long`'s `limit` is a whole number above 0, and `image-large`'s a size (`model-wrong-type`).
+**Rules.** A key that isn't a check is an unknown key, with the closest check suggested (`model-unknown-key`), and so is a setting the check doesn't have. A check that isn't configurable can't be named (`model-check-not-configurable`). A level is one of the four (`model-invalid-value`). `page-size`'s, `memo-long`'s, `summary-long`'s, and `image-stale`'s `limit` is a whole number above 0, and `image-large`'s a size (`model-wrong-type`).
 
 ### `[[intended]]`: acknowledgements
 @id {permalink=true}: intended-acknowledgements

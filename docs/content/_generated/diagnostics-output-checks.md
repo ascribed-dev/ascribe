@@ -218,3 +218,31 @@
 **Fix:** Ascribe reads a source's tested examples from the `ascribe.examples.toml` at the root of its `path`, and the observations beside it. To keep the config beside the tests it runs, declare a source whose `path` is the config's folder, and write the snippets of its files with that source's name; the folder can stay inside the other source's too. Or move the config, and its `examples.observations/`, to the root of the source the snippets name, with its `include` and `test` written from there, and run `ascribe observe` there. A folder that holds an `ascribe.toml` is a project of its own, and isn't looked in.
 
 **Read more:** [`[sources.<name>]`](../content-model/sources.md#20-sourcesname) in the `ascribe.toml` reference.
+
+### ASC303 `image-stale`
+@id {permalink=true}: ASC303
+@summary: An image's record, `<image>.taken.toml`, says it may no longer show what it did: the picture, a file it was taken from, or the release it was taken at has moved on.
+
+[Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [outside](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §5.3]({repo}/blob/main/SPEC.md#53-images)
+
+**When:** An image has a record beside it, `<image>.taken.toml`, and the picture has changed since the record was written, a file its `[files]` names has, or the line its `[release]` names is more lines behind its target's current line than `[checks.image-stale] limit`, which is 0 unless set. Reported at each place a page shows the image, for the first of those that's true.
+
+**Message:** `{path}` isn't the picture its record was written for; take it again, or write its record again if it was replaced on purpose
+
+**Fix:** Take the picture again, with the record's `command` when it has one, and write its record again beside it: the picture's hash in `image`, and the hashes of its `[files]` and the lines of its `[release]` as they are now. A record is written by whatever takes the picture; Ascribe never runs `command`. When a file changed in a way the picture doesn't show, writing the record again with the new hash is enough. To let a picture stay longer behind a release, raise `[checks.image-stale] limit`, the number of lines it may be behind.
+
+**Read more:** [`[checks]`](../content-model/checks.md#22-checks) in the `ascribe.toml` reference.
+
+### ASC304 `image-record-invalid`
+@id {permalink=true}: ASC304
+@summary: An image's record, `<image>.taken.toml`, can't be read, so nothing says whether the picture is stale.
+
+[Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [outside](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §5.3]({repo}/blob/main/SPEC.md#53-images)
+
+**When:** An image has a record beside it, `<image>.taken.toml`, that can't be read: it isn't TOML, has a `version` this Ascribe doesn't read, has a key or value the format doesn't have, has neither `[release]` nor `[files]`, or names a release target or a source `ascribe.toml` doesn't declare. Reported at each place a page shows the image, with the record's first problem.
+
+**Message:** `{record}`, the record of `{path}`, can't be read: \{detail}
+
+**Fix:** Fix the record named, or write it again with the script that takes the picture. The format is on the page about keeping pictures current: `version = 1`, the picture's hash in `image`, an optional `command`, and at least one of `[release]` (a line of each release target, as `[releases.<target>]` declares them) and `[files]` (a hash for each file it was taken from, by its address, `<source>:<path>`, as a `@snippet` names it). Until the record can be read, nothing says whether the picture is stale.
+
+**Read more:** [`[checks]`](../content-model/checks.md#22-checks) in the `ascribe.toml` reference.

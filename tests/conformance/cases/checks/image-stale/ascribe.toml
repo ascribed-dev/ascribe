@@ -1,0 +1,18 @@
+spec = "0.1"
+
+[project]
+content-root = "files"
+
+[sources.code]
+path = "code"
+
+[releases.app]
+live = ["2.5"]
+
+[releases.app.archived]
+"2.3" = {}
+"2.4" = {}
+
+# A picture may be one line behind the current one.
+[checks.image-stale]
+limit = 1

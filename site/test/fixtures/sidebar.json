@@ -420,6 +420,10 @@
         "label": "Show what an example was tested with"
       },
       {
+        "href": "/docs/examples/pictures/",
+        "label": "Keep pictures current"
+      },
+      {
         "href": "/docs/examples/sources/",
         "label": "ascribe sources and observe"
       }

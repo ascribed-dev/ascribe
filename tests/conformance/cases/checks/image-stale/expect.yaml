@@ -1,0 +1,17 @@
+description: >-
+  An image with a record beside it, `<image>.taken.toml`, is stale when the
+  picture's hash isn't the record's `image`, when a file its `[files]` names
+  changed, or when its `[release]` line is more lines behind the target's
+  current line than `[checks.image-stale] limit`; reported as advice at each
+  place a page shows it. One line behind with a limit of 1, and an image
+  with no record, report nothing. A record that names a release target the
+  model doesn't declare can't be read, a warning.
+spec: ["5.3"]
+tags: [check]
+
+diagnostics:
+  - {slug: image-stale, file: index.md, line: 9, severity: advice}
+  - {slug: image-stale, file: index.md, line: 11, severity: advice}
+  - {slug: image-stale, file: index.md, line: 13, severity: advice}
+  - {slug: image-record-invalid, file: index.md, line: 17, severity: warning}
+  - {slug: image-stale, file: index.md, line: 19, severity: advice}

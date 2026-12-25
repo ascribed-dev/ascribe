@@ -80,7 +80,7 @@ label = "Permalinks"
 
 [[sections]]
 folder = "examples/"
-pages = ["snippets.md", "docs-repository.md", "drift.md", "tested.md", "sources.md"]
+pages = ["snippets.md", "docs-repository.md", "drift.md", "tested.md", "pictures.md", "sources.md"]
 
 [[sections]]
 folder = "openapi/"

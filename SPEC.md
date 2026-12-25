@@ -972,6 +972,7 @@ Images are CommonMark images. Alt text and titles use CommonMark's own syntax. O
 - The block MUST close on the same line as the image. Any `{…}` directly after an image and closed on its line is the image's attribute block, even with no `=` in it (§5.1). A `{` directly after an image with no `}` on its line stays text, and processors report it as an attribute block that doesn't parse.
 - A local image source MUST exist, and an image MUST have one: an image with an empty source is an error. A reference image's source is its link reference definition's destination.
 - Processors SHOULD warn when an image has no alt text.
+- A local image MAY have a record beside it, a file named as the image with `.taken.toml` after it, that says what the picture was taken from: its own hash, and the files it was taken from, by their addresses (§4.8), or the release lines it was taken at (§7.2). A processor that reads it compares it with the files alone, with no history, and MUST NOT run any command in it. A picture that has moved on from its record, or a record that can't be read, is a quality check's problem, never an error. The record's format is the processor's own, in its docs.
 - Presentation choices such as borders or shadows are not image attributes; they belong to the consumer's styling.
 
 ### 5.4 Glossary terms
