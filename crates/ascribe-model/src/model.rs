@@ -468,16 +468,26 @@ impl ListingRules {
 
 impl ContentModel {
     /// What to read before writing a page of type `t`, in the order to read
-    /// it: the type's own `guide`, else `[project] guide`, else what
-    /// `templates/templates.lock` gives the type. A type's own guide
-    /// replaces the project's, and the project's replaces the lock's.
-    pub fn guide<'a>(&'a self, t: &'a ContentType) -> &'a [TypeFile] {
-        let own = t.guide.iter().any(|g| g.lock.is_none());
-        if own || self.project.guide.is_empty() {
-            &t.guide
+    /// it, and where it comes from: the type's own `guide`, else `[project]
+    /// guide`, else what `templates/templates.lock` gives the type. A type's
+    /// own guide replaces the project's, and `guide = []` reads none; the
+    /// project's replaces the lock's.
+    pub fn guide_from<'a>(&'a self, t: &'a ContentType) -> (&'a [TypeFile], GuideFrom) {
+        if t.guide_written {
+            (&t.guide, GuideFrom::Type)
+        } else if !self.project.guide.is_empty() {
+            (&self.project.guide, GuideFrom::Project)
+        } else if t.guide.is_empty() {
+            (&t.guide, GuideFrom::None)
         } else {
-            &self.project.guide
+            (&t.guide, GuideFrom::Lock)
         }
+    }
+
+    /// What to read before writing a page of type `t`, in the order to read
+    /// it ([`ContentModel::guide_from`]).
+    pub fn guide<'a>(&'a self, t: &'a ContentType) -> &'a [TypeFile] {
+        self.guide_from(t).0
     }
 
     /// The strictest rule of `[listing]` a page at `path` (from the content
@@ -887,9 +897,27 @@ pub struct ContentType {
     /// of the type reads, with `[project] guide` in place of the lock's, is
     /// [`ContentModel::guide`].
     pub guide: Vec<TypeFile>,
+    /// Whether the type's table writes `guide`, even as `[]`: a type that
+    /// does reads only its own, and none with `[]`.
+    pub guide_written: bool,
     /// The `[types.<name>]` key in `ascribe.toml`; empty, at its start, for
     /// the implicit type.
     pub span: Span,
+}
+
+/// Where the guide a page of a type reads comes from
+/// ([`ContentModel::guide_from`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GuideFrom {
+    /// The type's own `guide`, which may be `[]`.
+    Type,
+    /// `[project] guide`, for a type that writes no `guide`.
+    Project,
+    /// `templates/templates.lock`, for a type that names neither `template`
+    /// nor `guide`, in a project with no `[project] guide`.
+    Lock,
+    /// Nowhere: the type has none.
+    None,
 }
 
 /// Which table declares a page type's field ([`ContentModel::field_source`]).
