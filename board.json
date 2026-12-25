@@ -10940,7 +10940,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVF-eY",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "Astro's unified renderer turns an escaped \\-- into an em dash"
     }
   ]
