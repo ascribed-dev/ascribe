@@ -1,13 +1,13 @@
 [[output]]
 command = "mytool --help"
-to = "out/help.txt"
+to = "output/help.txt"
 from = ["src/help.rs"]
 
 [[output]]
 command = "mytool list"
-to = "out/list.txt"
+to = "output/list.txt"
 from = ["src/list.rs"]
 
 [[output]]
 command = "mytool version"
-to = "out/version.txt"
+to = "output/version.txt"

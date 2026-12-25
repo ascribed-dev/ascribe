@@ -644,15 +644,10 @@ impl Observation {
     /// them by path from the config's folder, hash otherwise, or that `read`
     /// can't find. Empty when it records no output at `path`.
     pub fn changed_from(&self, path: &str, read: impl Fn(&str) -> Option<Vec<u8>>) -> Vec<String> {
-        let Some(output) = self.outputs.get(path) else {
-            return Vec::new();
-        };
-        output
-            .from
-            .iter()
-            .filter(|(file, hash)| read(file).is_none_or(|bytes| example_hash(&bytes) != **hash))
-            .map(|(file, _)| file.clone())
-            .collect()
+        self.outputs
+            .get(path)
+            .map(|output| changed_files(&output.from, read))
+            .unwrap_or_default()
     }
 
     /// The format's version this observation is written in: the first,
@@ -1119,6 +1114,22 @@ pub fn example_hash(bytes: &[u8]) -> String {
         let _ = write!(out, "{byte:02x}");
     }
     out
+}
+
+/// The files of `recorded`, each path with the hash ([`example_hash`]) its
+/// bytes had, that changed since: each whose bytes, as `read` gives them by
+/// path, hash otherwise, or that `read` can't find. In path order. A saved
+/// output's `from` is compared with it, and so can any record of the files
+/// something was made from.
+pub fn changed_files(
+    recorded: &BTreeMap<String, String>,
+    read: impl Fn(&str) -> Option<Vec<u8>>,
+) -> Vec<String> {
+    recorded
+        .iter()
+        .filter(|(file, hash)| read(file).is_none_or(|bytes| example_hash(&bytes) != **hash))
+        .map(|(file, _)| file.clone())
+        .collect()
 }
 
 fn is_example_hash(text: &str) -> bool {
