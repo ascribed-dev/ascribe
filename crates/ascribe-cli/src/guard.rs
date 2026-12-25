@@ -133,7 +133,7 @@ fn allow<P: AsRef<Path>>(files: &[P]) -> Result<(), GuardError> {
         // git named them otherwise: as git names them.
         files = unrestorable
             .iter()
-            .map(|p| answer::path_from_here(&root.join(p.as_str())))
+            .map(|p| answer::path_from_here(&written(&root.join(p.as_str()))))
             .collect();
     }
     Err(GuardError::NotRestorable { files })
@@ -150,6 +150,26 @@ fn canonical(file: &Path) -> Option<PathBuf> {
     // Outside FileSystem: where the folder of a file the command writes is,
     // to ask git about it; nothing is read.
     Some(std::fs::canonicalize(folder).ok()?.join(name))
+}
+
+/// `path` as a person writes it, for showing. On Windows, `canonicalize`
+/// gives a verbatim path, `\\?\D:\dir` or `\\?\UNC\server\share\dir`, which no
+/// one types and which no path from the current folder leads to; this is the
+/// same path without the prefix, `D:\dir` or `\\server\share\dir`. Any other
+/// path is returned as it is. Written out rather than taken from `dunce`.
+fn written(path: &Path) -> PathBuf {
+    let Some(text) = path.to_str() else {
+        return path.to_path_buf();
+    };
+    if let Some(unc) = text.strip_prefix(r"\\?\UNC\") {
+        return PathBuf::from(format!(r"\\{unc}"));
+    }
+    match text.strip_prefix(r"\\?\") {
+        Some(drive) if matches!(drive.as_bytes(), [letter, b':', ..] if letter.is_ascii_alphabetic()) => {
+            PathBuf::from(drive)
+        }
+        _ => path.to_path_buf(),
+    }
 }
 
 /// `path`, below the repository's root, as git names it: `/`-separated.
@@ -233,6 +253,58 @@ mod tests {
             ..guard()
         };
         dry_run.allow(&files).unwrap();
+    }
+
+    #[test]
+    fn a_verbatim_path_is_written_without_its_prefix() {
+        let cases = [
+            (r"\\?\D:\github\docs", r"D:\github\docs"),
+            (r"\\?\c:\", r"c:\"),
+            (r"\\?\UNC\server\share\docs", r"\\server\share\docs"),
+            // Verbatim, but not a drive or a share: kept, as it can't be
+            // written otherwise.
+            (r"\\?\Volume{0}\docs", r"\\?\Volume{0}\docs"),
+            (r"\\?\GLOBALROOT\x", r"\\?\GLOBALROOT\x"),
+            (r"D:\github\docs", r"D:\github\docs"),
+            ("/home/a/docs", "/home/a/docs"),
+            ("docs/a.md", "docs/a.md"),
+        ];
+        for (given, shown) in cases {
+            assert_eq!(written(Path::new(given)), Path::new(shown), "{given}");
+        }
+    }
+
+    /// The prefix `written` takes off is the one `canonicalize` puts on.
+    #[cfg(windows)]
+    #[test]
+    fn a_canonical_path_on_windows_is_written_as_a_drive_path() {
+        let dir = tempfile::tempdir().unwrap();
+        let real = std::fs::canonicalize(dir.path()).unwrap();
+        assert!(real.to_string_lossy().starts_with(r"\\?\"), "{real:?}");
+        let shown = written(&real);
+        assert!(!shown.to_string_lossy().contains('?'), "{shown:?}");
+        assert_eq!(std::fs::canonicalize(&shown).unwrap(), real);
+    }
+
+    #[test]
+    fn a_file_in_an_ignored_folder_is_refused_and_named_as_written() {
+        // git names the ignored folder, not the file the command was given,
+        // so the message names the folder from the repository's canonical
+        // root: on Windows, a `\\?\` path, which mustn't be shown.
+        let dir = tempfile::tempdir().unwrap();
+        git(dir.path(), &["init", "-q"]);
+        fs::write(dir.path().join(".gitignore"), "scratch/\n").unwrap();
+        git(dir.path(), &["add", "."]);
+        git(dir.path(), &["commit", "-qm", "a"]);
+        fs::create_dir_all(dir.path().join("scratch")).unwrap();
+        fs::write(dir.path().join("scratch/a.md"), "a\n").unwrap();
+        let e = guard()
+            .allow(&[dir.path().join("scratch/a.md")])
+            .unwrap_err();
+        assert_eq!(e.code(), "guard_unrestorable", "{e}");
+        let message = e.to_string();
+        assert!(message.contains("scratch"), "{message}");
+        assert!(!message.contains('?'), "{message}");
     }
 
     #[test]
