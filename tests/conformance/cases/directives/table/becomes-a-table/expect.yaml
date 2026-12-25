@@ -12,13 +12,17 @@ builds:
   site:
     pages:
       index.md:
+        outputs:
+          site: snapshot
+          plain: snapshot
+          json: snapshot
         outline:
           - paragraph: "Literal cells, the default, with a header for the key:"
           - table:
               - Option
-              - "--out"
-              - "--format"
-              - "--quiet"
+              - "out"
+              - "format"
+              - "quiet"
           - paragraph: "A number as the file writes it, and a key a row lacks as an empty cell:"
           - table:
               - max
@@ -35,9 +39,9 @@ builds:
           - table:
               - What it does
               - "Where *Quill* writes `dist`"
-              - "Takes <id> | x"
+              - "Takes a **format** | x"
               - ""
-          - paragraph: "A column written as code, with a row that lacks the key:"
+          - paragraph: "A column written as code, one code span for each item of a list, with a row that lacks the key:"
           - table:
               - Default
               - "`dist`"
@@ -47,5 +51,5 @@ builds:
           - table:
               - help
               - "Where *{product}* writes `dist`"
-              - "Takes <id> | x"
+              - "Takes a **format** | x"
               - ""

@@ -18,9 +18,10 @@
 use ascribe_conformance::outline::{Attributes, Row, normalize_ws};
 use ascribe_conformance::{
     AdapterError, AdapterResult, Arm, BuildResult, Case, ConformanceAdapter, Diagnostic, Directive,
-    Form, Group, Node, PageResult,
+    Form, Group, Node, OutputKind, PageResult,
 };
 use ascribe_core::Span;
+use ascribe_emit::{Contents, Output, WriteOptions, outputs_in_memory};
 use ascribe_resolve::{
     DefaultRouter, Project, ResolvedBlock, ResolvedBuild, ResolvedKind, Substitution,
 };
@@ -70,7 +71,46 @@ pub fn resolve_build(case: &Case, name: &str) -> Result<BuildResult, AdapterErro
     let resolved = project.resolve_build(build, &router);
     let mut out = result(&project, &resolved)?;
     out.diagnostics = page_diagnostics(case, name)?;
+    emitted(case, name, &project, &mut out)?;
     Ok(out)
+}
+
+/// The outputs a case expects of a build's pages, as `ascribe build` would
+/// write them, emitted only for a case that expects some.
+fn emitted(
+    case: &Case,
+    name: &str,
+    project: &Project,
+    out: &mut BuildResult,
+) -> Result<(), AdapterError> {
+    let expected = case.expect.builds.get(name).and_then(|b| b.pages.as_ref());
+    let wanted = expected.is_some_and(|pages| {
+        pages
+            .values()
+            .flatten()
+            .any(|page| !page.outputs.is_empty())
+    });
+    if !wanted {
+        return Ok(());
+    }
+    let options = WriteOptions {
+        outputs: vec![Output::Site, Output::Plain, Output::Json],
+        anchors: false,
+    };
+    let files = outputs_in_memory(project, &case.dir, &options).map_err(err)?;
+    for (path, page) in &mut out.pages {
+        let stem = path.strip_suffix(".md").unwrap_or(path);
+        for (kind, file) in [
+            (OutputKind::Site, format!("{name}/site/{path}")),
+            (OutputKind::Plain, format!("{name}/plain/{path}")),
+            (OutputKind::Json, format!("{name}/json/{stem}.json")),
+        ] {
+            if let Some(Contents::Text(text)) = files.get(&file) {
+                page.outputs.insert(kind, text.clone());
+            }
+        }
+    }
+    Ok(())
 }
 
 /// The page-level diagnostics of one build, in the harness's format.

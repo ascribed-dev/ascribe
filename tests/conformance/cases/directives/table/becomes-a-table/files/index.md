@@ -14,9 +14,9 @@ A column read as Markdown, with phrases:
 
 @table {columns="help: What it does, name", markdown=help}: data:options.json#/commands/build/options
 
-A column written as code, with a row that lacks the key:
+A column written as code, one code span for each item of a list, with a row that lacks the key:
 
-@table {columns="default: Default, name", code=default|name}: data:options.json#/commands/build/options
+@table {columns="default: Default, name, values", code=default|name|values}: data:options.json#/commands/build/options
 
 The same column as literal text, which shows Markdown as it's written:
 

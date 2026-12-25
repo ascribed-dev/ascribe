@@ -453,7 +453,7 @@ Shows a table of rows from a JSON file outside the content: one row for each obj
 - **Point at names, not positions.** A step such as `#/commands/3/options` takes the fourth command, so a command added above it makes the page show another command's options, and every check still passes. `ascribe check` reports a step by position as advice. Key the data by name, as `"commands": {"build": {...}}`, and name it in the pointer.
 - **Attributes:**
   - `columns`, required, lists the keys to show, in order, separated by commas. A key followed by a colon and a header shows that header, and a key alone is its own header: `columns="name: Option, default"`. A header can't hold a comma.
-  - `markdown` names the columns whose cells are read as inline Markdown, with [phrases](inline.md#phrases): `markdown=help`, or `markdown=help|summary` for two.
+  - `markdown` names the columns whose cells are read as inline Markdown, with [phrases](inline.md#phrases): `markdown=help`, or `markdown=help|summary` for two. A cell read this way can hold HTML, as any Markdown can: `<id>` in it is a tag, so write `\<id>` or put it in a code span.
   - `code` names the columns whose cells are written as code: `code=name|default`.
 - **What a cell shows.** Every other cell is literal text: `<id>`, `*`, and `|` in the data show as they are. A number shows as the file writes it, so `995.0` stays `995.0`, and a list of plain values is joined with commas; in a `code` column, each item is its own code span. A key a row doesn't have, or `null`, is an empty cell.
 - **A link in a Markdown cell** is written as it is, not checked or resolved, so give it a full URL. Glossary terms aren't linked in a table's cells.

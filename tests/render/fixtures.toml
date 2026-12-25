@@ -133,4 +133,4 @@ description = "An operation, with an id and a summary, and one deprecated with n
 [[fixture]]
 name = "table-from-data"
 covers = ["table-from-data"]
-description = "A `@table` is an ordinary table: literal cells with `<`, `|`, and `.` escaped, a Markdown cell, code cells with a code span for each item of a list, a list joined with commas, and empty cells."
+description = "A `@table` is an ordinary table. `input.md` is the four tables of the site output of conformance case `directives/table/becomes-a-table` (its `site` snapshot), copied: literal cells with `|`, `*`, and `.` escaped, a Markdown column, a code column with a code span for each item of a list, a list joined with commas, and empty cells."
