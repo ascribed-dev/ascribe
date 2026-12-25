@@ -10462,6 +10462,9 @@
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1452"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "In progress",
       "title": "A table from a data file: point at JSON, name the columns"
@@ -10511,16 +10514,17 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Save what a command printed, so a page can show it and keep it current",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1424",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1424"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVErfI",
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1443"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Save what a command printed, so a page can show it and keep it current"
     },
     {
@@ -10530,9 +10534,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe preview: reload the page in the browser after each render",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1425",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1425"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVErfQ",
       "labels": [
@@ -10542,7 +10544,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1438"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "ascribe preview: reload the page in the browser after each render"
     },
     {
@@ -10571,16 +10573,17 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe init --local: start a project for docs that are never published",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1427",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1427"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVFBs8",
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1447"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "ascribe init --local: start a project for docs that are never published"
     },
     {
@@ -10666,16 +10669,17 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Install page: give npm install -g its own entry",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1432",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1432"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVFByY",
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1449"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "Install page: give npm install -g its own entry"
     },
     {
@@ -10694,7 +10698,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "ascribe init: declare an image's width in the ascribe.toml it writes"
     },
     {
@@ -10723,16 +10727,17 @@
         "repository": "ascribed-dev/ascribe",
         "title": "@steps: a loose list spaces one-line steps three lines apart",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1435",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1435"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVFB0E",
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1446"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "@steps: a loose list spaces one-line steps three lines apart"
     },
     {
@@ -10742,16 +10747,17 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe report counts fewer problems than ascribe check when the addresses base has no project",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1436",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1436"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVFB0o",
       "labels": [
         "bug"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1444"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "ascribe report counts fewer problems than ascribe check when the addresses base has no project"
     },
     {
@@ -10780,16 +10786,17 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Image checks give the image's internal file id as its path, and print an error first",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1439",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1439"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVFJH0",
       "labels": [
         "bug"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1451"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "Image checks give the image's internal file id as its path, and print an error first"
     },
     {
@@ -10808,7 +10815,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "A guide under [project] that every page type takes"
     },
     {
@@ -10818,16 +10825,17 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Preview: show a page's contents beside it on a wide window, not above its first sentence",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1441",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1441"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVFJJA",
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1450"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "Preview: show a page's contents beside it on a wide window, not above its first sentence"
     },
     {
@@ -10837,14 +10845,50 @@
         "repository": "ascribed-dev/ascribe",
         "title": "cargo deny: RUSTSEC-2026-0592 in url 2.5.8",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1442",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1442"
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVFPA0",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1448"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Done",
+      "title": "cargo deny: RUSTSEC-2026-0592 in url 2.5.8"
+    },
+    {
+      "content": {
+        "body": "`ascribe check` runs Vale with `--vale`, or always when `[checks.vale] in-check = true`, and counts its findings with the other problems. `ascribe report`'s `problems` section doesn't run Vale at all, even with `in-check = true`, so in a project that sets it, the report counts fewer problems than the check.\n\n#1444 (for #1436) makes the report run the comparison of `ascribe.addresses` with the base, and its `checks/report.md` now says Vale's findings aren't counted. This is the rest of that difference.\n\nDone might look like: with `in-check = true`, `report` runs Vale as `check` does (Vale's own advice when it can't run included), and a test holds the two counts together; or a recorded reason why it shouldn't, on the page.\n\nTouches: `crates/ascribe-cli/src/commands/report/`, `crates/ascribe-query/src/report.rs`, `docs/content/checks/report.md`.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1445,
+        "repository": "ascribed-dev/ascribe",
+        "title": "ascribe report doesn't count Vale's findings when in-check is set",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1445",
         "author": "KyleBlankRollins",
         "approved": true
       },
-      "id": "PVTI_lADOFAMH984BmgbCzhVFPA0",
+      "id": "PVTI_lADOFAMH984BmgbCzhVFVrw",
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "Ready",
-      "title": "cargo deny: RUSTSEC-2026-0592 in url 2.5.8"
+      "title": "ascribe report doesn't count Vale's findings when in-check is set"
+    },
+    {
+      "content": {
+        "body": "**What happened, and what you expected:**\n\n`rust.yml` runs `cargo test --workspace --locked -- --skip every_output_is_the_same_twice` (line 119, from #1191, merged 27 October), and `scripts/check.ts` runs the same line for `pnpm check:all`. The arguments after `--` go to every test binary. `tests/conformance/tests/conformance.rs` has `harness = false`, so it reads them itself through `filter_from_args` (`tests/conformance/src/runner.rs:664`). That function skips `--skip` because it starts with `-`, and then takes `every_output_is_the_same_twice` as the case to run. No case has that name, so the suite runs nothing and passes:\n\n```\n     Running tests/conformance.rs (target/debug/deps/conformance-f00518362175b8d0)\nconformance: 0 passed, 0 failed, 0 skipped, 0 suite error(s)\n```\n\nThat's from main's CI at bfbf4da (ubuntu, job 160095764166). Every pull request since 27 October has passed CI without a conformance case being run, although AGENTS.md says behavior changes come with one. The reviewer of PR #1443 found this, ran the cases on that branch, and found they all pass apart from that PR's new case.\n\nExpected: CI runs every conformance case, and a run that selects no case fails.\n\n**Done looks like:**\n\n- `cargo test --workspace --locked -- --skip every_output_is_the_same_twice` runs every conformance case. Either `filter_from_args` treats `--skip NAME` (and `--skip=NAME`) as libtest does, as a case to leave out, or CI passes the skip only to the determinism test's binary. Either way, `rust.yml` and `scripts/check.ts` keep one line between them, as they do now.\n- The conformance run fails, with a message naming the filter, when a filter selects no case or the suite finds no case at all. So a mistake like this one can't pass again.\n- A test of `filter_from_args` covers `--skip`, `--skip=`, `--tag`, and a case name.\n- The PR says how much time the suite adds to CI, on each operating system the job runs on. It runs in both places, CI and `pnpm check:all` (maintainer, 25 December 2026).\n- Any case that fails on main once it runs again is fixed in this PR, or, if the fix is large, it gets its own issue and this PR says which. It isn't skipped.\n\n**Touches:** `tests/conformance/src/runner.rs`, `tests/conformance/tests/conformance.rs`, and `.github/workflows/rust.yml` with `scripts/check.ts` if the command changes.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1453,
+        "repository": "ascribed-dev/ascribe",
+        "title": "CI hasn't run a conformance case since 27 October: `--skip` reaches the harness as a case name",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1453",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVFv-s",
+      "labels": [
+        "bug"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Ready",
+      "title": "CI hasn't run a conformance case since 27 October: `--skip` reaches the harness as a case name"
     }
   ]
 }
