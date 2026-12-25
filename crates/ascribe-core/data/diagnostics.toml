@@ -5535,3 +5535,64 @@ when = "An image has a record beside it, `<image>.taken.toml`, that can't be rea
 summary = "An image's record, `<image>.taken.toml`, can't be read, so nothing says whether the picture is stale"
 message = "`{record}`, the record of `{path}`, can't be read: {detail}"
 fix = "Fix the record named, or write it again with the script that takes the picture. The format is on the page about keeping pictures current: `version = 1`, the picture's hash in `image`, an optional `command`, and at least one of `[release]` (a line of each release target, as `[releases.<target>]` declares them) and `[files]` (a hash for each file it was taken from, by its address, `<source>:<path>`, as a `@snippet` names it). Until the record can be read, nothing says whether the picture is stale."
+
+[[diagnostic]]
+code = "ASC307"
+slug = "link-source-file-missing"
+severity = "error"
+level = "file"
+next = "choose"
+evidence = []
+spec = "5.2"
+reference = "writing/inline.md#a-file-outside-the-content"
+row = "Links | Target named through a source doesn't exist, or isn't an address"
+message = "`{path}` doesn't exist in source `{source}`"
+messages.case = "`{path}` doesn't exist in source `{source}`, but `{actual}` does: names must match exactly, including case"
+messages.suggestion = "`{path}` doesn't exist in source `{source}`; did you mean `{suggestion}`?"
+messages.address = "`{address}` isn't a file through a source: {detail}; write `<source>:<path>`, optionally with `#<id>`"
+fix = "Fix the path. It's relative to the source's folder, so it doesn't repeat it: with `path = \"..\"`, the repository's `notes/guide.md` is `<source>:notes/guide.md`."
+
+[[diagnostic]]
+code = "ASC308"
+slug = "link-source-file-not-included"
+severity = "error"
+level = "file"
+next = "write"
+evidence = []
+spec = "5.2"
+reference = "writing/inline.md#a-file-outside-the-content"
+row = "Links | Target named through a source isn't one its patterns make readable, or is in another repository"
+message = "`{path}` is in source `{source}`'s folder, but the source's `include` and `ignore` patterns don't make it readable"
+messages.link = "`{path}` is a symbolic link, or is in a linked folder, that leads out of source `{source}`'s folder or to a file its patterns don't make readable"
+messages.git = "source `{source}` is in another repository, and a link can name a file only through a source with `path`, a folder in this repository"
+fix = "Add the file to the source's `include`, or take it out of `ignore`. A link names a file through a source with `path`; a source with `git` can't be linked through yet."
+
+[[diagnostic]]
+code = "ASC309"
+slug = "link-source-id-missing"
+severity = "error"
+level = "file"
+next = "choose"
+evidence = []
+spec = "5.2"
+reference = "writing/inline.md#a-file-outside-the-content"
+row = "Links | Target id doesn't exist in the Markdown file named through a source"
+message = "`{path}` in source `{source}` has no heading with the id `{id}`; its headings' ids are: {ids}"
+messages.closest = "`{path}` in source `{source}` has no heading with the id `{id}`; did you mean `{closest}`?"
+messages.none = "`{path}` in source `{source}` has no heading with the id `{id}`: it has no headings"
+messages.not-markdown = "`{path}` in source `{source}` isn't a Markdown file, so `#{id}` names no heading in it"
+fix = "Fix the `#id`. A heading's id is the slug of its text, as a page's is, or its `@id`. Only a Markdown file has headings to name."
+
+[[diagnostic]]
+code = "ASC310"
+slug = "model-source-scheme"
+severity = "error"
+level = "file"
+next = "write"
+evidence = []
+spec = "7.3"
+reference = "content-model/sources.md#20-sourcesname"
+group = "sources"
+when = "A source's name is a URL scheme links use, such as `https` or `mailto`"
+message = "source `{source}` is named like the URL scheme `{source}:`, so a link to `{source}:…` would read both as a URL and as a file through the source; give the source another name"
+fix = "Rename the source, in `[sources.<name>]` and in every address that names it. A link to `<source>:<path>` names a file through a source, so a source can't share its name with a scheme such as `https` or `mailto`."

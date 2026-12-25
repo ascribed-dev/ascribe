@@ -169,6 +169,48 @@
 
 **Read more:** [`@operation`](../writing/directives.md#operation) in the directive reference.
 
+### ASC307 `link-source-file-missing`
+@id {permalink=true}: ASC307
+@summary: Target named through a source doesn't exist, or isn't an address.
+
+[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)
+
+**When:** Target named through a source doesn't exist, or isn't an address.
+
+**Message:** `{path}` doesn't exist in source `{source}`
+
+**Fix:** Fix the path. It's relative to the source's folder, so it doesn't repeat it: with `path = ".."`, the repository's `notes/guide.md` is `<source>:notes/guide.md`.
+
+**Read more:** [A file outside the content](../writing/inline.md#a-file-outside-the-content) in the phrases and links reference.
+
+### ASC308 `link-source-file-not-included`
+@id {permalink=true}: ASC308
+@summary: Target named through a source isn't one its patterns make readable, or is in another repository.
+
+[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)
+
+**When:** Target named through a source isn't one its patterns make readable, or is in another repository.
+
+**Message:** `{path}` is in source `{source}`'s folder, but the source's `include` and `ignore` patterns don't make it readable
+
+**Fix:** Add the file to the source's `include`, or take it out of `ignore`. A link names a file through a source with `path`; a source with `git` can't be linked through yet.
+
+**Read more:** [A file outside the content](../writing/inline.md#a-file-outside-the-content) in the phrases and links reference.
+
+### ASC309 `link-source-id-missing`
+@id {permalink=true}: ASC309
+@summary: Target id doesn't exist in the Markdown file named through a source.
+
+[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)
+
+**When:** Target id doesn't exist in the Markdown file named through a source.
+
+**Message:** `{path}` in source `{source}` has no heading with the id `{id}`; its headings' ids are: \{ids}
+
+**Fix:** Fix the `#id`. A heading's id is the slug of its text, as a page's is, or its `@id`. Only a Markdown file has headings to name.
+
+**Read more:** [A file outside the content](../writing/inline.md#a-file-outside-the-content) in the phrases and links reference.
+
 ## Images
 
 ### ASC042 `image-source-missing`

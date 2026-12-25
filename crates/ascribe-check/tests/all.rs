@@ -46,6 +46,8 @@ mod pictures;
 mod prompt;
 #[path = "all/snippets.rs"]
 mod snippets;
+#[path = "all/sourced_links.rs"]
+mod sourced_links;
 #[path = "all/tables.rs"]
 mod tables;
 #[path = "all/type_files.rs"]

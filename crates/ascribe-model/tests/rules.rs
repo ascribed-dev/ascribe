@@ -39,6 +39,17 @@ fn line_of(text: &str, offset: usize) -> usize {
 }
 
 fn cases() -> Vec<Case> {
+    let mut all = listed();
+    // 22.8 Sources: a name a link would read as a URL's scheme.
+    all.push(case(
+        "model-source-scheme",
+        None,
+        "spec = \"0.1\"\n[sources.https] #!\npath = \"code\"\n",
+    ));
+    all
+}
+
+fn listed() -> Vec<Case> {
     vec![
         // 22.1 File and structure
         case("model-toml-syntax", None, "spec = \"0.1\"\nx = = 1 #!\n"),

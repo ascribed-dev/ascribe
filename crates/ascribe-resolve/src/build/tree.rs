@@ -420,6 +420,17 @@ pub enum LinkTarget {
         /// base-path` unless it's absolute.
         address: String,
     },
+    /// A file through a source the content model declares (SPEC §5.2,
+    /// §7.3), which no output links to: each writes its path, as code.
+    Sourced {
+        /// The source's name.
+        source: String,
+        /// The file's path relative to the source's folder, as the address
+        /// writes it, percent-decoded: what the outputs show.
+        path: String,
+        /// The heading id after `#`, if any.
+        id: Option<String>,
+    },
     /// The link can't be resolved: its target is missing, is a fragment,
     /// names an id the page doesn't have, or is removed or dropped by the
     /// build. The reason is a problem, in the file's problems or the page's.

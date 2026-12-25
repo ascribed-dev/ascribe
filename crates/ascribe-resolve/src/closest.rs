@@ -78,7 +78,7 @@ impl Ranked {
 fn ranked(project: &Project, from: &RelPath, target: &Target, resolution: &Resolution) -> Ranked {
     let (written, fragment) = match target {
         Target::Local(local) => (local.written.as_str(), local.fragment.as_deref()),
-        Target::External => return Ranked::none(),
+        Target::External | Target::Sourced(_) => return Ranked::none(),
     };
     match resolution {
         Resolution::Source {

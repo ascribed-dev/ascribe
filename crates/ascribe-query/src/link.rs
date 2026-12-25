@@ -7,8 +7,9 @@
 use ascribe_core::RelPath;
 use ascribe_resolve::openapi::Operation;
 use ascribe_resolve::{
-    Closest, DefaultRouter, FileSystem, LinkTarget, Missing, Project, RefKind, Resolution, Target,
-    closest_targets, encode_destination, link_href, link_path, reference_target, resolve_reference,
+    Closest, DefaultRouter, FileSystem, LinkTarget, Missing, Project, RefKind, Resolution,
+    SourcedFile, Target, closest_targets, encode_destination, link_href, link_path, markdown_file,
+    reference_target, resolve_reference, sourced_file,
 };
 use serde::Serialize;
 
@@ -187,6 +188,7 @@ pub fn link(
     };
     let written = match &parsed {
         Target::Local(local) => local.written.clone(),
+        Target::Sourced(sourced) => sourced.written.clone(),
         Target::External => String::new(),
     };
     let closest = closest_targets(project, from, &parsed, &resolution);
@@ -255,6 +257,11 @@ pub fn link(
                 "`{written}` is the spec of API `{api}`, outside the project's folder; link to one of its operations with `#` and its `operationId`"
             ));
         }
+        // A file through a source (SPEC §5.2), which the outputs show as its
+        // path: it's there, with the heading, when the check says nothing.
+        Resolution::Sourced { source, path, id } => {
+            sourced_answer(&mut answer, model, fs, target, &source, &path, id);
+        }
         Resolution::SourceMissing { .. } => {
             answer.problem = Some(format!("`{written}` doesn't exist"));
         }
@@ -302,6 +309,48 @@ pub fn link(
     Ok(answer)
 }
 
+/// The answer for a link to a file through a source (SPEC §5.2), which the
+/// outputs show as its path: it's there, with the heading, when the check
+/// says nothing.
+fn sourced_answer(
+    answer: &mut LinkAnswer,
+    model: &ascribe_model::ContentModel,
+    fs: &dyn FileSystem,
+    target: &str,
+    source: &str,
+    path: &str,
+    id: Option<String>,
+) {
+    answer.kind = LinkKind::File;
+    answer.path = Some(format!("{source}:{path}"));
+    answer.problem = match sourced_file(source, path, model, fs) {
+        SourcedFile::Found(at) => {
+            let has_id = id.as_deref().is_none_or(|id| {
+                at.extension() == Some("md")
+                    && markdown_file(&at, model, fs)
+                        .is_some_and(|file| file.ids().any(|known| known == id))
+            });
+            if has_id {
+                answer.exists = true;
+                answer.href = Some(target.to_owned());
+                None
+            } else {
+                id.as_deref().map(|id| {
+                    format!("`{path}` in source `{source}` has no heading with the id `{id}`")
+                })
+            }
+        }
+        SourcedFile::NotIncluded | SourcedFile::Link => Some(format!(
+            "`{path}` isn't a file source `{source}` makes readable"
+        )),
+        SourcedFile::Remote => Some(format!(
+            "source `{source}` is in another repository, which a link can't name a file through"
+        )),
+        SourcedFile::Missing { .. } => Some(format!("`{path}` doesn't exist in source `{source}`")),
+    };
+    answer.id = id;
+}
+
 /// The answer for a link to an operation: the spec's path and the fragment,
 /// as for a file, and the operation, when the spec has it.
 fn operation_answer(
@@ -313,12 +362,12 @@ fn operation_answer(
 ) {
     let written = match parsed {
         Target::Local(local) => local.written.as_str(),
-        Target::External => "",
+        Target::External | Target::Sourced(_) => "",
     };
     answer.kind = LinkKind::Operation;
     answer.path = match parsed {
         Target::Local(local) => local.path.as_ref().map(ToString::to_string),
-        Target::External => None,
+        Target::External | Target::Sourced(_) => None,
     };
     answer.id = Some(id.to_owned());
     let spec = project.apis().spec(api);

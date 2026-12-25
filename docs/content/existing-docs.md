@@ -68,7 +68,7 @@ Each page under the folder that names no type gets `type: reference`, and a page
    ---
    ```
 
-3. Fix the links. A link in Ascribe names the file it goes to, and each output writes its address, so `[Install Lantern](../install.html)` becomes `[Install Lantern](../install.md)`. `ascribe check --code link-target-missing` lists every link that names no file.
+3. Fix the links. A link in Ascribe names the file it goes to, and each output writes its address, so `[Install Lantern](../install.html)` becomes `[Install Lantern](../install.md)`. `ascribe check --code link-target-missing` lists every link that names no file. A link to a file elsewhere in the repository that isn't a page yet, which the check reports as outside the project, can name it through a source instead, `[the notes](repo:notes/guide.md)`, which is checked and shown as the file's path: see [A file outside the content](writing/inline.md#a-file-outside-the-content).
 4. Record the remaining advice in a baseline. Advice never fails the check: here it's the pages with no `description`, and one about `ascribe.addresses`, which step 5 explains and the baseline leaves out. To deal with the rest later, and have the check report only what's new, record it in `ascribe.baseline`:
 
    ```sh

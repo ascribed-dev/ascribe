@@ -19,7 +19,7 @@ use ascribe_resolve::pictures::{PictureState, picture};
 use ascribe_resolve::{
     ExampleStatus, RefKind, Resolution, SnippetUse, destination_phrases, destination_span, example,
     include_fixes, include_issue, include_target, offer_closest, reference_issue, reference_target,
-    resolve_reference, resolve_snippet, snippet_issues,
+    resolve_reference, resolve_snippet, snippet_issues, sourced_link_issue,
 };
 use ascribe_syntax::{DirectiveLine, Image, Inline, Link, LinkForm, Phrase};
 
@@ -274,6 +274,20 @@ impl Ctx<'_> {
                     destination_at,
                 );
             }
+            self.report(issue);
+        }
+        // A file through a source (SPEC §5.2): whether it's there, and has
+        // the heading, is read from the file system here.
+        if let Resolution::Sourced { source, path, id } = &resolution
+            && let Some(issue) = sourced_link_issue(
+                source,
+                path,
+                id.as_deref(),
+                self.model,
+                self.project.file_system(),
+                Location::new(self.id, destination_at.unwrap_or(r.span)),
+            )
+        {
             self.report(issue);
         }
         if r.kind == RefKind::Image

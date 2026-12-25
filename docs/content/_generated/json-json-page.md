@@ -263,6 +263,15 @@ The fields of [`schemas/json-page.schema.json`]({repo}/blob/v{version}/schemas/j
 | `operation_id` | `string` | no | no | The operation's id, when it has one. |
 | `path` | `string` | no | no | The operation's path, for an operation with no id. |
 
+**`Target`** when `type` is `"sourced"`: A file through a source the content model declares, which the outputs show as its path and don't link to.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
+| `type` | `"sourced"` | yes | no | Always `"sourced"`. |
+| `source` | `string` | yes | no | The source's name. |
+| `path` | `string` | yes | no | The file's path relative to the source's folder. |
+| `id` | `string` | yes | yes | The heading id after `#`, if any. |
+
 **`Target`** when `type` is `"unresolved"`: The build couldn't resolve it; the checks report why.
 
 | Field | Type | Required | Nullable | Description |

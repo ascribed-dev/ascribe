@@ -958,6 +958,7 @@ See [](keys.md#rotate-keys).
 - **Empty link text** is replaced by the target's title: the heading text when an id is given, and the page title otherwise. A page's title is its frontmatter `title`, which every content type requires (§7.2). When the content model reads code spans in `title`, the link text keeps them.
 - **External URLs** (with a scheme such as `https:`) are passed through unchanged.
 - **Operations.** A link to the spec of an API the content model declares (§7.11), with a fragment, is a link to one of its operations: the fragment, percent-decoded, is the operation's `operationId`, or its method and path, which the spec MUST have. `[Get a user](../api/openapi.yaml#getUser)` names `getUser`. A fragment that is a method in lowercase, then the path as the spec writes it, names the operation with that method and path, so an operation with no id can be linked: `[Delete a user](../api/openapi.yaml#delete/users/{id})`. A fragment that is both an operation's id and another's method and path names the one with the id. The compiled link is the operation's address in the API's published reference; an operation with no id has one only in Redoc's (§7.11), so with an address pattern, a link to one is an error, and a link by method and path to an operation that has an id is advice to link to the id. A link to an operation the spec marks `deprecated` is advice. A link to the spec with no fragment is a link to the file, an asset (§9.4), when the spec is inside the project's folder; when it's outside, no output has a place for the file, and the link is an error. A link to any other file of the kind, such as a YAML file no API declares, is an asset. A JSON code block's `request` or `response` marker starts with a link to an operation, resolved and checked as one (§7.11), and compiles to nothing.
+- **Files through a source.** A destination `<source>:<path>`, where `<source>` is the name of a source the content model declares (§7.3), names a file outside the content through that source, as a snippet's address does (§4.8): `[the guide](notes:guide.md)`. The path is relative to the source's folder, and MUST NOT have `.` or `..` segments. The file MUST exist with exactly that name, and the source's `include` and `ignore` MUST make it readable; a link can name a file only through a source with `path`. An optional `#id` names a heading of a Markdown file by its id, the slug of its text or its `@id`, as a page's heading's is (§5.5), and the file MUST have it. A file through a source is never an asset (§9.4): no output links to it, and each shows its path, relative to the source's folder, as code, after the link's text in parentheses, or alone when the text is empty. A destination with a scheme that isn't a declared source's name is an external URL.
 - **Routes.** At compile time, paths are rewritten into the consumer's URLs using the consumer profile (§9.5). Source files never contain routes. A destination that looks like a published route rather than a file path produces a warning offering conversion. A local destination looks like a route when it names no existing file and its last segment has no file extension or it ends in `/` (`/guides/install/`, `../guides/install`); it then gets that warning instead of a missing-file error.
 
 ### 5.3 Images
@@ -1081,7 +1082,7 @@ A page's content type is the one its frontmatter's `type` names (§2.1), whereve
 
 ### 7.3 Sources
 
-A **source** is a named set of files outside a project's content that its pages may refer to: the code a snippet comes from (§4.8). Pages name a file through a source, by address (`<source>:<path>`), never by a path that leaves the project's folder. A project with no source can read nothing outside its own folder and its content root (§9.4).
+A **source** is a named set of files outside a project's content that its pages may refer to: the code a snippet comes from (§4.8), the data a table shows (§4.14), and a file a link names (§5.2). Pages name a file through a source, by address (`<source>:<path>`), never by a path that leaves the project's folder. A project with no source can read nothing outside its own folder and its content root (§9.4).
 
 ```toml
 [sources.code]
@@ -1095,7 +1096,7 @@ branch = "main"
 include = ["src/**", "examples/**"]
 ```
 
-- A project MAY declare several sources. A source's name follows the attribute key rule (ABNF rule `key`).
+- A project MAY declare several sources. A source's name follows the attribute key rule (ABNF rule `key`), and MUST NOT be a URL scheme links use, such as `http`, `https`, `mailto`, `ftp`, `file`, or `tel`: a link names a file through a source as `<source>:<path>` (§5.2), which would also read as a URL. `data` is allowed, since a link rarely uses a `data:` URL: with a source named `data`, a link to `data:…` names a file through it, and an image's `data:` URL is unaffected, since an image never names a file through a source.
 - A source is a folder in the project's repository, given by `path`, or another repository, given by `git` (§7.4). It has exactly one of the two. Pages address both kinds the same way, so moving code from one kind of source to the other changes the content model and no page.
 - `path` is the source's folder, relative to the project's folder (the directory containing `ascribe.toml`). It MUST exist and be a directory. When the project is in a version-control repository, it MUST be inside that same repository.
 - `include` lists glob patterns (the content model's pattern syntax, as for `files`) matched against a file's path relative to the source's folder. A file is readable when a pattern matches it and no pattern in `ignore` does. Without `include`, every file in the folder matches. Whatever `ignore` lists, a file in a folder named `node_modules` or `.git`, at any depth, is never readable: a processor leaves both out before the source's own patterns.
@@ -1438,6 +1439,9 @@ These are the specification's diagnostics, and their severities are fixed: a pro
 | Links | Target is a declared spec outside the project's folder, with no operation | Error |
 | Links | Target is an operation with no id, by its method and path, and the API's reference is an address pattern | Error |
 | Links | Target is an operation that has an id, by its method and path | Advice |
+| Links | Target named through a source doesn't exist, or isn't an address | Error |
+| Links | Target named through a source isn't one its patterns make readable, or is in another repository | Error |
+| Links | Target id doesn't exist in the Markdown file named through a source | Error |
 | Links | Target is an operation the spec marks deprecated | Advice |
 | Links | An `@operation`'s link isn't to an operation of a declared API | Error |
 | Examples | A marked example that disagrees with its body's schema | Error |

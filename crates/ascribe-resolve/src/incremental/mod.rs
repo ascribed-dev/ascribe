@@ -23,7 +23,7 @@
 //! | **A file created, deleted, or renamed** | The same as a content change of that file, and every reference that resolves, or used to resolve, to that path: links, images, includes, route-like links (which look for `route.md` and `route/index.md`), and case-differing names, found through an index from each file to the paths its references can depend on. A rename is a deletion and a creation. |
 //! | **A source file that can't be read** ([`Change::Unreadable`]) | The same as deleting it: it leaves the index. It is listed in [`Project::unreadable`] (and [`Affected::unreadable`]) until a later change to its path, as a file that can't be read at load is. |
 //! | **A non-source file created or deleted** ([`Change::AssetCreated`]) | The references to it (the resolution of each changes between an asset and a missing file), and so the pages that contain them. |
-//! | **A file a `@snippet` or a `@table` reads, created, changed, or deleted** ([`Change::AssetCreated`], [`Change::AssetDeleted`]) | The snippets and tables of the files that show it, read again: the code or data file itself, or, for a snippet, its source's `ascribe.examples.toml` or observations. Those files are checked again, and every page that is one or includes one is re-resolved. |
+//! | **A file a `@snippet` or a `@table` reads, created, changed, or deleted** ([`Change::AssetCreated`], [`Change::AssetDeleted`]) | The snippets and tables of the files that show it, read again: the code or data file itself, or, for a snippet, its source's `ascribe.examples.toml` or observations. Those files are checked again, and every page that is one or includes one is re-resolved. A file that links to it through a source (SPEC §5.2) is checked again too: what the link becomes doesn't depend on the file, but whether it's there and has the heading does. |
 //! | **An image, or its record, `<image>.taken.toml`, created, changed, or deleted, or a file of a source in this repository that the record's `[files]` names** ([`Change::AssetCreated`], [`Change::AssetDeleted`]) | The files that show the image, checked again: whether the picture is stale reads the image, its record, and those files ([`crate::pictures`]). Every page that is one or includes one is re-resolved. |
 //! | **A nested project's `ascribe.toml` created or deleted** | Nothing: it changes which files are sources (a nested project's files aren't), so the batch is refused ([`ApplyError::NestedProjectChanged`]) and the caller loads the project again. A file created, changed, or deleted inside a nested project's folder is a non-source file. |
 //! | **A side file the index reads** ([`Change::SideFiles`]: `ascribe.nav`, `ascribe.addresses`) | Nothing a file holds: the project's [`Project::navigation`] and [`Project::recorded_permalinks`] follow them. A new version when one reads differently. |
@@ -441,7 +441,8 @@ fn fold(path: &RelPath) -> String {
     path.as_str().to_lowercase()
 }
 
-/// The files with a `@snippet` or a `@table` that reads one of `changed`,
+/// The files with a `@snippet` or a `@table` that reads one of `changed`, or
+/// a link that names one through a source (whose check reads it),
 /// paths from the project root: the file it shows, in any case, or a folder
 /// it's in (a folder deleted is one change, not one per file in it), or, for
 /// a snippet, its source's `ascribe.examples.toml` or a file in its
@@ -495,6 +496,9 @@ fn showing(project: &Project, changed: &[&RelPath]) -> BTreeSet<RelPath> {
                 .tables
                 .iter()
                 .any(|table| matches!(&table.address, Some(Ok(address)) if reads(&address.file)))
+                || file.references.iter().any(|reference| {
+                    matches!(&reference.target, Target::Sourced(sourced) if matches!(&sourced.address, Ok(address) if reads(address)))
+                })
         })
         .map(|file| file.path.clone())
         .collect()

@@ -80,6 +80,19 @@ pub enum Resolution {
         /// The API's name.
         api: String,
     },
+    /// A link to a file through a source the content model declares,
+    /// `<source>:<path>` (SPEC §5.2, §7.3). Whether the file is there, and
+    /// has the heading, is the file-level check's to say
+    /// ([`crate::sourced::sourced_link_issue`]): what the link becomes
+    /// depends on the address alone.
+    Sourced {
+        /// The source's name.
+        source: String,
+        /// The file's path relative to the source's folder, percent-decoded.
+        path: String,
+        /// The heading id after `#`, if any.
+        id: Option<String>,
+    },
 }
 
 /// Why a local file isn't found.

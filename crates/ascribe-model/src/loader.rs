@@ -625,6 +625,14 @@ impl<'s> Loader<'s> {
         };
         for (name, name_span, item) in entries(t) {
             self.name_ok(name, name_span, "source", NameRule::Key);
+            // A link's `<source>:<path>` would read as a URL too (SPEC §7.3).
+            if ascribe_core::LINK_SCHEMES.contains(&name) {
+                self.push(
+                    self.issue(diagnostics::MODEL_SOURCE_SCHEME, name_span)
+                        .with_arg("source", name),
+                );
+                continue;
+            }
             let path = format!("sources.{name}");
             let Some(st) = self.as_table(&path, item) else {
                 continue;

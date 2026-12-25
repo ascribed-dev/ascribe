@@ -1,0 +1,8 @@
+description: >-
+  A source may not be named like a URL scheme links use, such as `https`:
+  a link to `https:…` would read both as a URL and as a file through it.
+spec: ["7.3"]
+tags: [model]
+
+diagnostics:
+  - {slug: model-source-scheme, file: ascribe.toml, line: 7}

@@ -111,8 +111,8 @@ pub use intended::{EntryKind, Place};
 pub use issue::{Applicability, Arg, DiagnosticSlug, Fix, Issue, Related};
 pub use line_index::{LineCol, LineIndex, WideEncoding, WideLineCol};
 pub use path::{
-    Destination, LocalDestination, PathError, RelPath, classify_destination, image_media_type,
-    percent_decode,
+    Destination, LINK_SCHEMES, LocalDestination, PathError, RelPath, classify_destination,
+    image_media_type, percent_decode,
 };
 pub use schema::{
     AttributeSchema, AttributeType, Attributes, Binding, Builtin, DefaultValue, DirectiveSchema,

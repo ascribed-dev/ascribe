@@ -141,6 +141,11 @@ impl<'p> Links<'_, 'p> {
                 return self.page_link(index, reference, block, target, id.as_deref(), *fragment);
             }
             Resolution::Operation { api, id } => self.resolver.operation_link(api, id),
+            Resolution::Sourced { source, path, id } => LinkTarget::Sourced {
+                source: source.clone(),
+                path: path.clone(),
+                id: id.clone(),
+            },
             // The file-level problem is the source index's.
             _ => LinkTarget::Unresolved,
         };

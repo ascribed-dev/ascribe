@@ -7,7 +7,7 @@ use ascribe_syntax::{Image, Inline, InlineKind, Link, LinkForm};
 
 use super::Renderer;
 use crate::assets::{encode_path, markdown_destination, starts_reference};
-use crate::labels::plain_text;
+use crate::labels::{plain_text, sourced_inlines};
 
 /// How inline content is written.
 #[derive(Clone, Copy, Debug, Default)]
@@ -202,6 +202,12 @@ fn link_inline(
     let resolved = links
         .iter()
         .find(|l| l.span == node.span && l.kind == RefKind::Link);
+    // A file through a source: its path, as code, and no link (SPEC §5.2).
+    if let Some(LinkTarget::Sourced { path, .. }) = resolved.map(|l| &l.target) {
+        let shown = sourced_inlines(&link.children, node.span, path);
+        write(r, links, &shown, style, st);
+        return;
+    }
     let destination = match resolved.map(|l| &l.target) {
         Some(LinkTarget::External) => Some(markdown_destination(&link.destination)),
         // In the outputs for agents, a page in the build is its Markdown
@@ -227,7 +233,8 @@ fn link_inline(
         }
         // A link the build couldn't resolve is an error the checks report; if
         // one gets here anyway, its text stays and the link goes.
-        Some(LinkTarget::Unresolved) => None,
+        // A file through a source is written above, before this.
+        Some(LinkTarget::Unresolved | LinkTarget::Sourced { .. }) => None,
         // A glossary link (SPEC §5.4): an ordinary link to a route or a URL.
         None => Some(markdown_destination(
             &r.agents
@@ -293,9 +300,12 @@ fn image_inline(
             AssetUse::Image,
         )),
         Some(LinkTarget::External) | None => Some(markdown_destination(&image.destination)),
-        Some(LinkTarget::Page { .. } | LinkTarget::Operation { .. } | LinkTarget::Unresolved) => {
-            None
-        }
+        Some(
+            LinkTarget::Page { .. }
+            | LinkTarget::Operation { .. }
+            | LinkTarget::Sourced { .. }
+            | LinkTarget::Unresolved,
+        ) => None,
     };
     separate(st);
     st.line_start = false;

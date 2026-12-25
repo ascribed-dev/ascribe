@@ -213,7 +213,8 @@ pub fn render(front: usize, body: &[usize]) -> String {
 
 /// Lines a source can have beyond [`BODY`]'s, which use what a model with
 /// [`ModelSpec::code`], [`ModelSpec::api`], and [`ModelSpec::releases`]
-/// declares: snippets of the files in [`TEXTS`], links to the operations of
+/// declares: snippets of the files in [`TEXTS`], links to them through the
+/// source, links to the operations of
 /// its spec, and version marks. The comparison's test doesn't write them.
 pub const USES: &[&str] = &[
     "@snippet: code:app.py#main\n",
@@ -221,6 +222,7 @@ pub const USES: &[&str] = &[
     "@snippet: code:app.py\n",
     "@snippet: code:lib.py\n",
     "@snippet: code:gone.py\n",
+    "[the app](code:app.py), [](code:gone.py)\n",
     "[list](../api/pets.yaml#listPets) and [make](../api/pets.yaml#createPet)\n",
     "[renamed](../api/pets.yaml#pets_list)\n",
     "```json response=\"../api/pets.yaml#createPet 201\"\n{ \"id\": 1 }\n```\n",

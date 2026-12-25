@@ -1,0 +1,1 @@
+- **A link can name a file outside the content through a source.** `[guide](notes:guide.md#setup)` is checked for the file and heading, and shown as the path in code. See [Links](docs/content/writing/inline.md).

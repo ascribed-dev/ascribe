@@ -755,14 +755,32 @@ impl<'a> Writer<'a> {
                 InlineKind::Emphasis(children) | InlineKind::Strong(children) => {
                     self.inlines(children);
                 }
-                InlineKind::Link(link) => match self.borrowed(span) {
-                    Some(kind) => self.other(&plain(&link.children), span, kind),
-                    None => self.inlines(&link.children),
+                InlineKind::Link(link) => match (self.borrowed(span), self.sourced(span)) {
+                    (Some(kind), _) => self.other(&plain(&link.children), span, kind),
+                    // A file through a source reads as the outputs show it:
+                    // its text, then its path (SPEC §5.2).
+                    (None, Some(path)) if link.children.is_empty() => self.made(&path, span),
+                    (None, Some(path)) => {
+                        self.inlines(&link.children);
+                        self.made(&format!(" ({path})"), span);
+                    }
+                    (None, None) => self.inlines(&link.children),
                 },
                 InlineKind::Image(image) => self.inlines(&image.children),
                 InlineKind::Phrase(p) => self.aligned(span, &format!("{{{}}}", p.key)),
             }
         }
+    }
+
+    /// For a link to a file through a source, the path the outputs show.
+    fn sourced(&self, span: Span) -> Option<String> {
+        self.links
+            .iter()
+            .find(|l| l.span == span && l.kind == RefKind::Link)
+            .and_then(|l| match &l.target {
+                LinkTarget::Sourced { path, .. } => Some(path.clone()),
+                _ => None,
+            })
     }
 
     /// For a link that took its target's title or heading as its text,

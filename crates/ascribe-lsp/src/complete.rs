@@ -15,9 +15,13 @@ use ascribe_core::intended::Place;
 use ascribe_core::schema::{AttributeSchema, AttributeType, Attributes, Origin, SetMember};
 use ascribe_core::{LineIndex, RelPath, percent_decode};
 use ascribe_model::Listing;
+use ascribe_resolve::fs::FileSystem;
 use ascribe_resolve::openapi::Operation;
 use ascribe_resolve::references::{declared_spec, include_target, reference_target};
-use ascribe_resolve::{FileIndex, RefKind, Target, Usable, UseKind};
+use ascribe_resolve::{
+    FileIndex, RefKind, SourcedFile, Target, Usable, UseKind, markdown_file, source_paths,
+    sourced_file,
+};
 use ascribe_syntax::{Block, BlockKind, CodeBlock, Inline, InlineKind};
 use lsp_types::{
     CompletionItem, CompletionItemKind, CompletionItemLabelDetails, CompletionItemTag,
@@ -629,6 +633,13 @@ impl Cx<'_> {
         if raw.contains('"') {
             return list(Vec::new(), false);
         }
+        // A file through a source (SPEC §5.2): its files, then its headings.
+        if let Some((name, rest)) = raw.split_once(':')
+            && self.ctx.model.source(name).is_some()
+        {
+            let (items, incomplete) = self.sourced(name, rest);
+            return list(items, incomplete);
+        }
         if let Some((path_part, id)) = raw.split_once('#') {
             let target = match reference_target(
                 RefKind::Link,
@@ -638,7 +649,7 @@ impl Cx<'_> {
                 &self.ctx.model,
             ) {
                 Target::Local(local) => local.path,
-                Target::External => None,
+                Target::External | Target::Sourced(_) => None,
             };
             if let Some(api) = target
                 .as_ref()
@@ -670,7 +681,7 @@ impl Cx<'_> {
                 declared_spec(&self.ctx.model, self.ctx.snapshot.layout(), &path)
                     .map(|api| api.name.clone())
             }),
-            Target::External => None,
+            Target::External | Target::Sourced(_) => None,
         };
         let Some(api) = api else {
             return list(Vec::new(), false);
@@ -730,6 +741,80 @@ impl Cx<'_> {
                     self.item(&h.text, CompletionItemKind::REFERENCE, typed.len(), &insert);
                 item.detail = Some(format!("#{}", h.source_id));
                 item.filter_text = Some(format!("{} {}", h.text, h.source_id));
+                item.sort_text = Some(format!("{i:03}"));
+                item
+            })
+            .collect();
+        (items, incomplete)
+    }
+
+    /// After `<source>:` in a link: the files the source makes readable,
+    /// by the path typed so far, and after the `#` of a Markdown file, its
+    /// headings' ids. A source in another repository offers nothing, since a
+    /// link can't name a file through one.
+    fn sourced(&self, source: &str, typed: &str) -> (Vec<CompletionItem>, bool) {
+        let fs: &dyn FileSystem = &*self.ctx.fs;
+        let model = &self.ctx.model;
+        if let Some((path, id)) = typed.split_once('#') {
+            let SourcedFile::Found(at) = sourced_file(source, &percent_decode(path), model, fs)
+            else {
+                return (Vec::new(), false);
+            };
+            let Some(file) = markdown_file(&at, model, fs) else {
+                return (Vec::new(), false);
+            };
+            let wanted = percent_decode(id).to_lowercase();
+            let mut matches: Vec<(String, String)> = file
+                .headings
+                .into_iter()
+                .map(|h| (h.id, h.text))
+                .filter(|(id, text)| {
+                    wanted.is_empty()
+                        || id.to_lowercase().contains(&wanted)
+                        || text.to_lowercase().contains(&wanted)
+                })
+                .take(LIMIT + 1)
+                .collect();
+            let incomplete = matches.len() > LIMIT;
+            matches.truncate(LIMIT);
+            let items = matches
+                .into_iter()
+                .enumerate()
+                .map(|(i, (id, text))| {
+                    let label = if text.is_empty() { id.clone() } else { text };
+                    let mut item = self.item(
+                        &label,
+                        CompletionItemKind::REFERENCE,
+                        id_typed_len(typed),
+                        &encode_destination(&id),
+                    );
+                    item.detail = Some(format!("#{id}"));
+                    item.filter_text = Some(format!("{label} {id}"));
+                    item.sort_text = Some(format!("{i:03}"));
+                    item
+                })
+                .collect();
+            return (items, incomplete);
+        }
+        let wanted = percent_decode(typed).to_lowercase();
+        let mut paths: Vec<String> = source_paths(source, model, fs)
+            .into_iter()
+            .filter(|p| wanted.is_empty() || p.to_lowercase().contains(&wanted))
+            .collect();
+        paths.sort();
+        let incomplete = paths.len() > LIMIT;
+        paths.truncate(LIMIT);
+        let items = paths
+            .into_iter()
+            .enumerate()
+            .map(|(i, path)| {
+                let mut item = self.item(
+                    &path,
+                    CompletionItemKind::FILE,
+                    typed.len(),
+                    &encode_destination(&path),
+                );
+                item.detail = Some(format!("{source}:{path}"));
                 item.sort_text = Some(format!("{i:03}"));
                 item
             })
@@ -1272,6 +1357,11 @@ fn acknowledgeable(place: Place) -> Vec<String> {
         .filter(|(_, p)| *p == place)
         .map(|(slug, _)| slug.as_str().to_owned())
         .collect()
+}
+
+/// The length of what's typed after the `#` of an address.
+fn id_typed_len(typed: &str) -> usize {
+    typed.split_once('#').map_or(0, |(_, id)| id.len())
 }
 
 #[cfg(test)]

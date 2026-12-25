@@ -120,7 +120,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 
 For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 
-289 in all. By severity: 66 advice, 191 error, 32 warning. By level: 258 file, 31 page. By kind of next step: 59 choose, 23 fix, 14 outside, 13 review, 180 write.
+293 in all. By severity: 66 advice, 195 error, 32 warning. By level: 262 file, 31 page. By kind of next step: 61 choose, 23 fix, 14 outside, 13 review, 182 write.
 
 | Code | Name | Severity | Next step | Message |
 |---|---|---|---|---|
@@ -413,6 +413,10 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC300` | `table-pointer-position` | advice | write | `{pointer}` steps into an array by position, at `{step}`, so an item added before it changes which rows the table shows; key the data by name, and name it in the pointer |
 | `ASC303` | `image-stale` | advice | outside | `{path}` isn't the picture its record was written for; take it again, or write its record again if it was replaced on purpose |
 | `ASC304` | `image-record-invalid` | warning | outside | `{record}`, the record of `{path}`, can't be read: {detail} |
+| `ASC307` | `link-source-file-missing` | error | choose | `{path}` doesn't exist in source `{source}` |
+| `ASC308` | `link-source-file-not-included` | error | write | `{path}` is in source `{source}`'s folder, but the source's `include` and `ignore` patterns don't make it readable |
+| `ASC309` | `link-source-id-missing` | error | choose | `{path}` in source `{source}` has no heading with the id `{id}`; its headings' ids are: {ids} |
+| `ASC310` | `model-source-scheme` | error | write | source `{source}` is named like the URL scheme `{source}:`, so a link to `{source}:…` would read both as a URL and as a file through the source; give the source another name |
 
 ## The VS Code extension
 
