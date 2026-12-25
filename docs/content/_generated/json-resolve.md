@@ -12,7 +12,8 @@ The fields of [`schemas/resolve.schema.json`]({repo}/blob/v{version}/schemas/res
 | `emit` | `Emit` | yes | no | Which output `text` is written as: `plain`, the build's plain Markdown output, or `site`, its site output. |
 | `not_published` | `string` | yes | yes | Why the build doesn't publish the page, when it doesn't; `text` is empty then. |
 | `route` | `string` | yes | yes | The page's route in the build's site. |
-| `text` | `string` | yes | no | The page as the output `emit` names writes it: with its frontmatter first when asked for. |
+| `text` | `string` | yes | no | The page as the output `emit` names writes it: with its frontmatter first when asked for. For one section, the section alone. |
+| `id` | `string` | no | no | For one section of the page (`<page>#<id>`), the id of its heading as asked for; `text` is then the section, in the plain form. Absent for the whole page. |
 
 **`Emit`**: Which output a page is written as, by the name `ascribe build --emit` gives it. One of:
 

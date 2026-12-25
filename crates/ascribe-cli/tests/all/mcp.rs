@@ -592,6 +592,39 @@ fn resolve_takes_emit() {
     assert!(message.contains("`plain` or `site`"), "{message}");
 }
 
+/// `ascribe_resolve` with `<page>#<id>` returns what `ascribe resolve
+/// <page>#<id> --format json` writes: one section, with its `id`. A heading
+/// the page lacks is the command's error, with the closest ids.
+#[test]
+fn resolve_reads_one_section() {
+    let repo = repository();
+    let root = repo.path();
+    let mut server = Server::start(root);
+    let page = "site/docs/install.md#configure";
+    let (text, structured) =
+        server.call_ok("ascribe_resolve", json!({ "page": page, "build": "cloud" }));
+    let expected = stdout(
+        root,
+        &["resolve", page, "--build", "cloud", "--format", "json"],
+    );
+    assert_eq!(text, expected);
+    assert_eq!(structured["id"], "configure", "{structured}");
+    let section = structured["text"].as_str().unwrap();
+    assert!(section.starts_with("## Configure\n"), "{section}");
+    assert!(!section.contains("You need Quill"), "{section}");
+
+    let message = server.call_error(
+        "ascribe_resolve",
+        json!({ "page": "site/docs/install.md#configur", "build": "cloud" }),
+    );
+    assert!(
+        message.starts_with(
+            "`install.md` has no heading `#configur`; the closest are: `#configure`, "
+        ),
+        "{message}"
+    );
+}
+
 #[test]
 fn unsaved_text_is_checked_as_the_file_it_names() {
     let repo = repository();

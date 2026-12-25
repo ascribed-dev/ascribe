@@ -1537,6 +1537,110 @@ fn resolve_shows_a_permalinks_help() {
 }
 
 #[test]
+fn resolve_writes_one_section_of_a_page() {
+    let dir = tempfile::tempdir().unwrap();
+    write(&dir.path().join("ascribe.toml"), MODEL);
+    write(
+        &dir.path().join("docs/guide.md"),
+        "---\ntitle: Guide\n---\n\nOpening.\n\n## The binding\n\n{product} binds keys.\n\n### Its size\n\nSmall.\n\n## Upgrade\n@available: self-managed\n\nUpgrade {product}.\n\n## Last\n\n@include: _fragments/part.md\n",
+    );
+    write(
+        &dir.path().join("docs/_fragments/part.md"),
+        "## The binding\n\nFrom the fragment.\n",
+    );
+    let text = stdout(&run(
+        dir.path(),
+        &["resolve", "docs/guide.md#the-binding", "--build", "cloud"],
+        0,
+    ));
+    assert_eq!(
+        text, "## The binding\n\nQuill binds keys.\n\n### Its size\n\nSmall.\n",
+        "the heading, phrases resolved, to the next heading at its level"
+    );
+    let included = stdout(&run(
+        dir.path(),
+        &["resolve", "guide.md#the-binding-1", "--build", "cloud"],
+        0,
+    ));
+    assert_eq!(
+        included, "## The binding\n\nFrom the fragment.\n",
+        "a heading an include brings in, by its anchor on the page"
+    );
+    let value = json(
+        dir.path(),
+        &["resolve", "docs/guide.md#its-size", "--build", "cloud"],
+        0,
+    );
+    assert_eq!(value["id"], "its-size", "{value}");
+    assert_eq!(value["page"], "guide.md", "{value}");
+    assert_eq!(value["emit"], "plain", "{value}");
+    assert_eq!(value["text"], "### Its size\n\nSmall.\n", "{value}");
+    let whole = json(
+        dir.path(),
+        &["resolve", "docs/guide.md", "--build", "cloud"],
+        0,
+    );
+    assert!(whole.get("id").is_none(), "{whole}");
+
+    let dropped = run(
+        dir.path(),
+        &["resolve", "docs/guide.md#upgrade", "--build", "cloud"],
+        1,
+    );
+    assert!(stdout(&dropped).is_empty(), "{}", stdout(&dropped));
+    assert_eq!(
+        stderr(&dropped),
+        "error: build `cloud` publishes `guide.md` without its heading `#upgrade`\n"
+    );
+    let kept = stdout(&run(
+        dir.path(),
+        &[
+            "resolve",
+            "docs/guide.md#upgrade",
+            "--build",
+            "self-managed",
+        ],
+        0,
+    ));
+    assert!(kept.starts_with("## Upgrade\n"), "{kept}");
+    assert!(kept.contains("Upgrade Quill."), "{kept}");
+
+    let missing = run(
+        dir.path(),
+        &[
+            "resolve",
+            "docs/guide.md#the-bindin",
+            "--build",
+            "cloud",
+            "--format",
+            "json",
+        ],
+        1,
+    );
+    assert!(stdout(&missing).is_empty(), "{}", stdout(&missing));
+    assert!(
+        stderr(&missing).starts_with(
+            "error: `guide.md` has no heading `#the-bindin`; the closest are: `#the-binding`, "
+        ),
+        "{}",
+        stderr(&missing)
+    );
+    let site = run(
+        dir.path(),
+        &[
+            "resolve",
+            "docs/guide.md#the-binding",
+            "--build",
+            "cloud",
+            "--emit",
+            "site",
+        ],
+        2,
+    );
+    assert!(stderr(&site).contains("--emit site"), "{}", stderr(&site));
+}
+
+#[test]
 fn search_finds_words_through_phrases_in_the_builds_that_publish_them() {
     let dir = project();
     let out = run(
