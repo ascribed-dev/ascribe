@@ -741,17 +741,30 @@ fn with_prose(
         ValeRuns::OnPath => &on_path,
         ValeRuns::Never => &never,
     };
-    let found = prose::lint(
+    let (found, about_vale) = lint_prose(
         project,
         files.as_deref(),
         linter,
         args.vale_timeout.unwrap_or(prose::PROJECT_TIMEOUT),
     );
-    let (about_vale, found): (Vec<Diagnostic>, Vec<Diagnostic>) = found
-        .into_iter()
-        .partition(|d| d.location.file == ascribe_core::FileId::new(0));
     diagnostics.extend(found);
     Ok(about_vale)
+}
+
+/// Vale's findings in `files`, or in every source file: what it says about
+/// the prose, then, apart, that it couldn't be run, which is about
+/// `ascribe.toml`.
+pub(crate) fn lint_prose(
+    project: &Project,
+    files: Option<&[ascribe_core::FileId]>,
+    linter: &dyn prose::Linter,
+    timeout: std::time::Duration,
+) -> (Vec<Diagnostic>, Vec<Diagnostic>) {
+    let (about_vale, found): (Vec<Diagnostic>, Vec<Diagnostic>) =
+        prose::lint(project, files, linter, timeout)
+            .into_iter()
+            .partition(|d| d.location.file == ascribe_core::FileId::new(0));
+    (found, about_vale)
 }
 
 /// How many files the problems reported are in.

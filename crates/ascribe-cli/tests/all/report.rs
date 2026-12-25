@@ -1407,3 +1407,108 @@ fn the_inventory_counts_the_operations_a_marked_example_claims() {
     // Two markers, one operation.
     assert_eq!(report["inventory"]["apis"][0]["examples"], 1, "{report}");
 }
+
+/// The errors, warnings, and advice `ascribe check` reports, and the slug of
+/// each.
+fn check_counts(dir: &Path) -> ((u64, u64, u64), Vec<String>) {
+    let out = ascribe(dir, &["check", "--format", "json"]);
+    let check: serde_json::Value = serde_json::from_slice(&out.stdout).expect("the check's JSON");
+    let diagnostics = check["diagnostics"].as_array().expect("diagnostics");
+    let count = |severity: &str| {
+        diagnostics
+            .iter()
+            .filter(|d| d["severity"] == severity)
+            .count() as u64
+    };
+    let mut slugs: Vec<String> = diagnostics
+        .iter()
+        .map(|d| d["slug"].as_str().expect("a slug").to_owned())
+        .collect();
+    slugs.sort();
+    slugs.dedup();
+    ((count("error"), count("warning"), count("advice")), slugs)
+}
+
+/// The errors, warnings, and advice `ascribe report problems` counts, and
+/// the slug of each check it counts.
+fn report_counts(dir: &Path) -> ((u64, u64, u64), Vec<String>) {
+    let out = ascribe(dir, &["report", "problems", "--format", "json"]);
+    assert_eq!(code_of(&out), 0, "{}", String::from_utf8_lossy(&out.stderr));
+    let report = json(&out);
+    let summary = &report["problems"]["summary"];
+    let count = |key: &str| summary[key].as_u64().expect("a count");
+    let mut slugs: Vec<String> = report["problems"]["by_check"]["items"]
+        .as_array()
+        .expect("by check")
+        .iter()
+        .map(|c| c["slug"].as_str().expect("a slug").to_owned())
+        .collect();
+    slugs.sort();
+    ((count("errors"), count("warnings"), count("advice")), slugs)
+}
+
+const VALE_IN_CHECK: &str = "spec = \"0.1\"\n\n[project]\ncontent-root = \"docs\"\n\n[checks.vale]\npreset = \"quiet\"\nin-check = true\n";
+
+/// With `[checks.vale] in-check`, `ascribe report` runs Vale as `ascribe
+/// check` does, so it counts what the check reports: here, Vale's advice
+/// that it couldn't be run.
+#[test]
+fn the_report_counts_a_vale_that_can_t_be_run_as_the_check_does() {
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    write(
+        dir.path(),
+        "ascribe.toml",
+        &format!("{VALE_IN_CHECK}command = \"not-installed\"\n"),
+    );
+    write(
+        dir.path(),
+        "docs/index.md",
+        "---\ntitle: Start\n---\n\nIt's ready.\n",
+    );
+    let check = check_counts(dir.path());
+    assert!(
+        check.1.iter().any(|s| s == "prose-not-checked"),
+        "{check:?}"
+    );
+    assert_eq!(report_counts(dir.path()), check);
+}
+
+/// With `[checks.vale] in-check`, `ascribe report` counts Vale's alerts as
+/// `ascribe check` reports them. Vale's stand-in is a shell script that
+/// gives one alert on each file, so not on Windows.
+#[cfg(unix)]
+#[test]
+fn the_report_counts_vale_s_alerts_as_the_check_does() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    write(
+        dir.path(),
+        "ascribe.toml",
+        &format!("{VALE_IN_CHECK}command = \"bin/vale\"\n"),
+    );
+    write(
+        dir.path(),
+        "docs/index.md",
+        "---\ntitle: Start\n---\n\nIt's ready.\n",
+    );
+    write(
+        dir.path(),
+        "bin/vale",
+        r#"#!/bin/sh
+PATH=/usr/bin:/bin
+if [ "$1" = "--version" ]; then echo "vale version 3.24.0"; exit 0; fi
+printf '{'
+sep=''
+for f in $(find . -name '*.md' | sort); do
+  printf '%s"%s":[{"Check":"Stand.In","Message":"An alert.","Severity":"warning","Line":1,"Span":[1,2],"Link":"","Action":{"Name":"","Params":null}}]' "$sep" "$f"
+  sep=','
+done
+printf '}\n'
+"#,
+    );
+    let vale = dir.path().join("bin/vale");
+    fs::set_permissions(&vale, fs::Permissions::from_mode(0o755)).expect("make it runnable");
+    let check = check_counts(dir.path());
+    assert!(check.1.iter().any(|s| s == "prose"), "{check:?}");
+    assert_eq!(report_counts(dir.path()), check);
+}
