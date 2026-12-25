@@ -479,7 +479,7 @@
     },
     "order": {
       "$ref": "#/$defs/Order",
-      "description": "The order of what's listed: `relevance`, `sections` best first, or\n`path`, `places` in a fixed order. A search asked for relevance\nwhose words no section has is in `path` order, which matches inside\nlonger words."
+      "description": "The order of what's listed: `relevance`, `sections` best first, or\n`path`, `places` in a fixed order. A search asked for relevance\nthat finds no section is in `path` order, with what that says."
     },
     "pages": {
       "description": "With `--summary`, in place of the sections or places: each page that\nshows a place and how many it shows; in `relevance` order, the pages\nin the order of their best section, and in `path` order most places\nfirst, then in path order; at most `shown` of them. `null` without\nit.",
@@ -520,7 +520,7 @@
       "type": "integer"
     },
     "sections": {
-      "description": "In `relevance` order, the sections that have any of the words a\nmatch needs, best first, at most `shown` of them. Empty in `path`\norder, and with `--summary`.",
+      "description": "In `relevance` order, the sections that have any of the words a\nmatch needs, best first, then, with a `score` of 0 and in path\norder, those where path order's matching finds a block; at most\n`shown` of them. Empty in `path` order, and with `--summary`.",
       "items": {
         "$ref": "#/$defs/SearchSection"
       },

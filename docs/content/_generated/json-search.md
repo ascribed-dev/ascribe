@@ -9,8 +9,8 @@ The fields of [`schemas/search.schema.json`]({repo}/blob/v{version}/schemas/sear
 | `ascribe_version` | `string` | yes | no | The release of Ascribe that wrote it, as `0.4.5`. |
 | `query` | `string` | yes | no | The query, as given. |
 | `builds` | `string[]` | yes | no | The builds searched, in the content model's order. |
-| `order` | `Order` | yes | no | The order of what's listed: `relevance`, `sections` best first, or `path`, `places` in a fixed order. A search asked for relevance whose words no section has is in `path` order, which matches inside longer words. |
-| `sections` | `object[]` | yes | no | In `relevance` order, the sections that have any of the words a match needs, best first, at most `shown` of them. Empty in `path` order, and with `--summary`. |
+| `order` | `Order` | yes | no | The order of what's listed: `relevance`, `sections` best first, or `path`, `places` in a fixed order. A search asked for relevance that finds no section is in `path` order, with what that says. |
+| `sections` | `object[]` | yes | no | In `relevance` order, the sections that have any of the words a match needs, best first, then, with a `score` of 0 and in path order, those where path order's matching finds a block; at most `shown` of them. Empty in `path` order, and with `--summary`. |
 | `sections[].file` | `string` | yes | no | The page's file, from the project root, as `ascribe check` reports it. |
 | `sections[].line` | `integer` | yes | no | The line of the section's heading, from 1, in the file it's written in, which is `file` unless a fragment writes it; for the text before the first heading, the title's line. |
 | `sections[].page` | `string` | yes | no | The page's content path. |

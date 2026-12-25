@@ -8,8 +8,8 @@
 //! text one. Text is read in words: runs of letters and digits, with case
 //! ignored unless the query matches it, and with a simple English ending
 //! (`-ing`, `-ed`, `-es`, `-s`) taken off, so `signs`, `signed`, and
-//! `signing` are `sign`. A word in quotes is a phrase, whose words must come
-//! in order.
+//! `signing` are `sign`. A phrase in quotes is matched as path order matches
+//! it, as written and inside longer words, in each block of a field.
 //!
 //! A section with any word the query needs is a match. A stop word adds to
 //! a section's score, by its own rarity, without counting as a word it has,

@@ -80,14 +80,14 @@ Right page listed: 14 of 33. First: 5 of 33. In the first five: 9 of 33.
 
 ### Ranked by relevance, #1465, 2026-12-25
 
-`ascribe search` ranks sections by default (decision [#1465](decisions/1465-search-ranked.md)). Measured on `main` at 3d43201 with the branch's ranking, and `questions-2.toml`'s 63 held-out questions added. Their baseline, path order on the same commit with `--order path`: Right page listed: 20 of 63. First: 9 of 63. In the first five: 18 of 63.
+`ascribe search` ranks sections by default (decision [#1465](decisions/1465-search-ranked.md)). Measured on the branch, merged with `main` at 7e97300, and `questions-2.toml`'s 63 held-out questions added. Their baseline, path order on the same commit with `--order path`: Right page listed: 20 of 63. First: 9 of 63. In the first five: 18 of 63.
 
 | Set | Path order: first | Ranked: first | Path order: first five | Ranked: first five |
 |---|---|---|---|---|
 | 33 questions | 5 | 22 | 9 | 27 |
 | 63 held out | 9 | 37 | 18 | 47 |
 
-**Every one of the 33 lists its right page now, and 61 of the 63.** The comparison of search libraries measured this scorer, with stop words scored, at 22 and 27, and 39 and 48. The two held out it puts first and this doesn't are the comparison's, not the scorer's: its corpus read a code block's language (`yaml`) as text, which put `content-model/page-types.md` first for `yaml header fields`; and it took a word's ending off before asking whether it was a stop word, so `does` counted as a word a section has, which put `command/questions.md` before `glossary.md` for `what does ASC036 mean`. With both put right, the comparison's script gives 22 and 27, and 37 and 47, as here.
+**Every one of the 33 lists its right page now, and 61 of the 63.** A search also lists, after the ranked sections, every section path order would find, such as those where `rule` is only in "rules", so it never lists fewer pages than path order; that moves no right page, since they come after every section that scores. The comparison of search libraries measured this scorer, with stop words scored, at 22 and 27, and 39 and 48. The two held out it puts first and this doesn't are the comparison's, not the scorer's: its corpus read a code block's language (`yaml`) as text, which put `content-model/page-types.md` first for `yaml header fields`; and it took a word's ending off before asking whether it was a stop word, so `does` counted as a word a section has, which put `command/questions.md` before `glossary.md` for `what does ASC036 mean`. With both put right, the comparison's script gives 22 and 27, and 37 and 47, as here.
 
 #### The 33 questions, `questions.toml`
 
@@ -134,7 +134,7 @@ Right page listed: 33 of 33. First: 22 of 33. In the first five: 27 of 33.
 | Question | Right page | Pages listed | Its place | First | In the first five |
 |---|---|---|---|---|---|
 | `set up on a mac` | `install.md` | 114 | 25 |  |  |
-| `brew` | `install.md` | 3 | 1 | yes | yes |
+| `brew` | `install.md` | 7 | 1 | yes | yes |
 | `command not found after installing` | `install.md` | 134 | 1 | yes | yes |
 | `glibc error on linux` | `troubleshooting.md` | 99 | 1 | yes | yes |
 | `my first doc page` | `getting-started.md` | 137 | 1 | yes | yes |

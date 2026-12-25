@@ -80,12 +80,12 @@ pub struct Searched {
     pub builds: Vec<String>,
     /// The order of what's listed: `relevance`, `sections` best first, or
     /// `path`, `places` in a fixed order. A search asked for relevance
-    /// whose words no section has is in `path` order, which matches inside
-    /// longer words.
+    /// that finds no section is in `path` order, with what that says.
     pub order: Order,
     /// In `relevance` order, the sections that have any of the words a
-    /// match needs, best first, at most `shown` of them. Empty in `path`
-    /// order, and with `--summary`.
+    /// match needs, best first, then, with a `score` of 0 and in path
+    /// order, those where path order's matching finds a block; at most
+    /// `shown` of them. Empty in `path` order, and with `--summary`.
     pub sections: Vec<SearchSection>,
     /// In `path` order, the places, at most `shown` of them: titles, then
     /// headings, then the rest; in each, the places written in pages, then
@@ -134,7 +134,7 @@ pub struct Searched {
     /// did.
     #[serde(skip)]
     pub nothing: Option<Nothing>,
-    /// Whether relevance was asked for and no section had a word, so the
+    /// Whether relevance was asked for and found no section, so the
     /// answer is in path order.
     #[serde(skip)]
     pub unranked: bool,
@@ -622,7 +622,7 @@ fn sections<'r>(
 }
 
 /// The sections `parsed` matches, best first, as the command gives them;
-/// `None` when no section has a word a match needs.
+/// `None` when none has a word a match needs, and path order finds none.
 fn ranked(
     project: &Project,
     index: &ascribe_resolve::Project,

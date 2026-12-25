@@ -187,12 +187,12 @@ How a section is ranked:
 - **Where the words are.** A word in the page's title, its description, or the section's heading counts three times as much as one in the text.
 - **How many of the words.** A section's score is multiplied by how many of the query's words it has, so one with every word comes before one with a single word many times.
 - **How rare a word is.** A word few sections have counts for more than one most have, and a word counts for less in a long section than in a short one. This is BM25, the measure most search engines start from.
-- **Word endings.** A word matches its simple English endings, `-ing`, `-ed`, `-es`, and `-s`: `sign` finds "signs", "signed", and "signing". Words match whole, so `sync` doesn't find "synchronize", and `--word` changes nothing.
+- **Word endings.** A word matches its simple English endings, `-ing`, `-ed`, `-es`, and `-s`: `sign` finds "signs", "signed", and "signing". Words are scored whole, so `sync` doesn't score for "synchronize".
 - **Common words.** Common English words outside quotes, such as `how`, `why`, and `the`, help a section that has them rank higher, but a section doesn't match by them alone, unless they're all the query has.
-- **Phrases.** A phrase in double quotes is its words, in order.
+- **Phrases.** A phrase in double quotes is matched as written, as in path order, so `"page type"` finds "page types" too.
 - **Case.** Case is ignored unless `--case`.
 
-When no section has a word of the query, as when the words are only inside longer ones, the answer is path order's, and says so.
+Every section path order would find is listed too: after the ranked ones, in path order, are those where a block has every word only inside longer words, such as `rule` in "rules" (which the endings read as `rul`), with a score of 0. When neither finds anything, the answer is path order's, and says so.
 
 ### Every place, in path order
 @available: ascribe planned
