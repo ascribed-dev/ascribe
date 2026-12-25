@@ -490,40 +490,14 @@ pub fn run_check(
     } else {
         // The base is read beside the check, as `ascribe diff` reads it.
         // Without the file, only whether the base had one is read, to say
-        // what deleting it dropped, and only when `--base` names the base,
-        // as CI does, so a check of a project without the file never starts
-        // `git` on its own.
+        // what deleting it dropped.
         let compared = args.addresses == Addresses::Compared
             && scope.is_none()
             && !args.stdin
-            && match project.addresses() {
-                Some(Ok(_)) => true,
-                Some(Err(_)) => false,
-                None => args.base.is_some(),
-            };
+            && compares_addresses(project, args.base.as_deref());
         let (found, base) = std::thread::scope(|threads| {
             let base = compared.then(|| {
-                threads.spawn(|| match project.addresses() {
-                    Some(_) => match ascribe_diff::base_addresses(
-                        project.root(),
-                        &project.layout().content_root,
-                        args.base.as_deref(),
-                        args.base_exact,
-                    ) {
-                        Err(_)
-                            if args.base.is_none()
-                                && ascribe_diff::before_history(project.root()) =>
-                        {
-                            BaseRead::BeforeHistory
-                        }
-                        read => BaseRead::Addresses(Box::new(read)),
-                    },
-                    None => BaseRead::FileEntries(ascribe_diff::base_file_entries(
-                        project.root(),
-                        args.base.as_deref(),
-                        args.base_exact,
-                    )),
-                })
+                threads.spawn(|| read_base(project, args.base.as_deref(), args.base_exact))
             });
             let found = loaded.diagnosed(&args.build, |project| {
                 request.find(project).map(Found::from)
@@ -555,7 +529,7 @@ pub fn run_check(
                 .map_err(Stopped::Build)?;
         }
         if let Some(base) = base {
-            let more = compared_addresses(&loaded, &found.builds, base);
+            let more = compared_addresses(project, &found.builds, &base);
             found.diagnostics.extend(more);
         }
         found
@@ -618,8 +592,40 @@ fn codes(given: &[String]) -> Result<Vec<String>, Failure> {
     Ok(codes)
 }
 
+/// Whether a check of the whole project compares its addresses with the
+/// base, `base` naming it or not: with `ascribe.addresses`, when the file
+/// can be read; without it, only when `base` names the base, as CI does,
+/// so a check of a project without the file never starts `git` on its own.
+pub(crate) fn compares_addresses(project: &Project, base: Option<&str>) -> bool {
+    match project.addresses() {
+        Some(Ok(_)) => true,
+        Some(Err(_)) => false,
+        None => base.is_some(),
+    }
+}
+
+/// What the base has for the project's addresses: `base` names it, or
+/// `ascribe diff`'s default chooses it; `exact` compares with it instead of
+/// its merge base with `HEAD`. Starts `git`.
+pub(crate) fn read_base(project: &Project, base: Option<&str>, exact: bool) -> BaseRead {
+    match project.addresses() {
+        Some(_) => match ascribe_diff::base_addresses(
+            project.root(),
+            &project.layout().content_root,
+            base,
+            exact,
+        ) {
+            Err(_) if base.is_none() && ascribe_diff::before_history(project.root()) => {
+                BaseRead::BeforeHistory
+            }
+            read => BaseRead::Addresses(Box::new(read)),
+        },
+        None => BaseRead::FileEntries(ascribe_diff::base_file_entries(project.root(), base, exact)),
+    }
+}
+
 /// What was read of the base for the addresses.
-enum BaseRead {
+pub(crate) enum BaseRead {
     /// What the base published, for a project with `ascribe.addresses`.
     Addresses(Box<Result<ascribe_diff::BaseAddresses, ascribe_diff::DiffError>>),
     /// How many entries the base's file had, for a project without one.
@@ -635,11 +641,15 @@ enum BaseRead {
 /// `ascribe.addresses`' entries; or, when the base couldn't be read, why,
 /// and the problems found without it. For a project without the file, that
 /// the base had one.
-fn compared_addresses(loaded: &Loaded, builds: &[String], base: BaseRead) -> Vec<Diagnostic> {
+pub(crate) fn compared_addresses(
+    project: &Project,
+    builds: &[String],
+    base: &BaseRead,
+) -> Vec<Diagnostic> {
     // `None` before the history: nothing is compared, and only the
     // entries are checked.
     let base = match base {
-        BaseRead::Addresses(base) => Some(*base),
+        BaseRead::Addresses(base) => Some(base.as_ref()),
         BaseRead::BeforeHistory => None,
         BaseRead::FileEntries(entries) => {
             return entries
@@ -648,12 +658,10 @@ fn compared_addresses(loaded: &Loaded, builds: &[String], base: BaseRead) -> Vec
                 .collect();
         }
     };
-    let (Some(Ok(file)), Some(text)) =
-        (loaded.project.addresses(), loaded.project.addresses_text())
-    else {
+    let (Some(Ok(file)), Some(text)) = (project.addresses(), project.addresses_text()) else {
         return Vec::new();
     };
-    let index = loaded.index();
+    let index = project.index();
     let now: Vec<_> = index
         .model()
         .builds
@@ -685,13 +693,13 @@ fn compared_addresses(loaded: &Loaded, builds: &[String], base: BaseRead) -> Vec
     };
     // `--build` compares those builds only; a build only the base has is
     // compared, as gone, when every build is checked.
-    let every = loaded.project.model().builds.len() == builds.len();
+    let every = project.model().builds.len() == builds.len();
     // A build `[former]` renames is compared with the build it's now.
     published.builds.retain(|b| {
         let renamed = file.former.builds.get(&b.build);
         builds.contains(&b.build)
             || renamed.is_some_and(|new| builds.contains(new))
-            || (every && loaded.project.model().build(&b.build).is_none())
+            || (every && project.model().build(&b.build).is_none())
     });
     let mut out = ascribe_check::addresses::compare(&here, &published);
     out.extend(ascribe_check::addresses::entries(&here, Some(&published)));

@@ -27,8 +27,8 @@ use std::time::Duration;
 
 use ascribe_check::identity::{self, Identity};
 use ascribe_check::{
-    Acknowledged, Acknowledgements, DiagnoseError, Diagnostic, Project, Request, apply_levels,
-    diagnose_with, select_builds,
+    Acknowledged, Acknowledgements, DiagnoseError, Diagnostic, Found, Project, Request,
+    apply_levels, select_builds,
 };
 use ascribe_core::{DiagnosticSlug, FileId, Location, RelPath, diagnostics};
 use ascribe_emit::labels::removal_detail;
@@ -115,6 +115,9 @@ impl Tools<'static> {
     }
 }
 
+/// What a caller finds beside the checks, given the builds checked.
+pub type MoreProblems<'a> = dyn Fn(&[String]) -> Vec<Diagnostic> + 'a;
+
 /// What to report.
 pub struct Options<'a> {
     /// The sections, each once, in the order [`Section::ALL`] has them.
@@ -129,6 +132,12 @@ pub struct Options<'a> {
     pub not_listed: bool,
     /// The built site `delivery` checks.
     pub site: Option<&'a str>,
+    /// What `problems` and `inventory` find beside the checks, as
+    /// `ascribe check` does, given the builds checked: the project's
+    /// addresses compared with the base's. It's set at the levels `[checks]`
+    /// sets, and the baseline and acknowledgements are applied to it, as to
+    /// the rest. None to find nothing more.
+    pub more_problems: Option<&'a MoreProblems<'a>>,
     /// The programs to run.
     pub tools: &'a Tools<'a>,
     /// The answers `links` reuses, and where it keeps those it gets; none
@@ -464,14 +473,24 @@ pub fn report(project: &Project, options: &Options<'_>) -> Result<Report, Diagno
     // What this run found, for the history to keep.
     let mut kept = report_history::Found::default();
     if asked(Section::Problems) || asked(Section::Inventory) {
-        let mut checked = diagnose_with(
-            project,
-            &Request {
-                builds: options.builds,
-                baseline: options.baseline,
-                ..Request::default()
-            },
-        )?;
+        let request = Request {
+            builds: options.builds,
+            baseline: options.baseline,
+            ..Request::default()
+        };
+        // A baseline that can't be read stops the report before it starts,
+        // as it does the check.
+        request
+            .baseline_of(project)
+            .map_err(DiagnoseError::Baseline)?;
+        let mut found = Found::from(request.find(project)?);
+        if let Some(more) = options.more_problems {
+            let more = more(&found.builds);
+            found.diagnostics.extend(more);
+        }
+        let mut checked = request
+            .settle(project, found)
+            .map_err(DiagnoseError::Baseline)?;
         let baselined = checked.baselined.len();
         let acknowledged = std::mem::take(&mut checked.acknowledged);
         let diagnostics = checked.into_diagnostics();
