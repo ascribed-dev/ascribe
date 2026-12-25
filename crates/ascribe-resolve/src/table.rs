@@ -61,9 +61,7 @@ pub fn parse_table_address(primary: &str) -> Result<TableAddress, AddressError> 
     let file = parse_address(file)?;
     let pointer = percent_decode(pointer.unwrap_or_default());
     if !pointer.is_empty() && !pointer.starts_with('/') {
-        return Err(AddressError::Invalid(
-            "a JSON Pointer starts with `/`",
-        ));
+        return Err(AddressError::Invalid("a JSON Pointer starts with `/`"));
     }
     let mut rest = pointer.as_str();
     while let Some(at) = rest.find('~') {
@@ -156,8 +154,7 @@ impl TableUse {
             primary: line.primary.as_ref().map(PrimaryValue::span),
             address: written.as_deref().map(parse_table_address),
             written: written.unwrap_or_default(),
-            columns: value("columns")
-                .and_then(|v| v.as_text().map(|t| (t.to_owned(), v.span()))),
+            columns: value("columns").and_then(|v| v.as_text().map(|t| (t.to_owned(), v.span()))),
             markdown: set("markdown"),
             code: set("code"),
         }
@@ -587,7 +584,10 @@ impl<'a> Reader<'a> {
 
     /// The objects the pointer names, each with its pointer; `None` when
     /// it names nothing, or something other than an array of objects.
-    fn rows<'v>(&mut self, root: &'v Value) -> Option<Vec<(String, &'v serde_json::Map<String, Value>)>> {
+    fn rows<'v>(
+        &mut self,
+        root: &'v Value,
+    ) -> Option<Vec<(String, &'v serde_json::Map<String, Value>)>> {
         let mut value = root;
         let mut pointer = String::new();
         for step in self.address.steps() {
@@ -789,7 +789,13 @@ impl<'a> Reader<'a> {
         })
     }
 
-    fn cell_issue(&mut self, column: &Column, pointer: &str, row: usize, variant: Option<&'static str>) {
+    fn cell_issue(
+        &mut self,
+        column: &Column,
+        pointer: &str,
+        row: usize,
+        variant: Option<&'static str>,
+    ) {
         let issue = Issue::new(diagnostics::TABLE_CELL, self.at)
             .with_arg("column", column.key.clone())
             .with_arg("row", row.to_string())
@@ -839,8 +845,8 @@ mod tests {
 
     #[test]
     fn addresses() {
-        let a = parse_table_address("code:data/options.json#/commands/build/options")
-            .expect("valid");
+        let a =
+            parse_table_address("code:data/options.json#/commands/build/options").expect("valid");
         assert_eq!(a.file.source, "code");
         assert_eq!(a.file.path, "data/options.json");
         assert_eq!(a.steps(), ["commands", "build", "options"]);
@@ -852,8 +858,16 @@ mod tests {
         let a = parse_table_address("code:r.json#/a~1b/c~0d/a%20b").expect("valid");
         assert_eq!(a.steps(), ["a/b", "c~d", "a b"]);
 
-        assert_eq!(parse_table_address("rows.json"), Err(AddressError::NoSource));
-        for bad in ["code:", "code:../x.json", "code:x.json#options", "code:x.json#/a~2"] {
+        assert_eq!(
+            parse_table_address("rows.json"),
+            Err(AddressError::NoSource)
+        );
+        for bad in [
+            "code:",
+            "code:../x.json",
+            "code:x.json#options",
+            "code:x.json#/a~2",
+        ] {
             assert!(
                 matches!(parse_table_address(bad), Err(AddressError::Invalid(_))),
                 "{bad}"

@@ -89,16 +89,21 @@ mod tests {
         let at = Span::new(3, 9);
         let inlines = cell_inlines("Use `x` with *{product}*", at);
         assert!(inlines.iter().all(|i| i.span == at));
-        assert!(matches!(kinds(&inlines)[..], [
-            InlineKind::Text(_),
-            InlineKind::Code(_),
-            InlineKind::Text(_),
-            InlineKind::Emphasis(_)
-        ]));
+        assert!(matches!(
+            kinds(&inlines)[..],
+            [
+                InlineKind::Text(_),
+                InlineKind::Code(_),
+                InlineKind::Text(_),
+                InlineKind::Emphasis(_)
+            ]
+        ));
         let InlineKind::Emphasis(children) = &inlines[3].kind else {
             unreachable!("matched above");
         };
-        assert!(matches!(&children[0].kind, InlineKind::Phrase(p) if p.key == "product" && p.span == at));
+        assert!(
+            matches!(&children[0].kind, InlineKind::Phrase(p) if p.key == "product" && p.span == at)
+        );
     }
 
     #[test]

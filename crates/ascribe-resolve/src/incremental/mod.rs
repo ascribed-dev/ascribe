@@ -488,9 +488,10 @@ fn showing(project: &Project, changed: &[&RelPath]) -> BTreeSet<RelPath> {
                     return false;
                 };
                 examples.contains(address.source.as_str()) || reads(address)
-            }) || file.tables.iter().any(|table| {
-                matches!(&table.address, Some(Ok(address)) if reads(&address.file))
-            })
+            }) || file
+                .tables
+                .iter()
+                .any(|table| matches!(&table.address, Some(Ok(address)) if reads(&address.file)))
         })
         .map(|file| file.path.clone())
         .collect()

@@ -638,7 +638,10 @@ impl Project {
         for table in self.tables.values().flat_map(|t| t.iter().flatten()) {
             for cell in table.rows.iter().flatten() {
                 if let crate::table::Cell::Markdown(text) = cell {
-                    phrase_keys(&ascribe_syntax::cell_inlines(text, Span::new(0, 0)), &mut keys);
+                    phrase_keys(
+                        &ascribe_syntax::cell_inlines(text, Span::new(0, 0)),
+                        &mut keys,
+                    );
                 }
             }
         }

@@ -298,7 +298,9 @@ fn inline_markdown(inlines: &[ascribe_syntax::Inline]) -> String {
             InlineKind::Emphasis(c) => format!("*{}*", inline_markdown(c)),
             InlineKind::Strong(c) => format!("**{}**", inline_markdown(c)),
             InlineKind::Link(l) => format!("[{}]({})", inline_markdown(&l.children), l.destination),
-            InlineKind::Image(m) => format!("![{}]({})", inline_markdown(&m.children), m.destination),
+            InlineKind::Image(m) => {
+                format!("![{}]({})", inline_markdown(&m.children), m.destination)
+            }
             InlineKind::Phrase(p) => format!("{{{}}}", p.key),
         })
         .collect()
