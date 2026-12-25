@@ -1,0 +1,1 @@
+- **The install page gives `npm install --global` its own entry.** It's the one line for someone with Node and no project of their own, with how to update it. See [Install Ascribe](docs/content/install.md).
