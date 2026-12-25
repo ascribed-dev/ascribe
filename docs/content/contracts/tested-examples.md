@@ -18,17 +18,22 @@ For a source in another repository, the folder is its copies, `sources/<name>/`.
 
 | Key | Type | Means |
 |---|---|---|
-| `include` | list of patterns | The files that are examples. Required, and not empty |
+| `include` | list of patterns | The files that are examples. Required, and not empty, unless there's an `[[output]]` |
 | `ignore` | list of patterns | Files `include` matches that aren't examples |
-| `test` | string | The line of shell that tests them. Required by `ascribe observe`, and read by nothing else |
+| `test` | string | The line of shell that tests them. Required by `ascribe observe` unless there's an `[[output]]`, and read by nothing else |
 | `show-os` | boolean | Whether the tested line names the operating systems (§5). `true` when it's left out |
 | `[environment]` | table | What to note about where the test ran: each entry a table with a `command` and an optional `label` |
+| `[[output]]` | list of tables | Commands whose standard output `ascribe observe` saves to a file: each with a `command`, a `to`, an optional `status`, and an optional `from` |
 
 - **Patterns** are the content model's, as a source's `include` takes them, matched against a file's path from the folder. A file is an example when a pattern in `include` matches it and none in `ignore` does. Nothing in `examples.observations/` is an example, whatever `include` says.
 - **An `[environment]` entry's name** is a lowercase letter, then lowercase letters, digits, or hyphens. `os` and `arch` are noted in every observation, so a config can't declare them.
 - **`command`** is a line of shell whose first line of output is kept. It's required.
 - **`label`** is what a page shows before the entry's value: `Node` in "Node 24.9.0". Without one, it's the entry's name.
 - **`show-os = false`** is for examples whose output is the same on every platform: the observations still note the operating system, and only the tested line leaves it out.
+- **An `[[output]]`'s `command`** is a line of shell, run as `test` is. Only what it prints to standard output is saved; `2>&1` in the command saves standard error too. It's required.
+- **`to`** is the file the output is saved to, a path from the folder with `/` between segments, no `.` or `..` segment, and no pattern's character. It can't be the config or in `examples.observations/`, and no two outputs share one. The file is an example, whatever `include` and `ignore` say. It's required.
+- **`status`** is the exit status the command is expected to end with: `0` when it's left out. A command that ends with another, or prints nothing to standard output, fails the run.
+- **`from`** is a list of patterns, as `include` takes them, naming the files the output depends on, from the folder: the path a `@snippet` of the source gives after `<source>:`. Their hashes are recorded with the output, so a change to one makes it stale without anything being run (§4). When `ascribe observe` runs, a pattern that matches no file fails the run.
 - **A key not in this table,** or in an entry, is an error, as in `ascribe.toml`.
 
 A config that can't be read is an error for `ascribe observe`, which exits 2, and the warning [`examples-config-invalid`](../checks/diagnostics/output-checks.md#ASC201) for `ascribe check`, at the source in `ascribe.toml`. Then none of the source's files is an example.
@@ -53,18 +58,32 @@ node = "v24.9.0"
 
 | Key | Type | Means |
 |---|---|---|
-| `version` | integer | The format's version: `1` |
+| `version` | integer | The format's version: `1`, or `2` when it has `[outputs]` or no `command` |
 | `ascribe` | string | The version of Ascribe that wrote it |
-| `command` | string | The `test` line that passed |
+| `command` | string | The `test` line that passed. Left out when the config has no `test`, in version `2` |
 | `[environment]` | table of strings | `os`, `arch`, then each of the config's entries, by name, in the config's order |
-| `[files]` | table of strings | Each example's hash, by path, in path order |
+| `[files]` | table of strings | Each example's hash, by path, in path order. A saved output is one of them |
+| `[outputs]` | table of tables | Version `2` only: each saved output, by the path it's saved to, in path order, with the `command` that printed it, the `status` it ended with, and, when its `from` matched files, a `from` table of their hashes, by path, in path order |
+
+A saved output is written as a table of its own after `[files]`, and its files as another:
+
+```toml
+[outputs."docs/output/mytool-help.txt"]
+command = "mytool --help"
+status = 0
+
+[outputs."docs/output/mytool-help.txt".from]
+"src/cli/help.rs" = "sha256-lf:5c1f…"
+```
+
+`ascribe observe` writes version `1` for an observation with neither, so an Ascribe that reads only version `1` still reads every observation it could before ([decision #1424]({repo}/blob/main/project-docs/decisions/1424-saved-command-output.md)).
 
 - **`os`** is `linux`, `macos`, or `windows`, or another system's own name. **`arch`** is `x64`, `arm64`, or `ia32`, or another machine's own name.
 - **An entry's value** is the first line its command printed, without the white space around it, cut at 200 characters. A command that fails, or prints nothing, fails the run, so every entry has a value.
 - **A hash** is `sha256-lf:` and 64 lowercase hexadecimal digits: the SHA-256 of the file's bytes with each CR LF read as LF, so a file hashes the same on a Windows checkout and a Linux one.
 - **The text** is the same for the same observation on every platform: the keys in the order above, LF line endings, and nothing that changes from run to run, such as a time.
 
-An observation with a key not in this table can't be read, and reports [`examples-config-invalid`](../checks/diagnostics/output-checks.md#ASC201), once for each problem. One whose `version` isn't `1` is in a format this version of Ascribe doesn't know: it's one `examples-config-invalid`, naming the `ascribe` that wrote it, and nothing else in it is read. Either way it counts for none of its files, and the other observations still count.
+An observation with a key not in this table can't be read, and reports [`examples-config-invalid`](../checks/diagnostics/output-checks.md#ASC201), once for each problem. One whose `version` isn't `1` or `2` is in a format this version of Ascribe doesn't know: it's one `examples-config-invalid`, naming the `ascribe` that wrote it, and nothing else in it is read. Either way it counts for none of its files, and the other observations still count.
 
 Each observation is whole and separate, with its own environment and hashes. One whose name nothing writes any more stays until someone deletes it, and goes stale like any other. A file one lists that isn't in the folder reports [`observation-file-missing`](../checks/diagnostics/output-checks.md#ASC202), advice, at its line in the observation.
 
@@ -75,10 +94,12 @@ For a snippet of an example, the observations that can be read decide its status
 | Status | When | What the page shows | What `ascribe check` reports |
 |---|---|---|---|
 | current | At least one lists it with the hash it has now | The tested line, from those | Nothing |
-| stale | One or more list it, none with the hash it has now | Nothing | [`example-stale`](../checks/diagnostics/output-checks.md#ASC199), a warning |
+| stale | One or more list it, none with the hash it has now, or, for a saved output, none with the hashes the files its `from` matched have now | Nothing | [`example-stale`](../checks/diagnostics/output-checks.md#ASC199), a warning |
 | unobserved | None lists it, or there's no observation | Nothing | [`example-unobserved`](../checks/diagnostics/output-checks.md#ASC200), advice |
 
-For a source in another repository, the observation and the file are the copies, so an example's status is what it was at the pin. Its problem says the fix is in that repository, and arrives with the next `ascribe sources update`. The observation usually lists more files than the docs have copies of, which is expected: only the files snippets use are copied.
+A file a saved output's `from` matched that's gone counts as changed. A file the pattern matches now and didn't then is seen by `ascribe observe --check`, which runs the patterns again, and not by `ascribe check`, which hashes only the files the observation lists.
+
+For a source in another repository, the observation and the file are the copies, so an example's status is what it was at the pin. Only the files snippets use are copied, so a saved output's `from` isn't compared there: the repository's own `ascribe observe --check` does that. Its problem says the fix is in that repository, and arrives with the next `ascribe sources update`. The observation usually lists more files than the docs have copies of, which is expected: only the files snippets use are copied.
 
 ## 5. The tested line
 

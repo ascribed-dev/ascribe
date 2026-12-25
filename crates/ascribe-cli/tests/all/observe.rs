@@ -3,7 +3,11 @@
 //! test passes, that a failing test writes nothing and leaves the old
 //! observation as it was, its JSON, and what it exits with when it can't
 //! run; and that, with no terminal on standard input, it doesn't ask, and
-//! runs nothing unless given `--yes`. The commands are ones `sh` and `cmd` both run.
+//! runs nothing unless given `--yes`; and the outputs of `[[output]]`
+//! commands it saves, what it records of them, that a command that ends
+//! otherwise than expected, or prints nothing, writes nothing, and what
+//! `--check` says of a saved output. The commands are ones `sh` and `cmd`
+//! both run.
 
 #![allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
 
@@ -80,7 +84,7 @@ fn a_passing_test_writes_what_it_passed_and_where() {
     );
     let text = fs::read_to_string(dir.path().join(OBSERVATION)).unwrap();
     let observation = Observation::parse(&text).unwrap();
-    assert_eq!(observation.command, "exit 0");
+    assert_eq!(observation.command.as_deref(), Some("exit 0"));
     assert_eq!(observation.value("tool"), Some("v1.2.3"));
     assert_eq!(observation.value("os"), Some(std::env::consts::OS));
     let files: Vec<&str> = observation.files.keys().map(String::as_str).collect();
@@ -374,6 +378,7 @@ fn a_run_says_what_changed_since_the_observation_it_replaces() {
             "removed": [],
             "changed": [],
             "environment": [{ "key": "tool", "was": "v1.3.0", "now": "v1.4.0" }],
+            "outputs": [],
         })
     );
     assert_eq!(json["check"], false);
@@ -441,6 +446,293 @@ fn check_runs_nothing_and_says_whether_the_observation_is_stale() {
     assert_eq!(code_of(&output), 1);
     assert!(
         stdout(&output).contains("Run `ascribe observe --name node-22` here"),
+        "{}",
+        stdout(&output)
+    );
+}
+
+/// A folder whose config saves two outputs and has no test and no
+/// `include`: one made from `src/`, and one of a command that's expected to
+/// fail.
+fn outputs_folder() -> tempfile::TempDir {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(
+        dir.path().join("ascribe.examples.toml"),
+        "[[output]]\ncommand = \"echo hello\"\nto = \"out/hello.txt\"\nfrom = [\"src/**\"]\n\n\
+         [[output]]\ncommand = \"echo refused&& exit 1\"\nto = \"out/refused.txt\"\nstatus = 1\n",
+    )
+    .unwrap();
+    fs::create_dir_all(dir.path().join("src")).unwrap();
+    fs::write(dir.path().join("src/cli.rs"), "cli\n").unwrap();
+    dir
+}
+
+/// A saved output's text, with the line ending `cmd`'s `echo` gives read as
+/// LF.
+fn saved(dir: &Path, path: &str) -> String {
+    fs::read_to_string(dir.join(path))
+        .unwrap()
+        .replace("\r\n", "\n")
+}
+
+#[test]
+fn outputs_are_saved_and_recorded() {
+    let dir = outputs_folder();
+    let output = ascribe(dir.path(), &["observe", "--yes"]);
+    assert_eq!(code_of(&output), 0, "{}", stderr(&output));
+    let os = match std::env::consts::OS {
+        "linux" => "Linux",
+        "macos" => "macOS",
+        "windows" => "Windows",
+        other => other,
+    };
+    assert_eq!(
+        stdout(&output),
+        format!(
+            "Running the commands in ascribe.examples.toml:\n  output       echo hello\n  output       echo refused&& exit 1\n\
+             Saved what echo hello printed to out/hello.txt.\n\
+             Saved what echo refused&& exit 1 printed to out/refused.txt.\n\
+             Wrote {OBSERVATION}: 2 files, {os}.\n"
+        )
+    );
+    assert_eq!(saved(dir.path(), "out/hello.txt"), "hello\n");
+    assert_eq!(saved(dir.path(), "out/refused.txt"), "refused\n");
+
+    let text = fs::read_to_string(dir.path().join(OBSERVATION)).unwrap();
+    let observation = Observation::parse(&text).unwrap();
+    assert!(text.contains("\nversion = 2\n"), "{text}");
+    assert_eq!(observation.command, None);
+    let files: Vec<&str> = observation.files.keys().map(String::as_str).collect();
+    assert_eq!(files, ["out/hello.txt", "out/refused.txt"]);
+    assert_eq!(
+        observation.files["out/hello.txt"],
+        ascribe_model::example_hash(b"hello\n")
+    );
+    let hello = &observation.outputs["out/hello.txt"];
+    assert_eq!(hello.command, "echo hello");
+    assert_eq!(hello.status, 0);
+    assert_eq!(
+        hello.from.keys().map(String::as_str).collect::<Vec<_>>(),
+        ["src/cli.rs"]
+    );
+    assert_eq!(observation.outputs["out/refused.txt"].status, 1);
+    assert!(observation.outputs["out/refused.txt"].from.is_empty());
+
+    // Saved again, they're the same, and so is the observation.
+    let output = ascribe(dir.path(), &["observe", "--yes"]);
+    assert_eq!(code_of(&output), 0, "{}", stderr(&output));
+    assert!(
+        stdout(&output).ends_with("Nothing changed since the observation it replaces.\n"),
+        "{}",
+        stdout(&output)
+    );
+    assert_eq!(
+        fs::read_to_string(dir.path().join(OBSERVATION)).unwrap(),
+        text
+    );
+
+    let output = ascribe(dir.path(), &["observe", "--format", "json", "--yes"]);
+    assert_eq!(code_of(&output), 0, "{}", stderr(&output));
+    let report: Value = serde_json::from_str(&stdout(&output)).unwrap();
+    assert_eq!(report["test"], Value::Null);
+    assert_eq!(report["outputs"][0]["to"], "out/hello.txt");
+    assert_eq!(report["outputs"][0]["passed"], true);
+    assert_eq!(report["outputs"][1]["status"], 1);
+    assert_eq!(report["outputs"][1]["exit_code"], 1);
+}
+
+#[test]
+fn without_yes_no_output_command_runs() {
+    let dir = outputs_folder();
+    let output = ascribe(dir.path(), &["observe"]);
+    assert_eq!(code_of(&output), 2, "{}", stderr(&output));
+    assert!(
+        stdout(&output).contains("  output       echo hello\n"),
+        "{}",
+        stdout(&output)
+    );
+    assert!(!dir.path().join("out").exists());
+    assert!(!dir.path().join(OBSERVATION).exists());
+}
+
+#[test]
+fn an_output_that_ends_otherwise_or_prints_nothing_writes_nothing() {
+    let dir = outputs_folder();
+    let config = |second: &str| {
+        fs::write(
+            dir.path().join("ascribe.examples.toml"),
+            format!(
+                "test = \"exit 0\"\n[[output]]\ncommand = \"echo first\"\nto = \"out/first.txt\"\n\n[[output]]\n{second}"
+            ),
+        )
+        .unwrap();
+    };
+
+    config("command = \"echo second\"\nto = \"out/second.txt\"\nstatus = 2\n");
+    let output = ascribe(dir.path(), &["observe", "--yes"]);
+    assert_eq!(code_of(&output), 1, "{}", stderr(&output));
+    assert_eq!(
+        stderr(&output),
+        "echo second ended with exit code 0, not exit code 2, which its `[[output]]` expects; nothing was written, and the old observation and outputs are as they were.\n"
+    );
+    // The first ran as expected, and isn't written either.
+    assert!(!dir.path().join("out").exists());
+    assert!(!dir.path().join(OBSERVATION).exists());
+
+    config("command = \"exit 0\"\nto = \"out/second.txt\"\n");
+    let output = ascribe(dir.path(), &["observe", "--yes", "--format", "json"]);
+    assert_eq!(code_of(&output), 1, "{}", stderr(&output));
+    assert!(
+        stderr(&output).contains("exit 0 printed nothing on standard output; add `2>&1`"),
+        "{}",
+        stderr(&output)
+    );
+    let report: Value = serde_json::from_str(&stdout(&output)).unwrap();
+    assert_eq!(report["outputs"][1]["passed"], false);
+    assert_eq!(report["written"], false);
+    assert!(!dir.path().join("out").exists());
+    assert!(!dir.path().join(OBSERVATION).exists());
+
+    // A failing test stops the run before any output command.
+    fs::write(
+        dir.path().join("ascribe.examples.toml"),
+        "test = \"exit 3\"\n[[output]]\ncommand = \"echo ran> ran\"\nto = \"out/a.txt\"\n",
+    )
+    .unwrap();
+    let output = ascribe(dir.path(), &["observe", "--yes"]);
+    assert_eq!(code_of(&output), 1, "{}", stderr(&output));
+    assert!(!dir.path().join("ran").exists());
+
+    // A `from` that matches no file is a mistake in the config.
+    fs::write(
+        dir.path().join("ascribe.examples.toml"),
+        "[[output]]\ncommand = \"echo a\"\nto = \"out/a.txt\"\nfrom = [\"lib/**\"]\n",
+    )
+    .unwrap();
+    let output = ascribe(dir.path(), &["observe", "--yes"]);
+    assert_eq!(code_of(&output), 2, "{}", stderr(&output));
+    assert!(
+        stderr(&output).contains("`lib/**` in the `from` of the output saved to out/a.txt matches no file"),
+        "{}",
+        stderr(&output)
+    );
+    assert!(!dir.path().join("out").exists());
+
+    // Neither a test nor an output.
+    fs::write(
+        dir.path().join("ascribe.examples.toml"),
+        "include = [\"**\"]\n",
+    )
+    .unwrap();
+    let output = ascribe(dir.path(), &["observe", "--yes"]);
+    assert_eq!(code_of(&output), 2);
+    assert_eq!(
+        stderr(&output),
+        "error: ascribe.examples.toml has no `test`, the line of shell that tests the examples, and no `[[output]]`, a command whose output it saves\n"
+    );
+}
+
+#[test]
+fn check_says_when_a_saved_output_is_stale() {
+    let dir = outputs_folder();
+    // Before any run, there's no observation.
+    assert_eq!(code_of(&ascribe(dir.path(), &["observe", "--check"])), 1);
+    assert_eq!(code_of(&ascribe(dir.path(), &["observe", "--yes"])), 0);
+    let output = ascribe(dir.path(), &["observe", "--check"]);
+    assert_eq!(code_of(&output), 0, "{}", stdout(&output));
+    assert_eq!(
+        stdout(&output),
+        format!("{OBSERVATION} is current: 2 files as observed.\n")
+    );
+
+    // A file the output is made from changes, and nothing runs.
+    fs::write(dir.path().join("src/cli.rs"), "cli, changed\n").unwrap();
+    fs::write(dir.path().join("src/new.rs"), "new\n").unwrap();
+    let output = ascribe(dir.path(), &["observe", "--check"]);
+    assert_eq!(code_of(&output), 1, "{}", stdout(&output));
+    assert!(
+        stdout(&output).ends_with(&format!(
+            "{OBSERVATION} is stale: src/cli.rs, src/new.rs changed, which out/hello.txt is made from. Run `ascribe observe` here to test the examples again.\n"
+        )),
+        "{}",
+        stdout(&output)
+    );
+    let output = ascribe(dir.path(), &["observe", "--check", "--format", "json"]);
+    let report: Value = serde_json::from_str(&stdout(&output)).unwrap();
+    assert_eq!(report["current"], false);
+    assert_eq!(
+        report["changes"]["outputs"],
+        serde_json::json!([{ "to": "out/hello.txt", "change": "from", "files": ["src/cli.rs", "src/new.rs"] }])
+    );
+
+    // A saved output that's gone, or edited by hand, or whose command
+    // changed.
+    assert_eq!(code_of(&ascribe(dir.path(), &["observe", "--yes"])), 0);
+    fs::remove_file(dir.path().join("out/refused.txt")).unwrap();
+    fs::write(dir.path().join("out/hello.txt"), "edited\n").unwrap();
+    let text = fs::read_to_string(dir.path().join("ascribe.examples.toml")).unwrap();
+    fs::write(
+        dir.path().join("ascribe.examples.toml"),
+        text.replace("echo hello", "echo hi"),
+    )
+    .unwrap();
+    let output = ascribe(dir.path(), &["observe", "--check"]);
+    assert_eq!(code_of(&output), 1, "{}", stdout(&output));
+    assert!(
+        stdout(&output).ends_with(&format!(
+            "{OBSERVATION} is stale: changed out/hello.txt; out/hello.txt's command or status changed; out/refused.txt isn't there. Run `ascribe observe` here to test the examples again.\n"
+        )),
+        "{}",
+        stdout(&output)
+    );
+}
+
+/// A page shows a saved output as it does any tested example: with nothing
+/// to report while it's current, and `example-stale`, naming the file it's
+/// made from, once that changes.
+#[test]
+fn a_page_shows_a_saved_output_as_a_tested_example() {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(
+        dir.path().join("ascribe.toml"),
+        "spec = \"0.1\"\n\n[project]\ncontent-root = \"docs\"\n\n[sources.code]\npath = \"code\"\n\n[checks]\npage-opening-missing = \"off\"\n",
+    )
+    .unwrap();
+    fs::create_dir_all(dir.path().join("docs")).unwrap();
+    fs::write(
+        dir.path().join("docs/index.md"),
+        "---\ntitle: Help\n---\n\n@snippet {lang=text}: code:out/hello.txt\n",
+    )
+    .unwrap();
+    let code = dir.path().join("code");
+    fs::create_dir_all(code.join("src")).unwrap();
+    fs::write(code.join("src/cli.rs"), "cli\n").unwrap();
+    fs::write(
+        code.join("ascribe.examples.toml"),
+        "[[output]]\ncommand = \"echo hello\"\nto = \"out/hello.txt\"\nfrom = [\"src/**\"]\n",
+    )
+    .unwrap();
+    let check = || {
+        Command::new(env!("CARGO_BIN_EXE_ascribe"))
+            .current_dir(dir.path())
+            .args(["check", "--format", "concise"])
+            .env("NO_COLOR", "1")
+            .output()
+            .expect("run ascribe")
+    };
+
+    let output = ascribe(&code, &["observe", "--yes"]);
+    assert_eq!(code_of(&output), 0, "{}", stderr(&output));
+    let output = check();
+    assert!(!stdout(&output).contains("example-"), "{}", stdout(&output));
+    assert_eq!(code_of(&output), 0, "{}", stdout(&output));
+
+    fs::write(code.join("src/cli.rs"), "cli, changed\n").unwrap();
+    let output = check();
+    assert!(
+        stdout(&output).contains(
+            "`code:out/hello.txt` is a saved output, and `src/cli.rs`, which it's made from, changed after it was saved, so the page doesn't say what it was tested with; run `ascribe observe` in `code` to save it again"
+        ),
         "{}",
         stdout(&output)
     );

@@ -103,6 +103,10 @@ impl Ctx<'_> {
             issue
                 .with_variant("other-repository")
                 .with_arg("source", address.source.clone())
+        } else if let Some(from) = found.changed_from.first() {
+            // A saved output whose own text is as recorded, made from a
+            // file that changed since.
+            issue.with_variant("made-from").with_arg("from", from.clone())
         } else {
             issue
         };

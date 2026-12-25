@@ -29,8 +29,15 @@ pub const OBSERVATIONS_FOLDER: &str = "examples.observations";
 /// The name of the observation `ascribe observe` writes without `--name`.
 pub const DEFAULT_OBSERVATION: &str = "default";
 
-/// The observation format's `version`.
-pub const OBSERVATION_VERSION: i64 = 1;
+/// The observation format's newest `version`. `ascribe observe` writes it
+/// only for an observation that needs it, one with saved outputs or no test
+/// command, and [`FIRST_OBSERVATION_VERSION`] otherwise, so an older Ascribe
+/// still reads every observation it could before (decision #1424).
+pub const OBSERVATION_VERSION: i64 = 2;
+
+/// The observation format's first `version`, which every Ascribe that reads
+/// observations reads.
+pub const FIRST_OBSERVATION_VERSION: i64 = 1;
 
 /// The longest line an environment command's output is kept to, in
 /// characters.
@@ -131,6 +138,26 @@ pub struct ExamplesConfig {
     /// `true` unless the config says otherwise. Observations note the
     /// operating system either way.
     pub show_os: bool,
+    /// The commands whose output `ascribe observe` saves, from the
+    /// `[[output]]` tables, in the order written.
+    pub outputs: Vec<OutputEntry>,
+}
+
+/// An `[[output]]` entry: a command whose standard output `ascribe observe`
+/// saves to a file, which is then an example (decision #1424).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OutputEntry {
+    /// The line of shell, run as the test is.
+    pub command: String,
+    /// The file its standard output is saved to, from the config's folder.
+    pub to: String,
+    /// The exit status it's expected to end with: `status`, `0` unless the
+    /// config says otherwise.
+    pub status: i32,
+    /// The files the output depends on, from the config's folder: their
+    /// hashes are recorded with it, so a change to one makes it stale
+    /// without anything being run.
+    pub from: Vec<Pattern>,
 }
 
 /// An `[environment]` entry.
@@ -160,12 +187,18 @@ impl ExamplesConfig {
     }
 
     /// Whether the file at `path`, relative to the config's folder, is an
-    /// example: `include` matches it, `ignore` doesn't, and it isn't an
-    /// observation.
+    /// example: an `[[output]]`'s `to`, or a file `include` matches and
+    /// `ignore` doesn't that isn't an observation.
     pub fn is_example(&self, path: &str) -> bool {
-        !path.starts_with(&format!("{OBSERVATIONS_FOLDER}/"))
-            && self.include.iter().any(|p| p.matches(path))
-            && !self.ignore.iter().any(|p| p.matches(path))
+        self.output(path).is_some()
+            || (!path.starts_with(&format!("{OBSERVATIONS_FOLDER}/"))
+                && self.include.iter().any(|p| p.matches(path))
+                && !self.ignore.iter().any(|p| p.matches(path)))
+    }
+
+    /// The `[[output]]` saved to `path`, from the config's folder.
+    pub fn output(&self, path: &str) -> Option<&OutputEntry> {
+        self.outputs.iter().find(|o| o.to == path)
     }
 }
 
@@ -175,17 +208,24 @@ fn read_config(text: &str, problems: &mut Vec<Problem>) -> Option<ExamplesConfig
     for (key, span, _) in entries(root) {
         if !matches!(
             key,
-            "include" | "ignore" | "test" | "show-os" | "environment"
+            "include" | "ignore" | "test" | "show-os" | "environment" | "output"
         ) {
             problems.push(Problem {
                 span,
                 detail: format!(
-                    "it has no key `{key}`; its keys are `include`, `ignore`, `test`, `show-os`, and `[environment]`"
+                    "it has no key `{key}`; its keys are `include`, `ignore`, `test`, `show-os`, `[environment]`, and `[[output]]`"
                 ),
             });
         }
     }
+    let outputs = root
+        .get("output")
+        .map(|v| outputs(v, problems))
+        .unwrap_or_default();
     let include = match root.get("include") {
+        // A config that only saves outputs needs no `include`: each output
+        // is an example.
+        None if root.contains_key("output") => Vec::new(),
         None => {
             problems.push(Problem {
                 span: Span::empty(0),
@@ -263,7 +303,149 @@ fn read_config(text: &str, problems: &mut Vec<Problem>) -> Option<ExamplesConfig
         test,
         environment,
         show_os,
+        outputs,
     })
+}
+
+/// The `[[output]]` tables, each with a `to` no other has.
+fn outputs(v: &V<'_>, problems: &mut Vec<Problem>) -> Vec<OutputEntry> {
+    let DeValue::Array(items) = v.get_ref() else {
+        problems.push(Problem {
+            span: sp(v),
+            detail: format!(
+                "`output` is {}, not a list of tables: write each as `[[output]]`",
+                describe(v.get_ref())
+            ),
+        });
+        return Vec::new();
+    };
+    let mut out: Vec<OutputEntry> = Vec::new();
+    for item in items.iter() {
+        let Some((entry, to_span)) = output_entry(item, problems) else {
+            continue;
+        };
+        if out.iter().any(|o| o.to == entry.to) {
+            problems.push(Problem {
+                span: to_span,
+                detail: format!(
+                    "two `[[output]]` entries save to `{}`; each saves to a file of its own",
+                    entry.to
+                ),
+            });
+            continue;
+        }
+        out.push(entry);
+    }
+    out
+}
+
+fn output_entry(v: &V<'_>, problems: &mut Vec<Problem>) -> Option<(OutputEntry, Span)> {
+    let DeValue::Table(table) = v.get_ref() else {
+        problems.push(Problem {
+            span: sp(v),
+            detail: format!(
+                "an `[[output]]` is {}, not a table with a `command` and a `to`",
+                describe(v.get_ref())
+            ),
+        });
+        return None;
+    };
+    for (name, span, _) in entries(table) {
+        if !matches!(name, "command" | "to" | "status" | "from") {
+            problems.push(Problem {
+                span,
+                detail: format!(
+                    "an `[[output]]` has no key `{name}`; its keys are `command`, `to`, `status`, and `from`"
+                ),
+            });
+        }
+    }
+    let mut string = |name: &str| -> Option<(String, Span)> {
+        let Some(value) = table.get(name) else {
+            problems.push(Problem {
+                span: sp(v),
+                detail: format!("an `[[output]]` has no `{name}`"),
+            });
+            return None;
+        };
+        match value.get_ref() {
+            DeValue::String(s) if !s.trim().is_empty() => Some((s.to_string(), sp(value))),
+            other => {
+                let found = match other {
+                    DeValue::String(_) => "empty",
+                    other => describe(other),
+                };
+                problems.push(Problem {
+                    span: sp(value),
+                    detail: format!("an `[[output]]`'s `{name}` is {found}, not a string"),
+                });
+                None
+            }
+        }
+    };
+    let command = string("command");
+    let to = string("to");
+    let to = to.and_then(|(to, span)| match output_path_problem(&to) {
+        None => Some((to, span)),
+        Some(why) => {
+            problems.push(Problem {
+                span,
+                detail: format!("`to = \"{to}\"` {why}"),
+            });
+            None
+        }
+    });
+    let status = match table.get("status") {
+        None => Some(0),
+        Some(value) => match value.get_ref() {
+            DeValue::Integer(i) if i.as_str().parse::<i32>().is_ok() => i.as_str().parse().ok(),
+            other => {
+                problems.push(Problem {
+                    span: sp(value),
+                    detail: format!(
+                        "an `[[output]]`'s `status` is {}, not an exit status",
+                        describe(other)
+                    ),
+                });
+                None
+            }
+        },
+    };
+    let from = table
+        .get("from")
+        .map(|value| patterns("from", value, problems))
+        .unwrap_or_default();
+    let (to, to_span) = to?;
+    Some((
+        OutputEntry {
+            command: command?.0,
+            to,
+            status: status?,
+            from,
+        },
+        to_span,
+    ))
+}
+
+/// Why `to` can't name the file an output is saved to, as a clause: `None`
+/// when it can.
+fn output_path_problem(to: &str) -> Option<&'static str> {
+    if to.starts_with('/') || to.contains('\\') || to.contains(':') {
+        return Some("isn't a path from the config's folder, with `/` between segments");
+    }
+    if to
+        .split('/')
+        .any(|segment| matches!(segment, "" | "." | ".."))
+    {
+        return Some("has an empty, `.`, or `..` segment");
+    }
+    if to.contains(['*', '?', '[', ']', '{', '}']) {
+        return Some("has a pattern's character, and names one file");
+    }
+    if is_examples_file(to) {
+        return Some("is the config, or in `examples.observations/`, which `ascribe observe` writes");
+    }
+    None
 }
 
 fn patterns(key: &str, v: &V<'_>, problems: &mut Vec<Problem>) -> Vec<Pattern> {
@@ -391,14 +573,29 @@ fn environment_entry(
 pub struct Observation {
     /// The version of `ascribe` that wrote it.
     pub ascribe: String,
-    /// The test command, as the config had it.
-    pub command: String,
+    /// The test command, as the config had it: `None` when the config has
+    /// no test, only outputs.
+    pub command: Option<String>,
     /// The environment: `os` and `arch`, then each config entry's kept line,
     /// in the order written.
     pub environment: Vec<(String, String)>,
     /// Each example's hash ([`example_hash`]), by path from the config's
-    /// folder.
+    /// folder. A saved output is one of them.
     pub files: BTreeMap<String, String>,
+    /// Each saved output, by the path it's saved to.
+    pub outputs: BTreeMap<String, SavedOutput>,
+}
+
+/// A saved output, as an observation records it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SavedOutput {
+    /// The command that printed it, as the config had it.
+    pub command: String,
+    /// The exit status it ended with, as the config expected.
+    pub status: i32,
+    /// The hash of each file the config says it depends on, by path from the
+    /// config's folder.
+    pub from: BTreeMap<String, String>,
 }
 
 impl Observation {
@@ -440,6 +637,32 @@ impl Observation {
         }
     }
 
+    /// The files the saved output at `path` was made from that changed since
+    /// this observation, in path order: each whose bytes, as `read` gives
+    /// them by path from the config's folder, hash otherwise, or that `read`
+    /// can't find. Empty when it records no output at `path`.
+    pub fn changed_from(&self, path: &str, read: impl Fn(&str) -> Option<Vec<u8>>) -> Vec<String> {
+        let Some(output) = self.outputs.get(path) else {
+            return Vec::new();
+        };
+        output
+            .from
+            .iter()
+            .filter(|(file, hash)| read(file).is_none_or(|bytes| example_hash(&bytes) != **hash))
+            .map(|(file, _)| file.clone())
+            .collect()
+    }
+
+    /// The format's version this observation is written in: the first,
+    /// unless it has saved outputs or no test command.
+    pub fn version(&self) -> i64 {
+        if self.outputs.is_empty() && self.command.is_some() {
+            FIRST_OBSERVATION_VERSION
+        } else {
+            OBSERVATION_VERSION
+        }
+    }
+
     /// An environment entry's value.
     pub fn value(&self, key: &str) -> Option<&str> {
         self.environment
@@ -452,9 +675,11 @@ impl Observation {
     /// same observation on every platform, the files by path.
     pub fn to_toml(&self) -> String {
         let mut out = String::from("# Written by `ascribe observe`. Don't edit it by hand.\n");
-        let _ = writeln!(out, "version = {OBSERVATION_VERSION}");
+        let _ = writeln!(out, "version = {}", self.version());
         let _ = writeln!(out, "ascribe = {}", quoted(&self.ascribe));
-        let _ = writeln!(out, "command = {}", quoted(&self.command));
+        if let Some(command) = &self.command {
+            let _ = writeln!(out, "command = {}", quoted(command));
+        }
         out.push_str("\n[environment]\n");
         for (key, value) in &self.environment {
             let _ = writeln!(out, "{key} = {}", quoted(value));
@@ -462,6 +687,17 @@ impl Observation {
         out.push_str("\n[files]\n");
         for (path, hash) in &self.files {
             let _ = writeln!(out, "{} = {}", quoted(path), quoted(hash));
+        }
+        for (path, output) in &self.outputs {
+            let _ = writeln!(out, "\n[outputs.{}]", quoted(path));
+            let _ = writeln!(out, "command = {}", quoted(&output.command));
+            let _ = writeln!(out, "status = {}", output.status);
+            if !output.from.is_empty() {
+                let _ = writeln!(out, "\n[outputs.{}.from]", quoted(path));
+                for (file, hash) in &output.from {
+                    let _ = writeln!(out, "{} = {}", quoted(file), quoted(hash));
+                }
+            }
         }
         out
     }
@@ -588,13 +824,19 @@ fn read_observation(text: &str, problems: &mut Vec<Problem>) -> Option<Observati
     let root = parsed.get_ref();
     // A format this version doesn't know is said once, naming what wrote
     // it, and nothing else in it is read: its keys may mean other things.
+    let mut version = FIRST_OBSERVATION_VERSION;
     match root.get("version") {
         None => problems.push(Problem {
             span: Span::empty(0),
             detail: "it has no `version`".to_owned(),
         }),
         Some(v) => match v.get_ref() {
-            DeValue::Integer(i) if i.as_str() == OBSERVATION_VERSION.to_string() => {}
+            DeValue::Integer(i)
+                if (FIRST_OBSERVATION_VERSION..=OBSERVATION_VERSION)
+                    .any(|known| i.as_str() == known.to_string()) =>
+            {
+                version = i.as_str().parse().unwrap_or(FIRST_OBSERVATION_VERSION);
+            }
             DeValue::Integer(i) => {
                 let writer = root
                     .get("ascribe")
@@ -606,7 +848,7 @@ fn read_observation(text: &str, problems: &mut Vec<Problem>) -> Option<Observati
                 problems.push(Problem {
                     span: sp(v),
                     detail: format!(
-                        "it's version {}{writer} and this version of Ascribe reads version {OBSERVATION_VERSION}",
+                        "it's version {}{writer} and this version of Ascribe reads versions {FIRST_OBSERVATION_VERSION} to {OBSERVATION_VERSION}",
                         shown_text(i.as_str())
                     ),
                 });
@@ -618,11 +860,15 @@ fn read_observation(text: &str, problems: &mut Vec<Problem>) -> Option<Observati
             }),
         },
     }
+    // Version 2 adds saved outputs, and leaves out `command` when there's
+    // no test.
+    let second = version >= 2;
     for (key, span, _) in entries(root) {
         if !matches!(
             key,
             "version" | "ascribe" | "command" | "environment" | "files"
-        ) {
+        ) && !(second && key == "outputs")
+        {
             problems.push(Problem {
                 span,
                 detail: format!("it has no key `{key}`"),
@@ -649,7 +895,11 @@ fn read_observation(text: &str, problems: &mut Vec<Problem>) -> Option<Observati
         }
     };
     let ascribe = string("ascribe");
-    let command = string("command");
+    let command = if second && !root.contains_key("command") {
+        None
+    } else {
+        Some(string("command"))
+    };
     let mut environment = Vec::new();
     match root.get("environment").map(|v| (v, v.get_ref())) {
         Some((_, DeValue::Table(table))) => {
@@ -699,12 +949,133 @@ fn read_observation(text: &str, problems: &mut Vec<Problem>) -> Option<Observati
         }),
         None => {}
     }
+    let outputs = match root.get("outputs").filter(|_| second) {
+        None => BTreeMap::new(),
+        Some(v) => read_outputs(v, problems),
+    };
+    let command = match command {
+        None => None,
+        Some(command) => Some(command?),
+    };
     Some(Observation {
         ascribe: ascribe?,
-        command: command?,
+        command,
         environment,
         files,
+        outputs,
     })
+}
+
+/// An observation's `[outputs]`: each saved output by path, with the
+/// command that printed it, its status, and the hashes of its `from`.
+fn read_outputs(v: &V<'_>, problems: &mut Vec<Problem>) -> BTreeMap<String, SavedOutput> {
+    let DeValue::Table(table) = v.get_ref() else {
+        problems.push(Problem {
+            span: sp(v),
+            detail: format!("`outputs` is {}, not a table", describe(v.get_ref())),
+        });
+        return BTreeMap::new();
+    };
+    let mut out = BTreeMap::new();
+    for (path, _, entry) in entries(table) {
+        let DeValue::Table(entry_table) = entry.get_ref() else {
+            problems.push(Problem {
+                span: sp(entry),
+                detail: format!(
+                    "the output `{path}` is {}, not a table",
+                    describe(entry.get_ref())
+                ),
+            });
+            continue;
+        };
+        for (key, span, _) in entries(entry_table) {
+            if !matches!(key, "command" | "status" | "from") {
+                problems.push(Problem {
+                    span,
+                    detail: format!("the output `{path}` has no key `{key}`"),
+                });
+            }
+        }
+        let command = match entry_table.get("command").map(|c| (c, c.get_ref())) {
+            Some((_, DeValue::String(s))) => Some(s.to_string()),
+            Some((c, other)) => {
+                problems.push(Problem {
+                    span: sp(c),
+                    detail: format!(
+                        "the output `{path}`'s `command` is {}, not a string",
+                        describe(other)
+                    ),
+                });
+                None
+            }
+            None => {
+                problems.push(Problem {
+                    span: sp(entry),
+                    detail: format!("the output `{path}` has no `command`"),
+                });
+                None
+            }
+        };
+        let status = match entry_table.get("status").map(|c| (c, c.get_ref())) {
+            Some((_, DeValue::Integer(i))) if i.as_str().parse::<i32>().is_ok() => {
+                i.as_str().parse().ok()
+            }
+            Some((c, other)) => {
+                problems.push(Problem {
+                    span: sp(c),
+                    detail: format!(
+                        "the output `{path}`'s `status` is {}, not an exit status",
+                        describe(other)
+                    ),
+                });
+                None
+            }
+            None => {
+                problems.push(Problem {
+                    span: sp(entry),
+                    detail: format!("the output `{path}` has no `status`"),
+                });
+                None
+            }
+        };
+        let mut from = BTreeMap::new();
+        match entry_table.get("from").map(|f| (f, f.get_ref())) {
+            None => {}
+            Some((_, DeValue::Table(files))) => {
+                for (file, _, hash) in entries(files) {
+                    match hash.get_ref() {
+                        DeValue::String(s) if is_example_hash(s) => {
+                            from.insert(file.to_owned(), s.to_string());
+                        }
+                        _ => problems.push(Problem {
+                            span: sp(hash),
+                            detail: format!(
+                                "the hash of `{file}` in the output `{path}`'s `from` isn't `sha256-lf:` and 64 lowercase hexadecimal digits"
+                            ),
+                        }),
+                    }
+                }
+            }
+            Some((f, other)) => problems.push(Problem {
+                span: sp(f),
+                detail: format!(
+                    "the output `{path}`'s `from` is {}, not a table",
+                    describe(other)
+                ),
+            }),
+        }
+        if let (Some(command), Some(status)) = (command, status) {
+            out.insert(
+                path.to_owned(),
+                SavedOutput {
+                    command,
+                    status,
+                    from,
+                },
+            );
+        }
+    }
+    out
 }
 
 fn parse_toml<'i>(
@@ -909,6 +1280,152 @@ typescript = { label = "TypeScript", command = "npx tsc --version" }
     }
 
     #[test]
+    fn outputs_are_examples() {
+        let config = ExamplesConfig::parse(
+            "test = \"npm test\"\n\n[[output]]\ncommand = \"mytool --help\"\nto = \"docs/output/help.txt\"\n\n[[output]]\ncommand = \"mytool set width=-5 2>&1\"\nto = \"docs/output/refused.txt\"\nstatus = 1\nfrom = [\"src/cli/**\"]\n",
+        )
+        .expect("a config with only outputs needs no `include`");
+        assert!(config.include.is_empty());
+        assert_eq!(config.outputs.len(), 2);
+        assert_eq!(config.outputs[0].status, 0);
+        assert!(config.outputs[0].from.is_empty());
+        assert_eq!(config.outputs[1].status, 1);
+        assert_eq!(config.outputs[1].from[0].as_str(), "src/cli/**");
+        assert!(config.is_example("docs/output/help.txt"));
+        assert!(config.is_example("docs/output/refused.txt"));
+        assert!(!config.is_example("docs/output/other.txt"));
+        // An output is an example whatever `ignore` says.
+        let ignored = ExamplesConfig::parse(
+            "include = [\"**\"]\nignore = [\"out/**\"]\n[[output]]\ncommand = \"x\"\nto = \"out/x.txt\"\n",
+        )
+        .expect("valid");
+        assert!(ignored.is_example("out/x.txt"));
+        assert!(!ignored.is_example("out/y.txt"));
+    }
+
+    #[test]
+    fn output_problems() {
+        let bad = |text: &str| details(ExamplesConfig::parse(text).expect_err(text));
+        let output = |body: &str| format!("include = [\"*\"]\n[[output]]\n{body}");
+        assert_eq!(
+            bad(&output("to = \"a.txt\"\n")),
+            ["an `[[output]]` has no `command`"]
+        );
+        assert_eq!(
+            bad(&output("command = \"x\"\n")),
+            ["an `[[output]]` has no `to`"]
+        );
+        assert_eq!(
+            bad(&output("command = \"\"\nto = \"a.txt\"\n")),
+            ["an `[[output]]`'s `command` is empty, not a string"]
+        );
+        assert_eq!(
+            bad(&output("command = \"x\"\nto = \"a.txt\"\nstderr = true\n")),
+            [
+                "an `[[output]]` has no key `stderr`; its keys are `command`, `to`, `status`, and `from`"
+            ]
+        );
+        assert_eq!(
+            bad(&output("command = \"x\"\nto = \"a.txt\"\nstatus = \"1\"\n")),
+            ["an `[[output]]`'s `status` is a string, not an exit status"]
+        );
+        assert_eq!(
+            bad(&output("command = \"x\"\nto = \"a.txt\"\nfrom = [\"../src/**\"]\n")),
+            ["`../src/**` in `from` isn't a pattern: it has a `..` segment"]
+        );
+        for (to, why) in [
+            ("/a.txt", "isn't a path from the config's folder, with `/` between segments"),
+            ("a\\\\b.txt", "isn't a path from the config's folder, with `/` between segments"),
+            ("../a.txt", "has an empty, `.`, or `..` segment"),
+            ("out/*.txt", "has a pattern's character, and names one file"),
+            (
+                "examples.observations/a.txt",
+                "is the config, or in `examples.observations/`, which `ascribe observe` writes",
+            ),
+            (
+                "ascribe.examples.toml",
+                "is the config, or in `examples.observations/`, which `ascribe observe` writes",
+            ),
+        ] {
+            let text = output(&format!("command = \"x\"\nto = \"{to}\"\n"));
+            let shown = to.replace("\\\\", "\\");
+            assert_eq!(bad(&text), [format!("`to = \"{shown}\"` {why}")], "{to}");
+        }
+        assert_eq!(
+            bad("[[output]]\ncommand = \"x\"\nto = \"a\"\n[[output]]\ncommand = \"y\"\nto = \"a\"\n"),
+            ["two `[[output]]` entries save to `a`; each saves to a file of its own"]
+        );
+        assert_eq!(
+            bad("output = \"x\"\n"),
+            ["`output` is a string, not a list of tables: write each as `[[output]]`"]
+        );
+    }
+
+    #[test]
+    fn saved_outputs_are_written_and_read_back() {
+        let mut observation = observation();
+        observation.command = None;
+        observation.outputs.insert(
+            "out/help.txt".into(),
+            SavedOutput {
+                command: "mytool --help".into(),
+                status: 0,
+                from: BTreeMap::new(),
+            },
+        );
+        observation.outputs.insert(
+            "out/refused.txt".into(),
+            SavedOutput {
+                command: "mytool set 2>&1".into(),
+                status: 1,
+                from: BTreeMap::from([("src/cli.rs".into(), example_hash(b"cli\n"))]),
+            },
+        );
+        let text = observation.to_toml();
+        assert!(text.starts_with(
+            "# Written by `ascribe observe`. Don't edit it by hand.\nversion = 2\nascribe = \"0.3.0\"\n\n[environment]\n"
+        ));
+        assert!(text.ends_with(&format!(
+            "\n[outputs.\"out/help.txt\"]\ncommand = \"mytool --help\"\nstatus = 0\n\n[outputs.\"out/refused.txt\"]\ncommand = \"mytool set 2>&1\"\nstatus = 1\n\n[outputs.\"out/refused.txt\".from]\n\"src/cli.rs\" = \"{}\"\n",
+            example_hash(b"cli\n")
+        )));
+        let read = Observation::parse(&text).expect("it reads back");
+        assert_eq!(read, observation);
+        assert_eq!(read.to_toml(), text);
+
+        // Without outputs, and with a test, it's the first version, as an
+        // older Ascribe reads it.
+        assert!(super::tests::observation().to_toml().contains("\nversion = 1\n"));
+        // The first version has neither outputs nor a missing command.
+        let first = text.replace("version = 2", "version = 1");
+        assert!(Observation::parse(&first).is_err());
+    }
+
+    #[test]
+    fn a_saved_outputs_from() {
+        let mut observation = observation();
+        observation.outputs.insert(
+            "out.txt".into(),
+            SavedOutput {
+                command: "x".into(),
+                status: 0,
+                from: BTreeMap::from([
+                    ("a.rs".into(), example_hash(b"a\n")),
+                    ("b.rs".into(), example_hash(b"b\n")),
+                    ("c.rs".into(), example_hash(b"c\n")),
+                ]),
+            },
+        );
+        let read = |path: &str| match path {
+            "a.rs" => Some(b"a\r\n".to_vec()),
+            "b.rs" => Some(b"B\n".to_vec()),
+            _ => None,
+        };
+        assert_eq!(observation.changed_from("out.txt", read), ["b.rs", "c.rs"]);
+        assert!(observation.changed_from("other.txt", read).is_empty());
+    }
+
+    #[test]
     fn the_files_that_travel_with_a_source() {
         assert!(is_examples_file("ascribe.examples.toml"));
         assert!(is_examples_file("examples.observations/default.toml"));
@@ -923,9 +1440,10 @@ typescript = { label = "TypeScript", command = "npx tsc --version" }
     fn an_examples_status() {
         let observation = Observation {
             ascribe: "0.3.0".to_owned(),
-            command: "npm test".to_owned(),
+            command: Some("npm test".to_owned()),
             environment: Vec::new(),
             files: BTreeMap::from([("a.ts".to_owned(), example_hash(b"a\n"))]),
+            outputs: BTreeMap::new(),
         };
         assert_eq!(observation.status("a.ts", b"a\r\n"), Status::Current);
         assert_eq!(observation.status("a.ts", b"b\n"), Status::Stale);
@@ -952,7 +1470,7 @@ typescript = { label = "TypeScript", command = "npx tsc --version" }
         assert_eq!(
             bad("include = [\"*\"]\nother = 1\n"),
             [
-                "it has no key `other`; its keys are `include`, `ignore`, `test`, `show-os`, and `[environment]`"
+                "it has no key `other`; its keys are `include`, `ignore`, `test`, `show-os`, `[environment]`, and `[[output]]`"
             ]
         );
         assert_eq!(
@@ -979,7 +1497,7 @@ typescript = { label = "TypeScript", command = "npx tsc --version" }
     fn observation() -> Observation {
         Observation {
             ascribe: "0.3.0".into(),
-            command: "npm test".into(),
+            command: Some("npm test".into()),
             environment: vec![
                 ("os".into(), "linux".into()),
                 ("arch".into(), "x64".into()),
@@ -990,6 +1508,7 @@ typescript = { label = "TypeScript", command = "npx tsc --version" }
                 ("examples/b.ts".into(), example_hash(b"b\n")),
                 ("examples/a \"q\".ts".into(), example_hash(b"a\n")),
             ]),
+            outputs: BTreeMap::new(),
         }
     }
 
@@ -1006,15 +1525,15 @@ typescript = { label = "TypeScript", command = "npx tsc --version" }
     fn observation_problems() {
         let bad = |text: &str| details(Observation::parse(text).expect_err(text));
         assert_eq!(
-            bad("version = 2\ncommand = \"x\"\n[environment]\n"),
-            ["it's version 2, and this version of Ascribe reads version 1"]
+            bad("version = 3\ncommand = \"x\"\n[environment]\n"),
+            ["it's version 3, and this version of Ascribe reads versions 1 to 2"]
         );
         // A newer format is one problem, naming what wrote it, whatever else
         // it holds.
         assert_eq!(
             bad("version = 99\nascribe = \"9.0.0\"\nshape = \"new\"\n[files]\na = 1\n"),
             [
-                "it's version 99, written by Ascribe 9.0.0, and this version of Ascribe reads version 1"
+                "it's version 99, written by Ascribe 9.0.0, and this version of Ascribe reads versions 1 to 2"
             ]
         );
         assert_eq!(
@@ -1135,9 +1654,10 @@ typescript = { label = "TypeScript", command = "npx tsc --version" }
         );
         Observation {
             ascribe: "0.4.0".into(),
-            command: "npm test".into(),
+            command: Some("npm test".into()),
             environment,
             files: BTreeMap::new(),
+            outputs: BTreeMap::new(),
         }
     }
 

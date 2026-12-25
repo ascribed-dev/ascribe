@@ -5,6 +5,7 @@
   "check": true,
   "environment": [],
   "test": null,
+  "outputs": [],
   "observation": "examples.observations/default.toml",
   "written": false,
   "current": false,
@@ -14,7 +15,8 @@
     "changed": [
       "examples/greet.ts"
     ],
-    "environment": []
+    "environment": [],
+    "outputs": []
   },
   "recorded": {},
   "files": {

@@ -24,6 +24,13 @@
           },
           "type": "array"
         },
+        "outputs": {
+          "description": "With `--check`, the saved outputs that differ from what the\nobservation records of them, in the config's order.",
+          "items": {
+            "$ref": "#/$defs/OutputChange"
+          },
+          "type": "array"
+        },
         "removed": {
           "description": "Examples the earlier one listed that it doesn't.",
           "items": {
@@ -36,7 +43,8 @@
         "added",
         "removed",
         "changed",
-        "environment"
+        "environment",
+        "outputs"
       ],
       "type": "object"
     },
@@ -89,6 +97,93 @@
         "key",
         "command",
         "kept"
+      ],
+      "type": "object"
+    },
+    "OutputChange": {
+      "description": "A saved output that differs from what the observation records of it.",
+      "properties": {
+        "change": {
+          "$ref": "#/$defs/OutputChangeKind",
+          "description": "What differs."
+        },
+        "files": {
+          "description": "With `from`, the files that changed, were added, or are gone, by\npath from the current folder. Empty otherwise.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "to": {
+          "description": "The file it's saved to, from the current folder.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "to",
+        "change",
+        "files"
+      ],
+      "type": "object"
+    },
+    "OutputChangeKind": {
+      "description": "What differs about a saved output.",
+      "oneOf": [
+        {
+          "const": "missing",
+          "description": "The config names it, and its file isn't there.",
+          "type": "string"
+        },
+        {
+          "const": "unrecorded",
+          "description": "The observation doesn't record it.",
+          "type": "string"
+        },
+        {
+          "const": "command",
+          "description": "Its command or expected status isn't the one recorded.",
+          "type": "string"
+        },
+        {
+          "const": "from",
+          "description": "A file its `from` names changed, was added, or is gone.",
+          "type": "string"
+        }
+      ]
+    },
+    "OutputRun": {
+      "description": "An `[[output]]` command that ran, and how it ended.",
+      "properties": {
+        "command": {
+          "description": "The line of shell.",
+          "type": "string"
+        },
+        "exit_code": {
+          "description": "Its exit code; absent when a signal stopped it.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "passed": {
+          "description": "Whether it ended with that status and printed something.",
+          "type": "boolean"
+        },
+        "status": {
+          "description": "The exit status the config expects.",
+          "type": "integer"
+        },
+        "to": {
+          "description": "The file its standard output is saved to, from the current folder.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "command",
+        "to",
+        "status",
+        "passed",
+        "exit_code"
       ],
       "type": "object"
     },
@@ -174,6 +269,13 @@
         "null"
       ]
     },
+    "outputs": {
+      "description": "The `[[output]]` commands that ran, in the config's order, each with\nhow it ended. A run stops at the first that doesn't end as expected.\nEmpty with `--check`.",
+      "items": {
+        "$ref": "#/$defs/OutputRun"
+      },
+      "type": "array"
+    },
     "recorded": {
       "additionalProperties": {
         "type": "string"
@@ -195,7 +297,7 @@
           "type": "null"
         }
       ],
-      "description": "The test command, and how it ended. Absent with `--check`."
+      "description": "The test command, and how it ended. Absent with `--check`, or when\nthe config has no `test`."
     },
     "tested": {
       "description": "What a page says it was tested with: `Node 24.9.0 on Linux`. Absent\nwhen the test failed.",
@@ -216,6 +318,7 @@
     "check",
     "environment",
     "test",
+    "outputs",
     "observation",
     "written",
     "current",

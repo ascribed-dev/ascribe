@@ -1,0 +1,11 @@
+description: >-
+  A file an `[[output]]` saves is an example, whatever `include` says. A
+  snippet of one reports `example-stale` when a file its `from` names
+  changed after the observation recorded it, though the saved output itself
+  is as recorded. One whose `from` files are as recorded, and one with no
+  `from`, report nothing.
+spec: ["4.8", "7.3"]
+tags: [check]
+
+diagnostics:
+  - {slug: example-stale, file: index.md, line: 7, severity: warning}
