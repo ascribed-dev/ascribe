@@ -21,6 +21,9 @@ content-root = "docs"
 path = "notes"
 ignore = ["private/**"]
 
+[sources.data]
+path = "data"
+
 [sources.api]
 git = "https://example.com/api.git"
 
@@ -34,6 +37,7 @@ fn check(page: &str) -> (Project, Vec<Diagnostic>) {
     let fs = MemoryFs::new(&layout)
         .with_file("notes/guide.md", "# The guide\n\n## Set up\n\nText.\n")
         .with_file("notes/run.py", "print(1)\n")
+        .with_file("data/rows.json", "[]\n")
         .with_file("notes/private/key.txt", "k\n")
         .with_file("sources/api/README.md", "# API\n");
     let text = format!("---\ntitle: T\n---\n{page}");
@@ -126,4 +130,17 @@ fn each_problem_is_reported_at_the_destination() {
 #[test]
 fn a_scheme_no_source_has_is_an_external_link() {
     assert_eq!(at("[a](note:guide.md) [b](https://example.com)\n"), []);
+}
+
+#[test]
+fn a_data_url_is_a_file_through_a_source_named_data_but_not_in_an_image() {
+    let found = at("[a](data:text/plain;base64,aGk=) ![b](data:image/png;base64,aGk=)\n");
+    let slugs: Vec<_> = found
+        .iter()
+        .map(|(slug, text, _)| (*slug, text.as_str()))
+        .collect();
+    assert_eq!(
+        slugs,
+        [("link-source-file-missing", "data:text/plain;base64,aGk=")]
+    );
 }

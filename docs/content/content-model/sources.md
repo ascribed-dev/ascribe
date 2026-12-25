@@ -26,7 +26,7 @@ A page names a file through its source as `<source>:<path>`, with the path relat
 
 @include: ../_generated/content-model-sources.md
 
-`<name>` follows the rules for keys (§1.2), and can't be a URL scheme links use, such as `https` or `mailto` (`model-source-scheme`), since a link to `https:…` would read both ways. A project can declare several sources, of either kind.
+`<name>` follows the rules for keys (§1.2), and can't be a URL scheme links use, such as `https` or `mailto` (`model-source-scheme`), since a link to `https:…` would read both ways. `data` is allowed: with a source named `data`, a link to `data:…` names a file through it, though an image's `data:` URL still works. A project can declare several sources, of either kind.
 
 **Rules.** `path` is relative (`model-path-absolute`); its folder must exist and be a folder (`model-source-path-missing`) inside the project's repository (`model-source-outside-repository`). With no repository, as in a copy made with `git archive`, `ascribe build` and the other commands read a source wherever `path` leads. The editor reads one only inside a folder of the workspace it opened, and `ascribe mcp` only inside the folder it was started in: open the folder that contains the source. A source has `path` or `git`, never both, and `branch` only with `git` (`model-source-remote`).
 

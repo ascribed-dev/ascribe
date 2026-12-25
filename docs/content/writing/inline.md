@@ -62,7 +62,7 @@ See [the release notes](repo:notes/releasing.md#before-a-release).
 - The file must be there, with exactly that name, and the source's `include` and `ignore` must take it in. With `#id`, the file must be Markdown and have a heading with that id: the slug of its text, or its `@id`, as a page's heading has.
 - Each output shows the file's path in the source's folder as code, after the link's text: "the release notes (`notes/releasing.md`)". A link with no text shows the path alone. No output links to the file or copies it.
 - `ascribe check` reports a file that isn't there, one the source's patterns leave out, and a heading the file doesn't have. In the editor, go to definition opens the file at the heading, and completion offers the source's files after the colon and the file's headings after `#`.
-- Only a source with `path`, a folder in this repository, can be linked through. A source can't be named like a URL scheme, such as `https` or `mailto`, and a destination with any other scheme, such as `ftp:`, is an external link.
+- Only a source with `path`, a folder in this repository, can be linked through. A source can't be named like a URL scheme, such as `https` or `mailto`, and a destination with any other scheme, such as `vscode:`, is an external link. A source can be named `data`, and then a link to `data:…` names a file through it; an image's `data:` URL is unaffected.
 
 ### Links between lines
 
