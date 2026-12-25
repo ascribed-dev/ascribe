@@ -58,7 +58,7 @@ A record that can't be read, because it isn't TOML, has another `version`, has a
 
 - **The picture changed** since the record was written: its hash isn't `image`.
 - **A file in `[files]` changed**, or is gone: its hash isn't the one recorded. A file of a source in another repository isn't compared, since its copies hold only the files snippets show.
-- **The release moved on:** the line in `[release]` is behind its target's current line, the first of its `live` lines, by more lines than `[checks.image-stale] limit` allows. The lines counted are the ones `[releases.<target>]` declares, `live`, `archived`, and `planned`, later than the recorded one and no later than the current one.
+- **The release moved on:** the line in `[release]` is behind its target's current line, the first of its `live` lines, by more lines than `[checks.image-stale] limit` allows. The lines counted are the `live` and `archived` lines `[releases.<target>]` declares that are later than the recorded one and no later than the current one.
 
 A changed file doesn't always change what the picture shows, so `image-stale` is advice: it's shown, and doesn't fail the check. To make it fail the check, raise it, and to let pictures stay a release or two behind, set its `limit`, a number of lines, which is 0 unless set:
 
