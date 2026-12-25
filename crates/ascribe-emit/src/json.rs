@@ -11,7 +11,6 @@ use ascribe_model::Segment;
 use ascribe_resolve::{
     Annotation, Availability, GlossaryUse, HeadingIds, IncludeSite, LinkTarget, RefKind,
     ResolvedBlock, ResolvedKind, ResolvedLink, ResolvedPage, Scope, SectionSummary, Substitution,
-    resolved_link,
 };
 use ascribe_syntax::{BlockKind, DirectiveLine, Inline, InlineKind, PrimaryValue};
 use serde::Serialize;
@@ -1232,7 +1231,7 @@ impl Writer<'_, '_> {
                 children: self.inlines(block, c),
             },
             InlineKind::Link(link) => {
-                let resolved = resolved_link(&block.links, node, RefKind::Link);
+                let resolved = block.link_of(node, RefKind::Link);
                 InlineBody::Link {
                     destination: link.destination.clone(),
                     title: link.title.clone(),
@@ -1241,7 +1240,7 @@ impl Writer<'_, '_> {
                 }
             }
             InlineKind::Image(image) => {
-                let resolved = resolved_link(&block.links, node, RefKind::Image);
+                let resolved = block.link_of(node, RefKind::Image);
                 InlineBody::Image {
                     destination: image.destination.clone(),
                     title: image.title.clone(),

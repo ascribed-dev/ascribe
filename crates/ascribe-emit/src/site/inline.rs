@@ -10,7 +10,7 @@
 //! §7).
 
 use ascribe_core::{AssetUse, AttributeValue, names};
-use ascribe_resolve::{LinkTarget, RefKind, ResolvedBlock, ResolvedLink, resolved_link};
+use ascribe_resolve::{LinkTarget, RefKind, ResolvedBlock, ResolvedLink};
 use ascribe_syntax::{Image, Inline, InlineKind, Link, LinkForm};
 
 use super::blocks::Renderer;
@@ -120,7 +120,7 @@ fn resolved<'a>(
     node: &Inline,
     kind: RefKind,
 ) -> Option<&'a ResolvedLink> {
-    resolved_link(&block.links, node, kind)
+    block.link_of(node, kind)
 }
 
 fn link_inline(

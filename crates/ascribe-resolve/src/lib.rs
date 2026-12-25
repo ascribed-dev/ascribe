@@ -113,7 +113,7 @@ pub use build::{
     HeadingIds, InLine, LinkTarget, NAV_LABEL, NavLabel, PagePermalink, PageSection, Permalink,
     Removal, Removed, ResolvedArm, ResolvedBlock, ResolvedBuild, ResolvedItem, ResolvedKind,
     ResolvedLink, ResolvedPage, ResolvedRow, Scope, SectionSummary, Substitution, SummaryForm,
-    find_summaries, glossary_targets, in_release_line, permalinks, resolved_link, select,
+    find_summaries, glossary_targets, in_release_line, permalinks, select,
 };
 pub use closest::{
     Closest, closest_fixes, closest_heading_ids, closest_targets, link_href, offer_closest,

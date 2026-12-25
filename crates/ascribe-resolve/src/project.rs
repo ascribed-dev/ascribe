@@ -678,7 +678,7 @@ impl Project {
 
     /// Every link and image a file holds, its own and its tables', with what
     /// each names.
-    fn all_references<'a>(
+    pub(crate) fn all_references<'a>(
         &'a self,
         index: &'a FileIndex,
     ) -> impl Iterator<Item = (&'a Reference, &'a Resolution)> {

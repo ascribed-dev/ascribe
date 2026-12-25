@@ -91,7 +91,7 @@ pub use tree::{
     Annotation, Availability, DRAFT, DropReason, DroppedPage, EmbeddedOperation, FormattedField,
     GlossaryUse, HeadingIds, LinkTarget, NAV_LABEL, NavLabel, PagePermalink, Removal, Removed,
     ResolvedArm, ResolvedBlock, ResolvedBuild, ResolvedItem, ResolvedKind, ResolvedLink,
-    ResolvedPage, ResolvedRow, Scope, Substitution, resolved_link,
+    ResolvedPage, ResolvedRow, Scope, Substitution,
 };
 
 use crate::index::FileKind;

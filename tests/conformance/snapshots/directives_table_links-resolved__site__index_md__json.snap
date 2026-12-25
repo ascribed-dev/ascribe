@@ -222,7 +222,7 @@ input_file: tests/conformance/cases/directives/table/links-resolved/expect.yaml
                     "page": "guide/keys.md",
                     "id": null,
                     "url": "/guide/keys/",
-                    "text_filled": true
+                    "text_filled": false
                   },
                   "children": [
                     {
@@ -323,7 +323,7 @@ input_file: tests/conformance/cases/directives/table/links-resolved/expect.yaml
                         "page": "guide/keys.md",
                         "id": null,
                         "url": "/guide/keys/",
-                        "text_filled": true
+                        "text_filled": false
                       },
                       "children": [
                         {
@@ -477,7 +477,7 @@ input_file: tests/conformance/cases/directives/table/links-resolved/expect.yaml
                     "page": "guide/keys.md",
                     "id": null,
                     "url": "/guide/keys/",
-                    "text_filled": true
+                    "text_filled": false
                   },
                   "children": [
                     {

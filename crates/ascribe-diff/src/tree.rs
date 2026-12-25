@@ -21,7 +21,7 @@ use ascribe_resolve::reading::{self, html_text, is_br};
 use ascribe_resolve::references::{operation_target, reference_target};
 use ascribe_resolve::{
     Availability, IncludeSite, LinkTarget, Project, RefKind, Resolution, ResolvedBlock,
-    ResolvedKind, ResolvedPage, Scope, resolved_link,
+    ResolvedKind, ResolvedPage, Scope,
 };
 use ascribe_syntax::{
     Alignment, BlockKind, Bound, DirectiveLine, Inline, InlineKind, PrimaryValue,
@@ -603,7 +603,7 @@ impl<'p> TreeBuilder<'p> {
 
     /// Where a link or image goes, as the build resolved it.
     fn url(&self, block: &ResolvedBlock, node: &Inline, kind: RefKind, written: &str) -> String {
-        let resolved = resolved_link(&block.links, node, kind);
+        let resolved = block.link_of(node, kind);
         let url = match resolved.map(|l| &l.target) {
             Some(LinkTarget::Page { url, .. }) => url.clone(),
             Some(LinkTarget::Asset { path, fragment }) => match fragment {

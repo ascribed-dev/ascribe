@@ -348,6 +348,29 @@ pub fn links_mut(table: &mut Table) -> Vec<&mut Inline> {
     out
 }
 
+/// [`links_mut`], read only: the same links in the same order.
+pub fn links(table: &Table) -> Vec<&Inline> {
+    fn push<'a>(inlines: &'a [Inline], out: &mut Vec<&'a Inline>) {
+        for inline in inlines {
+            match &inline.kind {
+                InlineKind::Link(_) => out.push(inline),
+                InlineKind::Emphasis(children) | InlineKind::Strong(children) => {
+                    push(children, out);
+                }
+                InlineKind::Image(image) => push(&image.children, out),
+                _ => {}
+            }
+        }
+    }
+    let mut out = Vec::new();
+    for row in &table.rows {
+        for cell in &row.cells {
+            push(&cell.inlines, &mut out);
+        }
+    }
+    out
+}
+
 /// The links in `inlines`. A link holds no link (CommonMark), so a link's
 /// own text isn't searched.
 fn push_links<'a>(inlines: &'a mut [Inline], out: &mut Vec<&'a mut Inline>) {

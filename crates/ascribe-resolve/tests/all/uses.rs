@@ -34,6 +34,9 @@ product = "Quill"
 [glossary]
 pages = ["reference.md"]
 
+[sources.data]
+path = "data"
+
 [widgets.quill-lab]
 forms = ["line"]
 primary = "none"
@@ -268,6 +271,35 @@ fn a_marked_glossary_term_is_used_only_by_the_links_to_its_heading() {
             "[the agent](reference.md#agent)".into(),
             UseKind::Link
         )]
+    );
+}
+
+#[test]
+fn a_link_in_a_tables_markdown_cell_is_a_use_at_the_directive() {
+    let line = "@table {columns=\"help\", markdown=help}: data:rows.json";
+    let p = project(&[
+        ("docs/index.md", &format!("# Home\n\n{line}\n")),
+        (
+            "docs/reference.md",
+            "# Reference\n\n## Agent\n@term {match=marked}\n\nIt runs builds.\n",
+        ),
+        (
+            "data/rows.json",
+            r#"[{"help": "Run by [the agent](reference.md#agent)."}]"#,
+        ),
+    ]);
+    let at = [("index.md".into(), line.into(), UseKind::Link)];
+    assert_eq!(uses(&p, &Usable::Term("agent".into())), at);
+    assert_eq!(uses(&p, &Usable::File(path("reference.md"))), at);
+    assert_eq!(
+        uses(
+            &p,
+            &Usable::Heading {
+                file: path("reference.md"),
+                id: "agent".into()
+            }
+        ),
+        at
     );
 }
 
