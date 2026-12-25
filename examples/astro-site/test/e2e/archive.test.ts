@@ -232,6 +232,34 @@ describe("searching an archive opened from a disk", () => {
     await page.context().close();
   });
 
+  it("opens a picture taller than the window no smaller than the page shows it, and scrolls it", async () => {
+    // playground.png is 1,200 by 720, shown 600 wide; fitted to a window
+    // 300 high it would be under 400 wide.
+    const page = await open("quickstart.html");
+    await page.setViewportSize({ width: 1280, height: 300 });
+    const link = page.locator("a.archive-full-size");
+    await link.waitFor();
+    const shown = await link.locator("img").evaluate((img) => img.getBoundingClientRect().width);
+    await link.click();
+    const overlay = page.getByRole("dialog");
+    await overlay.waitFor();
+    await overlay.locator("img").evaluate((img: HTMLImageElement) => img.decode());
+    const drawn = await overlay.locator("img").evaluate((img) => img.getBoundingClientRect().width);
+    expect(drawn).toBeGreaterThanOrEqual(shown);
+    // The overlay scrolls, its close button stays in view, and the page behind it doesn't move.
+    const before = await page.evaluate(() => window.scrollY);
+    await page.mouse.move(640, 150);
+    await page.mouse.wheel(0, 2000);
+    await page.waitForFunction(() => (document.querySelector("dialog")?.scrollTop ?? 0) > 0);
+    await expect(page.evaluate(() => window.scrollY)).resolves.toBe(before);
+    await expect(overlay.getByRole("button", { name: "Close" }).isVisible()).resolves.toBe(true);
+    const box = await overlay.getByRole("button", { name: "Close" }).boundingBox();
+    expect(box !== null && box.y >= 0 && box.y < 300).toBe(true);
+    await page.keyboard.press("Escape");
+    await overlay.waitFor({ state: "hidden" });
+    await page.context().close();
+  });
+
   it("leaves a picture shown at its own size as it is", async () => {
     // prerequisites.png is 560 pixels wide, narrower than the column.
     const page = await open("install-agent.html");

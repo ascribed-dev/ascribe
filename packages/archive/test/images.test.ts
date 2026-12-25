@@ -4,7 +4,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   LINK_CLASS,
+  OPEN_CLASS,
   OVERLAY_CLASS,
+  TALL_CLASS,
   closeOverlay,
   fileFor,
   largest,
@@ -13,6 +15,7 @@ import {
   openOverlay,
   shownSmaller,
   start,
+  tooTall,
 } from "../src/images.js";
 
 /** Gives `img` a file `natural` pixels wide, shown `shown` wide, loaded unless `complete` is false. */
@@ -315,5 +318,46 @@ describe("the overlay", () => {
     main(`<p><img src="a.png" alt="A"></p>`);
     expect(openOverlay(document.createElement("a"))).toBeNull();
     expect(overlay()).toBeNull();
+  });
+});
+
+describe("a picture taller than the window", () => {
+  const room = { width: 1248, height: 736 };
+
+  it("is fitted to the window's width alone, so it isn't drawn smaller than in the page", () => {
+    // 900×5000, shown 704 wide: fitted to 736 high, it would be 132 wide.
+    expect(tooTall({ width: 900, height: 5000 }, 704, room)).toBe(true);
+    // On a phone: 900×5000 shown 358 wide, in 358×600.
+    expect(tooTall({ width: 900, height: 5000 }, 358, { width: 358, height: 600 })).toBe(true);
+  });
+
+  it("is fitted to the whole window when that's at least as large as the page shows it", () => {
+    expect(tooTall({ width: 1200, height: 720 }, 600, room)).toBe(false);
+    expect(tooTall({ width: 2400, height: 1600 }, 704, room)).toBe(false);
+    expect(tooTall({ width: 0, height: 0 }, 600, room)).toBe(false);
+  });
+
+  it("marks the overlay so it scrolls from the top, and keeps the page from scrolling while it's open", () => {
+    main(`<p><img src="long.png" alt="A long settings page"></p>`);
+    size(img(), 900, 704);
+    Object.defineProperty(img(), "naturalHeight", { configurable: true, get: () => 5000 });
+    start(document);
+    const a = img().closest("a") as HTMLAnchorElement;
+    const proto = HTMLElement.prototype;
+    const width = Object.getOwnPropertyDescriptor(proto, "clientWidth");
+    const height = Object.getOwnPropertyDescriptor(proto, "clientHeight");
+    Object.defineProperty(proto, "clientWidth", { configurable: true, get: () => 1280 });
+    Object.defineProperty(proto, "clientHeight", { configurable: true, get: () => 800 });
+    try {
+      a.click();
+    } finally {
+      if (width) Object.defineProperty(proto, "clientWidth", width);
+      if (height) Object.defineProperty(proto, "clientHeight", height);
+    }
+    const dialog = document.querySelector(`dialog.${OVERLAY_CLASS}`) as HTMLDialogElement;
+    expect(dialog.classList.contains(TALL_CLASS)).toBe(true);
+    expect(document.documentElement.classList.contains(OPEN_CLASS)).toBe(true);
+    closeOverlay(document);
+    expect(document.documentElement.classList.contains(OPEN_CLASS)).toBe(false);
   });
 });

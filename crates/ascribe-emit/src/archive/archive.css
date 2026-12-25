@@ -111,6 +111,8 @@ img {
   margin: 0;
   padding: calc(var(--a-space) * 3) var(--a-space) var(--a-space);
   border: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
   background: var(--a-page);
   color: var(--a-ink);
   cursor: zoom-out;
@@ -121,20 +123,36 @@ img {
   place-items: center;
 }
 
+/* A picture taller than the window: as wide as the window allows, at the
+   top, and the overlay scrolls, without scrolling the page behind it. */
+.archive-overlay-tall[open] {
+  place-items: start center;
+}
+
+.archive-overlay-open {
+  overflow: hidden;
+}
+
 .archive-overlay::backdrop {
   background: transparent;
 }
 
 .archive-overlay img {
   max-width: 100%;
-  /* The window's height, less the overlay's padding. */
+  /* The window's height, less the overlay's padding; on a phone, the
+     height left by the address bar. */
   max-height: calc(100vh - var(--a-space) * 4);
+  max-height: calc(100dvh - var(--a-space) * 4);
   object-fit: contain;
   cursor: default;
 }
 
+.archive-overlay-tall img {
+  max-height: none;
+}
+
 .archive-overlay-close {
-  position: absolute;
+  position: fixed;
   top: var(--a-space-small);
   right: var(--a-space-small);
   padding: var(--a-space-small) var(--a-space);

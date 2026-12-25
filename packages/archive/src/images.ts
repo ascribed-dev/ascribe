@@ -97,6 +97,42 @@ export function fileFor(img: HTMLImageElement): string {
 /** The class of the overlay a picture opens in. */
 export const OVERLAY_CLASS = "archive-overlay";
 
+/** The class the overlay has while its picture, fitted to the window's height, would be narrower than the page shows it. */
+export const TALL_CLASS = "archive-overlay-tall";
+
+/** The class the page's root has while the overlay is open, so the page behind it doesn't scroll. */
+export const OPEN_CLASS = "archive-overlay-open";
+
+/**
+ * Whether a picture `natural` pixels in size, shown `shown` pixels wide in
+ * the page, would be drawn narrower than that if fitted into `room`: a
+ * picture taller than the window, which the overlay then fits to the
+ * window's width alone and lets scroll.
+ */
+export function tooTall(
+  natural: { width: number; height: number },
+  shown: number,
+  room: { width: number; height: number },
+): boolean {
+  if (natural.width === 0 || natural.height === 0) return false;
+  const fitted = Math.min(
+    natural.width,
+    room.width,
+    (room.height * natural.width) / natural.height,
+  );
+  return fitted < Math.min(shown, natural.width, room.width);
+}
+
+/** The room the overlay gives its picture: its own size, less its padding. */
+function roomOf(dialog: HTMLDialogElement): { width: number; height: number } {
+  const style = dialog.ownerDocument.defaultView?.getComputedStyle(dialog);
+  const px = (value: string | undefined): number => Number.parseFloat(value ?? "") || 0;
+  return {
+    width: dialog.clientWidth - px(style?.paddingLeft) - px(style?.paddingRight),
+    height: dialog.clientHeight - px(style?.paddingTop) - px(style?.paddingBottom),
+  };
+}
+
 /** What the overlay of `a` is named: the picture's text, or the link's name. */
 function nameOf(a: HTMLAnchorElement, img: HTMLImageElement): string {
   const alt = (img.getAttribute("alt") ?? "").trim();
@@ -136,6 +172,7 @@ function overlayOf(doc: Document): HTMLDialogElement {
 const opener = new WeakMap<HTMLDialogElement, HTMLAnchorElement>();
 
 function returnFocus(dialog: HTMLDialogElement): void {
+  dialog.ownerDocument.documentElement.classList.remove(OPEN_CLASS);
   const a = opener.get(dialog);
   opener.delete(dialog);
   a?.focus();
@@ -163,6 +200,11 @@ export function openOverlay(a: HTMLAnchorElement): HTMLDialogElement | null {
     if (typeof dialog.showModal === "function") dialog.showModal();
     else dialog.setAttribute("open", "");
   }
+  doc.documentElement.classList.add(OPEN_CLASS);
+  const shown = img.getBoundingClientRect().width;
+  const natural = { width: img.naturalWidth, height: img.naturalHeight };
+  dialog.classList.toggle(TALL_CLASS, tooTall(natural, shown, roomOf(dialog)));
+  dialog.scrollTop = 0;
   dialog.querySelector<HTMLButtonElement>("button")?.focus();
   return dialog;
 }

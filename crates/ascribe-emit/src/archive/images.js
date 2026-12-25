@@ -63,6 +63,25 @@
     return own !== "" ? new URL(own, doc.baseURI).href : img.src;
   }
   var OVERLAY_CLASS = "archive-overlay";
+  var TALL_CLASS = "archive-overlay-tall";
+  var OPEN_CLASS = "archive-overlay-open";
+  function tooTall(natural, shown, room) {
+    if (natural.width === 0 || natural.height === 0) return false;
+    const fitted = Math.min(
+      natural.width,
+      room.width,
+      room.height * natural.width / natural.height
+    );
+    return fitted < Math.min(shown, natural.width, room.width);
+  }
+  function roomOf(dialog) {
+    const style = dialog.ownerDocument.defaultView?.getComputedStyle(dialog);
+    const px = (value) => Number.parseFloat(value ?? "") || 0;
+    return {
+      width: dialog.clientWidth - px(style?.paddingLeft) - px(style?.paddingRight),
+      height: dialog.clientHeight - px(style?.paddingTop) - px(style?.paddingBottom)
+    };
+  }
   function nameOf(a, img) {
     const alt = (img.getAttribute("alt") ?? "").trim();
     return alt !== "" ? alt : a.getAttribute("aria-label") ?? "The picture at full size";
@@ -94,6 +113,7 @@
   }
   var opener = /* @__PURE__ */ new WeakMap();
   function returnFocus(dialog) {
+    dialog.ownerDocument.documentElement.classList.remove(OPEN_CLASS);
     const a = opener.get(dialog);
     opener.delete(dialog);
     a?.focus();
@@ -116,6 +136,11 @@
       if (typeof dialog.showModal === "function") dialog.showModal();
       else dialog.setAttribute("open", "");
     }
+    doc.documentElement.classList.add(OPEN_CLASS);
+    const shown = img.getBoundingClientRect().width;
+    const natural = { width: img.naturalWidth, height: img.naturalHeight };
+    dialog.classList.toggle(TALL_CLASS, tooTall(natural, shown, roomOf(dialog)));
+    dialog.scrollTop = 0;
     dialog.querySelector("button")?.focus();
     return dialog;
   }
