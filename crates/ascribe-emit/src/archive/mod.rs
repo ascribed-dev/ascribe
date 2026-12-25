@@ -88,7 +88,8 @@ pub struct ArchiveOptions {
 /// One line of a versioned build, as an archive's files.
 #[derive(Debug)]
 pub struct Archive {
-    /// Every file, sorted by path.
+    /// Every file, sorted by path; in a preview, then the stamp,
+    /// [`RELOAD_STAMP`], last, so it's written after the rest.
     pub files: Vec<EmittedFile>,
     /// How many pages it has.
     pub pages: usize,
@@ -217,8 +218,11 @@ fn render(
             url: None,
             contents: Contents::Text(stamp(&emission.files)),
         };
-        let at = emission.files.partition_point(|f| f.path < stamp.path);
-        emission.files.insert(at, stamp);
+        // Last, not at its place by path: the store writes and moves the
+        // files into place in this order, so the stamp goes live after
+        // every file it stands for, and a page that reloads on it gets
+        // the new files, never the old ones.
+        emission.files.push(stamp);
     }
     let pages = emission
         .files

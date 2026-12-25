@@ -84,8 +84,10 @@ fn a_preview_is_the_archive_with_its_own_statement() {
             .collect::<Vec<_>>()
     };
     let mut expected = paths(&archived);
-    expected.extend([RELOAD_SCRIPT.to_owned(), RELOAD_STAMP.to_owned()]);
+    expected.push(RELOAD_SCRIPT.to_owned());
     expected.sort();
+    // The stamp last, so it's written after the files it stands for.
+    expected.push(RELOAD_STAMP.to_owned());
     assert_eq!(paths(&previewed), expected);
     assert_eq!(previewed.pages, archived.pages);
     let statement =
@@ -135,6 +137,21 @@ fn an_archive_has_no_reload_script() {
         assert!(!text.contains(RELOAD_SCRIPT), "{path}");
         assert!(!text.contains("data-stamp"), "{path}");
     }
+}
+
+/// The preview's stamp is its last file, so the store moves it into place
+/// after the files it stands for: a page that reloads on a new stamp gets
+/// the new pages, stylesheet, and search index.
+#[test]
+fn a_preview_s_stamp_is_its_last_file() {
+    let (previewed, _) = previewed();
+    let last = previewed.files.last().expect("a file");
+    assert_eq!(last.path.as_str(), RELOAD_STAMP);
+    let rest: Vec<&str> = previewed.files[..previewed.files.len() - 1]
+        .iter()
+        .map(|f| f.path.as_str())
+        .collect();
+    assert!(rest.is_sorted(), "{rest:?}");
 }
 
 /// The preview's stamp is one line, the same for the same files.
