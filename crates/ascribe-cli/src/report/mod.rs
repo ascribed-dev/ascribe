@@ -75,10 +75,17 @@ impl FileTable {
 
     /// Just the content model, for a project that didn't load.
     pub fn of_model(text: String) -> FileTable {
+        FileTable::of_model_at(ascribe_check::MODEL_FILE.to_owned(), text)
+    }
+
+    /// Just the content model, named by `path`: where one command reads
+    /// several projects, each one's `ascribe.toml` by a path that tells
+    /// them apart.
+    pub fn of_model_at(path: String, text: String) -> FileTable {
         FileTable {
             entries: vec![Entry {
                 id: FileId::new(0),
-                path: ascribe_check::MODEL_FILE.to_owned(),
+                path,
                 index: LineIndex::new(&text),
                 text,
             }],
