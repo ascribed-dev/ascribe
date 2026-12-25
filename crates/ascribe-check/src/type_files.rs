@@ -29,8 +29,8 @@
 use std::path::Path;
 
 use ascribe_core::{FileId, Issue, LineIndex, Location, RelPath, diagnostics};
-use ascribe_model::{ContentModel, ContentType, GlossaryPage, MODEL_FILE, SourceBound, TypeFile};
-use ascribe_resolve::{DiskFs, FileSystem, Layout, Probe, is_source_path};
+use ascribe_model::{ContentModel, ContentType, GlossaryPage, SourceBound, TypeFile};
+use ascribe_resolve::{DiskFs, FileSystem, Layout, Probe, in_nested_project, is_source_path};
 use ascribe_syntax::{ParseOptions, parse};
 
 use crate::diagnostic::Severity;
@@ -512,11 +512,12 @@ fn read_as_page(path: &RelPath, layout: &Layout, fs: &dyn FileSystem, file: bool
     // A content root of only `..`s holds the project's folder, and so every
     // path in it; the listing never skips the project's own folder, so the
     // question is asked of the path from there.
-    let (base, within) = if layout.content_root.segments().all(|s| s == "..") {
-        (RelPath::root(), path.clone())
+    let above = layout.content_root.segments().all(|s| s == "..");
+    let within = if above {
+        path.clone()
     } else {
         match path.relative_to(&layout.content_root) {
-            Some(within) => (layout.content_root.clone(), within),
+            Some(within) => within,
             None => return false,
         }
     };
@@ -529,19 +530,19 @@ fn read_as_page(path: &RelPath, layout: &Layout, fs: &dyn FileSystem, file: bool
         return false;
     }
     // A folder below the content root that holds an `ascribe.toml` is
-    // another project's, and the listing skips it. The content root itself,
-    // and the project's own folder, are never skipped.
-    let segments: Vec<&str> = within.segments().collect();
-    let folders = if file {
-        segments.len().saturating_sub(1)
-    } else {
-        segments.len()
+    // another project's, and the listing skips it: asked of the listing
+    // itself, which knows which folders those are.
+    let sources = fs.sources();
+    let content_path = match (&sources.own_folder, above) {
+        // A content root of `..`s: the path from the content root goes
+        // through the project's own folder.
+        (Some(own), true) => match own.join(within.as_str()) {
+            Ok(path) => path,
+            Err(_) => return true,
+        },
+        _ => within,
     };
-    let nested = (1..=folders).any(|n| {
-        base.join(&format!("{}/{MODEL_FILE}", segments[..n].join("/")))
-            .is_ok_and(|model| fs.probe(&model) == Probe::File)
-    });
-    !nested
+    !in_nested_project(&content_path, &sources.nested)
 }
 
 /// Reads and parses the template at `path`: it's a page, with what a page
