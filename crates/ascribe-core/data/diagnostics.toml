@@ -3045,8 +3045,10 @@ place = "entry"
 area = "project"
 spec = "5.3"
 reference = "writing/inline.md#images"
-when = "An image file under the content root that no file shows or links to: no Markdown image or link, no `src`, `srcset`, `href`, or `poster` in raw HTML, and no frontmatter string names it"
+when = "An image file under the content root that no file shows or links to: no Markdown image or link, no `src`, `srcset`, `href`, or `poster` in raw HTML, and no frontmatter string names it. When every image in a folder is unused, the folder is reported once, at its first image, with the others as related places"
+summary = "An image file under the content root that no file shows or links to; a folder whose images are all unused is reported once, at its first image"
 message = "no file shows or links to `{path}`"
+messages.folder = "no file shows or links to any of the {count} images in `{folder}`; delete them if nothing needs them"
 fix = "Delete the image when nothing needs it. A frontmatter string counts when it names the image from the file or from the content root, as `cover: img/card.png` does. An image used only by the site's own code is reported too, since Ascribe doesn't read it: turn the check off in [`[checks]`](https://ascribed-dev.com/go/22-checks/) when your site uses images that way."
 
 [[diagnostic]]

@@ -1,0 +1,11 @@
+description: >-
+  A folder with an image that something shows reports each of its unused
+  images as one, even when most of them are unused; a folder inside it
+  whose images are all unused is reported only when it has two or more.
+spec: ["5.3"]
+tags: [check]
+
+diagnostics:
+  - {slug: image-unused, file: img/maps/draft/sketch.svg, line: 1}
+  - {slug: image-unused, file: img/maps/old.svg, line: 1}
+  - {slug: image-unused, file: img/maps/older.svg, line: 1}

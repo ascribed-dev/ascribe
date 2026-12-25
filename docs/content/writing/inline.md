@@ -60,6 +60,7 @@ Images are CommonMark images. Attributes, such as a width, go in a block directl
 - A local image must exist, and names must match exactly, including case.
 - Ascribe warns about an image without alt text.
 - The image is copied into each output, so outputs don't need the source files.
+- An image file under the content root that no file shows or links to is reported as `image-unused` advice. When every image in a folder, and in the folders inside it, is unused, the folder is reported once, at its first image, and `ascribe check --format json` lists the others as its related places.
 
 ### A picture shown smaller than its file
 

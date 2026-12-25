@@ -73,11 +73,11 @@
 
 ### ASC159 `image-unused`
 @id {permalink=true}: ASC159
-@summary: An image file under the content root that no file shows or links to: no Markdown image or link, no `src`, `srcset`, `href`, or `poster` in raw HTML, and no frontmatter string names it.
+@summary: An image file under the content root that no file shows or links to; a folder whose images are all unused is reported once, at its first image.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) in `[[intended]]` · [SPEC §5.3]({repo}/blob/main/SPEC.md#53-images)
 
-**When:** An image file under the content root that no file shows or links to: no Markdown image or link, no `src`, `srcset`, `href`, or `poster` in raw HTML, and no frontmatter string names it.
+**When:** An image file under the content root that no file shows or links to: no Markdown image or link, no `src`, `srcset`, `href`, or `poster` in raw HTML, and no frontmatter string names it. When every image in a folder is unused, the folder is reported once, at its first image, with the others as related places.
 
 **Message:** no file shows or links to `{path}`
 
