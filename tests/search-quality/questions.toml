@@ -1,0 +1,149 @@
+# Questions for measuring how well `ascribe search` finds the page a question
+# is about, on Ascribe's own docs (`docs/`). README.md says how to run them.
+#
+# Each question is written as a reader or an agent would ask it, in two to
+# five words, and not in the answering page's own words. `pages` are the
+# pages that answer it, as paths under `docs/content/`; finding any of them
+# counts. The questions and their pages were chosen before any ranking was
+# run on them, and changing either changes the baseline in
+# project-docs/measures.md, so a change records the new baseline with it.
+
+# Commands
+
+[[question]]
+query = "rename a page"
+pages = ["command/references.md"]
+
+[[question]]
+query = "install windows"
+pages = ["install.md"]
+
+[[question]]
+query = "what an error code means"
+pages = ["command/questions.md", "checks/diagnostics.md"]
+
+[[question]]
+query = "format markdown files"
+pages = ["checks/check.md"]
+
+[[question]]
+query = "find broken external links"
+pages = ["checks/external-links.md"]
+
+[[question]]
+query = "start a new project"
+pages = ["command/init.md", "getting-started.md"]
+
+[[question]]
+query = "compare output with main"
+pages = ["review/diff.md"]
+
+[[question]]
+query = "ignore existing warnings"
+pages = ["checks/baseline.md"]
+
+[[question]]
+query = "which pages link here"
+pages = ["command/references.md"]
+
+[[question]]
+query = "run checks in github actions"
+pages = ["checks/ci.md"]
+
+# The content model and writing
+
+[[question]]
+query = "require a frontmatter field"
+pages = ["content-model/page-types.md"]
+
+[[question]]
+query = "reuse a paragraph"
+pages = ["writing/write-it-once.md"]
+
+[[question]]
+query = "product name variable"
+pages = ["writing/write-it-once.md", "writing/inline.md"]
+
+[[question]]
+query = "different content per platform"
+pages = ["writing/variants.md"]
+
+[[question]]
+query = "turn off a check"
+pages = ["content-model/checks.md", "checks/diagnostics/content-checks.md"]
+
+[[question]]
+query = "define a term"
+pages = ["content-model/glossary.md"]
+
+[[question]]
+query = "page owner review date"
+pages = ["content-model/keep-current.md"]
+
+[[question]]
+query = "collapsible section"
+pages = ["writing/directives.md", "writing/write-a-page.md"]
+
+[[question]]
+query = "code sample from source file"
+pages = ["examples/snippets.md"]
+
+# Publishing
+
+[[question]]
+query = "deploy to github pages"
+pages = ["astro/deploy.md"]
+
+[[question]]
+query = "redirect a moved page"
+pages = ["publishing/redirects.md"]
+
+[[question]]
+query = "generate llms.txt"
+pages = ["astro/agents.md"]
+
+[[question]]
+query = "docs for each version"
+pages = ["versions/index.md"]
+
+[[question]]
+query = "sitemap and robots"
+pages = ["publishing/site.md"]
+
+[[question]]
+query = "docs under a subpath"
+pages = ["astro/more-than-docs.md"]
+
+[[question]]
+query = "change sidebar order"
+pages = ["navigation/order.md"]
+
+[[question]]
+query = "link from my app to the docs"
+pages = ["permalinks/index.md"]
+
+# The editor, review, and agents
+
+[[question]]
+query = "preview a page in vscode"
+pages = ["editor/preview.md"]
+
+[[question]]
+query = "neovim setup"
+pages = ["editor/language-server.md"]
+
+[[question]]
+query = "quick fix a problem"
+pages = ["editor/problems.md"]
+
+[[question]]
+query = "editor autocomplete"
+pages = ["editor/writing.md"]
+
+[[question]]
+query = "review a pull request"
+pages = ["review/index.md"]
+
+[[question]]
+query = "use with claude"
+pages = ["agents/claude-code.md"]
