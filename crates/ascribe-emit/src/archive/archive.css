@@ -195,6 +195,34 @@ td {
   padding-left: var(--a-space);
 }
 
+/*
+ * On a wide screen, the page's contents sit in a column to the right of its
+ * text, so the text starts under the title. The markup keeps its order, so a
+ * screen reader meets the list where it always has: it floats into the page's
+ * right padding, which a negative margin leaves the text none of, and the
+ * text keeps the width it has without the list. A page with no headings,
+ * a narrow screen, and print are as they were.
+ */
+@media screen and (min-width: 70rem) {
+  .archive-page:has(> .archive-on-this-page) {
+    display: flow-root;
+    max-width: calc(48rem + var(--a-contents) + var(--a-contents-gap));
+    padding-right: calc(var(--a-space) * 2 + var(--a-contents) + var(--a-contents-gap));
+  }
+
+  .archive-page > .archive-on-this-page {
+    float: right;
+    box-sizing: border-box;
+    width: var(--a-contents);
+    margin: var(--a-space-small) calc(-1 * (var(--a-contents) + var(--a-contents-gap))) var(--a-space) 0;
+  }
+
+  .archive-page {
+    --a-contents: 13rem;
+    --a-contents-gap: calc(var(--a-space) * 2);
+  }
+}
+
 .archive-pager {
   display: flex;
   justify-content: space-between;
