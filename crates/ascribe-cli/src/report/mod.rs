@@ -40,9 +40,10 @@ pub struct Position {
 
 impl FileTable {
     /// The files of a loaded project: the content model, the side files
-    /// (`ascribe_check::side_files`), every source, every memo file, and
-    /// every code file the checks read for a snippet. Made after the checks,
-    /// so the code files are there.
+    /// (`ascribe_check::side_files`), every source, every memo file, every
+    /// image the image checks listed, and every code file the checks read
+    /// for a snippet. Made after the checks, so the images and code files
+    /// are there.
     pub fn of_project(project: &Project) -> FileTable {
         let mut ids = vec![FileId::new(0)];
         ids.extend(
@@ -52,6 +53,7 @@ impl FileTable {
         );
         ids.extend(project.sources().iter().map(|s| s.id));
         ids.extend(project.memo_ids());
+        ids.extend(project.image_ids());
         let mut entries: Vec<Entry> = ids
             .into_iter()
             .filter_map(|id| project.file(id))
