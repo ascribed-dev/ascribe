@@ -47,6 +47,9 @@ pub struct Explanation {
     /// `file` for a problem found in each file on its own; `page` for one
     /// found in each page as a build resolves it.
     pub level: &'static str,
+    /// Whether a project can set its level, or turn it off, in `[checks]`,
+    /// by its slug. A diagnostic about whether the project is valid can't be.
+    pub configurable: bool,
     /// The message, with its placeholders (`{path}`) as written.
     pub message: String,
     /// The other ways the message is worded, by the case they're for, in
@@ -151,6 +154,7 @@ pub fn explain(code_or_slug: &str) -> Result<Explanation, QueryError> {
             Level::File => "file",
             Level::Page => "page",
         },
+        configurable: entry.configurable,
         message: entry.message.clone(),
         variants,
         fix: entry.fix.clone(),

@@ -187,6 +187,55 @@ fn explain_text_writes_links_for_a_terminal() {
 }
 
 #[test]
+fn explain_says_whether_a_check_can_be_set() {
+    let dir = tempfile::tempdir().unwrap();
+    // A content check: its first line names it as `[checks]` takes it.
+    assert_eq!(
+        json(dir.path(), &["explain", "page-orphan"], 0)["configurable"],
+        true
+    );
+    let text = stdout(&run(dir.path(), &["explain", "page-orphan"], 0));
+    let first = text.lines().next().unwrap();
+    assert!(
+        first.ends_with("; set it in `[checks]` as `page-orphan`"),
+        "{text}"
+    );
+    // A warning about whether the project is valid: it says so first, and
+    // the line after it says to fix what it reports.
+    assert_eq!(
+        json(dir.path(), &["explain", "ASC046"], 0)["configurable"],
+        false
+    );
+    let text = stdout(&run(dir.path(), &["explain", "ASC046"], 0));
+    let mut lines = text.lines();
+    assert!(
+        lines
+            .next()
+            .unwrap()
+            .ends_with("; can't be set in `[checks]`"),
+        "{text}"
+    );
+    assert!(
+        lines.next().unwrap().starts_with("To clear it, fix"),
+        "{text}"
+    );
+    // Advice that can't be set can still be baselined.
+    let text = stdout(&run(dir.path(), &["explain", "intended-unused"], 0));
+    let mut lines = text.lines();
+    assert!(
+        lines
+            .next()
+            .unwrap()
+            .ends_with("; can't be set in `[checks]`"),
+        "{text}"
+    );
+    assert!(
+        lines.next().unwrap().contains("`ascribe baseline write`"),
+        "{text}"
+    );
+}
+
+#[test]
 fn explain_names_the_closest_for_an_unknown_code() {
     let dir = tempfile::tempdir().unwrap();
     let out = run(dir.path(), &["explain", "link-targt"], 2);

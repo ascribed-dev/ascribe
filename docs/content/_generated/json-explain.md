@@ -12,6 +12,7 @@ The fields of [`schemas/explain.schema.json`]({repo}/blob/v{version}/schemas/exp
 | `severity` | `string` | yes | no | `error`, `warning`, or `advice`. |
 | `next` | `string` | yes | yes | The kind of next step: `fix`, `choose`, `write`, `outside`, or `review`. Every diagnostic has one. |
 | `level` | `string` | yes | no | `file` for a problem found in each file on its own; `page` for one found in each page as a build resolves it. |
+| `configurable` | `boolean` | yes | no | Whether a project can set its level, or turn it off, in `[checks]`, by its slug. A diagnostic about whether the project is valid can't be. |
 | `message` | `string` | yes | no | The message, with its placeholders (`{path}`) as written. |
 | `variants` | `object[]` | yes | no | The other ways the message is worded, by the case they're for, in name order. |
 | `variants[].name` | `string` | yes | no | The case it's for. |

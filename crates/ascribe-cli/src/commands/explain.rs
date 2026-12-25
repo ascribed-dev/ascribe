@@ -79,7 +79,31 @@ fn write_text(out: &mut dyn Write, e: &Explanation) -> io::Result<()> {
         "page" => "found in each page, per build",
         _ => "found in each file",
     };
-    writeln!(out, "{} {}: {}, {level}", e.code, e.slug, e.severity)?;
+    if e.configurable {
+        writeln!(
+            out,
+            "{} {}: {}, {level}; set it in `[checks]` as `{}`",
+            e.code, e.slug, e.severity, e.slug
+        )?;
+    } else {
+        writeln!(
+            out,
+            "{} {}: {}, {level}; can't be set in `[checks]`",
+            e.code, e.slug, e.severity
+        )?;
+        // What does instead: the baseline holds advice only.
+        if e.severity == "advice" {
+            writeln!(
+                out,
+                "To put its problems off, `ascribe baseline write` adds them to the baseline."
+            )?;
+        } else {
+            writeln!(
+                out,
+                "To clear it, fix what it reports: a project can't lower it or turn it off."
+            )?;
+        }
+    }
     writeln!(out)?;
     writeln!(out, "Message: {}", e.message)?;
     for variant in &e.variants {
