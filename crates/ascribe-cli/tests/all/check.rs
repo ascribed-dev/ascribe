@@ -207,6 +207,31 @@ fn a_content_model_with_errors_exits_2_and_shows_them() {
 }
 
 #[test]
+fn a_mistake_in_checks_is_an_error_and_the_rest_is_checked() {
+    let dir = project(&[("index.md", CLEAN)]);
+    // A misspelt check, beside the entries that turn the content checks
+    // across the project off: those stay in force.
+    let model = format!("{MODEL}headng-duplicate = \"off\"\n");
+    fs::write(dir.path().join("ascribe.toml"), model).expect("write the model");
+    let out = ascribe(dir.path(), &["check", "--format", "concise"]);
+    assert_eq!(code(&out), 1, "{}{}", stdout(&out), stderr(&out));
+    let text = stdout(&out);
+    let lines: Vec<&str> = text.lines().collect();
+    assert!(
+        lines[0].starts_with("ascribe.toml:19: [ASC061] unknown key `headng-duplicate`"),
+        "{lines:?}"
+    );
+    assert_eq!(lines.len(), 2, "only the mistake, and the count: {lines:?}");
+    assert!(!stderr(&out).contains("warning:"), "{}", stderr(&out));
+
+    let out = ascribe(dir.path(), &["check", "--format", "json"]);
+    assert_eq!(code(&out), 1);
+    let report: serde_json::Value = serde_json::from_str(&stdout(&out)).expect("valid JSON");
+    assert_eq!(report["error"], serde_json::Value::Null);
+    assert_eq!(report["diagnostics"][0]["code"], "ASC061");
+}
+
+#[test]
 fn finds_the_model_in_a_parent_directory() {
     let dir = project(&[("guides/index.md", WITH_ERROR)]);
     let out = ascribe(&dir.path().join("docs/guides"), &["check"]);

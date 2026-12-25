@@ -1729,10 +1729,11 @@ impl Core {
         match (&self.model_problem, &self.loaded) {
             (Some(problem), _) => Some((&problem.text, problem.diagnostics.clone())),
             (None, Some(loaded)) => {
-                let mut found: Vec<Diagnostic> = loaded
-                    .model()
+                let model = loaded.model();
+                let mut found: Vec<Diagnostic> = model
                     .warnings
                     .iter()
+                    .chain(&model.set_aside)
                     .map(Diagnostic::from_issue)
                     .collect();
                 found.extend_from_slice(loaded.across.of_model(loaded.model_text()));

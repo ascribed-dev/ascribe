@@ -1,0 +1,13 @@
+spec = "0.1"
+
+[project]
+content-root = "files"
+
+[types.page.frontmatter]
+title = "string"
+
+# The first entry is misspelled, and is left out; the second is in force,
+# so the orphan isn't reported.
+[checks]
+page-orphen = "warning"
+page-orphan = "off"

@@ -177,12 +177,13 @@ impl Project {
     /// The checks' view of `snapshot`, with no day and only the committed
     /// memos.
     pub fn new(snapshot: WorkspaceSnapshot) -> Project {
-        let model_warnings = snapshot
-            .model()
-            .warnings
-            .iter()
-            .map(Diagnostic::from_issue)
-            .collect();
+        // The errors set aside in `[checks]` are the checks' to report, as
+        // errors, with the warnings.
+        let model = snapshot.model();
+        let mut issues: Vec<&ascribe_core::Issue> =
+            model.warnings.iter().chain(&model.set_aside).collect();
+        issues.sort_by_key(|i| i.location.span.start());
+        let model_warnings = issues.into_iter().map(Diagnostic::from_issue).collect();
         Project {
             snapshot,
             model_warnings,
@@ -260,7 +261,9 @@ impl Project {
         self.snapshot.sources()
     }
 
-    /// The diagnostics for the content model's warnings.
+    /// The diagnostics for the content model's warnings, and for the errors
+    /// set aside in `[checks]` ([`ContentModel::set_aside`]), in source
+    /// order.
     pub fn model_warnings(&self) -> &[Diagnostic] {
         &self.model_warnings
     }
