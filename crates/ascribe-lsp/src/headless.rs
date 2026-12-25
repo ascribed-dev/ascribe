@@ -40,7 +40,7 @@ pub struct Problem {
     /// How serious it is.
     pub severity: Severity,
     /// The titles of its safe fixes, in this file or another, such as
-    /// `ascribe.nav` for a page's `nav-page-unplaced`.
+    /// `ascribe.nav` for a page's `nav-section-unplaced`.
     pub safe_fixes: Vec<String>,
 }
 

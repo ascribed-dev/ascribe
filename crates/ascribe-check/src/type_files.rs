@@ -98,7 +98,10 @@ pub fn load_model_changed(
     if problems.is_empty() {
         return Ok(model);
     }
-    Err(model.warnings.into_iter().chain(problems).collect())
+    let mut all: Vec<Issue> = model.warnings.into_iter().chain(model.set_aside).collect();
+    all.sort_by_key(|i| i.location.span.start());
+    all.extend(problems);
+    Err(all)
 }
 
 /// The project's `FileSystem` for what `[from]` takes. It's read as the

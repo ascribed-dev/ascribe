@@ -997,7 +997,7 @@ export interface InventoryNavPage {
   /**
    * Whether it has its place: its section lists no pages, or lists it,
    * or it's `unlisted`. One that isn't comes after those that are, and
-   * `nav-page-unplaced` reports it.
+   * `nav-page-unplaced` names it.
    */
   placed: boolean;
   /**

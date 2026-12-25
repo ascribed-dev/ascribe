@@ -249,12 +249,18 @@ describe("the Pages view as the navigation of examples/astro-site", () => {
     }
     const misspelled = 'pages = ["Limits.md", "Optoins.md"]';
     await type(misspelled, listed.length);
-    const problems = await diagnosticsOf(nav, (diagnostics) => diagnostics.length > 0);
+    const codeOf = (diagnostic: vscode.Diagnostic): string => {
+      const code = diagnostic.code;
+      return String(typeof code === "object" ? code.value : code);
+    };
+    const problems = await diagnosticsOf(nav, (diagnostics) =>
+      diagnostics.some((diagnostic) => codeOf(diagnostic) === "ASC231"),
+    );
+    // Options.md is left out of Reference's pages now, so the section's
+    // `nav-page-unplaced` (ASC235) is at its `pages` too, once the checks
+    // across the project have run.
     assert.deepEqual(
-      problems.map((diagnostic) => {
-        const code = diagnostic.code;
-        return String(typeof code === "object" ? code.value : code);
-      }),
+      problems.map(codeOf).filter((code) => code !== "ASC235"),
       ["ASC231"],
       "nav-page-unknown",
     );

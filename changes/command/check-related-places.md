@@ -1,0 +1,1 @@
+- **`ascribe check`'s text shows up to five related places in other files.** A note counts the rest, which `--format json` lists; places in the problem's own file are all shown. See [`ascribe check`](docs/content/checks/check.md#text-output).

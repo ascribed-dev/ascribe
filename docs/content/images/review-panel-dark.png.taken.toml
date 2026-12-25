@@ -1,0 +1,6 @@
+version = 1
+image = "sha256-lf:30dca8d2509f7a0e23f86730450eed533ca268131432ba39766a53dbb93882ed"
+command = "node scripts/docs-site/screenshots.ts review-panel"
+
+[release]
+ascribe = "0.4.1"

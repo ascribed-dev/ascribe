@@ -9,7 +9,7 @@ Part of the [`ascribe.toml` format contract](../content-model.md), whose [conten
 
 ## 25. Validation rules
 
-A loader MUST enforce every rule below when it loads `ascribe.toml`, and report each violation at the span of the offending key or value. Every rule is an error unless marked **warning**. A model with errors doesn't load, and no document is checked against it; warnings don't stop loading.
+A loader MUST enforce every rule below when it loads `ascribe.toml`, and report each violation at the span of the offending key or value. Every rule is an error unless marked **warning**. A model with errors doesn't load, and no document is checked against it; warnings don't stop loading. An error inside `[checks]` is the exception: `[checks]` only sets how loudly each check speaks, so the loader leaves out the entry the error is in and the model loads with the rest. A checker still reports the error, as an error; a tool that only reads the project may go on, and warns of it.
 
 - **Slugs** are stable identifiers, for tests and for the diagnostics registry, [`crates/ascribe-core/data/diagnostics.toml`]({repo}/blob/main/crates/ascribe-core/data/diagnostics.toml), which gives each one a code. Only `model-name-multiple-roles` corresponds to a row of SPEC §8.2 ("Content model"); the rest are loader rules this reference adds.
 - **Messages** are templates. `{name}` is a placeholder. Where a rule has several messages, each covers one case of it.

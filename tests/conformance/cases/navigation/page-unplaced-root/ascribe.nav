@@ -1,0 +1,5 @@
+version = 1
+
+[[sections]]
+folder = ""
+pages = ["core.md"]

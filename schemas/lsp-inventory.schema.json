@@ -91,7 +91,7 @@
           "type": "string"
         },
         "placed": {
-          "description": "Whether it has its place: its section lists no pages, or lists it,\nor it's `unlisted`. One that isn't comes after those that are, and\n`nav-page-unplaced` reports it.",
+          "description": "Whether it has its place: its section lists no pages, or lists it,\nor it's `unlisted`. One that isn't comes after those that are, and\n`nav-page-unplaced` names it.",
           "type": "boolean"
         },
         "unlisted": {

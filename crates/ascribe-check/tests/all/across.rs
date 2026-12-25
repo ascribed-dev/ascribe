@@ -377,6 +377,79 @@ fn images_no_file_shows_and_images_over_the_limit_are_reported() {
 }
 
 #[test]
+fn a_folder_whose_images_are_all_unused_is_reported_once() {
+    let files = [("index.md", "---\ntitle: Home\n---\n\n![Map](img/map.png)\n")];
+    let images = [
+        ("docs/img/map.png", 10),
+        ("docs/img/old/a.png", 10),
+        ("docs/img/old/b.png", 10),
+        ("docs/img/old/shots/c.png", 10),
+        ("docs/img/kept/d.png", 10),
+        ("docs/img/kept/e.png", 10),
+    ];
+    let reported = |model: &str| -> Vec<(String, String, Vec<String>)> {
+        let p = project_with(model, &files, &images);
+        let report = diagnose(&p, &[]).expect("every build");
+        report
+            .diagnostics
+            .iter()
+            .filter(|d| d.slug.as_str() == "image-unused")
+            .map(|d| {
+                let path = |file| p.display_path(file).unwrap_or_default();
+                (
+                    path(d.location.file),
+                    d.message.clone(),
+                    d.related.iter().map(|r| path(r.location.file)).collect(),
+                )
+            })
+            .collect()
+    };
+    let folder = |related: &[&str]| -> (String, String, Vec<String>) {
+        (
+            "docs/img/kept/d.png".to_owned(),
+            format!(
+                "no file shows or links to any of the {} images in `docs/img/kept`; delete them if nothing needs them",
+                related.len() + 1
+            ),
+            related.iter().map(|r| (*r).to_owned()).collect(),
+        )
+    };
+    let one = |path: &str| -> (String, String, Vec<String>) {
+        (
+            path.to_owned(),
+            format!("no file shows or links to `{path}`"),
+            Vec::new(),
+        )
+    };
+    let all = reported(MODEL);
+    // `img` shows `map.png`, so it isn't reported as a folder; `old` is,
+    // with the folder inside it, and so is `kept`.
+    assert_eq!(all.len(), 2, "{all:#?}");
+    assert!(all.contains(&folder(&["docs/img/kept/e.png"])), "{all:#?}");
+    assert!(
+        all.contains(&(
+            "docs/img/old/a.png".to_owned(),
+            "no file shows or links to any of the 3 images in `docs/img/old`; delete them if nothing needs them".to_owned(),
+            vec!["docs/img/old/b.png".to_owned(), "docs/img/old/shots/c.png".to_owned()],
+        )),
+        "{all:#?}"
+    );
+
+    // An image `[[intended]]` acknowledges reports itself, so the
+    // acknowledgement covers it; the folder reports the rest, and one left
+    // alone is reported as an image.
+    let model = format!(
+        "{MODEL}\n[[intended]]\ncheck = \"image-unused\"\nimage = \"img/kept/e.png\"\nreason = \"Shown by the site's own code.\"\n"
+    );
+    let all = reported(&model);
+    assert!(all.contains(&one("docs/img/kept/d.png")), "{all:#?}");
+    assert!(
+        all.iter().all(|(path, _, _)| path != "docs/img/kept/e.png"),
+        "{all:#?}"
+    );
+}
+
+#[test]
 fn a_check_turned_off_is_not_run() {
     let model = format!(
         "{MODEL}\n[checks]\npage-orphan = \"off\"\nphrase-unused = \"off\"\ntitle-duplicate = \"error\"\n"
