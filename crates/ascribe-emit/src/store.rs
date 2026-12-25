@@ -230,8 +230,50 @@ struct ManifestFile {
 #[derive(Debug)]
 pub struct OutputDir {
     root: PathBuf,
-    // Held for its lock.
-    _lock: File,
+    // Held for its lock; none where the file system doesn't support locks
+    // and the caller goes on without one.
+    _lock: Option<File>,
+    /// Why there's no lock, when there's none.
+    unlocked: Option<io::Error>,
+}
+
+/// Whether taking a lock failed because the file system doesn't support
+/// locks, as some network drives and mounted folders don't, rather than for
+/// another reason, such as permissions.
+pub fn locking_unsupported(e: &io::Error) -> bool {
+    if e.kind() == io::ErrorKind::Unsupported {
+        return true;
+    }
+    let Some(code) = e.raw_os_error() else {
+        return false;
+    };
+    #[cfg(unix)]
+    {
+        // No locks available, as on NFS without its lock daemon; locks not
+        // supported by the file system; or the call not implemented.
+        [libc::ENOLCK, libc::EOPNOTSUPP, libc::ENOTSUP, libc::ENOSYS].contains(&code)
+    }
+    #[cfg(windows)]
+    {
+        // ERROR_INVALID_FUNCTION, ERROR_NOT_SUPPORTED, and
+        // ERROR_CALL_NOT_IMPLEMENTED, which a network or mounted drive
+        // without locks answers `LockFileEx` with.
+        [1, 50, 120].contains(&code)
+    }
+    #[cfg(not(any(unix, windows)))]
+    {
+        let _ = code;
+        false
+    }
+}
+
+/// What [`OutputDir`] does when the file system doesn't support locks.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Unsupported {
+    /// It fails, as on any other error.
+    Fail,
+    /// It goes on without a lock.
+    GoOn,
 }
 
 impl OutputDir {
@@ -243,6 +285,14 @@ impl OutputDir {
     /// [`StoreError::Locked`] when another build holds it, and
     /// [`StoreError::Link`] when `root` or its lock file is a link.
     pub fn lock(root: &Path) -> Result<OutputDir, StoreError> {
+        OutputDir::take(root, Unsupported::Fail, |file| file.try_lock())
+    }
+
+    fn take(
+        root: &Path,
+        unsupported: Unsupported,
+        try_lock: impl FnOnce(&File) -> Result<(), TryLockError>,
+    ) -> Result<OutputDir, StoreError> {
         refuse_link(root)?;
         fs::create_dir_all(root).map_err(io_err("can't create", root))?;
         let lock_path = root.join(LOCK_FILE);
@@ -253,14 +303,24 @@ impl OutputDir {
             .write(true)
             .open(&lock_path)
             .map_err(io_err("can't open", &lock_path))?;
-        match file.try_lock() {
+        match try_lock(&file) {
             Ok(()) => Ok(OutputDir {
                 root: root.to_owned(),
-                _lock: file,
+                _lock: Some(file),
+                unlocked: None,
             }),
             Err(TryLockError::WouldBlock) => Err(StoreError::Locked {
                 dir: root.display().to_string(),
             }),
+            Err(TryLockError::Error(e))
+                if unsupported == Unsupported::GoOn && locking_unsupported(&e) =>
+            {
+                Ok(OutputDir {
+                    root: root.to_owned(),
+                    _lock: None,
+                    unlocked: Some(e),
+                })
+            }
             Err(TryLockError::Error(e)) => Err(io_err("can't lock", &lock_path)(e)),
         }
     }
@@ -290,6 +350,27 @@ impl OutputDir {
     ///
     /// [`StoreError::NotEmpty`], and as [`OutputDir::lock`].
     pub fn lock_archive(dir: &Path) -> Result<OutputDir, StoreError> {
+        OutputDir::archive(dir, Unsupported::Fail, |file| file.try_lock())
+    }
+
+    /// [`OutputDir::lock_archive`], except that where the file system
+    /// doesn't support locks ([`locking_unsupported`]), the directory is
+    /// written without one, and [`OutputDir::unlocked`] says why. For a
+    /// caller that has another way to keep a second writer out, or can
+    /// warn that it can't.
+    ///
+    /// # Errors
+    ///
+    /// As [`OutputDir::lock_archive`], apart from that one.
+    pub fn lock_archive_where_supported(dir: &Path) -> Result<OutputDir, StoreError> {
+        OutputDir::archive(dir, Unsupported::GoOn, |file| file.try_lock())
+    }
+
+    fn archive(
+        dir: &Path,
+        unsupported: Unsupported,
+        try_lock: impl FnOnce(&File) -> Result<(), TryLockError>,
+    ) -> Result<OutputDir, StoreError> {
         refuse_link(dir)?;
         if fs::symlink_metadata(dir).is_ok() {
             if !dir.is_dir() {
@@ -300,9 +381,16 @@ impl OutputDir {
             }
             refuse_unowned_archive(dir)?;
         }
-        let output = OutputDir::lock(dir)?;
+        let output = OutputDir::take(dir, unsupported, try_lock)?;
         refuse_unowned_archive(&output.root)?;
         Ok(output)
+    }
+
+    /// Why the directory isn't locked, when the file system doesn't
+    /// support locks and it was taken by
+    /// [`OutputDir::lock_archive_where_supported`].
+    pub fn unlocked(&self) -> Option<&io::Error> {
+        self.unlocked.as_ref()
     }
 
     /// The output directory.
@@ -1008,4 +1096,98 @@ fn same_content(staged: &Path, dest: &Path) -> bool {
         return false;
     }
     matches!((fs::read(staged), fs::read(dest)), (Ok(x), Ok(y)) if x == y)
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
+    use super::*;
+
+    /// A lock taken on a file system without locks, as CI's all have them.
+    fn unsupported(_: &File) -> Result<(), TryLockError> {
+        Err(TryLockError::Error(io::Error::from(
+            io::ErrorKind::Unsupported,
+        )))
+    }
+
+    fn denied(_: &File) -> Result<(), TryLockError> {
+        Err(TryLockError::Error(io::Error::from(
+            io::ErrorKind::PermissionDenied,
+        )))
+    }
+
+    #[test]
+    fn an_archive_is_written_without_a_lock_where_locks_arent_supported() {
+        let dir = tempfile::tempdir().unwrap();
+        let out = dir.path().join("preview");
+        let output = OutputDir::archive(&out, Unsupported::GoOn, unsupported).unwrap();
+        assert!(output.unlocked().is_some());
+        let locked = OutputDir::lock_archive_where_supported(&out).unwrap();
+        assert!(locked.unlocked().is_none());
+    }
+
+    #[test]
+    fn locks_that_arent_supported_still_stop_a_lock_that_must_be_taken() {
+        let dir = tempfile::tempdir().unwrap();
+        let err = OutputDir::archive(dir.path(), Unsupported::Fail, unsupported).unwrap_err();
+        assert!(
+            matches!(
+                err,
+                StoreError::Io {
+                    action: "can't lock",
+                    ..
+                }
+            ),
+            "{err:?}"
+        );
+    }
+
+    #[test]
+    fn another_lock_error_still_stops_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let err = OutputDir::archive(dir.path(), Unsupported::GoOn, denied).unwrap_err();
+        assert!(
+            matches!(
+                err,
+                StoreError::Io {
+                    action: "can't lock",
+                    ..
+                }
+            ),
+            "{err:?}"
+        );
+    }
+
+    #[test]
+    fn the_codes_of_a_file_system_without_locks_are_told_apart() {
+        assert!(locking_unsupported(&io::Error::from(
+            io::ErrorKind::Unsupported
+        )));
+        assert!(!locking_unsupported(&io::Error::from(
+            io::ErrorKind::PermissionDenied
+        )));
+        #[cfg(unix)]
+        {
+            for code in [libc::ENOLCK, libc::EOPNOTSUPP, libc::ENOSYS] {
+                assert!(
+                    locking_unsupported(&io::Error::from_raw_os_error(code)),
+                    "{code}"
+                );
+            }
+            for code in [libc::EACCES, libc::EIO, libc::EWOULDBLOCK] {
+                assert!(
+                    !locking_unsupported(&io::Error::from_raw_os_error(code)),
+                    "{code}"
+                );
+            }
+        }
+        #[cfg(windows)]
+        {
+            assert!(locking_unsupported(&io::Error::from_raw_os_error(50)));
+            // ERROR_ACCESS_DENIED and ERROR_LOCK_VIOLATION.
+            assert!(!locking_unsupported(&io::Error::from_raw_os_error(5)));
+            assert!(!locking_unsupported(&io::Error::from_raw_os_error(33)));
+        }
+    }
 }

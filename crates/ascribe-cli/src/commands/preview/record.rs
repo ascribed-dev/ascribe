@@ -10,6 +10,12 @@
 //! whose lock nobody holds was left by a preview that didn't stop cleanly,
 //! and is replaced. Nothing here connects to the preview (decision #981).
 //!
+//! On a file system that doesn't support locks, as some network drives
+//! and mounted folders don't, the preview goes on without one
+//! ([`Claim::Unlocked`]): it can't tell whether another preview is
+//! running, and its caller warns that it can't. Any other failure to take
+//! the lock stops it.
+//!
 //! The lock is a file of its own because a lock on Windows keeps other
 //! programs from reading the file it's on, and the record is for them to
 //! read.
@@ -58,14 +64,19 @@ pub enum Claim {
     Ours(Held),
     /// A preview of the project is running, and serves where this says.
     Running(Record),
+    /// The file system doesn't support locks, so whether a preview of the
+    /// project is running can't be told: this one goes on without the lock,
+    /// for the reason the error gives.
+    Unlocked(Held, io::Error),
 }
 
 /// The lock, held by this process for as long as it runs.
 pub struct Held {
     /// The project's root.
     root: PathBuf,
-    /// The lock's file, locked.
-    _lock: File,
+    /// The lock's file, locked; none where the file system doesn't support
+    /// locks.
+    _lock: Option<File>,
 }
 
 /// Takes the lock of the project at `root`, or reads the record of the
@@ -78,18 +89,36 @@ pub struct Held {
 /// The lock can't be made or taken, or a preview that holds it doesn't say
 /// where it serves within two minutes.
 pub fn claim(root: &Path, waiting: &mut dyn FnMut()) -> Result<Claim, PreviewError> {
+    claim_with(root, waiting, &|file| file.try_lock())
+}
+
+/// [`claim`], taking the lock with `try_lock`, which a test makes fail.
+fn claim_with(
+    root: &Path,
+    waiting: &mut dyn FnMut(),
+    try_lock: &dyn Fn(&File) -> Result<(), TryLockError>,
+) -> Result<Claim, PreviewError> {
     let deadline = Instant::now() + STARTING;
     let mut said = false;
     loop {
         let file = open_lock(root)?;
-        match file.try_lock() {
+        match try_lock(&file) {
             Ok(()) => {
                 // A record left by a preview that didn't stop cleanly.
                 remove_record(root);
                 return Ok(Claim::Ours(Held {
                     root: root.to_owned(),
-                    _lock: file,
+                    _lock: Some(file),
                 }));
+            }
+            // The record stays: it may be another preview's, and this one
+            // replaces it once it's serving.
+            Err(TryLockError::Error(e)) if ascribe_emit::locking_unsupported(&e) => {
+                let held = Held {
+                    root: root.to_owned(),
+                    _lock: None,
+                };
+                return Ok(Claim::Unlocked(held, e));
             }
             Err(TryLockError::WouldBlock) => {
                 if let Some(record) = read(root) {
@@ -204,7 +233,56 @@ mod tests {
         match claim(root, &mut || panic!("nothing to wait for")).unwrap() {
             Claim::Ours(held) => held,
             Claim::Running(r) => panic!("running: {r:?}"),
+            Claim::Unlocked(_, e) => panic!("unlocked: {e}"),
         }
+    }
+
+    /// A lock taken on a file system without locks, as CI's all have them.
+    fn unsupported(_: &File) -> Result<(), TryLockError> {
+        Err(TryLockError::Error(io::Error::from(
+            io::ErrorKind::Unsupported,
+        )))
+    }
+
+    #[test]
+    fn without_locks_it_goes_on_and_records_where_it_serves() {
+        let dir = tempfile::tempdir().unwrap();
+        // Another preview's record, which can't be told from a left one.
+        fs::create_dir(dir.path().join(".ascribe")).unwrap();
+        fs::write(
+            dir.path().join(RECORD),
+            r#"{"url":"http://127.0.0.1:1/","build":"site","pid":1}"#,
+        )
+        .unwrap();
+        let claimed = claim_with(
+            dir.path(),
+            &mut || panic!("nothing to wait for"),
+            &unsupported,
+        );
+        let Ok(Claim::Unlocked(held, e)) = claimed else {
+            panic!("it didn't go on without the lock");
+        };
+        assert_eq!(e.kind(), io::ErrorKind::Unsupported);
+        assert!(dir.path().join(RECORD).exists(), "the record was removed");
+        held.write(&record()).unwrap();
+        assert_eq!(read(dir.path()), Some(record()));
+        held.remove();
+        assert!(!dir.path().join(RECORD).exists());
+    }
+
+    #[test]
+    fn another_lock_error_still_stops_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let denied = |_: &File| {
+            Err(TryLockError::Error(io::Error::from(
+                io::ErrorKind::PermissionDenied,
+            )))
+        };
+        let claimed = claim_with(dir.path(), &mut || panic!("nothing to wait for"), &denied);
+        let Err(e @ PreviewError::Lock { .. }) = claimed else {
+            panic!("it went on");
+        };
+        assert_eq!(ascribe_core::Coded::code(&e), "preview_lock_unavailable");
     }
 
     #[test]
@@ -222,7 +300,7 @@ mod tests {
         );
         match claim(dir.path(), &mut || panic!("the record is there")).unwrap() {
             Claim::Running(r) => assert_eq!(r, record()),
-            Claim::Ours(_) => panic!("the lock is held"),
+            Claim::Ours(_) | Claim::Unlocked(..) => panic!("the lock is held"),
         }
         held.remove();
         assert!(!dir.path().join(RECORD).exists());

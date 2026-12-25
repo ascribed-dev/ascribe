@@ -14,13 +14,16 @@
 //! renders, and once it's serving it records where in
 //! `.ascribe/preview.json` ([`record`]), which it removes when it's
 //! stopped. A second `ascribe preview` of the project reads that, says
-//! where, and serves nothing. With `--open`, either opens the address in
+//! where, and serves nothing. On a file system that doesn't support locks,
+//! it warns that it can't tell whether another preview is running, and
+//! goes on ([`warn_unlocked`]). With `--open`, either opens the address in
 //! the default browser ([`open`]).
 
 use std::io::{self, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 use std::time::Duration;
 
@@ -156,6 +159,10 @@ fn preview(global: &Global, args: &Args, out: &mut dyn Write, err: &mut dyn Writ
             match record::claim(&root, &mut waiting) {
                 Ok(Claim::Ours(held)) => Some(held),
                 Ok(Claim::Running(running)) => return already(&running, args, out, err),
+                Ok(Claim::Unlocked(held, e)) => {
+                    warn_unlocked(&root.join(record::LOCK), &e, err);
+                    Some(held)
+                }
                 Err(e) => return exit::fail(err, &e),
             }
         }
@@ -270,6 +277,24 @@ static HELD: OnceLock<Held> = OnceLock::new();
 /// shell reports a program Ctrl-C stopped.
 const STOPPED: u8 = 130;
 
+/// Warns, once in the process, that the file system doesn't support the
+/// lock at `path`, or in the folder it names, so the preview can't tell
+/// whether another preview of the project is running, and goes on without
+/// it.
+fn warn_unlocked(path: &Path, e: &io::Error, err: &mut dyn Write) {
+    if WARNED_UNLOCKED.swap(true, Ordering::Relaxed) {
+        return;
+    }
+    let _ = writeln!(
+        err,
+        "warning: this file system doesn't support file locks ({}: {e}), so `ascribe preview` can't tell whether another preview of this project is running; it goes on without the lock",
+        answer::path_from_here(path)
+    );
+}
+
+/// Whether [`warn_unlocked`] has warned.
+static WARNED_UNLOCKED: AtomicBool = AtomicBool::new(false);
+
 /// Opens `url` in the default browser; when it can't, says so, and goes on.
 fn open_browser(url: &str, err: &mut dyn Write) {
     if let Err(e) = open::open(url) {
@@ -318,8 +343,13 @@ fn render(
     let preview =
         ascribe_emit::preview(index, project.root(), build).map_err(|e| exit::fail(err, &e))?;
     let folder = project.root().join(FOLDER);
-    OutputDir::lock_archive(&folder)
-        .and_then(|dir| dir.replace_archive(&build.name, &preview.files))
+    OutputDir::lock_archive_where_supported(&folder)
+        .and_then(|dir| {
+            if let Some(e) = dir.unlocked() {
+                warn_unlocked(&folder, e, err);
+            }
+            dir.replace_archive(&build.name, &preview.files)
+        })
         .map_err(|e| exit::fail(err, &e))?;
     let assets = preview
         .files
