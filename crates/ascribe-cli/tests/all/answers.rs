@@ -132,9 +132,12 @@ fn json(dir: &Path, args: &[&str], code: i32) -> Value {
     args.extend(["--format", "json"]);
     let out = run(dir, &args, code);
     let value: Value = serde_json::from_slice(&out.stdout).expect("the answer is JSON");
-    // `model`'s answer is at its own version; every other one here is at 1.
+    // `model`'s and `search`'s answers are at their own versions; every
+    // other one here is at 1.
     let version = if args.contains(&"model") {
         ascribe_query::model::MODEL_SCHEMA_VERSION
+    } else if args.contains(&"search") {
+        ascribe_query::SEARCH_SCHEMA_VERSION
     } else {
         1
     };
@@ -1645,7 +1648,14 @@ fn search_finds_words_through_phrases_in_the_builds_that_publish_them() {
     let dir = project();
     let out = run(
         dir.path(),
-        &["search", "upgrade quill", "--config", "site"],
+        &[
+            "search",
+            "--order",
+            "path",
+            "upgrade quill",
+            "--config",
+            "site",
+        ],
         0,
     );
     let text = stdout(&out);
@@ -1670,7 +1680,14 @@ fn search_names_three_of_the_pages_a_fragment_is_on_and_the_command_for_all() {
     }
     let out = run(
         dir.path(),
-        &["search", "\"you need\"", "--config", "site"],
+        &[
+            "search",
+            "--order",
+            "path",
+            "\"you need\"",
+            "--config",
+            "site",
+        ],
         0,
     );
     assert_eq!(
@@ -1689,7 +1706,14 @@ fn search_names_the_builds_of_a_page_that_shows_a_place_in_fewer() {
     );
     let out = run(
         dir.path(),
-        &["search", "\"you need\"", "--config", "site"],
+        &[
+            "search",
+            "--order",
+            "path",
+            "\"you need\"",
+            "--config",
+            "site",
+        ],
         0,
     );
     let text = stdout(&out);
@@ -1702,7 +1726,7 @@ fn search_names_the_builds_of_a_page_that_shows_a_place_in_fewer() {
 #[test]
 fn search_finds_a_phrase_value_at_its_line_in_the_model() {
     let quill = repository_root().join("examples/quill");
-    let out = run(&quill, &["search", "\"quill cloud\""], 0);
+    let out = run(&quill, &["search", "--order", "path", "\"quill cloud\""], 0);
     let text = stdout(&out);
     assert!(text.starts_with("ascribe.toml:34: Quill Cloud\n"), "{text}");
     assert!(text.contains("`ascribe refs phrase:cloud`"), "{text}");
@@ -1726,7 +1750,14 @@ fn search_cuts_a_long_code_block_to_its_match_at_the_line_it_is_on() {
     );
     let text = stdout(&run(
         dir.path(),
-        &["search", "fail warnings CI", "--config", "site"],
+        &[
+            "search",
+            "--order",
+            "path",
+            "fail warnings CI",
+            "--config",
+            "site",
+        ],
         0,
     ));
     // The block opens at line 5 and its code at 6: `{` is 6, code[40] 47.
@@ -1737,7 +1768,14 @@ fn search_cuts_a_long_code_block_to_its_match_at_the_line_it_is_on() {
 
     let value = json(
         dir.path(),
-        &["search", "fail warnings CI", "--config", "site"],
+        &[
+            "search",
+            "--order",
+            "path",
+            "fail warnings CI",
+            "--config",
+            "site",
+        ],
         0,
     );
     let place = &value["places"][0];
@@ -1761,7 +1799,11 @@ fn search_cuts_a_long_code_block_to_its_match_at_the_line_it_is_on() {
 #[test]
 fn search_exits_1_when_nothing_matches() {
     let dir = project();
-    let out = run(dir.path(), &["search", "zebra", "--config", "site"], 1);
+    let out = run(
+        dir.path(),
+        &["search", "--order", "path", "zebra", "--config", "site"],
+        1,
+    );
     assert_eq!(
         stdout(&out),
         "No place matches.\nThe words aren't in any page.\n"
@@ -1771,11 +1813,13 @@ fn search_exits_1_when_nothing_matches() {
 #[test]
 fn search_cuts_the_list_and_says_how_to_see_it_all() {
     let dir = project();
-    let args = ["search", "upgrade", "--config", "site", "--limit", "1"];
+    let args = [
+        "search", "--order", "path", "upgrade", "--config", "site", "--limit", "1",
+    ];
     let text = stdout(&run(dir.path(), &args, 0));
     assert!(
         text.ends_with(
-            "2 places match, on 1 page.\nShowing 1 of them; for all: `ascribe search upgrade --limit 2 --config site`\n"
+            "2 places match, on 1 page.\nShowing 1 of them; for all: `ascribe search upgrade --order path --limit 2 --config site`\n"
         ),
         "{text}"
     );
@@ -1786,7 +1830,9 @@ fn search_says_to_quote_several_words() {
     let dir = project();
     let out = run(
         dir.path(),
-        &["search", "rate", "limit", "--config", "site"],
+        &[
+            "search", "--order", "path", "rate", "limit", "--config", "site",
+        ],
         2,
     );
     assert!(
@@ -1802,11 +1848,22 @@ fn search_says_to_quote_several_words() {
 fn search_stops_on_a_query_or_a_build_it_cannot_read() {
     let dir = project();
     for args in [
-        &["search", "\"rate limit", "--config", "site"][..],
-        &["search", " ", "--config", "site"],
-        &["search", "quill", "--build", "nope", "--config", "site"],
-        &["search", "quill", "--type", "nope", "--config", "site"],
-        &["search", "quill", "site/docs/nope.md"],
+        &[
+            "search",
+            "--order",
+            "path",
+            "\"rate limit",
+            "--config",
+            "site",
+        ][..],
+        &["search", "--order", "path", " ", "--config", "site"],
+        &[
+            "search", "--order", "path", "quill", "--build", "nope", "--config", "site",
+        ],
+        &[
+            "search", "--order", "path", "quill", "--type", "nope", "--config", "site",
+        ],
+        &["search", "--order", "path", "quill", "site/docs/nope.md"],
     ] {
         let out = run(dir.path(), args, 2);
         assert!(stderr(&out).starts_with("error: "), "{}", stderr(&out));
@@ -1843,6 +1900,8 @@ fn search_keeps_to_a_folder_and_a_fragment_to_its_pages_there() {
         &root,
         &[
             "search",
+            "--order",
+            "path",
             "sidebar",
             "docs/content/navigation/",
             "--limit",
@@ -1878,6 +1937,8 @@ fn search_keeps_to_a_folder_and_a_fragment_to_its_pages_there() {
         &root,
         &[
             "search",
+            "--order",
+            "path",
             "sidebar",
             "docs/content/navigation/",
             "--summary",
@@ -1896,6 +1957,8 @@ fn search_keeps_to_a_folder_and_a_fragment_to_its_pages_there() {
         &root,
         &[
             "search",
+            "--order",
+            "path",
             "sidebar",
             "--config",
             "docs",
@@ -1915,6 +1978,8 @@ fn search_keeps_to_a_type() {
         &root,
         &[
             "search",
+            "--order",
+            "path",
             "sidebar",
             "--config",
             "docs",
@@ -1939,7 +2004,9 @@ fn search_names_the_closest_type_and_says_to_quote_words() {
     let root = repository_root();
     let out = run(
         &root,
-        &["search", "sidebar", "--config", "docs", "--type", "how-ot"],
+        &[
+            "search", "--order", "path", "sidebar", "--config", "docs", "--type", "how-ot",
+        ],
         2,
     );
     assert_eq!(
@@ -1947,7 +2014,11 @@ fn search_names_the_closest_type_and_says_to_quote_words() {
         "error: no content type is `how-ot`; did you mean how-to?\n"
     );
     let dir = project();
-    let out = run(dir.path(), &["search", "quill", "site/ascribe.toml"], 2);
+    let out = run(
+        dir.path(),
+        &["search", "--order", "path", "quill", "site/ascribe.toml"],
+        2,
+    );
     assert_eq!(
         stderr(&out),
         "error: site/ascribe.toml has no page or fragment of the project\n"
@@ -1959,13 +2030,15 @@ fn search_with_word_does_not_find_a_longer_word() {
     let root = repository_root();
     let any = stdout(&run(
         &root,
-        &["search", "limit", "--config", "docs", "--limit", "500"],
+        &[
+            "search", "--order", "path", "limit", "--config", "docs", "--limit", "500",
+        ],
         0,
     ));
     let word = stdout(&run(
         &root,
         &[
-            "search", "limit", "--config", "docs", "--word", "--limit", "500",
+            "search", "--order", "path", "limit", "--config", "docs", "--word", "--limit", "500",
         ],
         0,
     ));
@@ -1993,13 +2066,15 @@ fn search_with_case_does_not_find_another_case() {
     let root = repository_root();
     let any = places(&stdout(&run(
         &root,
-        &["search", "vale", "--config", "docs", "--limit", "500"],
+        &[
+            "search", "--order", "path", "vale", "--config", "docs", "--limit", "500",
+        ],
         0,
     )));
     let case = places(&stdout(&run(
         &root,
         &[
-            "search", "Vale", "--config", "docs", "--case", "--limit", "500",
+            "search", "--order", "path", "Vale", "--config", "docs", "--case", "--limit", "500",
         ],
         0,
     )));
@@ -2019,7 +2094,15 @@ fn search_summarizes_by_page_most_first() {
     let root = repository_root();
     let text = stdout(&run(
         &root,
-        &["search", "sidebar", "--config", "docs", "--summary"],
+        &[
+            "search",
+            "--order",
+            "path",
+            "sidebar",
+            "--config",
+            "docs",
+            "--summary",
+        ],
         0,
     ));
     assert!(text.starts_with("By page:\n"), "{text}");
@@ -2031,7 +2114,7 @@ fn search_summarizes_by_page_most_first() {
         .collect();
     assert!(counts.windows(2).all(|w| w[0] >= w[1]), "{text}");
     assert!(
-        text.contains("more pages: `ascribe search sidebar --summary --limit "),
+        text.contains("more pages: `ascribe search sidebar --summary --order path --limit "),
         "{text}"
     );
     assert!(text.trim_end().ends_with(" pages."), "{text}");
@@ -2044,6 +2127,8 @@ fn search_says_which_builds_not_searched_publish_the_words() {
         &quill,
         &[
             "search",
+            "--order",
+            "path",
             "\"point the agent at your server\"",
             "--build",
             "cloud",
@@ -2061,7 +2146,14 @@ fn search_says_where_words_no_build_publishes_are_written() {
     let dir = project();
     let out = run(
         dir.path(),
-        &["search", "\"{product}\"", "--config", "site"],
+        &[
+            "search",
+            "--order",
+            "path",
+            "\"{product}\"",
+            "--config",
+            "site",
+        ],
         1,
     );
     assert_eq!(
@@ -2078,7 +2170,11 @@ fn search_says_words_in_no_page_and_a_memo_is_in_none() {
         &format!("{KEYS}\n@memo: Rotate before revoking.\n"),
     );
     for query in ["zebra", "revoking"] {
-        let out = run(dir.path(), &["search", query, "--config", "site"], 1);
+        let out = run(
+            dir.path(),
+            &["search", "--order", "path", query, "--config", "site"],
+            1,
+        );
         assert_eq!(
             stdout(&out),
             "No place matches.\nThe words aren't in any page.\n"
@@ -2091,7 +2187,13 @@ fn search_kept_to_paths_says_nothing_of_words_published_outside_them() {
     let dir = project();
     let out = run(
         dir.path(),
-        &["search", "\"rotate them\"", "site/docs/install.md"],
+        &[
+            "search",
+            "--order",
+            "path",
+            "\"rotate them\"",
+            "site/docs/install.md",
+        ],
         1,
     );
     assert_eq!(
@@ -2100,7 +2202,14 @@ fn search_kept_to_paths_says_nothing_of_words_published_outside_them() {
     );
     run(
         dir.path(),
-        &["search", "\"rotate them\"", "--config", "site"],
+        &[
+            "search",
+            "--order",
+            "path",
+            "\"rotate them\"",
+            "--config",
+            "site",
+        ],
         0,
     );
 }
