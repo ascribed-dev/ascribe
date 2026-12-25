@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "ascribe_version": "{version}",
+  "build": "cloud",
+  "name": "cloud",
+  "folder": "handbook",
+  "contents": "index.html",
+  "pages": 3,
+  "assets": 2,
+  "removed": 0,
+  "search_index_bytes": 2740,
+  "search_index_large": false,
+  "unlinked": []
+}

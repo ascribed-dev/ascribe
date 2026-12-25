@@ -58,7 +58,7 @@ pub(crate) const GROUPS: &[(&str, &[&str])] = &[
     (
         "Write and check",
         &[
-            "init", "new", "check", "fmt", "build", "preview", "diff", "drift", "report",
+            "init", "new", "check", "fmt", "build", "preview", "export", "diff", "drift", "report",
         ],
     ),
     (
@@ -200,6 +200,13 @@ pub enum Command {
     /// and renders them again when the project's files change.
     #[command(after_help = docs_link!("cli-preview"))]
     Preview(commands::preview::Args),
+    /// Render a build into a folder of HTML that needs nothing else.
+    ///
+    /// Writes every page into the folder --to names, with a sidebar, search,
+    /// a contents page, and all.html for printing, linked relatively, to
+    /// read from a disk or a file share.
+    #[command(after_help = docs_link!("cli-export"))]
+    Export(commands::export::Args),
     /// Show what changed since a git revision, page by page.
     ///
     /// Compares a git revision with the working tree, page by page, as
@@ -335,6 +342,7 @@ impl Command {
             Command::Diff(args) => commands::diff::run(global, args),
             Command::Drift(args) => commands::drift::run(global, args),
             Command::Explain(args) => commands::explain::run(global, args),
+            Command::Export(args) => commands::export::run(global, args),
             Command::Fmt(args) => commands::fmt::run(global, args),
             Command::Init(args) => commands::init::run(global, args),
             Command::Link(args) => commands::link::run(global, args),

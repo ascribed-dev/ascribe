@@ -10,7 +10,8 @@ use std::collections::BTreeMap;
 
 use ascribe_core::RelPath;
 use ascribe_emit::{
-    Archive, ArchiveOptions, Contents, FileKind, RELOAD_SCRIPT, RELOAD_STAMP, archive, preview,
+    Archive, ArchiveOptions, Contents, FileKind, RELOAD_SCRIPT, RELOAD_STAMP, archive, export,
+    preview,
 };
 use support::{load, quill};
 
@@ -119,6 +120,51 @@ fn a_preview_is_the_archive_with_its_own_statement() {
                 &format!(
                     "\n<script src=\"{root}{RELOAD_SCRIPT}\" data-stamp=\"{root}{RELOAD_STAMP}\" defer></script>\n<title>"
                 ),
+            );
+        assert_eq!(text, expected, "{path}");
+    }
+}
+
+/// `ascribe export`'s rendering of a build is the archive's: the same
+/// files, the same bytes but for the statement, which it has none of, what
+/// each page's title says it's of, the documentation's name, and the
+/// search box's label (decision #1426).
+#[test]
+fn an_export_is_the_archive_with_no_statement_and_the_docs_name() {
+    let root = quill();
+    let project = load(&root);
+    let line = ascribe_model::named_line("self-managed 3.4")
+        .expect("a line")
+        .1;
+    let build = project
+        .model()
+        .line_build("site", &line)
+        .expect("the line's build");
+    let exported = export(&project, &root, &build).expect("exported");
+    let archived = archived(None);
+    let paths = |a: &Archive| {
+        a.files
+            .iter()
+            .map(|f| f.path.to_string())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(paths(&exported), paths(&archived));
+    // Quill has no root page, so the documentation is named by its build.
+    let name = exported.name.clone();
+    assert_eq!(name, "site");
+    let statement = "<header class=\"archive-statement\">\n<p>Documentation for self-managed 3.4. This version is no longer maintained.</p>\n</header>\n";
+    let archived = texts(&archived);
+    for (path, text) in texts(&exported) {
+        let expected = archived[&path]
+            .replace(statement, "")
+            .replace(
+                &format!("<title>{name} · self-managed 3.4</title>"),
+                &format!("<title>{name}</title>"),
+            )
+            .replace(" · self-managed 3.4</title>", &format!(" · {name}</title>"))
+            .replace(
+                "\" defer></script>",
+                &format!("\" data-label=\"Search {name}\" defer></script>"),
             );
         assert_eq!(text, expected, "{path}");
     }

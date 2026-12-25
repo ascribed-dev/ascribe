@@ -16,6 +16,7 @@ For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `doc
 | `ascribe fmt` | Rewrites Ascribe constructs into canonical form: the spacing of directive lines and attribute blocks, attribute order, quoting, and blank lines between directives and their blocks. | `[--check] [--dry-run] [--force] [PATHS]...` | `text`, `json`, `github` |
 | `ascribe build` | Checks the project, then writes each build's outputs. | `[--build <NAME>]... [--emit site,plain,json] [--anchors] [--no-baseline]` | `text`, `json` |
 | `ascribe preview` | Shows a build's pages as readers see them, with nothing but the `ascribe` command: no Node, no editor, and no Astro. | `[--build <NAME>] [--port <PORT>] [--open]` |  |
+| `ascribe export` | Renders a build once into a folder of HTML that needs nothing else, for documentation that's read from a disk or a file share and never published. | `[--build <NAME>] --to <DIR>` | `text`, `json` |
 | `ascribe diff` | Shows what changed between a git revision and the working tree, as readers will see it: which pages of each build changed, and which blocks on them were added, removed, changed, or moved. | `[PAGE] [--base <REV>] [--base-exact] [--build <NAME>]... [--exit-code] [--pages-only]` | `text`, `json`, `html`, `prompt` |
 | `ascribe drift` | Lists the pages whose code examples changed between a git revision and the working tree, and whether the words around them changed too, and the pages whose examples no longer resolve. | `[--base <REV>] [--build <NAME>]... [--exit-code]` | `text`, `json`, `markdown` |
 | `ascribe report` | Reports what state a project is in, section by section: what's too slow, needs the network, or is too broad for `ascribe check`. | `[SECTION]... [--build <NAME>]... [--not-listed] [--site <URL>] [--limit <N>] [--recheck] [--no-history] [--no-baseline] [--exit-code[=advice\|warning\|error]]` | `text`, `markdown`, `json`, `prompt` |
@@ -856,6 +857,7 @@ The JSON the commands and the language server write, each with a schema:
 | `schemas/drift.schema.json` | DriftReport | The report, as `ascribe drift --format json` writes it. |
 | `schemas/explain-list.schema.json` | ExplainListReport | What `ascribe explain --list` answers: every diagnostic. |
 | `schemas/explain.schema.json` | ExplainReport | What `ascribe explain <CODE>` answers: one diagnostic. |
+| `schemas/export.schema.json` | ExportReport | What `ascribe export --format json` writes: the build, the folder, and what's in it. |
 | `schemas/fmt.schema.json` | FmtReport | What `ascribe fmt --format json` writes: one document. |
 | `schemas/init.schema.json` | InitReport | What `ascribe init` did. |
 | `schemas/json-page.schema.json` | JsonPage | A page of the JSON output: the page as the build resolved it, with every node's place in its source (the JSON output contract). |
@@ -963,7 +965,7 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `content-model/page-types.md` | Define your page types and fields | how-to |
 | `content-model/sources.md` | `ascribe.toml`: what pages draw from | reference |
 | `content-model/variation.md` | `ascribe.toml`: how content varies | reference |
-| `contracts/archive.md` | Archive contract | reference |
+| `contracts/archive.md` | Archive and export contract | reference |
 | `contracts/assets.md` | Asset contract | reference |
 | `contracts/content-model.md` | `ascribe.toml` format contract | reference |
 | `contracts/content-model/checks.md` | `ascribe.toml` format contract: checks and the editor | reference |

@@ -49,6 +49,7 @@ const WRITES: &[&str] = &[
 const READS: &[&str] = &[
     "build",
     "preview",
+    "export",
     "diff",
     "drift",
     "report",
