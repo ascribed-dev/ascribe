@@ -311,7 +311,8 @@ mod tests {
             words("Signing signed SIGNS sign, llms.txt is its"),
             ["sign", "sign", "sign", "sign", "llm", "txt", "is", "its"]
         );
-        assert_eq!(stem("uses"), "us");
+        assert_eq!(stem("uses"), "use");
+        assert_eq!(stem("caches"), "cach");
         assert_eq!(stem("bed"), "bed", "three characters stay");
         assert_eq!(stem("café"), "café");
         let t = tokens("a café, ok", false);

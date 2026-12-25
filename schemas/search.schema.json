@@ -1,5 +1,20 @@
 {
   "$defs": {
+    "Order": {
+      "description": "The order `ascribe search` lists what it finds in.",
+      "oneOf": [
+        {
+          "const": "relevance",
+          "description": "Sections, best first: any of the query's words is a match.",
+          "type": "string"
+        },
+        {
+          "const": "path",
+          "description": "Places, in a fixed order: titles, then headings, then the rest,\neach in path order; a place needs every word in one block.",
+          "type": "string"
+        }
+      ]
+    },
     "PageCount": {
       "description": "A page and how many places it shows: what `--summary` lists.",
       "properties": {
@@ -264,6 +279,111 @@
       ],
       "type": "object"
     },
+    "SearchSection": {
+      "description": "A section that matches: a page's text under one heading, or before its\nfirst heading.",
+      "properties": {
+        "address": {
+          "description": "The section as `ascribe resolve` reads it: `file#id`, or `file` for\nthe text before the first heading.",
+          "type": "string"
+        },
+        "builds": {
+          "description": "The builds that publish it, in the content model's order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "description": {
+          "description": "The page's description: the field its type marks `role =\n\"description\"`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "file": {
+          "description": "The page's file, from the project root, as `ascribe check` reports\nit.",
+          "type": "string"
+        },
+        "has": {
+          "description": "The query's words and phrases it has, as the query writes them, a\nphrase in its quotes, its stop words included, in the query's order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "heading": {
+          "description": "The section's heading, as a reader reads it; `null` for the text\nbefore the first heading.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "The heading's id on the page, or `null` for the text before the\nfirst heading.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lacks": {
+          "description": "The words and phrases a match needs that it lacks, in the query's\norder.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "line": {
+          "description": "The line of the section's heading, from 1, in the file it's written\nin, which is `file` unless a fragment writes it; for the text before\nthe first heading, the title's line.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "page": {
+          "description": "The page's content path.",
+          "type": "string"
+        },
+        "places": {
+          "description": "The places in its text that have a word a match needs, in the\norder of the page, at most three, each a place as in `places`: not\nits title, description, or heading, which the section names. A\nsection that matches through those alone has none.",
+          "items": {
+            "$ref": "#/$defs/SearchPlace"
+          },
+          "type": "array"
+        },
+        "places_total": {
+          "description": "How many places in its text have a word a match needs.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "score": {
+          "description": "How well it matches: higher is better. It orders the sections of\none search, and means nothing beside another's.",
+          "format": "double",
+          "type": "number"
+        },
+        "title": {
+          "description": "The page's title, as a reader reads it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "file",
+        "line",
+        "page",
+        "id",
+        "address",
+        "title",
+        "heading",
+        "description",
+        "score",
+        "has",
+        "lacks",
+        "places",
+        "places_total",
+        "builds"
+      ],
+      "type": "object"
+    },
     "SearchThrough": {
       "description": "What a match reads through that its line doesn't spell.",
       "oneOf": [
@@ -357,8 +477,12 @@
       },
       "type": "array"
     },
+    "order": {
+      "$ref": "#/$defs/Order",
+      "description": "The order of what's listed: `relevance`, `sections` best first, or\n`path`, `places` in a fixed order. A search asked for relevance\nwhose words no section has is in `path` order, which matches inside\nlonger words."
+    },
     "pages": {
-      "description": "With `--summary`, in place of the places: each page that shows a\nplace and how many it shows, most first, then in path order; at\nmost `shown` of them. `null` without it.",
+      "description": "With `--summary`, in place of the sections or places: each page that\nshows a place and how many it shows; in `relevance` order, the pages\nin the order of their best section, and in `path` order most places\nfirst, then in path order; at most `shown` of them. `null` without\nit.",
       "items": {
         "$ref": "#/$defs/PageCount"
       },
@@ -368,7 +492,7 @@
       ]
     },
     "pages_matched": {
-      "description": "How many pages show a place.",
+      "description": "How many pages show a section, or in `path` order, a place.",
       "minimum": 0,
       "type": "integer"
     },
@@ -380,7 +504,7 @@
       "type": "array"
     },
     "places": {
-      "description": "The places, at most `shown` of them: titles, then headings, then the\nrest; in each, the places written in pages, then those in fragments\nand code files, each in path order and in order within a file.\nEmpty with `--summary`.",
+      "description": "In `path` order, the places, at most `shown` of them: titles, then\nheadings, then the rest; in each, the places written in pages, then\nthose in fragments and code files, each in path order and in order\nwithin a file. Empty in `relevance` order, and with `--summary`.",
       "items": {
         "$ref": "#/$defs/SearchPlace"
       },
@@ -395,8 +519,15 @@
       "minimum": 0,
       "type": "integer"
     },
+    "sections": {
+      "description": "In `relevance` order, the sections that have any of the words a\nmatch needs, best first, at most `shown` of them. Empty in `path`\norder, and with `--summary`.",
+      "items": {
+        "$ref": "#/$defs/SearchSection"
+      },
+      "type": "array"
+    },
     "shown": {
-      "description": "How many places are listed, or with `--summary`, pages.",
+      "description": "How many sections are listed, or in `path` order, places, or with\n`--summary`, pages.",
       "minimum": 0,
       "type": "integer"
     },
@@ -408,14 +539,14 @@
       "type": "array"
     },
     "stop_words": {
-      "description": "The query's stop words, as written: common English words, such as\n`how`, `do`, and `the`, that a place doesn't need to have. Empty\nwhen every word is one, since then a place needs them all.",
+      "description": "The query's stop words, as written: common English words, such as\n`how`, `do`, and `the`, that a place or a section doesn't need to\nhave, though a section that has them ranks higher. Empty when every\nword is one, since then a match needs them all.",
       "items": {
         "type": "string"
       },
       "type": "array"
     },
     "total": {
-      "description": "How many places match.",
+      "description": "How many sections match, or in `path` order, places.",
       "minimum": 0,
       "type": "integer"
     },
@@ -429,6 +560,8 @@
     "ascribe_version",
     "query",
     "builds",
+    "order",
+    "sections",
     "places",
     "pages",
     "pages_matched",

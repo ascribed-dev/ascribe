@@ -1,10 +1,10 @@
-By page:
-  14  docs/install-agent.md
-   4  docs/keys.md
-   3  docs/configure-legacy.md
-   3  docs/configure.md
-   2  docs/upgrade.md
-   1  docs/quickstart.md
+By page, best first, with the places in its sections:
+  11  docs/install-agent.md
+   1  docs/configure.md
+   1  docs/configure-legacy.md
+   3  docs/keys.md
+   1  docs/upgrade.md
    1  docs/webhooks.md
+   1  docs/quickstart.md
 
-28 places match, on 7 pages.
+17 sections match, on 7 pages, best first; `--order path` lists every place.

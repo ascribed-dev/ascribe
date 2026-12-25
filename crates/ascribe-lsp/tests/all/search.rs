@@ -153,6 +153,8 @@ fn the_places_are_the_commands() {
                     word: false,
                     summary: false,
                     limit: 50,
+                    // The editor matches as path order does (decision #1465).
+                    order: ascribe_query::Order::Path,
                 },
             )
             .unwrap();

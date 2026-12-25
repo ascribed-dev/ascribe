@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "ascribe_version": "{version}",
   "query": "\"sign in to quill cloud\"",
   "builds": [
@@ -7,6 +7,8 @@
     "site@3.4",
     "cloud"
   ],
+  "order": "path",
+  "sections": [],
   "places": [
     {
       "file": "docs/install-agent.md",

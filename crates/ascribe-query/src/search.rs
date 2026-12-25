@@ -1030,6 +1030,7 @@ mod tests {
             word: false,
             summary: false,
             limit,
+            order: Order::Path,
         }
     }
 
@@ -1527,7 +1528,9 @@ mod tests {
     fn the_thread_query_is_the_proposals_document() {
         let found = quill_search("\"sign in to quill cloud\"", &[], 500).unwrap();
         let json = serde_json::to_value(&found).unwrap();
-        assert_eq!(json["schema_version"], 1);
+        assert_eq!(json["schema_version"], 2);
+        assert_eq!(json["order"], "path");
+        assert_eq!(json["sections"], serde_json::json!([]));
         assert_eq!(json["query"], "\"sign in to quill cloud\"");
         assert_eq!(
             (&json["total"], &json["shown"], &json["truncated"]),
@@ -1674,5 +1677,113 @@ mod tests {
         assert!(Arc::ptr_eq(&first, &readings.of(index, build)), "kept");
         search(&project, index, &readings, &asked("agent", &[], 50)).unwrap();
         assert_eq!(readings.kept().len(), project.model().builds.len());
+    }
+
+    fn ranked(query: &str) -> Searched {
+        let project = quill();
+        search(
+            &project,
+            project.index(),
+            &Readings::default(),
+            &Search {
+                order: Order::Relevance,
+                ..asked(query, &[], 50)
+            },
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn sections_come_best_first_with_any_word() {
+        let found = ranked("how do I sign webhooks");
+        assert_eq!(found.order, Order::Relevance);
+        assert!(found.places.is_empty());
+        let first = &found.sections[0];
+        assert_eq!(
+            (first.page.as_str(), first.id.as_deref()),
+            ("keys.md", Some("sign-webhooks"))
+        );
+        assert_eq!(first.file, "docs/keys.md");
+        assert_eq!(first.address, "docs/keys.md#sign-webhooks");
+        assert_eq!(first.heading.as_deref(), Some("Sign webhook events"));
+        assert_eq!(first.title.as_deref(), Some("API keys"));
+        assert!(first.description.is_some());
+        assert_eq!(first.has, ["sign", "webhooks"]);
+        assert!(first.lacks.is_empty());
+        assert_eq!(first.places[0].line, 29, "signs, webhooks");
+        assert!(
+            found.sections.windows(2).all(|w| w[0].score >= w[1].score),
+            "best first"
+        );
+        assert_eq!(found.total, found.sections.len());
+        assert_eq!(found.stop_words, ["how", "do", "I"]);
+        // A section with one of the words is a match.
+        assert!(found.sections.iter().any(|s| s.lacks == ["sign"]));
+    }
+
+    #[test]
+    fn a_section_is_listed_once_with_the_builds_that_publish_it() {
+        let found = ranked("upgrade");
+        let mut seen = HashSet::new();
+        for section in &found.sections {
+            assert!(seen.insert((&section.page, &section.id)), "{}", section.address);
+        }
+        let upgrade = found
+            .sections
+            .iter()
+            .find(|s| s.page == "upgrade.md" && s.id.is_none())
+            .unwrap();
+        assert_eq!(upgrade.builds, ["site", "site@3.4"]);
+    }
+
+    #[test]
+    fn words_no_section_has_whole_are_found_in_path_order() {
+        let found = ranked("webho");
+        assert_eq!(found.order, Order::Path);
+        assert!(found.unranked);
+        assert!(found.total > 0 && found.sections.is_empty());
+        let json = serde_json::to_value(&found).unwrap();
+        assert_eq!(json["order"], "path");
+    }
+
+    #[test]
+    fn a_summary_lists_pages_in_the_order_of_their_best_section() {
+        let project = quill();
+        let found = search(
+            &project,
+            project.index(),
+            &Readings::default(),
+            &Search {
+                order: Order::Relevance,
+                summary: true,
+                ..asked("sign webhooks", &[], 50)
+            },
+        )
+        .unwrap();
+        let pages = found.pages.unwrap();
+        assert_eq!(pages[0].page, "docs/keys.md");
+        assert_eq!(pages.len(), found.pages_matched);
+        assert!(found.sections.is_empty());
+    }
+
+    #[test]
+    fn the_docs_install_page_is_first_for_install_windows() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs");
+        let project = ascribe_check::load(&root.join("ascribe.toml"))
+            .map(|w| Project::new(w.snapshot()))
+            .expect("the docs load");
+        let found = search(
+            &project,
+            project.index(),
+            &Readings::default(),
+            &Search {
+                order: Order::Relevance,
+                ..asked("install windows", &[], 5)
+            },
+        )
+        .unwrap();
+        assert_eq!(found.sections[0].page, "install.md");
+        assert_eq!(found.shown, 5);
+        assert!(found.truncated);
     }
 }

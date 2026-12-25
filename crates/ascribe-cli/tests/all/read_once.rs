@@ -194,6 +194,7 @@ fn each_command_reads_each_source_once_and_lists_them_once() {
             word: false,
             summary: false,
             limit: 10,
+            order: ascribe_query::Order::Relevance,
         };
         ascribe_query::search(project, project.index(), &Readings::default(), &asked)
             .expect("a search");

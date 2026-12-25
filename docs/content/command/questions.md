@@ -167,22 +167,48 @@ An id the page has no heading for writes nothing, names the closest ids the page
 @id {permalink=true}: cli-search
 
 @summary
-Finds where the pages say something, as their readers read it, and names the line to edit for each place.
+Finds the sections about a subject, best first, as their readers read them, and names the line to edit for each place.
 
 A text search reads the source, where a page says `Sign in to {cloud}`; `ascribe search` reads each page as every build publishes it, where it says "Sign in to Quill Cloud", and says which line wrote that, and through which phrase.
 
 @include: ../_generated/cli-search-options.md
 
+### Sections, best first
+@available: ascribe planned
+
+By default, search lists sections, best first: a section is a page's text under one heading, or before its first heading, read with the page's title and description. Ask in plain words. A section that has any of them is listed, and those with more of them, and with them in the title, the description, or the heading, come first. `ascribe search "how do I sign webhooks" --config examples/quill`:
+
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/search.txt
 
-Each place is `file:line:` and the block as a reader reads it, cut to about 80 characters around the match's first word, then where a reader meets it. That's the heading it's under and that heading's id, the arm of a variant group it's in, the phrases the match reads through, and, when it isn't in every build searched, the builds it's in. A line is listed once however many pages and builds show it. The places are in a fixed order: titles, then headings, then the rest. In each, the places written in pages come before those in fragments and code files, each in path order and in order within a file.
+Each section is `file:line:` where its heading is, then the page's title, the heading, and its id, and the builds that publish it when they aren't all of those searched. `file#id` is the section's address, which [`ascribe resolve`](#cli-resolve) reads. The first section of each page shown gives the page's description after `>`. Then come the places in its text that have a word the query needs, at most three, each as path order shows a place. A section that matches through its title, description, or heading alone has none. The text lists 10 sections, and JSON 100, unless `--limit` says otherwise.
 
-The query is one argument, and paths come after it. Words must all be in one block, in any order, and a match never crosses from one block into another.
+How a section is ranked:
 
-- **Phrases.** A phrase in double quotes is matched as written, a run of spaces matching any run of white space. Quote several words together, and a phrase inside them: `ascribe search "rate limit"` finds both words in a block, and `ascribe search '"rate limit"'` finds them together.
+- **Where the words are.** A word in the page's title, its description, or the section's heading counts three times as much as one in the text.
+- **How many of the words.** A section's score is multiplied by how many of the query's words it has, so one with every word comes before one with a single word many times.
+- **How rare a word is.** A word few sections have counts for more than one most have, and a word counts for less in a long section than in a short one. This is BM25, the measure most search engines start from.
+- **Word endings.** A word matches its simple English endings, `-ing`, `-ed`, `-es`, and `-s`: `sign` finds "signs", "signed", and "signing". Words match whole, so `sync` doesn't find "synchronize", and `--word` changes nothing.
+- **Common words.** Common English words outside quotes, such as `how`, `why`, and `the`, help a section that has them rank higher, but a section doesn't match by them alone, unless they're all the query has.
+- **Phrases.** A phrase in double quotes is its words, in order.
+- **Case.** Case is ignored unless `--case`.
+
+When no section has a word of the query, as when the words are only inside longer ones, the answer is path order's, and says so.
+
+### Every place, in path order
+@available: ascribe planned
+
+`--order path` lists every place that has all the words, in a fixed order: titles, then headings, then the rest. In each, the places written in pages come before those in fragments and code files, each in path order and in order within a file. It's how to find each place a wording is used, to change them all. `ascribe search '"sign in to quill cloud"' --config examples/quill --order path`:
+
+@snippet {lang=text}: code:crates/ascribe-cli/tests/output/search-path.txt
+
+Each place is `file:line:` and the block as a reader reads it, cut to about 80 characters around the match's first word, then where a reader meets it. That's the heading it's under and that heading's id, the arm of a variant group it's in, the phrases the match reads through, and, when it isn't in every build searched, the builds it's in. A line is listed once however many pages and builds show it. The text lists 50 places, and JSON 500, unless `--limit` says otherwise.
+
+The query is one argument, and paths come after it. In path order, words must all be in one block, in any order, and a match never crosses from one block into another.
+
+- **Phrases.** A phrase in double quotes is matched as written, a run of spaces matching any run of white space. Quote several words together, and a phrase inside them: `ascribe search "rate limit" --order path` finds both words in a block, and `ascribe search '"rate limit"' --order path` finds them together.
 - **Common words.** Common English words outside quotes, such as `how`, `I`, and `the`, needn't be, unless they're all the query has: `how do I publish llms.txt` finds what `publish llms.txt` does.
-- **Case.** Case is ignored, and nothing else is: `cafe` doesn't find "café". With `--case`, case is matched as written, so `ascribe search Vale --case` doesn't find "vale".
-- **Whole words.** A word matches inside a longer one, so `sync` finds "synchronize"; with `--word`, a word or a phrase matches only where the characters on either side of it aren't letters, digits, or `_`, so `ascribe search limit --word` finds "the rate limit." and not "limits".
+- **Case.** Case is ignored, and nothing else is: `cafe` doesn't find "café". With `--case`, case is matched as written, so `ascribe search Vale --case --order path` doesn't find "vale".
+- **Whole words.** A word matches inside a longer one, so `sync` finds "synchronize"; with `--word`, a word or a phrase matches only where the characters on either side of it aren't letters, digits, or `_`, so `ascribe search limit --word --order path` finds "the rate limit." and not "limits".
 
 There are no regular expressions. To run a pattern over the text readers read, write the plain Markdown output with `ascribe build --emit plain` and use `grep` on it. That loses what `ascribe search` adds:
 
@@ -208,11 +234,11 @@ A page that shows a place in fewer builds than the place is in names them after 
 
 After a match wholly inside a phrase's value, the rest of the block is still searched: where `Sign in to {cloud}, then edit quill.yaml` is searched for `quill`, the phrase is one place and the line, at `quill.yaml`, is another.
 
-`ascribe search "docs repository" --config examples/quill` finds a line of the page and a line of the fragment it includes:
+`ascribe search "docs repository" --config examples/quill --order path` finds a line of the page and a line of the fragment it includes:
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/search-fragment.txt
 
-`ascribe search '"upgrade the agent"' --config examples/quill` finds the page's title first, then the links that read as it:
+`ascribe search '"upgrade the agent"' --config examples/quill --order path` finds the page's title first, then the links that read as it:
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/search-title.txt
 
@@ -223,11 +249,11 @@ What isn't searched:
 - Text the content model writes: labels, availability lines, a widget's fallback.
 - Text in images, raw HTML, and what a site adds around a page.
 
-`ascribe search key examples/quill/docs/keys.md --word`, from the repository's root, keeps to one page and to the whole word:
+`ascribe search key examples/quill/docs/keys.md --word --order path`, from the repository's root, keeps to one page and to the whole word:
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/search-scope.txt
 
-With `--summary`, the places aren't listed: the pages that show them are, with how many each shows, most first, then in path order, and the total. A place a fragment puts on several pages counts for each. It lists 20 pages, or as many as `--limit` says, then how many more and the command that lists them all. `ascribe search agent --config examples/quill --summary`:
+With `--summary`, the sections and places aren't listed: the pages are, with how many places each shows, and the total. By default the pages come in the order of their best section, and a page's count is the places in its sections' text; with `--order path`, most places first, then in path order, and a place a fragment puts on several pages counts for each. It lists 20 pages, or as many as `--limit` says, then how many more and the command that lists them all. `ascribe search agent --config examples/quill --summary`:
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/search-summary.txt
 
@@ -247,11 +273,11 @@ When nothing matches, search looks for the query, by the same rules, in the sour
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/search-other-builds.txt
 
-`ascribe search '"{cloud}"' --config examples/quill`, the source's spelling of a phrase:
+`ascribe search '"{cloud}"' --config examples/quill --order path`, the source's spelling of a phrase:
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/search-written.txt
 
-When no block has every word, search lists the blocks that have the most of them, at most 10, as partial matches, each with the words it lacks. They replace "The words aren't in any page.", and the exit code is still `1`. A partial match is a pointer: read it before linking to it, and search again with other words, such as `sign` for "signature", since a word's other forms don't match. `ascribe search "webhook signature" --config examples/quill`:
+In path order, when no block has every word, search lists the blocks that have the most of them, at most 10, as partial matches, each with the words it lacks. They replace "The words aren't in any page.", and the exit code is still `1`. A partial match is a pointer: read it before linking to it, and search again with other words, such as `sign` for "signature", since a word's other forms don't match in path order. `ascribe search "webhook signature" --config examples/quill --order path`:
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/search-partial.txt
 
@@ -261,7 +287,13 @@ When no block has every word, search lists the blocks that have the most of them
 | `1` | Nothing matched, partial matches aside |
 | `2` | It couldn't run: no `ascribe.toml`, one with errors, an empty query, a quote that isn't closed, a path with no page or fragment of the project, or an unknown build or type |
 
-With `--format json`, the document is a contract of its own, whose schema is in the [JSON report contract](../contracts/json-reports/questions.md#ascribe-search). `ascribe search '"sign in to quill cloud"' --config examples/quill --format json`:
+With `--format json`, the document is a contract of its own, whose schema is in the [JSON report contract](../contracts/json-reports/questions.md#ascribe-search). `order` says which order it's in: `relevance`, with `sections`, or `path`, with `places`. `ascribe search "sign webhooks" --config examples/quill --format json --limit 2`:
+
+@snippet {lang=json, phrases=true}: code:crates/ascribe-cli/tests/output/search-ranked.json
+
+Each section has the page's `file`, from the project's folder, the `line` of its heading, or of the title before the first heading, the page's content path as `page`, the heading's `id`, null before the first heading, and its `address`, `file#id`. Then the page's `title` and `description`, the `heading`, and the `score`, which orders the sections of one search and means nothing beside another's. `has` is the query's words and phrases it has, its common words included, and `lacks` those a match needs that it doesn't. `places` is the places in its text that have a word, at most three, each as in path order's `places`, and `places_total` how many there are. `builds` is the builds that publish it. `total` is how many sections match, `pages_matched` how many pages they're on, and `shown` how many are listed.
+
+In path order, `ascribe search '"sign in to quill cloud"' --config examples/quill --order path --format json`:
 
 @snippet {lang=json, phrases=true}: code:crates/ascribe-cli/tests/output/search.json
 
@@ -278,6 +310,6 @@ Each place has its `file` from the project's folder, its `line`, and the `column
 
 `pages` names the pages that show the place, at most three, each with its `title`, the `heading` the place is under there and its `id`, and the `builds` that show it there. `pages_total` is how many pages show it; for a phrase, how many places in the source use it. `refs_command` is the `ascribe refs` command that lists them: for a phrase, and for a fragment's line on more pages than `pages` names; otherwise it's null. A snippet's code that can't be lined up with its file is at the first line the snippet shows, and `end_line` is the last; every other place's `end_line` is null.
 
-`total` is how many places match, `pages_matched` how many pages show one, and `shown` how many places are listed, 500 unless `--limit` says otherwise. When the list was cut, `truncated` is true and `next_command` is the command that lists them all. With `--summary`, `places` is empty and `pages` lists each page, from the project's folder, with how many `places` it shows, and `shown` and `truncated` count pages; without it, `pages` is null.
+In path order, `total` is how many places match, `pages_matched` how many pages show one, and `shown` how many places are listed, 500 unless `--limit` says otherwise. When the list was cut, `truncated` is true and `next_command` is the command that lists them all. With `--summary`, `sections` and `places` are empty and `pages` lists each page, from the project's folder, with how many `places` it shows, and `shown` and `truncated` count pages; without it, `pages` is null.
 
 When nothing matched, `source_places` is where the source writes the words, at most three places, each a `file` and `line`, when no build searched publishes them, and `not_searched_builds` is the builds that weren't searched that publish them; both are empty otherwise. `stop_words` is the common words a place needn't have. `partial_places` is the partial matches, each a place with how many words it `has` and those it `lacks`; `places` and `total` count only full matches.
