@@ -93,7 +93,7 @@ export function opensLarger(
 }
 
 /** Takes the picture in `a`, a link this script made, out of it again. */
-export function unlink(a: HTMLAnchorElement): void {
+function unlink(a: HTMLAnchorElement): void {
   a.replaceWith(...a.childNodes);
 }
 

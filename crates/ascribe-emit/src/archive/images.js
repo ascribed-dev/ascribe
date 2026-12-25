@@ -15,7 +15,11 @@
   }
   function tooTall(natural, shown, room) {
     if (natural.width === 0 || natural.height === 0) return false;
-    const fitted = Math.min(natural.width, room.width, room.height * natural.width / natural.height);
+    const fitted = Math.min(
+      natural.width,
+      room.width,
+      room.height * natural.width / natural.height
+    );
     return fitted < Math.min(shown, natural.width, room.width);
   }
   function overlayWidth(natural, shown, room) {
