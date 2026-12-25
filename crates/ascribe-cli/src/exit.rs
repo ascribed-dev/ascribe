@@ -376,6 +376,18 @@ mod tests {
             "preview can't listen on its port",
         ),
         (
+            "preview_lock_unavailable",
+            "preview can't take the lock that says it's running",
+        ),
+        (
+            "preview_still_starting",
+            "another preview of the project didn't say where it serves",
+        ),
+        (
+            "preview_other_build",
+            "another build of the project is being previewed",
+        ),
+        (
             "guard_unrestorable",
             "a command would change a file git can't put back as it was",
         ),
@@ -646,7 +658,10 @@ mod tests {
         }
         fn preview(e: &PreviewError) {
             match e {
-                PreviewError::Listen { .. } => {}
+                PreviewError::Listen { .. }
+                | PreviewError::Lock { .. }
+                | PreviewError::Starting
+                | PreviewError::OtherBuild { .. } => {}
             }
         }
         let _ = (
@@ -878,6 +893,16 @@ mod tests {
             Box::new(PreviewError::Listen {
                 address: text(),
                 message: text(),
+            }),
+            Box::new(PreviewError::Lock {
+                path: text(),
+                message: text(),
+            }),
+            Box::new(PreviewError::Starting),
+            Box::new(PreviewError::OtherBuild {
+                running: text(),
+                url: text(),
+                asked: text(),
             }),
             Box::new(TemplatesError::NoProject(LocateError::NotFound {
                 dir: path(),

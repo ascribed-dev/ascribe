@@ -1,0 +1,1 @@
+- **Fixed:** Short steps in a loose `@steps` list are no longer three lines apart. A list with a blank line between its steps now spaces them as one without, and a step's paragraphs and pictures keep their spacing. See [`@steps`](docs/content/writing/directives.md).

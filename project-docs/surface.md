@@ -10,12 +10,12 @@ For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `doc
 
 | Command | What it's for | Arguments and options | `--format` |
 |---|---|---|---|
-| `ascribe init` | Starts a project: writes its first `ascribe.toml` and `ascribe.addresses`, and makes the folder its pages go in, `docs/`. | `[DIR] [--templates] [--content-root <DIR>] [--dry-run] [--force]` | `text`, `json` |
+| `ascribe init` | Starts a project: writes its first `ascribe.toml` and `ascribe.addresses`, and makes the folder its pages go in, `docs/`. | `[DIR] [--templates] [--content-root <DIR>] [--local] [--dry-run] [--force]` | `text`, `json` |
 | `ascribe new` | Starts a page of a type from the type's template, with its `type` and `title` set, as a draft, as **New Page** does, and writes it where `PATH` says. | `TYPE PATH [--title <TITLE>] [--dry-run] [--force]` | `text`, `json` |
 | `ascribe check` | Checks every source file for problems, without building anything: every file-level problem, then the page-level ones for **every build** in `ascribe.toml`. | `[PATHS]... [--stdin] [--path <PATH>] [--build <NAME>]... [--editor-build] [--code <CODE>]... [--summary] [--limit <N>] [--exit-code[=error\|warning]] [--deny-warnings] [--base <REV>] [--base-exact] [--fix] [--dry-run] [--force] [--vale] [--no-baseline]` | `text`, `concise`, `json`, `github`, `prompt` |
 | `ascribe fmt` | Rewrites Ascribe constructs into canonical form: the spacing of directive lines and attribute blocks, attribute order, quoting, and blank lines between directives and their blocks. | `[--check] [--dry-run] [--force] [PATHS]...` | `text`, `json`, `github` |
 | `ascribe build` | Checks the project, then writes each build's outputs. | `[--build <NAME>]... [--emit site,plain,json] [--anchors] [--no-baseline]` | `text`, `json` |
-| `ascribe preview` | Shows a build's pages as readers see them, with nothing but the `ascribe` command: no Node, no editor, and no Astro. | `[--build <NAME>] [--port <PORT>]` |  |
+| `ascribe preview` | Shows a build's pages as readers see them, with nothing but the `ascribe` command: no Node, no editor, and no Astro. | `[--build <NAME>] [--port <PORT>] [--open]` |  |
 | `ascribe export` | Renders a build once into a folder of HTML that needs nothing else, for documentation that's read from a disk or a file share and never published. | `[--build <NAME>] --to <DIR>` | `text`, `json` |
 | `ascribe diff` | Shows what changed between a git revision and the working tree, as readers will see it: which pages of each build changed, and which blocks on them were added, removed, changed, or moved. | `[PAGE] [--base <REV>] [--base-exact] [--build <NAME>]... [--exit-code] [--pages-only]` | `text`, `json`, `html`, `prompt` |
 | `ascribe drift` | Lists the pages whose code examples changed between a git revision and the working tree, and whether the words around them changed too, and the pages whose examples no longer resolve. | `[--base <REV>] [--build <NAME>]... [--exit-code]` | `text`, `json`, `markdown` |
@@ -46,7 +46,7 @@ For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `doc
 | `ascribe sources fetch` | Makes the copies match `ascribe.lock`: at each source's pin, it copies the files snippets name that have no copy or a wrong one, and removes the copies no snippet names. | `[NAME]... [--dry-run] [--force]` | `text`, `json` |
 | `ascribe sources update` | Moves each source's pin to the head of its `branch` (or to `--to`), copies the files snippets use again at the new commit, and rewrites `ascribe.lock`. | `[NAME]... [--to <REV>] [--dry-run] [--force]` | `text`, `json`, `markdown` |
 | `ascribe sources status` | Shows each source in another repository: its repository and branch, its pin, and each copy's state (current, changed here, missing, not in the lock, unused, not copied yet, or not in the repository at the pin). |  | `text`, `json` |
-| `ascribe observe` | Runs the test of a folder of tested examples, and when it passes, writes down what it passed with: `examples.observations/default.toml`, beside `ascribe.examples.toml`, or `examples.observations/<name>.toml` with `--name`. | `[--name <NAME>] [--check] [--dry-run] [--force] [--yes]` | `text`, `json` |
+| `ascribe observe` | Runs the test of a folder of tested examples, and the commands whose output it saves, and when they pass, writes down what they passed with: `examples.observations/default.toml`, beside `ascribe.examples.toml`, or `examples.observations/<name>.toml` with `--name`. | `[--name <NAME>] [--check] [--dry-run] [--force] [--yes]` | `text`, `json` |
 | `ascribe templates list` | Shows each template the set has, in a line, with what it's for, and which release of theirs the set was converted from. |  | `text`, `json` |
 | `ascribe templates eject` | Writes each template named, with its guide and Ascribe's notes on its type, into the project, and adds its type to `ascribe.toml`. | `[NAME]... [--to <DIR>] [--keep-type] [--dry-run] [--force]` | `text`, `json` |
 | `ascribe templates status` | Says what's changed in the templates since the project took them: for each one, whether the set this `ascribe` carries has changed it since the copy, and whether the project has changed its copy; then each template of the set the project doesn't have. | `[--exit-code] [--diff <NAME>]` | `text`, `json` |
@@ -86,6 +86,7 @@ For authors. Read from `crates/ascribe-core/src/schema.rs`.
 | `@term` | SPEC §4.11 |
 | `@summary` | SPEC §4.12 |
 | `@operation` | SPEC §4.13 |
+| `@table` | SPEC §4.14 |
 
 ## `ascribe.toml`
 
@@ -119,7 +120,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 
 For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 
-279 in all. By severity: 64 advice, 184 error, 31 warning. By level: 248 file, 31 page. By kind of next step: 58 choose, 23 fix, 12 outside, 13 review, 173 write.
+287 in all. By severity: 65 advice, 191 error, 31 warning. By level: 256 file, 31 page. By kind of next step: 59 choose, 23 fix, 12 outside, 13 review, 180 write.
 
 | Code | Name | Severity | Next step | Message |
 |---|---|---|---|---|
@@ -402,6 +403,14 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC289` | `addresses-build-unknown` | error | choose | `[moved.{build}]` names a build ascribe.toml doesn't declare, so no build writes its redirects; the builds are {builds} |
 | `ASC291` | `how-to-steps-missing` | advice | write | this how-to has no steps; write the task as a numbered list under `@steps`, so readers and agents can follow it a step at a time |
 | `ASC292` | `page-opening-missing` | advice | write | this page opens with {first}, not a paragraph; open the page with a sentence that says what it covers |
+| `ASC293` | `table-address` | error | write | `{address}` isn't a table's address: {detail}; write `<source>:<path>`, optionally with `#` and a JSON Pointer, as `#/options` |
+| `ASC294` | `table-file` | error | write | `{path}` doesn't exist in source `{source}` |
+| `ASC295` | `table-pointer-missing` | error | write | `{pointer}` names nothing in `{file}`: {detail} |
+| `ASC296` | `table-not-rows` | error | write | {at} is {found}, not an array of objects: a table has a row for each object |
+| `ASC297` | `table-column-missing` | error | choose | no row of {at} has the key `{column}`; the keys its rows have are: {keys} |
+| `ASC298` | `table-cell` | error | write | the `{column}` of row {row} in {at} is an object, which a table can't show in a cell; show it in a table of its own, with `#{pointer}` |
+| `ASC299` | `table-columns` | error | write | `{attribute}` names `{column}`, which `columns` doesn't list; the columns are: {columns} |
+| `ASC300` | `table-pointer-position` | advice | write | `{pointer}` steps into an array by position, at `{step}`, so an item added before it changes which rows the table shows; key the data by name, and name it in the pointer |
 
 ## The VS Code extension
 
@@ -1085,6 +1094,7 @@ For people and agents. Read from `docs/content/command/project-files.md`.
 |---|---|---|
 | `.ascribe/build/` | `ascribe build`, and `@ascribed/astro` when it builds. It's the default output folder; `[project] output-dir` puts it elsewhere. | No |
 | `.ascribe/preview/` | `ascribe preview`: the build's pages rendered as HTML, which it serves on this computer and renders again as you edit. | No |
+| `.ascribe/preview.json` | `ascribe preview`, once it's serving: where, which build, and its process, for a script to read. It's removed when the preview stops. Beside it, `.ascribe/preview.lock` says a preview is running. | No |
 | `.ascribe/vale/` | `ascribe check` and the editor, when they run Vale: a preset's configuration, and the vocabulary of the project's own words. | No |
 | `.ascribe/cache/` | `ascribe report links`, which keeps the answers it reuses in `.ascribe/cache/links/`. | No |
 | `.ascribe/history/` | `ascribe report links`, which keeps in `.ascribe/history/links.json` the last day each address answered, the day it started failing, and whether it was reported, and `ascribe report`, which keeps in `.ascribe/history/report.json` what its `problems` and `delivery` sections found, to say what's new next time. | No |

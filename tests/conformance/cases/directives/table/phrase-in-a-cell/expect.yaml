@@ -1,0 +1,7 @@
+description: >-
+  A phrase a `@table`'s Markdown cell uses is used, though no page's source
+  holds it, so it isn't reported as unused.
+spec: ["4.14", "5.1"]
+tags: [check]
+
+diagnostics: []

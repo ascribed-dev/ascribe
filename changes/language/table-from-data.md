@@ -1,0 +1,1 @@
+- **`@table` shows a table of rows from a JSON file.** Name the file through a source, point at an array of objects, and pick the columns; the table changes when the data does. See [`@table`](docs/content/writing/directives.md).

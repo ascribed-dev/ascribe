@@ -9,6 +9,9 @@
 //! one that isn't a page is the content model's problem, at the type, once,
 //! and not a problem on every page made from it.
 //!
+//! `[project] guide`, which a type with no guide of its own reads, is held
+//! to the same rules, once, at its paths.
+//!
 //! A type that names neither a template nor a guide takes them from
 //! `templates/templates.lock`, which `ascribe templates eject` writes, when
 //! the lock records a template under the type's name ([`from_lock`]). A file
@@ -227,6 +230,11 @@ fn lock_entries(path: &RelPath, fs: &dyn FileSystem) -> Option<Vec<LockEntry>> {
 pub fn check(model: &ContentModel, fs: &dyn FileSystem) -> Vec<Issue> {
     let layout = Layout::from_model(model);
     let mut out = Vec::new();
+    for guide in &model.project.guide {
+        if let Err(problem) = lead(guide, &layout, fs) {
+            out.push(problem.project_issue(guide, &layout));
+        }
+    }
     for t in &model.types {
         if let Some(template) = &t.template
             && let Some(path) = place(&t.name, "template", template, &layout, fs, &mut out)
@@ -358,6 +366,32 @@ impl Problem {
                 .with_variant("case")
                 .with_arg("actual", actual.as_str()),
             Problem::Place(place) => place.issue(issue, layout),
+        }
+    }
+
+    /// The issue, at `file`, one of `[project] guide`'s:
+    /// `model-type-file`, with the variant of its problem after `project`.
+    fn project_issue(self, file: &TypeFile, layout: &Layout) -> Issue {
+        let issue = Issue::new(
+            diagnostics::MODEL_TYPE_FILE,
+            Location::new(FileId::new(0), file.span),
+        )
+        .with_arg("path", file.path.as_str());
+        match self {
+            Problem::Missing => issue.with_variant("project"),
+            Problem::Case(actual) => issue
+                .with_variant("project-case")
+                .with_arg("actual", actual.as_str()),
+            Problem::Place(place) => {
+                let issue = place.issue(issue, layout);
+                let variant = match issue.variant {
+                    Some("inside-content") => "project-inside-content",
+                    Some("output") => "project-output",
+                    Some("link") => "project-link",
+                    _ => "project-outside",
+                };
+                issue.with_variant(variant)
+            }
         }
     }
 

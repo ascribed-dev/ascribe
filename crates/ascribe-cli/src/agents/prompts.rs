@@ -18,7 +18,7 @@ use ascribe_check::Project;
 use ascribe_check::prompt::{self, Builds, Context};
 use ascribe_core::RelPath;
 use ascribe_core::path::{normalize, relative_path};
-use ascribe_model::ContentType;
+use ascribe_model::{ContentType, TypeFile};
 use ascribe_query::Section;
 use ascribe_query::model::ModelType;
 use ascribe_templates::StartError;
@@ -253,7 +253,7 @@ fn new_page(projects: &dyn Projects, arguments: &Arguments) -> Result<String, St
         quote(title),
         quote(&content_dir)
     )];
-    if let Some(guide) = guide(content_type, &context) {
+    if let Some(guide) = guide(project.model().guide(content_type), &context) {
         known.push(guide);
     }
     known.push(start_with(content_type, &text));
@@ -327,15 +327,15 @@ fn where_it_goes(content_dir: &str) -> String {
     format!("anywhere in the content root, `{content_dir}/`")
 }
 
-/// What to read before writing: the type's `guide`, in order, when it has
-/// one. The files aren't put in the prompt: they're long, and a file the
-/// agent reads arrives whole.
-fn guide(page_type: &ContentType, context: &Context) -> Option<String> {
-    if page_type.guide.is_empty() {
+/// What to read before writing: the guide a page of the type reads, its own
+/// or `[project]`'s (`ContentModel::guide`), in order, when it has one. The
+/// files aren't put in the prompt: they're long, and a file the agent reads
+/// arrives whole.
+fn guide(guide: &[TypeFile], context: &Context) -> Option<String> {
+    if guide.is_empty() {
         return None;
     }
-    let paths: Vec<String> = page_type
-        .guide
+    let paths: Vec<String> = guide
         .iter()
         .map(|g| format!("`{}`", context.shown(&g.path)))
         .collect();

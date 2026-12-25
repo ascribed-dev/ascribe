@@ -1,7 +1,8 @@
 //! `init` in temporary folders: the `ascribe.toml` and `ascribe.addresses`
 //! it writes and the content root it makes, with the templates and
 //! without, in a folder named by a path, in a folder of pages already
-//! there, and what it refuses, writing
+//! there, a local project, which gets no `ascribe.addresses`, and what it
+//! refuses, writing
 //! nothing.
 
 #![allow(clippy::expect_used, clippy::panic)]
@@ -27,7 +28,20 @@ fn run_in(
         templates,
         content_root,
         ascribe_version: "9.9.9",
+        local: false,
         dry_run: false,
+    })
+}
+
+/// `init` of a local project, for docs that are never published.
+fn run_local(root: &Path, templates: bool, dry_run: bool) -> Result<InitAnswer, InitError> {
+    init(&Init {
+        root,
+        templates,
+        content_root: None,
+        ascribe_version: "9.9.9",
+        local: true,
+        dry_run,
     })
 }
 
@@ -75,6 +89,14 @@ fn the_first_ascribe_toml_loads_with_nothing_to_say_and_a_page_type() {
         .map(|f| f.name.as_str())
         .collect();
     assert_eq!(fields, ["title", "description"]);
+    // A picture's width, the attribute nearly every project gives one, is
+    // declared, and optional (#1433).
+    let images: Vec<(&str, bool)> = model
+        .image_attributes
+        .iter()
+        .map(|a| (a.key.as_str(), a.required))
+        .collect();
+    assert_eq!(images, [("width", false)]);
     // It doesn't guess: no site address, builds, or dimensions.
     for absent in ["[consumer]", "[builds", "[dimensions", "[phrases]"] {
         assert!(
@@ -109,6 +131,45 @@ fn an_empty_folder_gets_ascribe_toml_and_its_content_root() {
         project.addresses().is_some_and(Result::is_ok),
         "the addresses are kept"
     );
+}
+
+#[test]
+fn a_local_project_gets_no_ascribe_addresses() {
+    let dir = tempfile::tempdir().expect("a temporary folder");
+    let planned = run_local(dir.path(), false, true).expect("planned");
+    assert_eq!(planned.written, ["ascribe.toml"]);
+    assert!(planned.local);
+    assert!(entries(dir.path()).is_empty(), "a dry run writes nothing");
+    let answer = run_local(dir.path(), false, false).expect("started");
+    assert_eq!(answer.written, ["ascribe.toml"]);
+    assert!(answer.local);
+    assert_eq!(entries(dir.path()), ["ascribe.toml", "docs/"]);
+    assert_eq!(read(dir.path(), "ascribe.toml"), MODEL_TEXT);
+    let project = ascribe_check::load(&dir.path().join("ascribe.toml"))
+        .map(|w| ascribe_check::Project::new(w.snapshot()))
+        .expect("the project loads");
+    assert!(project.addresses().is_none(), "no addresses are kept");
+}
+
+#[test]
+fn a_local_project_takes_the_templates_and_adopts_a_folder_of_pages() {
+    let dir = tempfile::tempdir().expect("a temporary folder");
+    let answer = run_local(dir.path(), true, false).expect("started");
+    assert_eq!(
+        answer.written.last().map(String::as_str),
+        Some("ascribe.toml")
+    );
+    assert!(!dir.path().join("ascribe.addresses").exists());
+    assert!(dir.path().join("templates/templates.lock").is_file());
+
+    let dir = tempfile::tempdir().expect("a temporary folder");
+    std::fs::create_dir_all(dir.path().join("docs")).expect("made");
+    std::fs::write(dir.path().join("docs/index.md"), "# Home\n").expect("written");
+    let answer = run_local(dir.path(), false, false).expect("started");
+    assert_eq!(answer.pages, 1);
+    assert_eq!(answer.written, ["ascribe.toml"]);
+    assert_eq!(read(dir.path(), "ascribe.toml"), model_text(None, true));
+    assert!(!dir.path().join("ascribe.addresses").exists());
 }
 
 #[test]
@@ -200,6 +261,12 @@ fn the_ascribe_toml_of_a_folder_of_pages_declares_no_page_types() {
             .collect();
         assert_eq!(fields, ["title", "description"]);
         assert_eq!(text.contains("[types"), !adopted, "{text}");
+        let images: Vec<&str> = model
+            .image_attributes
+            .iter()
+            .map(|a| a.key.as_str())
+            .collect();
+        assert_eq!(images, ["width"], "{text}");
     }
     // Nothing else changes: the same comments, in the same places.
     let docs = model_text(None, true);

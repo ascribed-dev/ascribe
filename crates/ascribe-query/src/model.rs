@@ -461,8 +461,9 @@ pub struct ModelType {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub template: Option<String>,
     /// What to read before writing a page of the type, in the order to read
-    /// it, from the folder `ascribe.toml` is in, from the type's `guide` or
-    /// the lock, as `template` is; absent when it has none.
+    /// it, from the folder `ascribe.toml` is in: the type's `guide`, else
+    /// `[project] guide`, else the lock's, as `template` is; absent when it
+    /// has none.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub guide: Vec<String>,
     /// Its frontmatter fields, in declaration order.
@@ -1034,10 +1035,15 @@ fn examples(source: &Source, fs: &dyn FileSystem) -> Option<ModelExamples> {
                 listed: listed.len(),
                 current: listed
                     .iter()
-                    .filter(|(path, bytes)| {
-                        bytes
-                            .as_ref()
-                            .is_some_and(|b| observation.status(path, b) == Status::Current)
+                    .filter(|(path, read)| {
+                        // A saved output is current too only while the
+                        // files it's made from are as recorded; a copy
+                        // hasn't those files.
+                        read.as_ref().is_some_and(|b| {
+                            observation.status(path, b) == Status::Current
+                                && (source.git.is_some()
+                                    || observation.changed_from(path, bytes).is_empty())
+                        })
                     })
                     .count(),
             }
@@ -1058,7 +1064,7 @@ fn types(model: &ContentModel) -> Vec<ModelType> {
             name: t.name.clone(),
             purpose: t.purpose.clone(),
             template: t.template.as_ref().map(|f| f.path.clone()),
-            guide: t.guide.iter().map(|f| f.path.clone()).collect(),
+            guide: model.guide(t).iter().map(|f| f.path.clone()).collect(),
             fields: t
                 .frontmatter
                 .fields

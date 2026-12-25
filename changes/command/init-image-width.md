@@ -1,0 +1,1 @@
+- **`ascribe init` declares an image's `width`.** A new project accepts `{width=600}` after a picture with no edit to `ascribe.toml`. See [`ascribe init`](docs/content/command/init.md).

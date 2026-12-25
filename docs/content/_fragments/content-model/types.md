@@ -50,7 +50,17 @@ guide = ["templates/how-to.guide.md", "templates/how-to.ascribe.md"]
 
 Each file must be there, with its name's case as it is on disk, inside the folder `ascribe.toml` is in, and outside the content root, where it would be read as a page, and the output folder, which a build writes and removes. A symbolic link is followed to where it leads (`model-type-file`). `guide` is always a list, even with one file in it (`model-wrong-type`). The template is read when the content model loads, and must read as a page: valid YAML between its `---` lines, and no error in its Ascribe syntax (`model-type-template`). Either is a problem with the content model, reported at the path, once, rather than on every page made from the template.
 
-**A template from the lock.** A type with neither key takes its template and guide from `templates/templates.lock`, the file [`ascribe templates eject`](../../templates/command.md#cli-templates-eject) writes, when the lock records a template under the type's name. It takes the template, then their guide and Ascribe's notes on the type, in the order to read them. That's how a type `eject` added or kept has its template, with nothing about it in `ascribe.toml`. A type that names either key keeps what it names and takes nothing from the lock, so a project without one, or a template written by hand, names its files as above.
+@available: ascribe planned
+**A guide for every type.** `guide` under `[project]` names what to read before writing a page of any type, such as the project's own writing rules, held to the same rules as a type's `guide`:
+
+```toml
+[project]
+guide = ["writing/rules.md"]
+```
+
+A type with no `guide` of its own, the implicit `page` included, takes it. A type that names its own `guide` reads only that one: it replaces the project's. [`ascribe new`](../../templates/command.md#cli-new), [`ascribe model`](../../command/questions.md#cli-model), the MCP server, and the instructions [`ascribe agents sync`](../../agents/commands.md#cli-agents-sync) writes show each type the guide it takes.
+
+**A template from the lock.** A type with neither key takes its template and guide from `templates/templates.lock`, the file [`ascribe templates eject`](../../templates/command.md#cli-templates-eject) writes, when the lock records a template under the type's name. It takes the template, then their guide and Ascribe's notes on the type, in the order to read them. That's how a type `eject` added or kept has its template, with nothing about it in `ascribe.toml`. A type that names either key keeps what it names and takes nothing from the lock, so a project without one, or a template written by hand, names its files as above. A type that takes its template from the lock takes `[project] guide` in place of the lock's guide, when the project has one.
 
 The files the lock gives are held to the same rules, and a problem with one is the type's (`model-type-template`), reported at the type's `[types.<name>]`, since `ascribe.toml` has no path to point at. A lock that isn't there, or isn't one `eject` wrote, gives nothing; [`ascribe templates status`](../../templates/command.md#cli-templates-status) says what's wrong with it. In VS Code, the hover on a type's name in `ascribe.toml` says where its template comes from.
 

@@ -199,7 +199,7 @@ A rebuild replaces its previous output. It removes only files its own manifest l
 @summary
 Shows a build's pages as readers see them, with nothing but the `ascribe` command: no Node, no editor, and no Astro. It renders them into `.ascribe/preview/`, serves the folder on this computer, and renders it again as you edit.
 
-It checks the build as `ascribe check --build` does, and prints the problems as that prints them. Then it renders every page into `.ascribe/preview/` with the renderer [`ascribe versions export`](../versions/release.md#cli-versions-export) uses: each page is one HTML file with the element library's styles, a sidebar of the build's navigation, the page's contents, the previous and next pages, and a search box. A page with errors is rendered as far as it goes: a link that leads nowhere is written as its text, and an image that isn't there as its description.
+It checks the build as `ascribe check --build` does, and prints the problems as that prints them. Then it renders every page into `.ascribe/preview/` with the renderer [`ascribe versions export`](../versions/release.md#cli-versions-export) uses: each page is one HTML file with the element library's styles, a sidebar of the build's navigation, the page's contents (beside the text on a wide window, above it on a narrow one), the previous and next pages, and a search box. A page with errors is rendered as far as it goes: a link that leads nowhere is written as its text, and an image that isn't there as its description.
 
 Then it serves the folder at `http://127.0.0.1:4880/`, and prints the address to open:
 
@@ -210,20 +210,55 @@ previewing build `site` at http://127.0.0.1:4880/
 it renders again as the project's files change; Ctrl-C stops it
 ```
 
+With `--open`, it opens that address in your default browser once it's serving.
+
 When a page, a fragment, `ascribe.toml`, or a file a snippet takes code from changes, it checks and renders the build again, and prints what it found. A page open in the browser reloads within a second of the render, at the place you were reading, and a render with errors reloads it too, to show them. It runs until you stop it.
 
 @include: ../_generated/cli-preview-options.md
 
-The preview isn't the published site, which looks the way its Astro project styles it ([Publish a site with Astro](../astro/index.md)), and isn't the editor's page preview or site preview, two of the four [previews](../glossary.md#preview). Only this computer can open its address: it listens at `127.0.0.1` alone, answers only a request addressed to `127.0.0.1` or `localhost` with its port, so a web page elsewhere can't read it, and connects to nothing. It writes the preview in `.ascribe/`, which belongs in `.gitignore` ([Files Ascribe writes](../command/project-files.md)).
+### One preview of a project at a time
+
+@available: ascribe planned
+
+A project is previewed by one `ascribe preview` at a time. Run it again while one is running, from any folder of the project, and it renders and serves nothing: it says where the running preview is, and exits with `0`. With `--open`, it opens that preview in the browser. So a script or a shortcut that runs `ascribe preview --open` opens the docs whether or not they're already being previewed:
+
+```text
+build `site` of this project is already being previewed at http://127.0.0.1:4880/
+```
+
+With `--build` naming another build than the running preview's, it stops with an error instead, since both would render into `.ascribe/preview/`.
+
+Once it's serving, it records where in `.ascribe/preview.json`, for a script to read, and removes the file when you stop it:
+
+```json
+{
+  "url": "http://127.0.0.1:4880/",
+  "build": "site",
+  "pid": 4120
+}
+```
+
+| Field | What it is |
+|---|---|
+| `url` | The address it serves at, which can be another port than 4880 when that one's taken |
+| `build` | The build it shows |
+| `pid` | Its process |
+
+The file is written whole once it's serving, never half of it. A preview that's killed, rather than stopped with Ctrl-C, by closing its terminal, or by a request to end, leaves it behind; the next `ascribe preview` knows it's left over and replaces it. While it runs, the preview also holds a lock on `.ascribe/preview.lock`, which is how the next one knows.
+
+The preview isn't the published site, which looks the way its Astro project styles it ([Publish a site with Astro](../astro/index.md)), and isn't the editor's page preview or site preview, two of the four [previews](../glossary.md#preview). Only this computer can open its address: it listens at `127.0.0.1` alone, answers only a request addressed to `127.0.0.1` or `localhost` with its port, so a web page elsewhere can't read it, and connects to nothing; `--open` starts the program your system opens addresses with, `xdg-open`, `open`, or `start`. It writes the preview in `.ascribe/`, which belongs in `.gitignore` ([Files Ascribe writes](../command/project-files.md)).
 
 | Code | Meaning |
 |---|---|
-| `2` | It couldn't start: no `ascribe.toml`, a content model with errors, a build that isn't the model's, several builds and no `--build`, a preview that can't be written, or a port that can't be listened on |
+| `0` | The project was already being previewed, and it said where |
+| `2` | It couldn't start: no `ascribe.toml`, a content model with errors, a build that isn't the model's, several builds and no `--build`, another build of the project being previewed, a preview that can't be written, or a port that can't be listened on |
+| `130` | You stopped it |
 
 Once it's serving, problems in the pages never stop it, and a content model that stops loading leaves the last preview served until it loads again.
 
 ## `ascribe export`
 @id {permalink=true}: cli-export
+@available: ascribe planned
 
 @summary
 Renders a build once into a folder of HTML that needs nothing else, for documentation that's read from a disk or a file share and never published. Open its `index.html` in a browser.

@@ -1,11 +1,11 @@
 ---
 type: how-to
 title: Install Ascribe
-description: "Install the `ascribe` command, in a project with npm, or on your path with Homebrew, the install script, PowerShell, or a release's archive; then start a project with `ascribe init`."
+description: "Install the `ascribe` command, in a project with npm, or on your path with `npm install -g`, Homebrew, the install script, PowerShell, or a release's archive; then start a project with `ascribe init`."
 permalink: install
 ---
 
-There are two ways to have `ascribe`. In a project, with npm, its version is pinned for everyone who works on the project and for CI. On your path, from a release, it runs where there's no Node, such as a Python or Go repository whose hooks or CI run `ascribe`. The latest release is {version}.
+There are two ways to have `ascribe`. In a project, with npm, its version is pinned for everyone who works on the project and for CI. On your path, it runs in any folder: from npm when you have Node and no project of your own, or from a release where there's no Node, such as a Python or Go repository whose hooks or CI run `ascribe`. The latest release is {version}.
 
 To install the editor, see [Editing](editor/index.md).
 
@@ -33,6 +33,18 @@ pnpm exec ascribe --version
 `@ascribed/cli` installs the `ascribe` binary for your platform, and pins its version in `package.json`. Run it as `npx ascribe` (`pnpm exec ascribe` with pnpm), or from a script in `package.json`. If `ascribe` can't find the binary, your package manager left out optional dependencies; reinstall with them enabled ([Troubleshooting](troubleshooting.md#native-package)).
 
 @note {type=tip}: To try what's on `main` before it's released, install `@ascribed/cli@next` and `@ascribed/astro@next` instead: a build published every night, with no promise of stability.
+
+## On your path, with npm
+@id: npm-global
+
+With [Node.js](https://nodejs.org) {node} or later, one command puts `ascribe` on your path, for every folder rather than one project. On Windows, when Node is there, it's the shortest way in:
+
+```sh
+npm install --global @ascribed/cli
+ascribe --version
+```
+
+Run `npm install --global @ascribed/cli@latest` to update it. The npm package starts the binary through a launcher, which adds a little to each run; for [hooks](agents/hooks.md#add-the-hooks) that run after every edit, the release's binary is the better fit.
 
 ## On your path, without Node
 @id: without-node

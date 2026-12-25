@@ -280,8 +280,9 @@ impl Loader<'_> {
         self.relative(path, text, sp(v))
     }
 
-    /// A type's `guide`: an array of paths, as `files` is.
-    fn type_files(&mut self, path: &str, v: &V<'_>) -> Vec<TypeFile> {
+    /// A type's `guide`, or `[project]`'s: an array of paths, as `files`
+    /// is.
+    pub(crate) fn type_files(&mut self, path: &str, v: &V<'_>) -> Vec<TypeFile> {
         let Some(items) = self.strings(path, v) else {
             return Vec::new();
         };

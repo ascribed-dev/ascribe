@@ -11,7 +11,7 @@ Everything here holds for both, but for what this table says differs. Where a se
 | | `ascribe versions export` | `ascribe export` |
 |---|---|---|
 | Statement at the top of each page | The version is no longer maintained (§2) | None |
-| A page's `<title>` ends with | The target's label and the line: `self-managed 3.4` | The documentation's name: the root page's title, or the build's name when there's no root page, and the root page's title is that name alone |
+| A page's `<title>` ends with | The target's label and the line: `self-managed 3.4` | The documentation's name: the root page's title, or the build's name when there's no root page. The root page's own title is the name alone |
 | `build` in the manifest | The line's build: `site@3.4` | The build: `handbook`, or a versioned build's name for its current line |
 | `emitter` in the manifest | `archive` | `export` |
 | The search box's label | "Search this version" | "Search" and the documentation's name |

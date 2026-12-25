@@ -57,6 +57,7 @@
 //! assert!(doc.issues.is_empty());
 //! ```
 
+mod cell;
 mod convert;
 mod frontmatter_lines;
 mod head;
@@ -67,6 +68,7 @@ mod unknown;
 
 pub mod tree;
 
+pub use cell::cell_inlines;
 pub use convert::MAX_NESTING;
 pub use frontmatter_lines::{FrontmatterLine, frontmatter_lines};
 pub use options::ParseOptions;

@@ -303,12 +303,22 @@ pub(crate) fn report(
             let names: Vec<String> = builds.iter().map(|b| b.name.clone()).collect();
             Some(ReportHistory::open(store.clone(), today, &names))
         });
+    // The project's addresses compared with the base, as `ascribe check`
+    // compares them, with the base it reads by default.
+    let base = (sections.contains(&Section::Problems)
+        && crate::commands::check::compares_addresses(&project, None))
+    .then(|| crate::commands::check::read_base(&project, None, false));
+    let compared = |builds: &[String]| match &base {
+        Some(base) => crate::commands::check::compared_addresses(&project, builds, base),
+        None => Vec::new(),
+    };
     let options = Options {
         sections: &sections,
         builds: &args.build,
         baseline: !args.no_baseline,
         not_listed: args.not_listed,
         site: args.site.as_deref(),
+        more_problems: Some(&compared),
         tools,
         link_cache: link_cache.as_ref(),
         link_history: link_history.as_ref(),

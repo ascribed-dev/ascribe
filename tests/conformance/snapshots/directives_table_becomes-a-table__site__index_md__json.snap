@@ -1,0 +1,735 @@
+---
+source: tests/conformance/src/runner.rs
+expression: output
+input_file: tests/conformance/cases/directives/table/becomes-a-table/expect.yaml
+---
+{
+  "schema_version": 2,
+  "format": "ascribe-page",
+  "build": "site",
+  "path": "index.md",
+  "route": "/",
+  "site": null,
+  "title": null,
+  "frontmatter": null,
+  "availability": null,
+  "headings": [],
+  "assets": [],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "inlines": [
+        {
+          "type": "text",
+          "value": "Literal cells, the default, with a header for the key:",
+          "span": [0, 54]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [0, 54],
+        "lines": [1, 1]
+      }
+    },
+    {
+      "type": "table",
+      "alignments": ["none", "none", "none"],
+      "rows": [
+        {
+          "header": true,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "Option",
+                  "span": [56, 143]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "max",
+                  "span": [56, 143]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "values",
+                  "span": [56, 143]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "out",
+                  "span": [56, 143]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "995.0",
+                  "span": [56, 143]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "a, b",
+                  "span": [56, 143]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "format",
+                  "span": [56, 143]
+                }
+              ]
+            },
+            {
+              "inlines": []
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "1, 2.50",
+                  "span": [56, 143]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "quiet",
+                  "span": [56, 143]
+                }
+              ]
+            },
+            {
+              "inlines": []
+            },
+            {
+              "inlines": []
+            }
+          ]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [56, 143],
+        "lines": [3, 3]
+      }
+    },
+    {
+      "type": "paragraph",
+      "inlines": [
+        {
+          "type": "text",
+          "value": "A number as the file writes it, and a key a row lacks as an empty cell:",
+          "span": [145, 216]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [145, 216],
+        "lines": [5, 5]
+      }
+    },
+    {
+      "type": "table",
+      "alignments": ["none", "none"],
+      "rows": [
+        {
+          "header": true,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "max",
+                  "span": [218, 289]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "name",
+                  "span": [218, 289]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "995.0",
+                  "span": [218, 289]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "out",
+                  "span": [218, 289]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": []
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "format",
+                  "span": [218, 289]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": []
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "quiet",
+                  "span": [218, 289]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [218, 289],
+        "lines": [7, 7]
+      }
+    },
+    {
+      "type": "paragraph",
+      "inlines": [
+        {
+          "type": "text",
+          "value": "A list of plain values joined with commas, leaving out ",
+          "span": [291, 346]
+        },
+        {
+          "type": "code",
+          "value": "null",
+          "span": [346, 352]
+        },
+        {
+          "type": "text",
+          "value": ":",
+          "span": [352, 353]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [291, 353],
+        "lines": [9, 9]
+      }
+    },
+    {
+      "type": "table",
+      "alignments": ["none"],
+      "rows": [
+        {
+          "header": true,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "values",
+                  "span": [355, 423]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "a, b",
+                  "span": [355, 423]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "1, 2.50",
+                  "span": [355, 423]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": []
+            }
+          ]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [355, 423],
+        "lines": [11, 11]
+      }
+    },
+    {
+      "type": "paragraph",
+      "inlines": [
+        {
+          "type": "text",
+          "value": "A column read as Markdown, with phrases:",
+          "span": [425, 465]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [425, 465],
+        "lines": [13, 13]
+      }
+    },
+    {
+      "type": "table",
+      "alignments": ["none", "none"],
+      "rows": [
+        {
+          "header": true,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "What it does",
+                  "span": [467, 568]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "name",
+                  "span": [467, 568]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "Where ",
+                  "span": [467, 568]
+                },
+                {
+                  "type": "emphasis",
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "Quill",
+                      "span": [467, 568]
+                    }
+                  ],
+                  "span": [467, 568]
+                },
+                {
+                  "type": "text",
+                  "value": " writes ",
+                  "span": [467, 568]
+                },
+                {
+                  "type": "code",
+                  "value": "dist",
+                  "span": [467, 568]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "out",
+                  "span": [467, 568]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "Takes a ",
+                  "span": [467, 568]
+                },
+                {
+                  "type": "strong",
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "format",
+                      "span": [467, 568]
+                    }
+                  ],
+                  "span": [467, 568]
+                },
+                {
+                  "type": "text",
+                  "value": " | x",
+                  "span": [467, 568]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "format",
+                  "span": [467, 568]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": []
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "quiet",
+                  "span": [467, 568]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [467, 568],
+        "lines": [15, 15]
+      }
+    },
+    {
+      "type": "paragraph",
+      "inlines": [
+        {
+          "type": "text",
+          "value": "A column written as code, one code span for each item of a list, with a row that lacks the key:",
+          "span": [570, 665]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [570, 665],
+        "lines": [17, 17]
+      }
+    },
+    {
+      "type": "table",
+      "alignments": ["none", "none", "none"],
+      "rows": [
+        {
+          "header": true,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "Default",
+                  "span": [667, 785]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "name",
+                  "span": [667, 785]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "values",
+                  "span": [667, 785]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "code",
+                  "value": "dist",
+                  "span": [667, 785]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "code",
+                  "value": "out",
+                  "span": [667, 785]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "code",
+                  "value": "a",
+                  "span": [667, 785]
+                },
+                {
+                  "type": "text",
+                  "value": ", ",
+                  "span": [667, 785]
+                },
+                {
+                  "type": "code",
+                  "value": "b",
+                  "span": [667, 785]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": []
+            },
+            {
+              "inlines": [
+                {
+                  "type": "code",
+                  "value": "format",
+                  "span": [667, 785]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "code",
+                  "value": "1",
+                  "span": [667, 785]
+                },
+                {
+                  "type": "text",
+                  "value": ", ",
+                  "span": [667, 785]
+                },
+                {
+                  "type": "code",
+                  "value": "2.50",
+                  "span": [667, 785]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "code",
+                  "value": "false",
+                  "span": [667, 785]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "code",
+                  "value": "quiet",
+                  "span": [667, 785]
+                }
+              ]
+            },
+            {
+              "inlines": []
+            }
+          ]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [667, 785],
+        "lines": [19, 19]
+      }
+    },
+    {
+      "type": "paragraph",
+      "inlines": [
+        {
+          "type": "text",
+          "value": "The same column as literal text, which shows Markdown as it's written:",
+          "span": [787, 857]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [787, 857],
+        "lines": [21, 21]
+      }
+    },
+    {
+      "type": "table",
+      "alignments": ["none"],
+      "rows": [
+        {
+          "header": true,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "help",
+                  "span": [859, 925]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "Where *{product}* writes `dist`",
+                  "span": [859, 925]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "Takes a **format** | x",
+                  "span": [859, 925]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": []
+            }
+          ]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [859, 925],
+        "lines": [23, 23]
+      }
+    }
+  ]
+}

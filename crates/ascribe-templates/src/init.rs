@@ -10,6 +10,11 @@
 //! project already, it refuses, and an `ascribe.addresses` already there is
 //! left as it is.
 //!
+//! A local project, for docs that are read where they're written and never
+//! published, gets no `ascribe.addresses`: with no addresses to keep, a check
+//! has no base to compare them with, and nothing to advise about it. One
+//! published later makes the file with `ascribe addresses init`.
+//!
 //! A content root that holds pages already is adopted: the file declares no
 //! page types, so the pages are of the implicit type `page` and none of them
 //! needs `type:` (SPEC §7.2), and the templates, which declare types, are
@@ -96,7 +101,7 @@ pub struct InitAnswer {
     /// The files written, from the new project's folder, `/`-separated, in
     /// the order they were written: with the templates, eject's files, then
     /// `ascribe.toml`, then `ascribe.addresses`, unless one was there
-    /// already. Empty when the templates were refused. With `--dry-run`,
+    /// already or the project is local. Empty when the templates were refused. With `--dry-run`,
     /// the files it would write.
     pub written: Vec<String>,
     /// Whether it ran with `--dry-run`, and wrote and made nothing.
@@ -106,13 +111,18 @@ pub struct InitAnswer {
     /// Whether the content root was made, or with `--dry-run` would be:
     /// false when the folder was there already, or nothing was written.
     pub content_root_made: bool,
+    /// Whether it started a local project, for docs that are never
+    /// published: one with no `ascribe.addresses`, whose text output doesn't
+    /// point to the Astro guide.
+    pub local: bool,
     /// How many pages the content root held already. When it held any,
     /// `ascribe.toml` declares no page types, so none of them needs `type:`.
     pub pages: usize,
     /// What eject did, when the templates were asked for; otherwise null.
     /// When its `refused` isn't empty, nothing was written.
     pub templates: Option<EjectAnswer>,
-    /// The page to read next: the Astro guide, by its permalink.
+    /// The page to read to publish the pages as a site: the Astro guide, by
+    /// its permalink. The text output leaves it out of a local project's.
     pub next: &'static str,
 }
 
@@ -194,13 +204,16 @@ pub struct Init<'a> {
     pub content_root: Option<&'a str>,
     /// The version of Ascribe `templates.lock` records.
     pub ascribe_version: &'a str,
+    /// Whether the project is local, for docs that are never published: it
+    /// gets no `ascribe.addresses`.
+    pub local: bool,
     /// Whether to write nothing, and answer with what would be written.
     pub dry_run: bool,
 }
 
 /// Starts a project in `request.root`: writes its first `ascribe.toml`, with
-/// the templates when they're asked for, and `ascribe.addresses`, and makes
-/// its content root. A content root with pages in it already gets an
+/// the templates when they're asked for, and `ascribe.addresses` unless it's
+/// local, and makes its content root. A content root with pages in it already gets an
 /// `ascribe.toml` that declares no page types.
 ///
 /// # Errors
@@ -259,6 +272,7 @@ pub fn init(request: &Init<'_>) -> Result<InitAnswer, InitError> {
         dry_run: request.dry_run,
         content_root: shown,
         content_root_made: false,
+        local: request.local,
         pages,
         templates: None,
         next: NEXT,
@@ -295,7 +309,7 @@ pub fn init(request: &Init<'_>) -> Result<InitAnswer, InitError> {
     // Outside FileSystem: a file of the project just written, which is
     // written only where there's none. Library write: the first
     // `ascribe.addresses`, through `write`.
-    if !root.join(ADDRESSES_FILE).exists() {
+    if !request.local && !root.join(ADDRESSES_FILE).exists() {
         if !request.dry_run {
             write(root, ADDRESSES_FILE, |file| {
                 std::fs::write(file, AddressFile::default().to_toml())

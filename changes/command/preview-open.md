@@ -1,0 +1,1 @@
+- **`ascribe preview --open` opens the browser, and a second preview of a project says where the first is.** The running preview records its address in `.ascribe/preview.json`. See [`ascribe preview`](docs/content/checks/check.md).

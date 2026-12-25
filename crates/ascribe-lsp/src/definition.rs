@@ -1,9 +1,9 @@
 //! Go to definition (SPEC §10): links and includes go to their target file or
 //! heading, `@id`s to the heading they name, a glossary term in prose to its
 //! heading, phrases and feature keys to their entry in `ascribe.toml`, a
-//! `@snippet`'s address to its region's start tag in the code file, and a
-//! link to an operation, or an `@operation`'s, to the operation in its API's
-//! spec.
+//! `@snippet`'s address to its region's start tag in the code file, a
+//! `@table`'s to the value its pointer names in the data file, and a link to
+//! an operation, or an `@operation`'s, to the operation in its API's spec.
 
 use ascribe_core::{LineIndex, RelPath, Span};
 use ascribe_model::RELEASE_DIMENSION;
@@ -40,6 +40,7 @@ pub(crate) fn definition(ctx: &Ctx, position: Position) -> Option<Location> {
             source_location(ctx, &mut lines, &replaced, None)
         }
         Some(Hit::Snippet(snippet)) => crate::examples::snippet_definition(ctx, snippet),
+        Some(Hit::Table(table)) => crate::tables::table_definition(ctx, table),
         Some(Hit::Directive(_)) => id_definition(ctx, &mut lines, offset),
         None => term_definition(ctx, &mut lines, offset)
             .or_else(|| id_definition(ctx, &mut lines, offset)),
