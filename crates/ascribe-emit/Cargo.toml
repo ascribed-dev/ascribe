@@ -22,6 +22,10 @@ schemars = { workspace = true, optional = true }
 [features]
 json-schema = ["dep:schemars"]
 
+[target.'cfg(unix)'.dependencies]
+# The error codes of a file system that doesn't support locks.
+libc = "0.2"
+
 [dev-dependencies]
 html5ever = "0.40"
 insta.workspace = true

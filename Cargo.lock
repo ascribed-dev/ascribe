@@ -279,6 +279,7 @@ dependencies = [
  "comrak-ascribe",
  "html5ever",
  "insta",
+ "libc",
  "markup5ever_rcdom",
  "schemars",
  "serde",

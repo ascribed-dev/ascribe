@@ -263,6 +263,12 @@ Once it's serving, it records where in `.ascribe/preview.json`, for a script to 
 
 The file is written whole once it's serving, never half of it. A preview that's killed, rather than stopped with Ctrl-C, by closing its terminal, or by a request to end, leaves it behind; the next `ascribe preview` knows it's left over and replaces it. While it runs, the preview also holds a lock on `.ascribe/preview.lock`, which is how the next one knows.
 
+Some network drives and mounted folders don't support file locks. There, the preview warns once that it can't tell whether another preview of the project is running, and goes on: it renders, serves, and writes `.ascribe/preview.json` as it does elsewhere. A second preview of the project then serves too, at another port, and both render into `.ascribe/preview/`. Any other reason the lock can't be taken, such as a folder you can't write in, stops it with the error `preview_lock_unavailable`.
+
+```text
+warning: this file system doesn't support file locks (.ascribe/preview.lock: Operation not supported (os error 95)), so `ascribe preview` can't tell whether another preview of this project is running; it goes on without the lock
+```
+
 The preview isn't the published site, which looks the way its Astro project styles it ([Publish a site with Astro](../astro/index.md)), and isn't the editor's page preview or site preview, two of the four [previews](../glossary.md#preview). Only this computer can open its address: it listens at `127.0.0.1` alone, answers only a request addressed to `127.0.0.1` or `localhost` with its port, so a web page elsewhere can't read it, and connects to nothing; `--open` starts the program your system opens addresses with, `xdg-open`, `open`, or `start`. It writes the preview in `.ascribe/`, which belongs in `.gitignore` ([Files Ascribe writes](../command/project-files.md)).
 
 | Code | Meaning |
