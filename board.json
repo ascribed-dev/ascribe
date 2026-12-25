@@ -10942,9 +10942,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Measure how often ascribe search puts the right page first",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1464",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1464"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVGSh0",
       "labels": [
@@ -10954,7 +10952,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1490"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "Measure how often ascribe search puts the right page first"
     },
     {
@@ -10973,7 +10971,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "Rank ascribe search by relevance, and count a page's description with its title"
     },
     {
@@ -11024,9 +11022,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe preview: serve a page at its address without .html",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1468",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1468"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVGVGs",
       "labels": [
@@ -11036,7 +11032,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1492"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "ascribe preview: serve a page at its address without .html"
     },
     {
@@ -11260,7 +11256,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "ascribe search: a typo fallback, and excerpts that show the best match"
     },
     {
@@ -11279,7 +11275,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "Ascribe's docs: record screenshots with image records, and drop the old staleness test"
     },
     {
@@ -11298,7 +11294,7 @@
         "bug"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "ascribe preview: warn and carry on where the file system doesn't support locks"
     },
     {
