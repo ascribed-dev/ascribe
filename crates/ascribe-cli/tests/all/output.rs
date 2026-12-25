@@ -1952,6 +1952,11 @@ fn help_in_a_product() {
             .arg("examples/quill/product/help.ts")
             .arg(file)
             .args(args)
+            // Far longer than the 2 seconds a reader's product waits: on a
+            // fresh Windows runner, the first fetch took 0.4 to 0.9 seconds,
+            // and once the process stalled for 6, so the 2-second timer fired
+            // and the bundled entry was printed (#1505).
+            .env("QUILL_HELP_TIMEOUT_MS", "60000")
             .output()
             .expect("run node, which the repository's engines name")
     };
