@@ -34,6 +34,14 @@ The `ascribe.toml` it writes for a folder of pages declares no page types. Every
 
 In an empty folder, `init` declares the type `page` instead, which each page names; [`ascribe init`](command/init.md#cli-init) has both. `--templates`, which declares six types, is refused in a folder of pages, since each page would have to name one. Take the templates once the pages check clean, with [`ascribe templates eject`](templates/command.md#cli-templates-eject), then give each page `type:`, since the project declares types from then on.
 
+To give many pages a type at once, name the type, and the folder its pages are in, to [`ascribe check --fix`](checks/check.md#applying-the-safe-fixes):
+
+```sh
+ascribe check docs/reference --fix --type reference
+```
+
+Each page under the folder that names no type gets `type: reference`, and a page that names one keeps it. Without a folder, it's every page in the project that names no type. Add `--dry-run` first to list the pages it would change.
+
 ## Fix what the check finds
 
 @steps

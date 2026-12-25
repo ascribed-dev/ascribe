@@ -11,7 +11,8 @@
 
 use std::path::{Path, PathBuf};
 
-use ascribe_core::{Applicability, FileId, TextEdit, apply_edits};
+use ascribe_core::{Applicability, FileId, TextEdit, apply_edits, diagnostics};
+use ascribe_model::TYPE_KEY;
 
 use crate::{
     ADDRESSES_FILE_ID, Diagnostic, LOCK_FILE_ID, NAV_FILE_ID, PERMALINKS_FILE_ID, Project,
@@ -129,6 +130,39 @@ pub fn safe_fixes<'a>(
     files
 }
 
+/// The title of `content-type-missing`'s fix that adds `type: <name>` to a
+/// page: the check gives each fix it, and [`with_type_chosen`] finds the
+/// fix by it.
+pub(crate) fn add_type_title(name: &str) -> String {
+    format!("Add `{TYPE_KEY}: {name}`")
+}
+
+/// `diagnostics`, with each `content-type-missing` problem's fix that adds
+/// `type: <name>` taken as safe and its other fixes left out: the author
+/// chose the type for every page that names none, with `ascribe check --fix
+/// --type <name>`, so [`safe_fixes`] applies it. Every other diagnostic is
+/// as it was. `name` should be a type the content model declares; for any
+/// other name, no fix adds it, and the problems keep none.
+pub fn with_type_chosen<'a>(
+    diagnostics: impl IntoIterator<Item = &'a Diagnostic>,
+    name: &str,
+) -> Vec<Diagnostic> {
+    let title = add_type_title(name);
+    diagnostics
+        .into_iter()
+        .map(|d| {
+            let mut d = d.clone();
+            if d.slug == diagnostics::CONTENT_TYPE_MISSING {
+                d.fixes.retain(|fix| fix.title == title);
+                for fix in &mut d.fixes {
+                    fix.applicability = Applicability::Safe;
+                }
+            }
+            d
+        })
+        .collect()
+}
+
 /// The fixes taken for one file so far: their edits, and what they fix.
 struct Taken {
     file: FileId,
@@ -212,7 +246,7 @@ mod tests {
     #![allow(clippy::unwrap_used)]
 
     use super::*;
-    use ascribe_core::{Fix, Issue, Location, diagnostics};
+    use ascribe_core::{Fix, Issue, Location};
 
     fn project(page: &str) -> Project {
         crate::Project::new(
@@ -277,6 +311,29 @@ mod tests {
             settled.edits(),
             [TextEdit::replace(0..2, "AB"), TextEdit::delete(3..4)]
         );
+    }
+
+    #[test]
+    fn with_type_chosen_keeps_only_that_types_fix_as_safe() {
+        let file = FileId::new(1);
+        let mut missing = Issue::new(diagnostics::CONTENT_TYPE_MISSING, Location::new(file, 0..1))
+            .with_arg("values", "guide, reference");
+        for name in ["guide", "reference"] {
+            missing = missing.with_fix(Fix {
+                title: add_type_title(name),
+                file,
+                edits: vec![TextEdit::insert(0, format!("type: {name}\n"))],
+                applicability: Applicability::Unsafe,
+            });
+        }
+        let missing = Diagnostic::from_issue(&missing);
+        let other = with_fix(vec![TextEdit::replace(0..1, "x")], Applicability::Unsafe);
+        let chosen = with_type_chosen([&missing, &other], "reference");
+        assert_eq!(chosen[0].fixes.len(), 1);
+        assert_eq!(chosen[0].fixes[0].title, "Add `type: reference`");
+        assert_eq!(chosen[0].fixes[0].applicability, Applicability::Safe);
+        assert_eq!(chosen[1], other, "another problem is as it was");
+        assert!(with_type_chosen([&missing], "note")[0].fixes.is_empty());
     }
 
     #[test]

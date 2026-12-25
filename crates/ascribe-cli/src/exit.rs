@@ -109,6 +109,10 @@ mod tests {
             "limit_not_concise",
             "check --limit, and the format isn't concise",
         ),
+        (
+            "type_unknown",
+            "check --type names no type ascribe.toml declares",
+        ),
         ("vale_no_preset", "[checks.vale] names no preset to eject"),
         ("vale_config_exists", ".vale.ini or .vale is there already"),
         (
@@ -503,6 +507,7 @@ mod tests {
                 | CheckError::Code(_)
                 | CheckError::Baseline(_)
                 | CheckError::LimitNotConcise
+                | CheckError::TypeUnknown { .. }
                 | CheckError::Guard(_) => {}
             }
         }
@@ -828,6 +833,10 @@ mod tests {
             Box::new(CheckError::Stdin(io_error())),
             Box::new(CheckError::NoVale),
             Box::new(CheckError::LimitNotConcise),
+            Box::new(CheckError::TypeUnknown {
+                name: text(),
+                declared: Vec::new(),
+            }),
             Box::new(CheckError::Fix(ascribe_check::fix::FixError {
                 path: path(),
                 source: io_error(),

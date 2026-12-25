@@ -86,6 +86,14 @@ ascribe check --fix
 
 The output starts with a line for each file changed (`fixed 2 problems in docs/guides/install.md`). It changes only files git could put back, as every [command that writes](../command/index.md#commands-that-write) does: a page with changes not committed is refused, and named, unless you pass `--force`. With `--dry-run`, it says what it would fix (`would fix 2 problems in docs/guides/install.md`), changes nothing, and reports the check of the files as they are. When two fixes would edit the same text, it applies the first and leaves the other's problem for the next run. `--fix` can't be combined with `--stdin`, whose text isn't on disk.
 
+A page's type is yours to choose, so `--fix` doesn't add `type:` to a page that names none: `content-type-missing`'s fixes are `unsafe`. `--type` chooses one for every such page the check reports on, under the paths named or in the whole project, and the safe fixes are applied beside it:
+
+```sh
+ascribe check --fix --type reference
+```
+
+Each page that names no type gets `type: reference` as its frontmatter's first line, and a page with no frontmatter gets some. A page that names a type keeps it. A name `ascribe.toml` doesn't declare as a type is an error, which lists the types, and `--type` without `--fix` is a usage error.
+
 In VS Code, **Source Action… → Apply the safe fixes in this page** applies a page's safe fixes the same way, to the text in the editor, saved or not, for the problems the editor shows, and can run each time you save. See [Apply the safe fixes](../editor/problems.md#apply-the-safe-fixes).
 
 ### Failing on warnings
@@ -102,7 +110,7 @@ $ ascribe check --exit-code=warning
 |---|---|
 | `0` | No errors. Warnings don't fail the command unless you pass `--exit-code=warning` or `--deny-warnings`, and advice never does. |
 | `1` | There are errors, or warnings with `--exit-code=warning` or `--deny-warnings`. |
-| `2` | The project couldn't be checked: a usage error, a `--code` no diagnostic has, no `ascribe.toml`, a content model with errors (they're shown, and nothing else is checked), a path that doesn't exist or isn't in the project, an `ascribe.baseline` with a line that doesn't parse (the error names it; `--no-baseline` checks without the file), or, with `--fix`, a file it fixed that can't be written. A source file that can't be read, or isn't UTF-8, is a `source-unreadable` error in the list instead, and the rest of the project is still checked. |
+| `2` | The project couldn't be checked: a usage error, a `--code` no diagnostic has, a `--type` no page type has, no `ascribe.toml`, a content model with errors (they're shown, and nothing else is checked), a path that doesn't exist or isn't in the project, an `ascribe.baseline` with a line that doesn't parse (the error names it; `--no-baseline` checks without the file), or, with `--fix`, a file it fixed that can't be written. A source file that can't be read, or isn't UTF-8, is a `source-unreadable` error in the list instead, and the rest of the project is still checked. |
 
 ### Text output
 

@@ -1,0 +1,1 @@
+- **`ascribe check --fix --type <name>` gives every page that names no type that type.** It types many old pages at once when a project starts declaring types. See [`ascribe check`](docs/content/checks/check.md#applying-the-safe-fixes).

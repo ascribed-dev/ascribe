@@ -221,10 +221,11 @@ impl Ctx<'_> {
                 None => TextEdit::insert(0, format!("---\n{TYPE_KEY}: {name}\n---\n\n")),
             };
             issue = issue.with_fix(Fix {
-                title: format!("Add `{TYPE_KEY}: {name}`"),
+                title: crate::fix::add_type_title(name),
                 file: self.id,
                 edits: vec![edit],
-                // Which type a page is is the author's to choose.
+                // Which type a page is is the author's to choose: `ascribe
+                // check --fix --type` is how they choose it for every page.
                 applicability: Applicability::Unsafe,
             });
         }

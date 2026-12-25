@@ -839,6 +839,7 @@ fn call_check(server: &Server, a: &Arguments<'_>) -> Result<ToolResult, String> 
         // default branch, as `ascribe check` compares them.
         addresses: check::Addresses::Compared,
         fix: false,
+        type_name: None,
         guard: crate::guard::Options::default(),
         vale: false,
         // What `ascribe.baseline` holds back, the project's backlog, isn't

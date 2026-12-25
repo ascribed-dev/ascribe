@@ -2,7 +2,7 @@
 ```text
 ascribe init              [DIR] [--templates] [--content-root <DIR>] [--local] [--dry-run] [--force] [--format text|json]
 ascribe new               TYPE PATH [--title <TITLE>] [--dry-run] [--force] [--format text|json]
-ascribe check             [PATHS]... [--stdin] [--path <PATH>] [--build <NAME>]... [--editor-build] [--code <CODE>]... [--summary] [--format text|concise|json|github|prompt] [--limit <N>] [--exit-code[=error|warning]] [--deny-warnings] [--base <REV>] [--base-exact] [--fix] [--dry-run] [--force] [--vale] [--no-baseline]
+ascribe check             [PATHS]... [--stdin] [--path <PATH>] [--build <NAME>]... [--editor-build] [--code <CODE>]... [--summary] [--format text|concise|json|github|prompt] [--limit <N>] [--exit-code[=error|warning]] [--deny-warnings] [--base <REV>] [--base-exact] [--fix] [--type <NAME>] [--dry-run] [--force] [--vale] [--no-baseline]
 ascribe fmt               [--check] [--dry-run] [--force] [PATHS]... [--format text|json|github]
 ascribe build             [--build <NAME>]... [--emit site,plain,json] [--format text|json] [--anchors] [--no-baseline]
 ascribe preview           [--build <NAME>] [--port <PORT>] [--open]
