@@ -342,19 +342,79 @@ mod tests {
         diagnostics::IMAGE_LARGE,
     ];
 
+    /// The checks `checks` sets, or the errors set aside in them, each
+    /// with the text it's at.
     fn load(checks: &str) -> Result<Checks, Vec<(DiagnosticSlug, String)>> {
+        load_keeping(checks).and_then(|(checks, set_aside)| {
+            if set_aside.is_empty() {
+                Ok(checks)
+            } else {
+                Err(set_aside)
+            }
+        })
+    }
+
+    /// The checks `checks` sets, with the errors set aside in them; or the
+    /// model's errors, when it doesn't load.
+    #[allow(clippy::type_complexity)]
+    fn load_keeping(
+        checks: &str,
+    ) -> Result<(Checks, Vec<(DiagnosticSlug, String)>), Vec<(DiagnosticSlug, String)>> {
         let text = format!("spec = \"0.1\"\n{checks}");
+        let found = |issues: Vec<ascribe_core::Issue>| -> Vec<(DiagnosticSlug, String)> {
+            issues
+                .into_iter()
+                .map(|i| {
+                    let at = text.get(i.location.span.range()).unwrap_or("");
+                    (i.slug, at.to_owned())
+                })
+                .collect()
+        };
         load_configurable(&text, FileId::new(0), None, CONFIGURABLE)
-            .map(|m| m.checks)
-            .map_err(|issues| {
-                issues
-                    .into_iter()
-                    .map(|i| {
-                        let found = text.get(i.location.span.range()).unwrap_or("");
-                        (i.slug, found.to_owned())
-                    })
-                    .collect()
-            })
+            .map(|m| (m.checks.clone(), found(m.set_aside)))
+            .map_err(found)
+    }
+
+    #[test]
+    fn an_error_in_checks_leaves_out_its_entry_and_the_model_loads() {
+        let (checks, set_aside) = load_keeping(
+            "[checks]\nbinding-blank-lnie = \"off\"\ntitle-not-accepted = \"off\"\n\
+             container-nesting-deep = \"loud\"\npage-size = \"warning\"\n",
+        )
+        .unwrap();
+        assert_eq!(
+            set_aside,
+            vec![
+                (
+                    diagnostics::MODEL_UNKNOWN_KEY,
+                    "binding-blank-lnie".to_owned()
+                ),
+                (
+                    diagnostics::MODEL_CHECK_NOT_CONFIGURABLE,
+                    "title-not-accepted".to_owned()
+                ),
+                (diagnostics::MODEL_INVALID_VALUE, "\"loud\"".to_owned()),
+            ]
+        );
+        // The rest are in force.
+        assert_eq!(
+            checks.level(diagnostics::PAGE_SIZE),
+            Some(CheckLevel::Warning)
+        );
+        assert_eq!(checks.level(diagnostics::CONTAINER_NESTING_DEEP), None);
+    }
+
+    #[test]
+    fn an_error_elsewhere_lists_checks_errors_too() {
+        let found = load_keeping("[checks]\nbinding-blank-lnie = \"off\"\n[nope]\n").unwrap_err();
+        let slugs: Vec<_> = found.iter().map(|(slug, _)| *slug).collect();
+        assert_eq!(
+            slugs,
+            [
+                diagnostics::MODEL_UNKNOWN_KEY,
+                diagnostics::MODEL_UNKNOWN_KEY
+            ]
+        );
     }
 
     #[test]

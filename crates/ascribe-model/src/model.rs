@@ -86,8 +86,15 @@ pub struct ContentModel {
     pub taken: Vec<Taken>,
     /// Warnings found while loading (`model-name-case`,
     /// `model-build-filter-excluded`). A model with errors doesn't load, so
-    /// these are the only issues a loaded model has.
+    /// these and [`ContentModel::set_aside`] are the only issues a loaded
+    /// model has.
     pub warnings: Vec<Issue>,
+    /// The errors in `[checks]`, in source order. Each leaves out the entry
+    /// it's in, and the model loads with the others in force, since
+    /// `[checks]` only sets how loudly each check speaks: `ascribe check`
+    /// reports them as errors, and a command that doesn't check warns of
+    /// them (decision #1473).
+    pub set_aside: Vec<Issue>,
 }
 
 /// `[checks]`: how loudly each check the project names speaks. Only checks

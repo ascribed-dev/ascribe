@@ -689,6 +689,48 @@ fn model_with_errors_says_to_check() {
 }
 
 #[test]
+fn a_mistake_in_checks_is_a_warning_and_the_commands_answer() {
+    let dir = project();
+    let site = dir.path().join("site");
+    let model = format!("{MODEL}\n[checks]\nheadng-duplicate = \"off\"\n");
+    write(&site.join("ascribe.toml"), &model);
+    for args in [
+        &["search", "Quill"][..],
+        &["outline", "docs/install.md"],
+        &["refs", "docs/keys.md"],
+        &["model"],
+    ] {
+        let out = run(&site, args, 0);
+        let err = stderr(&out);
+        assert!(
+            err.starts_with("warning: ascribe.toml:25: [ASC061] unknown key `headng-duplicate`")
+                && err
+                    .trim_end()
+                    .ends_with("the entry is ignored, and `ascribe check` reports it as an error")
+                && err.lines().count() == 1,
+            "ascribe {args:?}: {err}"
+        );
+    }
+    // The answer as JSON is as it would be without the mistake.
+    let searched = json(&site, &["search", "Quill"], 0);
+    assert!(searched["total"].as_u64().unwrap_or(0) > 0, "{searched}");
+}
+
+#[test]
+fn a_mistake_outside_checks_still_stops_the_commands() {
+    let dir = project();
+    let site = dir.path().join("site");
+    let model = format!("{MODEL}\n[checks]\nheadng-duplicate = \"off\"\n[nope]\n");
+    write(&site.join("ascribe.toml"), &model);
+    let out = run(&site, &["search", "Quill"], 2);
+    assert!(
+        stderr(&out).contains("ascribe.toml has errors"),
+        "{}",
+        stderr(&out)
+    );
+}
+
+#[test]
 fn outline_lists_headings_from_fragments() {
     let dir = project();
     let value = json(dir.path(), &["outline", "site/docs/install.md"], 0);
