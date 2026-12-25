@@ -522,7 +522,7 @@ fn sections<'r>(
     case: bool,
 ) -> (Vec<Section<'r>>, rank::Index) {
     let mut sections: Vec<Section<'r>> = Vec::new();
-    let mut fields: Vec<([Vec<String>; 4], [Vec<String>; 4])> = Vec::new();
+    let mut ranking = rank::Index::new();
     let mut known: HashMap<(&RelPath, Option<&str>), usize> = HashMap::new();
     let words = |text: &str| -> Vec<String> {
         rank::tokens(text, case)
@@ -593,7 +593,7 @@ fn sections<'r>(
             }
             let heading = section.heading.map(|b| words(&b.text)).unwrap_or_default();
             let [title_text, description_text] = page_texts.clone();
-            fields.push((
+            ranking.add(
                 [
                     title_words.clone(),
                     description_words.clone(),
@@ -609,14 +609,10 @@ fn sections<'r>(
                         .unwrap_or_default(),
                     body,
                 ],
-            ));
+            );
             known.insert(key, sections.len());
             sections.push(section);
         }
-    }
-    let mut ranking = rank::Index::new();
-    for (words, texts) in fields {
-        ranking.add(words, texts);
     }
     (sections, ranking)
 }
