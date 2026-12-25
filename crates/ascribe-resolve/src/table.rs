@@ -62,7 +62,7 @@ pub fn parse_table_address(primary: &str) -> Result<TableAddress, AddressError> 
     let pointer = percent_decode(pointer.unwrap_or_default());
     if !pointer.is_empty() && !pointer.starts_with('/') {
         return Err(AddressError::Invalid(
-            "a JSON Pointer starts with `/`, as `#/options`",
+            "a JSON Pointer starts with `/`",
         ));
     }
     let mut rest = pointer.as_str();

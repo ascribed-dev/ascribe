@@ -1,0 +1,51 @@
+description: >-
+  A `@table` becomes a table of the array of objects its address names: a
+  header row of the headers `columns` gives, or the keys, then a row for each
+  object. A cell is literal text unless its column is named in `markdown`,
+  which reads it as inline Markdown with phrases, or in `code`, which writes
+  each value as a code span. A key a row lacks is an empty cell. Each row is
+  described here by its first cell.
+spec: ["4.14", "5.1"]
+tags: [resolve]
+
+builds:
+  site:
+    pages:
+      index.md:
+        outline:
+          - paragraph: "Literal cells, the default, with a header for the key:"
+          - table:
+              - Option
+              - "--out"
+              - "--format"
+              - "--quiet"
+          - paragraph: "A number as the file writes it, and a key a row lacks as an empty cell:"
+          - table:
+              - max
+              - "995.0"
+              - ""
+              - ""
+          - paragraph: "A list of plain values joined with commas, leaving out `null`:"
+          - table:
+              - values
+              - "a, b"
+              - "1, 2.50"
+              - ""
+          - paragraph: "A column read as Markdown, with phrases:"
+          - table:
+              - What it does
+              - "Where *Quill* writes `dist`"
+              - "Takes <id> | x"
+              - ""
+          - paragraph: "A column written as code, with a row that lacks the key:"
+          - table:
+              - Default
+              - "`dist`"
+              - ""
+              - "`false`"
+          - paragraph: "The same column as literal text, which shows Markdown as it's written:"
+          - table:
+              - help
+              - "Where *{product}* writes `dist`"
+              - "Takes <id> | x"
+              - ""

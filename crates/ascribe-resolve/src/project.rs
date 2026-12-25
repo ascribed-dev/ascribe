@@ -630,6 +630,21 @@ impl Project {
         self.tables.get(path)?.get(at)?.as_ref()
     }
 
+    /// The keys of the phrases the `@table`s' Markdown cells use (SPEC
+    /// §4.14), which are uses of those phrases though no page's source
+    /// holds them.
+    pub fn table_phrases(&self) -> BTreeSet<String> {
+        let mut keys = BTreeSet::new();
+        for table in self.tables.values().flat_map(|t| t.iter().flatten()) {
+            for cell in table.rows.iter().flatten() {
+                if let crate::table::Cell::Markdown(text) = cell {
+                    phrase_keys(&ascribe_syntax::cell_inlines(text, Span::new(0, 0)), &mut keys);
+                }
+            }
+        }
+        keys
+    }
+
     /// The files that include this one, and where.
     pub fn includers(&self, target: &RelPath) -> &[IncludeEdge] {
         self.edges.includes.get(target).map_or(&[], Vec::as_slice)
@@ -1107,5 +1122,29 @@ impl SourceSet for Project {
         let mut pages: Vec<RelPath> = self.files.keys().cloned().collect();
         pages.sort();
         pages
+    }
+}
+
+/// The keys of the phrase candidates in inline content, however deep.
+fn phrase_keys(inlines: &[ascribe_syntax::Inline], keys: &mut BTreeSet<String>) {
+    use ascribe_syntax::InlineKind;
+    for inline in inlines {
+        match &inline.kind {
+            InlineKind::Phrase(p) => {
+                keys.insert(p.key.clone());
+            }
+            InlineKind::Emphasis(children) | InlineKind::Strong(children) => {
+                phrase_keys(children, keys);
+            }
+            InlineKind::Link(link) => {
+                keys.extend(link.destination_phrases.iter().map(|p| p.key.clone()));
+                phrase_keys(&link.children, keys);
+            }
+            InlineKind::Image(image) => {
+                keys.extend(image.destination_phrases.iter().map(|p| p.key.clone()));
+                phrase_keys(&image.children, keys);
+            }
+            _ => {}
+        }
     }
 }

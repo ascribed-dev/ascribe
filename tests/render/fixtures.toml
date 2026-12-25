@@ -129,3 +129,8 @@ description = "An empty widget, after its heading, in a list item, and alone, is
 name = "operation"
 covers = ["operation"]
 description = "An operation, with an id and a summary, and one deprecated with neither, is an HTML block holding its link, which passes through as written, with no paragraph around it."
+
+[[fixture]]
+name = "table-from-data"
+covers = ["table-from-data"]
+description = "A `@table` is an ordinary table: literal cells with `<`, `|`, and `.` escaped, a Markdown cell, code cells with a code span for each item of a list, a list joined with commas, and empty cells."

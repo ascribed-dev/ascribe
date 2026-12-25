@@ -1,0 +1,11 @@
+{
+  "commands": {
+    "build": {
+      "options": [
+        {"name": "--out", "help": "Where *{product}* writes `dist`", "default": "dist", "max": 995.0, "values": ["a", "b"]},
+        {"name": "--format", "help": "Takes <id> | x", "values": [1, 2.50, null]},
+        {"name": "--quiet", "default": false}
+      ]
+    }
+  }
+}

@@ -15,7 +15,7 @@
 //! build, and the language server call, so a case that expects them
 //! tests what a user sees.
 
-use ascribe_conformance::outline::normalize_ws;
+use ascribe_conformance::outline::{Attributes, Row, normalize_ws};
 use ascribe_conformance::{
     AdapterError, AdapterResult, Arm, BuildResult, Case, ConformanceAdapter, Diagnostic, Directive,
     Form, Group, Node, PageResult,
@@ -145,6 +145,23 @@ fn outline(project: &Project, blocks: &[ResolvedBlock]) -> Result<Vec<Node>, Ada
                     text: Some(h.literal.trim_end().to_owned()),
                 }),
                 BlockKind::ThematicBreak => Some(Node::ThematicBreak),
+                // A `@table`'s cells aren't in the source: each row is its
+                // first cell's inline content, as Markdown would write it.
+                BlockKind::Table(t) if block.table.is_some() => Some(Node::Table {
+                    rows: Some(
+                        t.rows
+                            .iter()
+                            .map(|row| Row {
+                                text: row
+                                    .cells
+                                    .first()
+                                    .map(|c| inline_markdown(&c.inlines))
+                                    .unwrap_or_default(),
+                                attributes: Attributes::new(),
+                            })
+                            .collect(),
+                    ),
+                }),
                 BlockKind::Table(t) => Some(Node::Table {
                     rows: Some(super::inline::rows(t, &|span| text(source, span, subs))),
                 }),
@@ -266,4 +283,23 @@ fn paragraph(source: &str, block: &ResolvedBlock, p: &ascribe_syntax::Paragraph)
     Node::Paragraph {
         text: Some(text(source, block.span, &block.substitutions)),
     }
+}
+
+/// Inline content as Markdown writes it, for a `@table`'s cells, which have
+/// no source text of their own.
+fn inline_markdown(inlines: &[ascribe_syntax::Inline]) -> String {
+    inlines
+        .iter()
+        .map(|i| match &i.kind {
+            InlineKind::Text(t) => t.clone(),
+            InlineKind::Code(c) => format!("`{c}`"),
+            InlineKind::SoftBreak | InlineKind::HardBreak => " ".to_owned(),
+            InlineKind::Html(h) => h.clone(),
+            InlineKind::Emphasis(c) => format!("*{}*", inline_markdown(c)),
+            InlineKind::Strong(c) => format!("**{}**", inline_markdown(c)),
+            InlineKind::Link(l) => format!("[{}]({})", inline_markdown(&l.children), l.destination),
+            InlineKind::Image(m) => format!("![{}]({})", inline_markdown(&m.children), m.destination),
+            InlineKind::Phrase(p) => format!("{{{}}}", p.key),
+        })
+        .collect()
 }
