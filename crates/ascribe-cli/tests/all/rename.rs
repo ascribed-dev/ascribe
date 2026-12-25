@@ -471,3 +471,84 @@ fn a_page_isnt_moved_onto_another_whose_name_differs_only_in_case() {
     assert_eq!(read(dir.path(), "docs/keys.md"), KEYS);
     assert_eq!(read(dir.path(), "docs/install.md"), INSTALL);
 }
+
+const ROWS: &str = "{\"rows\": [{\"name\": \"rotate\", \"help\": \"See [Rotate](keys.md#rotate-keys).\"}, {\"name\": \"keys\", \"help\": \"See [the keys](keys.md).\"}]}\n";
+
+/// The project of [`project`], with a `@table` on `install.md` whose
+/// Markdown cells, in `data/rows.json`, link to `keys.md` and its heading.
+fn project_with_table() -> TempDir {
+    let dir = project();
+    let model = format!("{MODEL}\n[sources.data]\npath = \"data\"\ninclude = [\"**/*.json\"]\n");
+    write(dir.path(), "ascribe.toml", &model);
+    write(
+        dir.path(),
+        "docs/install.md",
+        &format!(
+            "{INSTALL}\n@table {{columns=\"name, help\", markdown=help}}: data:rows.json#/rows\n"
+        ),
+    );
+    write(dir.path(), "data/rows.json", ROWS);
+    dir
+}
+
+#[test]
+fn links_in_a_data_file_are_left_and_each_table_is_warned_about() {
+    let dir = project_with_table();
+    let output = ascribe(
+        dir.path(),
+        &["rename", "--force", "docs/keys.md#rotate-keys", "rotate"],
+    );
+    assert_eq!(code_of(&output), 0, "{}", stderr(&output));
+    assert_eq!(
+        stderr(&output),
+        "warning: left `keys.md#rotate-keys` as written in data/rows.json, which the @table at docs/install.md:7 reads: rename doesn't change data files, so change it by hand\n"
+    );
+    assert_eq!(read(dir.path(), "data/rows.json"), ROWS);
+
+    let output = ascribe(
+        dir.path(),
+        &[
+            "rename",
+            "--dry-run",
+            "--format",
+            "json",
+            "docs/keys.md",
+            "docs/guides/keys.md",
+        ],
+    );
+    assert_eq!(code_of(&output), 0, "{}", stderr(&output));
+    assert_eq!(
+        stderr(&output),
+        "warning: would leave `keys.md#rotate-keys` and `keys.md` as written in data/rows.json, which the @table at docs/install.md:7 reads: rename doesn't change data files, so change them by hand\n"
+    );
+    let json: serde_json::Value = serde_json::from_str(&stdout(&output)).unwrap();
+    assert_eq!(
+        json["unchanged_links"],
+        serde_json::json!([{
+            "data": "data/rows.json",
+            "file": "docs/install.md",
+            "line": 7,
+            "links": ["keys.md#rotate-keys", "keys.md"],
+        }])
+    );
+}
+
+#[test]
+fn a_data_file_from_another_repository_is_changed_there() {
+    let dir = project_with_table();
+    let model = format!(
+        "{MODEL}\n[sources.data]\ngit = \"https://example.com/data.git\"\ninclude = [\"**/*.json\"]\n"
+    );
+    write(dir.path(), "ascribe.toml", &model);
+    fs::remove_dir_all(dir.path().join("data")).unwrap();
+    write(dir.path(), "sources/data/rows.json", ROWS);
+    let output = ascribe(
+        dir.path(),
+        &["rename", "--dry-run", "docs/keys.md", "docs/api.md"],
+    );
+    assert_eq!(code_of(&output), 0, "{}", stderr(&output));
+    assert_eq!(
+        stderr(&output),
+        "warning: would leave `keys.md#rotate-keys` and `keys.md` as written in sources/data/rows.json, which the @table at docs/install.md:7 reads: rename doesn't change data files, so change them in https://example.com/data.git, which it's a copy of\n"
+    );
+}

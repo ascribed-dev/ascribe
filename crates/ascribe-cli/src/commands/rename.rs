@@ -10,7 +10,7 @@ use std::process::ExitCode;
 use ascribe_check::Project;
 use ascribe_core::path::normalize;
 use ascribe_core::{Coded, FileId, RelPath};
-use ascribe_edit::{RenameError, Renamed, Renaming};
+use ascribe_edit::{LinksLeft, RenameError, Renamed, Renaming};
 use ascribe_model::{ADDRESSES_FILE, AddressFile};
 use clap::Args as ClapArgs;
 use serde::Serialize;
@@ -108,7 +108,29 @@ fn rename(global: &Global, args: &Args, out: &mut dyn Write, err: &mut dyn Write
         Format::Json => answer::write_json(out, &answer.json),
         Format::Text => write_text(out, &answer.renamed, args.guard.dry_run),
     };
-    answer::written(result, err).unwrap_or(exit::OK)
+    let code = answer::written(result, err).unwrap_or(exit::OK);
+    for left in &answer.renamed.left {
+        let _ = writeln!(err, "warning: {}", left_warning(left, args.guard.dry_run));
+    }
+    code
+}
+
+/// What's said of a `@table`'s links that the rename leaves: the links, the
+/// data file they're written in, and the `@table` that reads it.
+fn left_warning(left: &LinksLeft, dry_run: bool) -> String {
+    let leaves = if dry_run { "would leave" } else { "left" };
+    let it = if left.links.len() == 1 { "it" } else { "them" };
+    let change = match &left.repository {
+        Some(repository) => format!("change {it} in {repository}, which it's a copy of"),
+        None => format!("change {it} by hand"),
+    };
+    format!(
+        "{leaves} {} as written in {}, which the @table at {}:{} reads: rename doesn't change data files, so {change}",
+        ascribe_edit::refactor::tables::listed(&left.links),
+        answer::path_from_here(&left.data),
+        answer::path_from_here(&left.page),
+        left.line,
+    )
 }
 
 /// A rename made: what changes, and the JSON that says so.
@@ -243,6 +265,17 @@ pub(crate) fn answer(
             to: answer::path_from_here(to),
         }),
         recorded,
+        unchanged_links: renamed
+            .left
+            .iter()
+            .map(|left| UnchangedJson {
+                data: answer::path_from_here(&left.data),
+                repository: left.repository.clone(),
+                file: answer::path_from_here(&left.page),
+                line: left.line,
+                links: left.links.clone(),
+            })
+            .collect(),
         written: write.is_some_and(|guard| !guard.dry_run),
     };
     Ok(Answer { renamed, json })
@@ -293,6 +326,11 @@ pub(crate) struct RenameJson {
     /// records nothing, as for a phrase, a fragment, or a project with no
     /// `ascribe.addresses`.
     recorded: Vec<MoveJson>,
+    /// The links in `@table`s' Markdown cells to what's renamed, which the
+    /// rename leaves as they are, by the `@table` that shows them: they're
+    /// written in data files, which a rename doesn't change. `ascribe check`
+    /// reports each that no longer names anything.
+    unchanged_links: Vec<UnchangedJson>,
     /// Whether the files were written and the file moved: `--dry-run`, and
     /// the MCP server's `ascribe_rename`, write nothing, and give the
     /// changes to make.
@@ -309,6 +347,25 @@ struct FileJson {
     text: String,
     /// How many places in it change.
     edits: usize,
+}
+
+/// A `@table` whose Markdown cells link to what's renamed, and the links
+/// the rename leaves as they are.
+#[derive(Debug, Serialize)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+struct UnchangedJson {
+    /// The data file the links are written in, from the current folder.
+    data: String,
+    /// The repository the data file is a copy from, when its source is in
+    /// another repository: where it's changed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    repository: Option<String>,
+    /// The page or fragment the `@table` is in, from the current folder.
+    file: String,
+    /// The `@table`'s line, from 1.
+    line: usize,
+    /// Each link's destination as the data file writes it, once each.
+    links: Vec<String>,
 }
 
 /// The file a rename moves.

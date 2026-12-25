@@ -59,6 +59,45 @@
         "to"
       ],
       "type": "object"
+    },
+    "UnchangedJson": {
+      "description": "A `@table` whose Markdown cells link to what's renamed, and the links\nthe rename leaves as they are.",
+      "properties": {
+        "data": {
+          "description": "The data file the links are written in, from the current folder.",
+          "type": "string"
+        },
+        "file": {
+          "description": "The page or fragment the `@table` is in, from the current folder.",
+          "type": "string"
+        },
+        "line": {
+          "description": "The `@table`'s line, from 1.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "links": {
+          "description": "Each link's destination as the data file writes it, once each.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "repository": {
+          "description": "The repository the data file is a copy from, when its source is in\nanother repository: where it's changed.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "data",
+        "file",
+        "line",
+        "links"
+      ],
+      "type": "object"
     }
   },
   "$id": "https://raw.githubusercontent.com/ascribed-dev/ascribe/v0.4.5/schemas/rename.schema.json",
@@ -99,6 +138,13 @@
       "minimum": 0,
       "type": "integer"
     },
+    "unchanged_links": {
+      "description": "The links in `@table`s' Markdown cells to what's renamed, which the\nrename leaves as they are, by the `@table` that shows them: they're\nwritten in data files, which a rename doesn't change. `ascribe check`\nreports each that no longer names anything.",
+      "items": {
+        "$ref": "#/$defs/UnchangedJson"
+      },
+      "type": "array"
+    },
     "written": {
       "description": "Whether the files were written and the file moved: `--dry-run`, and\nthe MCP server's `ascribe_rename`, write nothing, and give the\nchanges to make.",
       "type": "boolean"
@@ -109,6 +155,7 @@
     "ascribe_version",
     "files",
     "recorded",
+    "unchanged_links",
     "written"
   ],
   "title": "RenameReport",

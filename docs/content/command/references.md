@@ -115,6 +115,7 @@ Some things aren't renamed or moved:
 - A permalink's id isn't renamed, since links from outside the docs use it: change its `@id` by hand, then move the old name to the new one, or retire it, with [`ascribe permalinks retire`](../permalinks/command.md#cli-permalinks-retire).
 - A page isn't moved through a folder that's a symbolic link.
 - A phrase used in the code of a source in another repository isn't renamed either, since that code is a copy.
+- A link in a [`@table`](../writing/directives.md#table)'s Markdown cell isn't changed, since it's written in the data file, and a source in another repository is a copy. After making its other changes, `ascribe rename` warns once for each `@table` with a link to what it renamed, naming the data file, the `@table`'s page and line, and each link to change by hand. Its exit code doesn't change, and [`ascribe check`](../checks/check.md#cli-check) reports each link that no longer names anything.
 
 | Code | Meaning |
 |---|---|
@@ -127,6 +128,7 @@ With `--format json`, it writes what it changed as one document, instead of a li
 - `files`: each file it changed, from the current folder, with its whole `text` after and how many places changed (`edits`), in path order, the page that moved under where it was.
 - `moved`: the page's `from` and `to`, when one moved.
 - `recorded`: each entry of `ascribe.addresses`'s `[moved]` it recorded, as a `key` and a `value`, as [`ascribe addresses move`](../publishing/addresses.md#cli-addresses-move) writes one.
+- `unchanged_links`: each `@table` with a link it left, as the warning names it: the `data` file, the `file` and `line` of the `@table`, the `links`, and, for a data file from another repository, its `repository`.
 - `written`: `true`, and `false` with `--dry-run`. The MCP server's [`ascribe_rename`](../agents/commands.md#cli-mcp) gives the same document with `written` false, and writes nothing.
 
 Its [schema](../contracts/json-reports/questions.md#ascribe-rename) has every field.

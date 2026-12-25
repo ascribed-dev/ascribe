@@ -14,6 +14,12 @@ The fields of [`schemas/rename.schema.json`]({repo}/blob/v{version}/schemas/rena
 | `recorded` | `object[]` | yes | no | The entries of `ascribe.addresses`'s `[moved]` the rename records, in key order, so the build forwards the old addresses; none when it records nothing, as for a phrase, a fragment, or a project with no `ascribe.addresses`. |
 | `recorded[].key` | `string` | yes | no | The entry's key: where the page was. |
 | `recorded[].value` | `string` | yes | no | The entry's value: where it is now. |
+| `unchanged_links` | `object[]` | yes | no | The links in `@table`s' Markdown cells to what's renamed, which the rename leaves as they are, by the `@table` that shows them: they're written in data files, which a rename doesn't change. `ascribe check` reports each that no longer names anything. |
+| `unchanged_links[].data` | `string` | yes | no | The data file the links are written in, from the current folder. |
+| `unchanged_links[].file` | `string` | yes | no | The page or fragment the `@table` is in, from the current folder. |
+| `unchanged_links[].line` | `integer` | yes | no | The `@table`'s line, from 1. |
+| `unchanged_links[].links` | `string[]` | yes | no | Each link's destination as the data file writes it, once each. |
+| `unchanged_links[].repository` | `string` | no | no | The repository the data file is a copy from, when its source is in another repository: where it's changed. |
 | `written` | `boolean` | yes | no | Whether the files were written and the file moved: `--dry-run`, and the MCP server's `ascribe_rename`, write nothing, and give the changes to make. |
 | `moved` | `object` | no | no | The page or fragment that moves, when one does. |
 | `moved.from` | `string` | yes | no | Where it is, from the current folder. |

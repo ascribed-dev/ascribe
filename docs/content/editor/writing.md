@@ -93,6 +93,7 @@ A problem with a code file's tags, a `-start` tag never closed, an `-end` with n
   - The glossary's `pages` in `ascribe.toml`, and the `[moved]` values in `ascribe.addresses` that name it.
   - The `about` of each [memo file](actions.md#memo-files) about it or a heading in it.
   - [`ascribe.nav`](../navigation/index.md#the-file): a page's entry in its section's `pages`, taken out when it leaves the folder, and a folder's `folder`.
+- A link in a `@table`'s Markdown cell is written in the data file, so neither a move nor `F2` changes it. The editor shows one message naming each data file and the links in it to change by hand.
 - **Rename** (`F2`) a heading's `@id`, or its text, to update the links to it, and the `[moved]` values in `ascribe.addresses` that name it, and the memo files about it, or a phrase key to update its uses, its declaration, and the memo files about it. A glossary term's id is its heading's, so renaming the `@id` renames the term, the memo files about `term:<id>` with it, and the site output's `data-ascribe-term` carries the new id. Rewording a term's heading changes the term's text; when the heading has no `@id`, its id changes too, and the editor says so.
 - **Rename** (`F2`) a dimension value, in a `@variant` attribute or in its dimension's `values` in `ascribe.toml`, to update it everywhere:
   - The dimension's `labels` and `versionless`.

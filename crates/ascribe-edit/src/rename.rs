@@ -71,6 +71,28 @@ pub struct Renamed {
     /// The file that moves, absolute: where it is, and where it goes. Its
     /// changes, if any, are in `files` under where it is.
     pub moved: Option<(PathBuf, PathBuf)>,
+    /// The `@table`s whose Markdown cells link to what's renamed, which the
+    /// rename leaves as they are: they're written in data files, which it
+    /// doesn't change (SPEC §4.14).
+    pub left: Vec<LinksLeft>,
+}
+
+/// A `@table` whose Markdown cells link to what a rename renames, and the
+/// links it leaves.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LinksLeft {
+    /// The data file the links are written in, absolute: under
+    /// `sources/<name>/` for a source in another repository.
+    pub data: PathBuf,
+    /// The repository the data file is a copy from, when its source is in
+    /// another repository: where it's changed.
+    pub repository: Option<String>,
+    /// The page or fragment the `@table` is written in, absolute.
+    pub page: PathBuf,
+    /// The `@table`'s line, from 1.
+    pub line: usize,
+    /// Each link's destination as the cell writes it, once each.
+    pub links: Vec<String>,
 }
 
 /// A file a rename changes.
@@ -134,6 +156,22 @@ pub fn rename(config: &Path, renaming: &Renaming) -> Result<Renamed, RenameError
             (edit, Some(moved))
         }
     };
+    let left = match renaming {
+        Renaming::Phrase { .. } | Renaming::Value { .. } => Vec::new(),
+        Renaming::Id { file, id, .. } => refactor::tables::to_ids(&ctx, file, &[id.as_str()]),
+        Renaming::File { from, to } => refactor::tables::moved(&ctx, &[(from.clone(), to.clone())]),
+    };
+    let root = ctx.config.parent().unwrap_or(Path::new("."));
+    let left = left
+        .into_iter()
+        .map(|left| LinksLeft {
+            data: normalize(&root.join(left.data.as_str())),
+            repository: left.repository,
+            page: normalize(&ctx.content_dir.join(left.page.as_str())),
+            line: left.line,
+            links: left.links,
+        })
+        .collect();
     let files = changes(&ctx, edit, &outside)?
         .into_iter()
         .map(|(path, (text, edits))| {
@@ -146,7 +184,7 @@ pub fn rename(config: &Path, renaming: &Renaming) -> Result<Renamed, RenameError
         })
         .filter_map(Result::transpose)
         .collect::<Result<_, _>>()?;
-    Ok(Renamed { files, moved })
+    Ok(Renamed { files, moved, left })
 }
 
 fn model_problem() -> RenameError {
