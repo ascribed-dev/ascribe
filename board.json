@@ -10454,9 +10454,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "A table from a data file: point at JSON, name the columns",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1421",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1421"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVErdY",
       "labels": [
@@ -10466,7 +10464,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1452"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "A table from a data file: point at JSON, name the columns"
     },
     {
@@ -10502,6 +10500,9 @@
       "id": "PVTI_lADOFAMH984BmgbCzhVEreE",
       "labels": [
         "enhancement"
+      ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1481"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "In progress",
@@ -10615,9 +10616,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe preview: open the browser, say where it's serving, and don't start twice",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1429",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1429"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVFBwU",
       "labels": [
@@ -10627,7 +10626,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1457"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "ascribe preview: open the browser, say where it's serving, and don't start twice"
     },
     {
@@ -10695,9 +10694,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe init: declare an image's width in the ascribe.toml it writes",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1433",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1433"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVFBzA",
       "labels": [
@@ -10707,7 +10704,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1460"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "ascribe init: declare an image's width in the ascribe.toml it writes"
     },
     {
@@ -10717,9 +10714,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe outline with no page: the whole project's outline",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1434",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1434"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVFBzU",
       "labels": [
@@ -10729,7 +10724,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1456"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "ascribe outline with no page: the whole project's outline"
     },
     {
@@ -10818,9 +10813,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "A guide under [project] that every page type takes",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1440",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1440"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVFJIc",
       "labels": [
@@ -10830,7 +10823,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1455"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "A guide under [project] that every page type takes"
     },
     {
@@ -10877,16 +10870,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe report doesn't count Vale's findings when in-check is set",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1445",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1445"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVFVrw",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1458"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "ascribe report doesn't count Vale's findings when in-check is set"
     },
     {
@@ -10896,9 +10887,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "CI hasn't run a conformance case since 27 October: `--skip` reaches the harness as a case name",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1453",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1453"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVFv-s",
       "labels": [
@@ -10908,7 +10897,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1454"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "CI hasn't run a conformance case since 27 October: `--skip` reaches the harness as a case name"
     },
     {
@@ -10942,6 +10931,310 @@
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "Ready",
       "title": "Astro's unified renderer turns an escaped \\-- into an em dash"
+    },
+    {
+      "content": {
+        "body": "**The problem you're trying to solve:**\n\nThere's no number for how well `ascribe search` finds the page a question is about, so a change to how it orders or matches places can't be shown to help, and a regression wouldn't be noticed. #1465 proposes ranking by relevance; it needs a before and after.\n\nThe feedback behind it measured this by hand, on a project of about 100 pages with 16 real questions of two to five words, each with the page that answers it:\n\n| | Right page listed | Right page first | In the first five |\n|---|---|---|---|\n| `ascribe search`, pages as they were | 11 of 16 | 1 of 16 | |\n| `ascribe search`, after titles and descriptions were added to 55 pages | 12 of 16 | 3 of 16 | |\n| A short script, pages as they were | | 8 of 16 | |\n| The same script, after titles and descriptions | | 13 of 16 | 16 of 16 |\n\nThe script scored each section with BM25, counting the title, the heading, and the description three times, and removed simple English word endings.\n\nAscribe's own docs show the same on `main` (a56e54b): `ascribe search \"rename a page\" --config docs` lists 61 places on 37 files, and the page about `ascribe rename`, `command/references.md`, is the 7th file, after five pages under `agents/`, because places are in path order. `ascribe search \"install windows\" --config docs` doesn't list `install.md` at all, since no one block there has both words.\n\n**What you'd like Ascribe to do:**\n\nA repeatable measurement, in the repository, run on Ascribe's own docs:\n\n- A file of questions, each with the page or pages that answer it, such as `tests/search-quality/questions.toml`: about 30, written as a reader or an agent would ask, not in the page's own words, and covering commands, the content model, publishing, and the editor.\n- A script or ignored test that runs `ascribe search --format json` for each and prints, for the right page: listed, its position among files, first, and in the first five; and the totals.\n- The baseline on `main`, recorded in `project-docs/measures.md` under a section of its own, with the commit.\n\nIt measures; it doesn't fail CI. #1465's pull request runs it again and records the new numbers beside the baseline.\n\n**Done looks like:**\n\n- The questions file, the script, and how to run it in its README or in `.claude/skills/writing-tests/SKILL.md`.\n- The baseline in `project-docs/measures.md`.\n- No change to any output.\n\n**Touches:** `tests/` (new folder), `scripts/` if it's a script, `project-docs/measures.md`.\n\nReported from using Ascribe 0.4.5: search is how agents find a project's docs.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1464,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Measure how often ascribe search puts the right page first",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1464",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVGSh0",
+      "labels": [
+        "enhancement"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "Measure how often ascribe search puts the right page first"
+    },
+    {
+      "content": {
+        "body": "**The problem you're trying to solve:**\n\n`ascribe search`, and the MCP tool `ascribe_search` that agents use to find a project's docs, list places in a fixed order: titles, then headings, then everything else, each in path order (`command/questions.md`, \"`ascribe search`\"). Nothing ranks a place by how well it matches. On a project of 100 pages, the page a question is about is rarely first: with 16 real questions, the right page was listed for 11 and first for 1. A short script that scored each section with BM25 put it first for 8 of the same 16, and for 13 once pages had titles and descriptions, with all 16 in its first five. #1464 has the numbers and makes them repeatable on Ascribe's own docs.\n\nTwo smaller things make it worse:\n\n- **A description counts as body text.** The field a page type marks `role = \"description\"` is \"the rest\", in path order, so writing a page's subjects into its description barely helps anyone find it: right page first went from 1 of 16 to 3, part of that from deleting pages.\n- **Every word must be in one block.** A plain question whose words are spread over a section's heading and its paragraphs finds nothing, and gets decision #992's partial matches. On `main` (a56e54b), `ascribe search \"install windows\" --config docs` doesn't list `install.md`.\n\n`ascribe search \"rename a page\" --config docs` lists 61 places on 37 files; `command/references.md`, the page about `ascribe rename`, is the 7th file, after five pages under `agents/`.\n\n**What you'd like Ascribe to do:**\n\nRank by relevance, by section. A section is a page's text under one heading. Score each with BM25 (or close to it) over its words, counting the page's title, its description, and the section's heading as more than body text. List places, or sections, best first. Path order stays as an option, for a writer who wants every place in a predictable order.\n\nThis changes decisions #644 (the order is part of the JSON contract's meaning), and possibly #992 (all words in one block) and its choice not to match word forms.\n\n**Open questions for the decision:**\n\n- `ascribe search` ranked by default with `--order path` for today's order, keeping one command and one tool; or a command of its own, `ascribe find`, with one line a section (file, line, title, heading, description) and an `ascribe_find` tool, leaving `ascribe search` as the writer's every-place search.\n- Whether a section that has every word, though in different blocks, is a full match.\n- Simple English word endings (`signs`, `signed`, `sign`). #992 declined them because they widen every match and a project has no language setting; ranking would put the exact matches first, which answers part of that.\n- The weights: the feedback used three for title, heading, and description.\n\n**Done looks like:**\n\n- A decision in `project-docs/decisions/`, amending #644 and #992 as needed.\n- The ranking in `ascribe_query` (`crates/ascribe-query/src/search.rs`) and `ascribe_resolve::reading`; the CLI and `ascribe_search` (or the new command and tool) use it; the JSON schema regenerated, with `schema_version` moved if a field's meaning changes.\n- A description scores with the title, whatever the decision on the rest.\n- #1464's measurement run again, and the numbers recorded beside its baseline: right page first and in the first five both go up.\n- `command/questions.md`, the agents' pages that tell an agent how to search, `ascribe agents sync`'s output if it describes search, and a changelog entry.\n\nIf it's more than one pull request: first the description counted with titles (a small change to today's order, worth having alone); then ranking within today's matches; then sections as the unit, with all words across a section's blocks.\n\n**Related:** #1466 for the preview's own search box. The editor's search reads queries the same way (#992), and should follow the decision.\n\n**Touches:** `crates/ascribe-query/src/search.rs`, `crates/ascribe-resolve/src/reading/`, `crates/ascribe-mcp/`, `crates/ascribe-cli/src/commands/search.rs`, `schemas/search.schema.json`.\n\nReported from using Ascribe 0.4.5: search is how agents find a project's docs, and this matters most for them.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1465,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Rank ascribe search by relevance, and count a page's description with its title",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1465",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVGSic",
+      "labels": [
+        "enhancement"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "Rank ascribe search by relevance, and count a page's description with its title"
+    },
+    {
+      "content": {
+        "body": "**The problem you're trying to solve:**\n\nThe search box in `ascribe preview` and `ascribe versions export` (the archive's `search.js`) orders results the same fixed way as `ascribe search`: page titles, then headings, then text (`ORDER = [\"title\", \"heading\", \"text\"]`), each in `all.html`'s order, and needs every word in one place (`contracts/archive.md`, \"A query\"). A reader of a 100-page project searching in plain words gets the right page rarely first, for the reasons in #1465.\n\n**What you'd like Ascribe to do:**\n\nRank the archive's search results the way #1465 decides for `ascribe search`, with the same weights for title, description, and heading, in the script and the index it reads, with no server and no network, so it still works opened from a disk.\n\n**Done looks like:**\n\n- `search.js` and `search-index.js` rank as #1465's decision says; a description is in the index if it isn't.\n- `contracts/archive.md`'s \"A query\" amended, as part of #1465's decision or one of its own.\n- The archive's tests cover the order, and a changelog entry.\n\n**Blocked by:** #1465's decision on how to rank.\n\n**Touches:** `crates/ascribe-emit/src/archive/search.js`, `crates/ascribe-emit/src/archive/search.rs`. #1430 and #1431 change the same folder, so don't build this at the same time as those.\n\nReported from using Ascribe 0.4.5.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1466,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Rank the preview's search box as ascribe search ranks",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1466",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVGSig",
+      "labels": [
+        "enhancement"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "Rank the preview's search box as ascribe search ranks"
+    },
+    {
+      "content": {
+        "body": "**The problem you're trying to solve:**\n\n`nav-page-unplaced` (ASC235) names a section by its folder, and the root section's folder is empty, so the message names nothing. On `main` (a56e54b), with a root section `folder = \"\"`, `label = \"Course editor\"`, `pages = [\"core.md\"]`, and three pages at the root it doesn't list:\n\n```\ndocs/extra1.md:3: [ASC235] ``'s `pages` in ascribe.nav doesn't name this page, so it comes after the pages it does, by title → Add the 3 pages ``'s list leaves out to it in ascribe.nav\ndocs/extra2.md:3: [ASC235] ``'s `pages` in ascribe.nav doesn't name this page, ...\ndocs/extra3.md:3: [ASC235] ``'s `pages` in ascribe.nav doesn't name this page, ...\n```\n\nIt's also one block a page for what is one line to change: adding seven pages gives seven of them.\n\n**What you'd like Ascribe to do:**\n\n- Name the section by its label when it has one, and the root section as \"the root section\" when it doesn't: \"`Course editor`'s `pages` …\", or \"the root section's `pages` …\".\n- Report it once a section, at the section's `pages` line in `ascribe.nav`, naming the pages it leaves out, with the fix that adds them all, in place of once a page. The pages can keep a pointer to it in the editor if that's wanted.\n\n**Done looks like:**\n\n- The message and its variants in `crates/ascribe-core/data/diagnostics.toml`; the check in `crates/ascribe-check/src/checks/`; if it moves to the section's line, the entry's `level` and its `when` say so.\n- A conformance case for the root section and for a labeled one; the check's test in `crates/ascribe-check/tests/all/`; the docs regenerated (`ASCRIBE_BLESS=1 cargo test -p ascribe-conformance --test docs`), and a changelog entry.\n\n**Touches:** the navigation checks in `crates/ascribe-check/src/checks/`, `crates/ascribe-core/data/diagnostics.toml`.\n\nReported from using Ascribe 0.4.5.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1467,
+        "repository": "ascribed-dev/ascribe",
+        "title": "nav-page-unplaced: name the root section, and report once a section",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1467",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVGVGE",
+      "labels": [
+        "enhancement"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "nav-page-unplaced: name the root section, and report once a section"
+    },
+    {
+      "content": {
+        "body": "**The problem you're trying to solve:**\n\n`ascribe preview` serves each page at `/<page>.html` only. `/change` and `/change/` are 404, and the 404 says only \"No file of the preview is there.\" (`crates/ascribe-cli/src/commands/preview/serve.rs`, on `main` at a56e54b). A person typing an address, or a script that fetches each page by its route, has to know to add `.html`.\n\n**What you'd like Ascribe to do:**\n\n- Serve `/change` as `change.html` when there's no folder of that name, so the page's relative links still lead where they should.\n- Answer `/change/` with a redirect to `/change.html` when that file exists, since serving it at `/change/` would break its relative links.\n- A 404 for anything else names the closest page the preview has, as a link.\n\nDecision #981's server is otherwise unchanged: `GET` and `HEAD`, on the loopback address.\n\n**Done looks like:**\n\n- `serve.rs`'s tests cover the three cases and a folder that has an `index.html`, which is served as today.\n- \"`ascribe preview`\" in `checks/check.md` says which addresses work, and a changelog entry.\n\n**Touches:** `crates/ascribe-cli/src/commands/preview/serve.rs`.\n\nReported from using Ascribe 0.4.5.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1468,
+        "repository": "ascribed-dev/ascribe",
+        "title": "ascribe preview: serve a page at its address without .html",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1468",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVGVGs",
+      "labels": [
+        "enhancement"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "ascribe preview: serve a page at its address without .html"
+    },
+    {
+      "content": {
+        "body": "**The problem you're trying to solve:**\n\nThere's no way to read one section of a long page. On `main` (a56e54b):\n\n```\n$ ascribe resolve docs/core.md#the-binding\nerror: `docs/core.md#the-binding` isn't a page or fragment of the project\n```\n\n`ascribe resolve go:<name>` already writes just the section a permalink names, so the piece exists, but only for headings given a permalink. An agent reading a page of 130,000 characters has to run `ascribe outline` and then read the file from the line it names, which skips what resolving adds (phrases, includes, the build's variants).\n\n**What you'd like Ascribe to do:**\n\n- `ascribe resolve <page>#<id>` writes that heading's section, as `go:<name>` does: the heading and everything under it to the next heading of its level or higher. An id the page doesn't have is an error that names the closest ids, as `ascribe link` does.\n- The MCP server's resolve tool takes the same.\n- `ascribe search`'s text prints a place's page and heading as `page.md#id`, ready to pass to `resolve`. Its JSON already has `pages[].page` and `id`.\n\n**Done looks like:**\n\n- `crates/ascribe-cli/src/commands/resolve.rs` and `crates/ascribe-query/src/resolve.rs` take the form; tests in `crates/ascribe-cli/tests/all/`.\n- `command/questions.md` (\"`ascribe resolve`\") and the agents' pages that suggest `outline` for this say so; a changelog entry.\n\n**Related:** #1465 changes `ascribe search`'s output; the `page.md#id` form should go in whichever lands second, so they don't conflict.\n\n**Touches:** `crates/ascribe-query/src/resolve.rs`, `crates/ascribe-cli/src/commands/resolve.rs`, `crates/ascribe-mcp/`.\n\nReported from using Ascribe 0.4.5.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1469,
+        "repository": "ascribed-dev/ascribe",
+        "title": "ascribe resolve page.md#id: read one section of a page",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1469",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVGVGg",
+      "labels": [
+        "enhancement"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "ascribe resolve page.md#id: read one section of a page"
+    },
+    {
+      "content": {
+        "body": "**The problem you're trying to solve:**\n\nThree of the link checks' messages point the wrong way. Each was met on a real project, and reproduced on `main` (a56e54b):\n\n1. **A link into another project says the file doesn't exist.** With a project at the repository's root (`content-root = \"docs\"`) and a second project in `docs/editor/`, a page linking to `../editor/docs/index.md` gets `[ASC036] ../editor/docs/index.md doesn't exist → Link to ../index.md`. The file is there. Skipping a nested project is right and documented; the message hides it, and the fix it offers is wrong.\n2. **The page suggested for a missing link can be unrelated.** `../abilities/recovery.md doesn't exist → Link to ../core.md`, and `../oldnotes/publish.md doesn't exist → Link to wells.md`. A person sees it's wrong; an agent told to fix what the check reports may apply it.\n3. **A link to a folder is taken for a page's address.** `[pictures](../images/)`, where `images/` is a folder with no page, gets `[ASC041] this looks like the published route of images.md; link to the file instead: ../images.md`. There's no `images.md`. Such links work on GitHub, which shows the folder.\n\n**What you'd like Ascribe to do:**\n\n1. When the target is inside a nested project, say so: \"`../editor/docs/index.md` is in another project, `docs/editor`, so it can't be linked to\", with no fix.\n2. Offer the closest page as a fix only above a likeness threshold, and otherwise none, so the fix is right when it's there.\n3. When the link names a folder that exists, say a folder can't be linked to, and offer its `index.md` as the fix when it has one (as today for `mechanics/` with an index); without one, offer nothing.\n\n**Done looks like:**\n\n- New message variants for ASC036 and ASC041 in `crates/ascribe-core/data/diagnostics.toml` (variants, not new codes); the checks in `crates/ascribe-check/src/checks/`.\n- A conformance case for each of the three; tests in `crates/ascribe-check/tests/all/`; the docs regenerated, and a changelog entry.\n\n**Related:** #1428 adds links through a source (`<source>:<path>`) to files outside the project; once it's merged, the message in 1 can name it as the way to link to a file there if the other project is a source.\n\n**Touches:** link checks in `crates/ascribe-check/src/checks/`, `crates/ascribe-core/data/diagnostics.toml`.\n\nReported from using Ascribe 0.4.5.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1470,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Link checks: say when a target is in another project or is a folder, and drop unrelated suggestions",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1470",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVGVH4",
+      "labels": [
+        "enhancement"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "Link checks: say when a target is in another project or is a folder, and drop unrelated suggestions"
+    },
+    {
+      "content": {
+        "body": "**The problem you're trying to solve:**\n\n`ascribe agents index` writes one line a page for an `AGENTS.md`, linking each to its published address: `[The core](/core/): …`. For agents working in the repository itself, on docs that are never published, the address leads nowhere, and the agent has to guess the file (`docs/core.md`). A `README.md` in a folder becomes `/courses/readme/`, which says even less. `--pages` writes a second copy of every page, which isn't what's wanted either.\n\nAlso, on `main` (a56e54b), a project with no root page gets an empty heading as the index's first line:\n\n```\n## \n\n> Every page of this documentation, each linked to its page.\n```\n\n**What you'd like Ascribe to do:**\n\n- `ascribe agents index --paths`: each line is the page's title, its path from the repository's root (or from `AGENTS.md`'s folder), and its description, for an `AGENTS.md` of the repository the docs are in.\n- With no root page, the heading is the project's name (`[project] name`, #1430, when it has one) or a fixed \"Documentation\", never empty.\n\n**Done looks like:**\n\n- The option in `crates/ascribe-cli/src/cli.rs` and `conventions.rs`, the index in `crates/ascribe-query/src/agents_index.rs`; tests in `crates/ascribe-cli/tests/all/`; JSON shapes blessed if they change.\n- The agents' page for the command says when to use which, and a changelog entry.\n\n**Touches:** `crates/ascribe-query/src/agents_index.rs`, `crates/ascribe-cli/src/commands/agents.rs`.\n\nReported from using Ascribe 0.4.5.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1471,
+        "repository": "ascribed-dev/ascribe",
+        "title": "ascribe agents index --paths: list files, not published addresses",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1471",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVGVIY",
+      "labels": [
+        "enhancement"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "ascribe agents index --paths: list files, not published addresses"
+    },
+    {
+      "content": {
+        "body": "**The problem you're trying to solve:**\n\nA project bringing older docs into Ascribe has a few pages written to its types and many that aren't: here, 11 typed pages and 55 old ones. As soon as `ascribe.toml` declares a type, every page needs `type:` in its frontmatter, so the old pages are 55 `content-type-missing` errors (ASC196) until each is edited by hand. The editor offers a quick fix a page at a time; `ascribe check --fix` can't apply it, since choosing the type is the author's call (next step `choose`).\n\nDecision #450 (12 October 2026) made `type:` the one way to say a page's type, and removed `[types.<name>] files` and `default`, so a project's folders could be its features rather than its types.\n\n**What you'd like Ascribe to do:**\n\nTo be decided, see the questions below. The way that keeps #450 as it is: a command that writes `type: <name>` into every page that has none, in one go, such as `ascribe check --fix --type reference` or `ascribe fmt --set-type reference [PATHS]`, refusing a page git couldn't put back, as other writing commands do.\n\n**Open questions for the decision:**\n\n- A command that writes the line (above), keeping one way to say a type.\n- `[project] default-type = \"reference\"`, the type of a page with no `type:`. A second way to say a type, so it amends #450.\n- A type for a folder. This reverses part of #450.\n\n**Done looks like:**\n\n- The decision, recorded in `project-docs/decisions/` if it amends #450.\n- The command or setting, its tests in `crates/ascribe-cli/tests/all/`, and `existing-docs.md` (bringing existing docs) says how to type many pages at once; a changelog entry.\n\n**Touches:** depends on the decision: `crates/ascribe-cli/src/commands/` for a command, `crates/ascribe-model/` for a setting.\n\nReported from using Ascribe 0.4.5.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1472,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Type many untyped pages at once when a project starts declaring types",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1472",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVGVIk",
+      "labels": [
+        "enhancement"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "Type many untyped pages at once when a project starts declaring types"
+    },
+    {
+      "content": {
+        "body": "**The problem you're trying to solve:**\n\nOne misspelt check name in `[checks]` stops every command that loads the project. On `main` (a56e54b), with `headng-duplicate = \"off\"` under `[checks]`:\n\n```\n$ ascribe search binding\nerror: ascribe.toml has errors; `ascribe check` lists them, among them: unknown key `headng-duplicate` in `[checks]`; ...\n$ ascribe outline docs/core.md\nerror: ascribe.toml has errors; ...\n$ ascribe check\nascribe.toml:32: [ASC061] unknown key `headng-duplicate` in `[checks]`; ...\nerror: ascribe.toml has errors, so nothing can be checked\n```\n\nA mistake like that on a branch leaves every agent working there without the docs: `ascribe search`, `outline`, `resolve`, and the MCP tools all refuse. `[checks]` only sets how loud a check is; nothing about the pages depends on it.\n\n**What you'd like Ascribe to do:**\n\nA mistake inside `[checks]` (an unknown check, a level that isn't one, a check that can't be set, ASC142) is reported where it is, and the entry is ignored, so the project still loads:\n\n- `ascribe check` reports it as today, an error, and checks everything else with the other entries in force, so its exit code still fails.\n- The commands that only read (`search`, `outline`, `resolve`, `refs`, `link`, `model`, and the MCP tools) print a warning naming the entry and answer.\n\nMistakes elsewhere in `ascribe.toml` still stop them, since the pages' meaning depends on those.\n\n**Done looks like:**\n\n- The model's loader in `crates/ascribe-model/` keeps going past a `[checks]` error; the commands report it as above.\n- Tests in `crates/ascribe-cli/tests/all/` for `check` and for a reading command with a bad `[checks]` entry; `content-model/checks.md` says so; a changelog entry.\n- A decision if this changes what \"the project has errors\" means in a contract; the commands' JSON reports' `error` field, for the reading commands, stays null.\n\n**Touches:** `crates/ascribe-model/`, the project loading in `crates/ascribe-workspace/`, `crates/ascribe-cli/src/commands/`.\n\nReported from using Ascribe 0.4.5.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1473,
+        "repository": "ascribed-dev/ascribe",
+        "title": "A mistake in [checks] shouldn't stop search, outline, and the other reading commands",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1473",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVGVJI",
+      "labels": [
+        "enhancement"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "A mistake in [checks] shouldn't stop search, outline, and the other reading commands"
+    },
+    {
+      "content": {
+        "body": "**The problem you're trying to solve:**\n\nA type's `guide` can't be in a hidden folder inside the content root. On `main` (a56e54b), with `content-root = \"docs\"` and `guide = [\"docs/.guides/writing.md\"]`:\n\n```\nascribe.toml:28: [ASC193] `docs/.guides/w.md`, the guide of content type `page`, is inside the content root `docs`, where it would be read as a page\n```\n\nIt wouldn't be read as a page: names that start with `.` are skipped. The rule's reason doesn't hold for it, and keeping a project's writing notes next to its pages, out of the sidebar, is a natural place.\n\n**What you'd like Ascribe to do:**\n\n`model-type-file` (ASC193) refuses a guide or template inside the content root only where it would be read as a page: not under a folder or file whose name starts with `.`, or anything else the content root skips. The same for `[project] guide` (#1440).\n\n**Done looks like:**\n\n- The check in `crates/ascribe-model/` (or wherever ASC193 is reported) asks the same question the page listing does, rather than \"is it under the content root\".\n- A conformance case for a guide in a dot folder (allowed) and one in an ordinary folder (refused); `content-model/page-types.md` says so; a changelog entry.\n\n**Touches:** the model's checks of `template` and `guide` paths.\n\nReported from using Ascribe 0.4.5.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1474,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Allow a type's guide in a dot folder inside the content root",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1474",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVGVJo",
+      "labels": [
+        "enhancement"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "Allow a type's guide in a dot folder inside the content root"
+    },
+    {
+      "content": {
+        "body": "**The problem you're trying to solve:**\n\n`ascribe explain` doesn't say whether a check can be set in `[checks]`. On `main` (a56e54b), `ascribe explain ASC046` begins `ASC046 heading-duplicate-without-id: warning, found in each page, per build`. A person trying to quiet 243 such warnings in old notes adds `heading-duplicate-without-id = \"off\"` to `[checks]`, and only then learns from `model-check-not-configurable` (ASC142) that this check can't be lowered or turned off. `diagnostics.toml` has `configurable = true` or not for each entry, so the answer is known.\n\n**What you'd like Ascribe to do:**\n\n`explain`'s first line says it: \"…: warning, found in each page, per build; can't be set in `[checks]`\", or \"; set it in `[checks]` as `heading-duplicate-without-id`\". The JSON gains a field for it, `configurable` (it has none on `main`), which adds a field and so keeps `schema_version` 1. For a check that can't be set, the line after it says what to do instead, if anything does (fixing the pages, or `ascribe baseline write` when the check is advice).\n\n**Done looks like:**\n\n- `crates/ascribe-query/src/explain.rs` and its JSON shape (blessed); `ascribe explain`'s output tests; `cargo test -p ascribe-query --test explain_examples`.\n- The diagnostics reference shows the same, if it doesn't; a changelog entry.\n\n**Touches:** `crates/ascribe-query/src/explain.rs`.\n\nReported from using Ascribe 0.4.5.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1475,
+        "repository": "ascribed-dev/ascribe",
+        "title": "ascribe explain: say whether a check can be set in [checks]",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1475",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVGVKc",
+      "labels": [
+        "enhancement"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "ascribe explain: say whether a check can be set in [checks]"
+    },
+    {
+      "content": {
+        "body": "**Ascribe version** (`ascribe --version`): 0.4.5\n\n**Platform:** Windows 11\n\n**What happened, and what you expected:**\n\n`ascribe check --fix` on a copy of a project in a git-ignored folder refused without `--force`, which is right: git can't put those files back. But the files it named were shown as `//?/D:/github/…`, Windows' verbatim path form, not as a person writes them (`D:/github/…`, or a path from the current folder).\n\nThe likely cause, from reading `crates/ascribe-cli/src/guard.rs` on `main` (a56e54b): `allow` takes the repository's root with `std::fs::canonicalize`, which on Windows returns a `\\\\?\\` path, and when git names the files differently from how the command was given them, they're shown as `answer::path_from_here(&root.join(…))`, so the prefix leaks into the message. The other files are found by `canonical()`, which also uses `std::fs::canonicalize`.\n\nExpected: the files named as the command was given them, or from the current folder, with no `//?/`.\n\n**The smallest input that shows it:** on Windows, a project inside a folder `.gitignore` ignores, with a page that has a safe fix; `ascribe check --fix` from the project's folder. Not reproduced here (Linux has no verbatim paths).\n\n**Done looks like:** the guard's paths shown without the verbatim prefix (`dunce::simplified` or the same done by hand, wherever a canonical path is shown), and a unit test on the conversion that runs on every platform. The Windows CI job runs for this change, since it touches paths.\n\nReported from using Ascribe 0.4.5.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1476,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Windows: the guard names files with a //?/ prefix",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1476",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVGVK8",
+      "labels": [
+        "bug"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "Windows: the guard names files with a //?/ prefix"
+    },
+    {
+      "content": {
+        "body": "**The problem you're trying to solve:**\n\nA product's code names the docs' headings it points to, such as `go:binding` in a comment or an error message, and those names have to keep working when pages are split. `ascribe permalinks verify` checks names against `ascribe.permalinks`, and caught a misspelt one, which is just what's needed. But the project has to collect the names itself: `verify` takes them as arguments or with `--from <FILE>`, one a line (`permalinks/command.md`), so a project of about 45 such comments writes and maintains its own `grep` to produce that file.\n\n**What you'd like Ascribe to do:**\n\n`ascribe permalinks verify --in <PATH>`, repeatable: read the text files under each path for `go:<name>`, and check each name found, reporting each unknown one at its file and line, with the closest permalinks as the fix, as for a name given on the command line. It honors `.gitignore`, and skips binary files.\n\n**Open questions for the decision:**\n\n- The pattern: `go:<name>` alone, or also the full permalink address (`https://<site>/go/<name>/`) when `[consumer]` has the site's address.\n- What a name is: the permalink grammar's characters, ending at the first character outside it.\n\n**Done looks like:**\n\n- The option in `crates/ascribe-cli/src/cli.rs` and `conventions.rs`, the scan in `crates/ascribe-query/src/permalinks.rs` (or the command), and the JSON report gains each name's `file` and `line` (a field added, so `schema_version` stays 1).\n- Tests in `crates/ascribe-cli/tests/all/`, `permalinks/command.md` and the CI recipe in `permalinks/index.md` use it in place of `--from`, and a changelog entry.\n\n**Touches:** `crates/ascribe-cli/src/commands/permalinks.rs`, `crates/ascribe-query/src/permalinks.rs`.\n\nReported from using Ascribe 0.4.5.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1477,
+        "repository": "ascribed-dev/ascribe",
+        "title": "ascribe permalinks verify --in: find the go: names in code",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1477",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVGVLE",
+      "labels": [
+        "enhancement"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "ascribe permalinks verify --in: find the go: names in code"
+    },
+    {
+      "content": {
+        "body": "**The problem you're trying to solve:**\n\n`image-unused` (ASC159) is one problem a picture. A project bringing in older docs had 493 pictures no page shows yet, so `ascribe check` gave 493 lines of advice, where the folders they're in would say the same in a few. (The wrong file name these lines had in 0.4.5 is fixed by #1439.)\n\n**What you'd like Ascribe to do:**\n\nWhen every picture in a folder is unused, report one advice for the folder, located at its first picture, naming the folder and how many pictures, with the fix to delete them; otherwise, one a picture as today. `ascribe check --format json` lists the pictures in that one diagnostic, so a tool still sees each.\n\n**Open questions for the decision:**\n\n- One a folder (above), or leave it a picture and point, in the help, to `ascribe baseline write`, which already puts existing advice off.\n- Whether the acknowledgement (`[[intended]] image = …`) can name a folder.\n\n**Done looks like:**\n\n- The check in `crates/ascribe-check/src/across.rs` and its entry and variant in `crates/ascribe-core/data/diagnostics.toml`; a conformance case for a folder that's all unused and one that's partly; a changelog entry.\n- Decision 63's description of the unused checks amended if the count changes meaning.\n\n**Touches:** `crates/ascribe-check/src/across.rs`.\n\nReported from using Ascribe 0.4.5.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1478,
+        "repository": "ascribed-dev/ascribe",
+        "title": "image-unused: one advice for a folder whose pictures are all unused",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1478",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVGVLs",
+      "labels": [
+        "enhancement"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "image-unused: one advice for a folder whose pictures are all unused"
+    },
+    {
+      "content": {
+        "body": "**The problem you're trying to solve:**\n\nAfter #1465, `ascribe search` ranks places by relevance, but a place still has to hold every word of the query in one block (decision #992). A plain question whose words are spread over a section's heading and its paragraphs finds nothing. On `main` (a56e54b), `ascribe search \"install windows\" --config docs` doesn't list `install.md`, because no one block there has both words. The feedback's script, which scored sections, put the right page in its first five for 16 of 16 questions.\n\n**What you'd like Ascribe to do:**\n\nMake the section the unit that's matched and ranked: a page's text under one heading, with the page's title and description. A section that has every word, in any of its blocks, is a full match, ranked by #1465's scoring. Each result line names the file, line, title, heading and description, and the places inside the section that matched.\n\n**Done looks like:**\n\n- A decision in `project-docs/decisions/`, amending #992 on what a full match is, and #1465's on the unit that's ranked.\n- The change in `crates/ascribe-query/src/search.rs` (and `ascribe_resolve::reading` if sections come from there); the CLI and `ascribe_search` use it; the JSON schema regenerated, with `schema_version` moved if a field's meaning changes. `--order path` stays as #1465 leaves it.\n- #1464's measurement run again, with the numbers recorded beside #1465's, and \"install windows\" lists `install.md`.\n- `command/questions.md`, the agents' pages on searching, and a changelog entry.\n\n**After:** #1465. Both change `search.rs` and the schema.\n\n**Touches:** `crates/ascribe-query/src/search.rs`, `crates/ascribe-resolve/src/reading/`, `crates/ascribe-cli/src/commands/search.rs`, `schemas/search.schema.json`.\n\nSplit from #1465, as its plan says.\n\nThe maintainer approved filing this split (25 December 2026).\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1479,
+        "repository": "ascribed-dev/ascribe",
+        "title": "ascribe search: rank sections, and match every word across a section's blocks",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1479",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVGZWs",
+      "labels": [
+        "enhancement"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "ascribe search: rank sections, and match every word across a section's blocks"
     }
   ]
 }
