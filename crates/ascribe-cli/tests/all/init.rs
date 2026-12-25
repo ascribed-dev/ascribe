@@ -384,7 +384,10 @@ fn before_the_first_commit_the_addresses_compare_nothing_and_say_nothing() {
 fn a_local_project_on_a_branch_checks_clean() {
     let dir = tempfile::tempdir().unwrap();
     git(dir.path(), &["init", "-q", "-b", "main"]);
-    git(dir.path(), &["commit", "-q", "--allow-empty", "-m", "first"]);
+    git(
+        dir.path(),
+        &["commit", "-q", "--allow-empty", "-m", "first"],
+    );
     git(dir.path(), &["switch", "-q", "-c", "work"]);
 
     let planned = ascribe(dir.path(), &["init", "docs", "--local", "--dry-run"]);
@@ -425,10 +428,7 @@ fn a_local_project_on_a_branch_checks_clean() {
         );
     }
 
-    let output = ascribe(
-        dir.path(),
-        &["init", "json", "--local", "--format", "json"],
-    );
+    let output = ascribe(dir.path(), &["init", "json", "--local", "--format", "json"]);
     let answer: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(answer["local"], true, "{answer}");
     assert_eq!(answer["written"], serde_json::json!(["ascribe.toml"]));
