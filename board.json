@@ -10503,7 +10503,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1481"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "Pictures that know when they're stale"
     },
     {
@@ -10563,7 +10563,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1459"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "Export any build as a folder of HTML, for docs that never go online"
     },
     {
@@ -11042,9 +11042,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe resolve page.md#id: read one section of a page",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1469",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1469"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVGVGg",
       "labels": [
@@ -11054,7 +11052,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1489"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "ascribe resolve page.md#id: read one section of a page"
     },
     {
@@ -11193,7 +11191,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1482"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "Windows: the guard names files with a //?/ prefix"
     },
     {
@@ -11311,7 +11309,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "Search synonyms: readers' words a project maps to its own"
     }
   ]
