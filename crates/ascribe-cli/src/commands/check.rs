@@ -163,6 +163,17 @@ pub struct Args {
     #[arg(long, conflicts_with = "stdin")]
     pub fix: bool,
 
+    /// With `--fix`, add `type: <NAME>` to every page that names no type.
+    ///
+    /// A page's type is the writer's to choose, so `--fix` alone
+    /// leaves `content-type-missing`; with this, its fix that adds this type
+    /// is applied to each page it reports, under the paths named or in the
+    /// whole project, beside the safe fixes. A page that names a type keeps
+    /// it. A name `ascribe.toml` doesn't declare as a type is an error, and
+    /// the message lists the types.
+    #[arg(long = "type", value_name = "NAME", requires = "fix")]
+    pub type_name: Option<String>,
+
     /// With `--fix`, `--dry-run`, which lists the fixes it would apply and
     /// reports the check as it is, and `--force`.
     #[command(flatten)]
@@ -294,6 +305,14 @@ pub enum CheckError {
     /// `ascribe.baseline` can't be read.
     #[error("{0}; fix the line, or pass --no-baseline to check without the baseline")]
     Baseline(BaselineError),
+    /// `--type` names no type the content model declares.
+    #[error("{}", type_unknown_message(name, declared))]
+    TypeUnknown {
+        /// The name given.
+        name: String,
+        /// The types the content model declares.
+        declared: Vec<String>,
+    },
     /// `--limit` was given to a format that lists every problem.
     #[error("--limit sets how many problems `--format concise` lists; add `--format concise`")]
     LimitNotConcise,
@@ -309,6 +328,7 @@ impl Coded for CheckError {
             CheckError::Guard(e) => e.code(),
             CheckError::Code(e) => e.code(),
             CheckError::Baseline(e) => e.code(),
+            CheckError::TypeUnknown { .. } => "type_unknown",
             CheckError::LimitNotConcise => "limit_not_concise",
         }
     }
@@ -404,11 +424,18 @@ fn check(
         Err(stopped) => return report_stopped(stopped, args, color, out, err),
     };
     if args.fix {
-        let files = fix::safe_fixes(
-            outcome.project(),
-            &outcome.config,
-            outcome.reported.iter().map(|r| &r.diagnostic),
-        );
+        let reported = outcome.reported.iter().map(|r| &r.diagnostic);
+        let files = match &args.type_name {
+            None => fix::safe_fixes(outcome.project(), &outcome.config, reported),
+            Some(name) => {
+                if let Err(e) = declared_type(outcome.project(), name) {
+                    let stopped = Stopped::Failure(Failure::Check(e));
+                    return report_stopped(stopped, args, color, out, err);
+                }
+                let chosen = fix::with_type_chosen(reported, name);
+                fix::safe_fixes(outcome.project(), &outcome.config, &chosen)
+            }
+        };
         if !files.is_empty() && args.guard.dry_run {
             outcome.fixed = json::FixedEntry::of(&files);
         } else if !files.is_empty() {
@@ -437,6 +464,42 @@ fn check(
         }
     }
     exit_code(outcome.counts, args.fail_on())
+}
+
+/// `Ok` when the content model declares the type `name`, which `--type`
+/// gives.
+fn declared_type(project: &Project, name: &str) -> Result<(), CheckError> {
+    let model = project.model();
+    // Without types of its own, a project's pages have the implicit `page`
+    // type, and none is missing one.
+    let declared: Vec<String> = if model.declares_types() {
+        model.types.iter().map(|t| t.name.clone()).collect()
+    } else {
+        Vec::new()
+    };
+    if declared.iter().any(|t| t == name) {
+        return Ok(());
+    }
+    Err(CheckError::TypeUnknown {
+        name: name.to_owned(),
+        declared,
+    })
+}
+
+/// What `--type` with a name that isn't a declared type says.
+fn type_unknown_message(name: &str, declared: &[String]) -> String {
+    if declared.is_empty() {
+        format!(
+            "--type: ascribe.toml declares no page types, so there's no type `{name}` to add; \
+             declare it under `[types.{name}]` first"
+        )
+    } else {
+        let names: Vec<String> = declared.iter().map(|n| format!("`{n}`")).collect();
+        format!(
+            "--type: `{name}` isn't a page type ascribe.toml declares; it declares {}",
+            names.join(", ")
+        )
+    }
 }
 
 /// The exit code for what a check reports: 1 with errors, or with warnings

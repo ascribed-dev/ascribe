@@ -1765,6 +1765,218 @@ fn fix_removes_an_unused_acknowledgement_from_the_content_model_it_was_given() {
     assert!(!dir.path().join("ascribe.toml").exists());
 }
 
+/// A project that declares two types, with a typed page and three that name
+/// none: one with frontmatter, one without, both in `old/`, and one beside
+/// the typed page.
+fn untyped_project() -> TempDir {
+    let dir = project(&[
+        (
+            "index.md",
+            "---\ntype: guide\ntitle: Home\n---\n\nSee [old](old/a.md), [b](old/b.md), and [c](c.md).\n",
+        ),
+        ("old/a.md", "---\ntitle: A\n---\n\nOld text.\n"),
+        ("old/b.md", "# B\n\nOld text.\n"),
+        ("c.md", "---\ntitle: C\n---\n\nOld text.\n"),
+    ]);
+    let model = format!("{MODEL}\n[types.guide]\n\n[types.reference]\n");
+    fs::write(dir.path().join("ascribe.toml"), model).expect("write the model");
+    dir
+}
+
+fn page(dir: &TempDir, name: &str) -> String {
+    fs::read_to_string(dir.path().join("docs").join(name)).expect("a page")
+}
+
+#[test]
+fn fix_type_adds_the_type_to_every_page_that_names_none() {
+    let dir = untyped_project();
+    let before = ascribe(dir.path(), &["check", "--fix", "--force"]);
+    assert_eq!(code(&before), 1, "--fix alone doesn't choose a type");
+    assert!(!stdout(&before).contains("fixed"), "{}", stdout(&before));
+
+    let out = ascribe(
+        dir.path(),
+        &["check", "--fix", "--type", "reference", "--force"],
+    );
+    assert!(
+        stdout(&out).starts_with(
+            "fixed 1 problem in docs/c.md\nfixed 1 problem in docs/old/a.md\nfixed 1 problem in docs/old/b.md\n"
+        ),
+        "{}",
+        stdout(&out)
+    );
+    assert_eq!(
+        page(&dir, "old/a.md"),
+        "---\ntype: reference\ntitle: A\n---\n\nOld text.\n"
+    );
+    assert_eq!(
+        page(&dir, "old/b.md"),
+        "---\ntype: reference\n---\n\n# B\n\nOld text.\n"
+    );
+    assert!(
+        page(&dir, "index.md").starts_with("---\ntype: guide\n"),
+        "a page with a type keeps it"
+    );
+    // The type's fix gave `old/b.md` its frontmatter, so taking its heading
+    // as the title is left for the next run.
+    assert_eq!(code(&out), 1, "{}", stdout(&out));
+    let again = ascribe(dir.path(), &["check", "--fix", "--force"]);
+    assert_eq!(code(&again), 0, "{}{}", stdout(&again), stderr(&again));
+    assert_eq!(
+        page(&dir, "old/b.md"),
+        "---\ntype: reference\ntitle: B\n---\n\nOld text.\n"
+    );
+}
+
+#[test]
+fn fix_type_writes_valid_frontmatter_in_the_pages_own_line_endings() {
+    let dir = project(&[
+        ("empty.md", "---\n---\n\nText.\n"),
+        ("crlf.md", "---\r\ntitle: CRLF\r\n---\r\n\r\nText.\r\n"),
+        ("bare-crlf.md", "Text.\r\n"),
+        ("bom.md", "\u{feff}# Bom\n\nText.\n"),
+    ]);
+    let model = format!("{MODEL}\n[types.guide]\n\n[types.reference]\n");
+    fs::write(dir.path().join("ascribe.toml"), model).expect("write the model");
+    let out = ascribe(
+        dir.path(),
+        &[
+            "check",
+            "--code",
+            "content-type-missing",
+            "--fix",
+            "--type",
+            "guide",
+            "--force",
+        ],
+    );
+    assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+    assert_eq!(
+        page(&dir, "empty.md"),
+        "---\ntype: guide\n---\n\nText.\n",
+        "the type goes inside an empty block"
+    );
+    assert_eq!(
+        page(&dir, "crlf.md"),
+        "---\r\ntype: guide\r\ntitle: CRLF\r\n---\r\n\r\nText.\r\n"
+    );
+    assert_eq!(
+        page(&dir, "bare-crlf.md"),
+        "---\r\ntype: guide\r\n---\r\n\r\nText.\r\n"
+    );
+    assert_eq!(
+        page(&dir, "bom.md"),
+        "\u{feff}---\ntype: guide\n---\n\n# Bom\n\nText.\n",
+        "the frontmatter goes after the byte-order mark"
+    );
+    // The heading is still the page's first block, so its fix is offered.
+    let again = ascribe(dir.path(), &["check", "--fix", "--force"]);
+    assert!(
+        page(&dir, "bom.md").contains("title: Bom"),
+        "{}",
+        stdout(&again)
+    );
+}
+
+#[test]
+fn fix_type_with_paths_types_only_the_pages_under_them() {
+    let dir = untyped_project();
+    let out = ascribe(
+        dir.path(),
+        &[
+            "check",
+            "docs/old",
+            "--fix",
+            "--type",
+            "reference",
+            "--force",
+        ],
+    );
+    assert!(
+        stdout(&out).starts_with("fixed 1 problem in docs/old/a.md\n"),
+        "{}",
+        stdout(&out)
+    );
+    assert!(page(&dir, "old/a.md").contains("type: reference"));
+    assert!(page(&dir, "old/b.md").contains("type: reference"));
+    assert!(!page(&dir, "c.md").contains("type:"), "outside the path");
+}
+
+#[test]
+fn fix_type_with_dry_run_lists_the_pages_and_changes_none() {
+    let dir = untyped_project();
+    let report = json_of(&ascribe(
+        dir.path(),
+        &[
+            "check",
+            "--fix",
+            "--type",
+            "guide",
+            "--dry-run",
+            "--format",
+            "json",
+        ],
+    ));
+    let fixed: Vec<(&str, &str)> = report["fixed"]
+        .as_array()
+        .expect("a list")
+        .iter()
+        .map(|f| {
+            (
+                f["file"].as_str().expect("a file"),
+                f["slug"].as_str().expect("a slug"),
+            )
+        })
+        .collect();
+    assert_eq!(
+        fixed,
+        [
+            ("docs/c.md", "content-type-missing"),
+            ("docs/old/a.md", "content-type-missing"),
+            ("docs/old/b.md", "content-type-missing"),
+        ]
+    );
+    assert!(!page(&dir, "c.md").contains("type:"), "nothing is written");
+}
+
+#[test]
+fn fix_type_names_a_declared_type() {
+    let dir = untyped_project();
+    let out = ascribe(
+        dir.path(),
+        &["check", "--fix", "--type", "refrence", "--force"],
+    );
+    assert_eq!(code(&out), 2, "{}{}", stdout(&out), stderr(&out));
+    assert!(
+        stderr(&out).contains(
+            "`refrence` isn't a page type ascribe.toml declares; it declares `guide`, `reference`"
+        ),
+        "{}",
+        stderr(&out)
+    );
+    assert!(!page(&dir, "c.md").contains("type:"));
+
+    let untyped = project(&[("index.md", CLEAN)]);
+    let out = ascribe(
+        untyped.path(),
+        &["check", "--fix", "--type", "guide", "--force"],
+    );
+    assert_eq!(code(&out), 2, "{}{}", stdout(&out), stderr(&out));
+    assert!(
+        stderr(&out).contains("declares no page types"),
+        "{}",
+        stderr(&out)
+    );
+}
+
+#[test]
+fn type_needs_fix() {
+    let dir = untyped_project();
+    let out = ascribe(dir.path(), &["check", "--type", "reference"]);
+    assert_eq!(code(&out), 2, "{}{}", stdout(&out), stderr(&out));
+    assert!(stderr(&out).contains("--fix"), "{}", stderr(&out));
+}
+
 #[test]
 fn fix_cannot_be_used_with_standard_input() {
     let dir = project(&[("index.md", CLEAN)]);

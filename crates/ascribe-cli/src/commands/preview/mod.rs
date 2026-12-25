@@ -394,6 +394,7 @@ fn check_args(args: &Args) -> check::Args {
         base_exact: false,
         addresses: check::Addresses::NotCompared,
         fix: false,
+        type_name: None,
         guard: crate::guard::Options::default(),
         vale: false,
         no_baseline: false,
