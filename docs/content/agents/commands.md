@@ -199,7 +199,7 @@ Each tool's result is what its command writes, as its text and as `structuredCon
 | `ascribe_check` | `ascribe check`, on `paths`, or on unsaved `text` as the file `path` names, narrowed to the diagnostics in `code` (`--code`) when it's given. It leaves out what [`ascribe.baseline`](../checks/baseline.md#for-agents) baselines, and counts it, as the command does. `response_format` is `concise` (the default, `--format concise`) or `detailed` (`--format json`). |
 | `ascribe_explain` | `ascribe explain` |
 | `ascribe_model` | `ascribe model` |
-| `ascribe_outline` | `ascribe outline` |
+| `ascribe_outline` | `ascribe outline`, and with no `page` the whole project's outline, with `project` to find the project |
 | `ascribe_link` | `ascribe link`, which answers a link to an API's operation with the operation |
 | `ascribe_refs` | `ascribe refs`, with `response_format` as for `ascribe_check` |
 | `ascribe_search` | `ascribe search`, with `response_format` as for `ascribe_check`, and `project` to find the project when no `paths` are given |
