@@ -447,15 +447,8 @@ fn observe(
     if args.check {
         return check(folder, args, out, err);
     }
-    let (config, test) = match read_config(folder, err) {
-        Ok((config, test)) if test.is_some() || !config.outputs.is_empty() => (config, test),
-        Ok(_) => {
-            let _ = writeln!(
-                err,
-                "error: {EXAMPLES_FILE} has no `test`, the line of shell that tests the examples, and no `[[output]]`, a command whose output it saves"
-            );
-            return exit::FAILURE;
-        }
+    let (config, test) = match runnable_config(folder, err) {
+        Ok(read) => read,
         Err(code) => return code,
     };
     let path = observation_path(&args.name);
@@ -495,74 +488,16 @@ fn observe(
         files: BTreeMap::new(),
         tested: None,
     };
-    if let Some(test) = &test {
-        // The test's output goes where it would if it were run by hand, as
-        // it comes; with `--format json`, to standard error.
-        let mut command = shell(test, folder);
-        if json {
-            command.stdout(io::stderr());
-        }
-        let status = match command.stderr(Stdio::inherit()).status() {
-            Ok(status) => status,
-            Err(e) => return no_shell(err, &e),
-        };
-        report.test = Some(TestRun {
-            command: test.clone(),
-            passed: status.success(),
-            exit_code: status.code(),
-        });
-        if !status.success() {
-            let _ = writeln!(
-                err,
-                "{} failed ({}); nothing was written, and the old observation is as it was.",
-                terminal(test),
-                ended(status.code()),
-            );
-            if json {
-                write_json(out, &report);
-            }
-            return exit::PROBLEMS;
-        }
+    if let Some(test) = &test
+        && let Err(code) = run_test(test, folder, json, &mut report, out, err)
+    {
+        return code;
     }
 
-    // Each output is kept in memory until every command has ended as
-    // expected, so a failed run leaves every file as it was.
-    let mut saved: Vec<(&OutputEntry, Vec<u8>)> = Vec::new();
-    for output in &config.outputs {
-        let ran = match run_output(output, folder) {
-            Ok(ran) => ran,
-            Err(e) => return no_shell(err, &e),
-        };
-        let passed = ran.status.code() == Some(output.status) && !ran.stdout.is_empty();
-        report.outputs.push(OutputRun {
-            command: output.command.clone(),
-            to: output.to.clone(),
-            status: output.status,
-            passed,
-            exit_code: ran.status.code(),
-        });
-        if !passed {
-            let why = if ran.status.code() == Some(output.status) {
-                "printed nothing on standard output; add `2>&1` to the command to save what it prints to standard error".to_owned()
-            } else {
-                format!(
-                    "ended with {}, not exit code {}, which its `[[output]]` expects",
-                    ended(ran.status.code()),
-                    output.status
-                )
-            };
-            let _ = writeln!(
-                err,
-                "{} {why}; nothing was written, and the old observation and outputs are as they were.",
-                terminal(&output.command),
-            );
-            if json {
-                write_json(out, &report);
-            }
-            return exit::PROBLEMS;
-        }
-        saved.push((output, ran.stdout));
-    }
+    let saved = match run_outputs(&config, folder, json, &mut report, out, err) {
+        Ok(saved) => saved,
+        Err(code) => return code,
+    };
 
     // The files each output is made from, as they are after the commands
     // ran. A pattern that matches nothing is a mistake in the config.
@@ -576,16 +511,7 @@ fn observe(
             return exit::FAILURE;
         }
     };
-    if let Some((output, pattern)) = config.outputs.iter().find_map(|o| {
-        o.from
-            .iter()
-            .find(|p| {
-                !made_from
-                    .get(&o.to)
-                    .is_some_and(|files| files.keys().any(|path| p.matches(path)))
-            })
-            .map(|p| (o, p))
-    }) {
+    if let Some((output, pattern)) = unmatched_from(&config, &made_from) {
         let _ = writeln!(
             err,
             "error: `{}` in the `from` of the output saved to {} matches no file; nothing was written, and the old observation and outputs are as they were.",
@@ -648,31 +574,14 @@ fn observe(
         report.tested = Some(tested);
         write_json(out, &report);
     } else {
-        let count = observation.files.len();
-        if let Some(test) = &test {
-            let _ = writeln!(out, "{} passed.", terminal(test));
-        }
-        for (output, _) in &saved {
-            let _ = writeln!(
-                out,
-                "{} what {} printed to {}.",
-                if dry_run { "Would save" } else { "Saved" },
-                terminal(&output.command),
-                terminal(&output.to),
-            );
-        }
-        // An empty tested line, from `show-os = false` with no entries,
-        // leaves its clause out.
-        let tested = if tested.is_empty() {
-            String::new()
-        } else {
-            format!(", {}", terminal(&tested))
-        };
-        let _ = writeln!(
+        say_written(
             out,
-            "{} {path}: {count} {}{tested}.",
-            if dry_run { "Would write" } else { "Wrote" },
-            if count == 1 { "file" } else { "files" },
+            test.as_deref(),
+            &saved,
+            &path,
+            &observation,
+            &tested,
+            dry_run,
         );
         say_changes(out, changes);
     }
@@ -681,6 +590,100 @@ fn observe(
         let _ = writeln!(err, "{warning}");
     }
     exit::OK
+}
+
+/// Runs the test, adding how it ended to `report`: or, when it fails, the
+/// exit code, with what's wrong written to `err` and, with `--format json`,
+/// the report to `out`.
+fn run_test(
+    test: &str,
+    folder: &Path,
+    json: bool,
+    report: &mut ObserveReport,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> Result<(), u8> {
+    // The test's output goes where it would if it were run by hand, as
+    // it comes; with `--format json`, to standard error.
+    let mut command = shell(test, folder);
+    if json {
+        command.stdout(io::stderr());
+    }
+    let status = match command.stderr(Stdio::inherit()).status() {
+        Ok(status) => status,
+        Err(e) => return Err(no_shell(err, &e)),
+    };
+    report.test = Some(TestRun {
+        command: test.to_owned(),
+        passed: status.success(),
+        exit_code: status.code(),
+    });
+    if !status.success() {
+        let _ = writeln!(
+            err,
+            "{} failed ({}); nothing was written, and the old observation is as it was.",
+            terminal(test),
+            ended(status.code()),
+        );
+        if json {
+            write_json(out, report);
+        }
+        return Err(exit::PROBLEMS);
+    }
+    Ok(())
+}
+
+/// Runs each `[[output]]` command, adding how it ended to `report`, and
+/// keeps what it printed: or, when one ends with another status than its
+/// entry expects or prints nothing, the exit code, with what's wrong written
+/// to `err` and, with `--format json`, the report to `out`. What each
+/// printed is kept in memory until every command has ended as expected, so
+/// a failed run leaves every file as it was.
+fn run_outputs<'c>(
+    config: &'c ExamplesConfig,
+    folder: &Path,
+    json: bool,
+    report: &mut ObserveReport,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> Result<Vec<(&'c OutputEntry, Vec<u8>)>, u8> {
+    let mut saved: Vec<(&OutputEntry, Vec<u8>)> = Vec::new();
+    for output in &config.outputs {
+        let ran = match run_output(output, folder) {
+            Ok(ran) => ran,
+            Err(e) => return Err(no_shell(err, &e)),
+        };
+        let passed = ran.status.code() == Some(output.status) && !ran.stdout.is_empty();
+        report.outputs.push(OutputRun {
+            command: output.command.clone(),
+            to: output.to.clone(),
+            status: output.status,
+            passed,
+            exit_code: ran.status.code(),
+        });
+        if !passed {
+            let why = if ran.status.code() == Some(output.status) {
+                "printed nothing on standard output; add `2>&1` to the command to save what it prints to standard error".to_owned()
+            } else {
+                format!(
+                    "ended with {}, not exit code {}, which its `[[output]]` expects",
+                    ended(ran.status.code()),
+                    output.status
+                )
+            };
+            let _ = writeln!(
+                err,
+                "{} {why}; nothing was written, and the old observation and outputs are as they were.",
+                terminal(&output.command),
+            );
+            if json {
+                write_json(out, report);
+            }
+            return Err(exit::PROBLEMS);
+        }
+        saved.push((output, ran.stdout));
+    }
+    Ok(saved)
 }
 
 /// Says what will run, before running anything, and whether it may: with
@@ -725,6 +728,46 @@ fn consented(
             false
         }
     }
+}
+
+/// What a run that passed saved and wrote, for people: the test that
+/// passed, each output saved, and the observation with how many files and
+/// the tested line.
+fn say_written(
+    out: &mut dyn Write,
+    test: Option<&str>,
+    saved: &[(&OutputEntry, Vec<u8>)],
+    path: &str,
+    observation: &Observation,
+    tested: &str,
+    dry_run: bool,
+) {
+    let count = observation.files.len();
+    if let Some(test) = test {
+        let _ = writeln!(out, "{} passed.", terminal(test));
+    }
+    for (output, _) in saved {
+        let _ = writeln!(
+            out,
+            "{} what {} printed to {}.",
+            if dry_run { "Would save" } else { "Saved" },
+            terminal(&output.command),
+            terminal(&output.to),
+        );
+    }
+    // An empty tested line, from `show-os = false` with no entries,
+    // leaves its clause out.
+    let tested = if tested.is_empty() {
+        String::new()
+    } else {
+        format!(", {}", terminal(tested))
+    };
+    let _ = writeln!(
+        out,
+        "{} {path}: {count} {}{tested}.",
+        if dry_run { "Would write" } else { "Wrote" },
+        if count == 1 { "file" } else { "files" },
+    );
 }
 
 /// What changed since the observation a run replaces, when it replaced one.
@@ -969,6 +1012,24 @@ fn read_config(folder: &Path, err: &mut dyn Write) -> Result<(ExamplesConfig, Op
     }
 }
 
+/// The config in `folder` and its `test`, when it has something to run: a
+/// `test`, an `[[output]]`, or both. Otherwise the exit code, with what's
+/// wrong written to `err`.
+fn runnable_config(
+    folder: &Path,
+    err: &mut dyn Write,
+) -> Result<(ExamplesConfig, Option<String>), u8> {
+    let (config, test) = read_config(folder, err)?;
+    if test.is_none() && config.outputs.is_empty() {
+        let _ = writeln!(
+            err,
+            "error: {EXAMPLES_FILE} has no `test`, the line of shell that tests the examples, and no `[[output]]`, a command whose output it saves"
+        );
+        return Err(exit::FAILURE);
+    }
+    Ok((config, test))
+}
+
 /// The observation at `path` in `folder`, as read: `None` when there's none.
 fn read_observation(folder: &Path, path: &str) -> Option<Result<Observation, Vec<Problem>>> {
     // Outside FileSystem: an observation in the folder `ascribe observe` is
@@ -1129,6 +1190,24 @@ fn made_from(
             (o.to.clone(), files)
         })
         .collect())
+}
+
+/// The first pattern of an output's `from` that matches none of the files
+/// `made_from` found, with its output.
+fn unmatched_from<'c>(
+    config: &'c ExamplesConfig,
+    made_from: &BTreeMap<String, BTreeMap<String, String>>,
+) -> Option<(&'c OutputEntry, &'c ascribe_model::pattern::Pattern)> {
+    config.outputs.iter().find_map(|o| {
+        o.from
+            .iter()
+            .find(|p| {
+                !made_from
+                    .get(&o.to)
+                    .is_some_and(|files| files.keys().any(|path| p.matches(path)))
+            })
+            .map(|p| (o, p))
+    })
 }
 
 /// The outputs an observation records: each `[[output]]`, with the files it's
