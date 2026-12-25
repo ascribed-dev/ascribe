@@ -755,7 +755,7 @@ impl<'a> Writer<'a> {
                 InlineKind::Emphasis(children) | InlineKind::Strong(children) => {
                     self.inlines(children);
                 }
-                InlineKind::Link(link) => match (self.borrowed(span), self.sourced(span)) {
+                InlineKind::Link(link) => match (self.borrowed(inline), self.sourced(inline)) {
                     (Some(kind), _) => self.other(&plain(&link.children), span, kind),
                     // A file through a source reads as the outputs show it:
                     // its text, then its path (SPEC §5.2).
@@ -773,34 +773,28 @@ impl<'a> Writer<'a> {
     }
 
     /// For a link to a file through a source, the path the outputs show.
-    fn sourced(&self, span: Span) -> Option<String> {
-        self.links
-            .iter()
-            .find(|l| l.span == span && l.kind == RefKind::Link)
-            .and_then(|l| match &l.target {
-                LinkTarget::Sourced { path, .. } => Some(path.clone()),
-                _ => None,
-            })
+    fn sourced(&self, node: &Inline) -> Option<String> {
+        crate::build::resolved_link(self.links, node, RefKind::Link).and_then(|l| match &l.target {
+            LinkTarget::Sourced { path, .. } => Some(path.clone()),
+            _ => None,
+        })
     }
 
     /// For a link that took its target's title or heading as its text,
     /// what it borrows from.
-    fn borrowed(&self, span: Span) -> Option<PieceKind> {
-        self.links
-            .iter()
-            .find(|l| l.span == span && l.kind == RefKind::Link)
-            .and_then(|l| match &l.target {
-                LinkTarget::Page {
-                    page,
-                    id,
-                    text_filled: true,
-                    ..
-                } => Some(PieceKind::Borrowed {
-                    page: page.clone(),
-                    id: id.clone(),
-                }),
-                _ => None,
-            })
+    fn borrowed(&self, node: &Inline) -> Option<PieceKind> {
+        crate::build::resolved_link(self.links, node, RefKind::Link).and_then(|l| match &l.target {
+            LinkTarget::Page {
+                page,
+                id,
+                text_filled: true,
+                ..
+            } => Some(PieceKind::Borrowed {
+                page: page.clone(),
+                id: id.clone(),
+            }),
+            _ => None,
+        })
     }
 
     /// A code span: its contents, between its backticks.

@@ -1,0 +1,20 @@
+description: >-
+  A link in a `@table`'s Markdown cell is resolved as a link in prose is,
+  from the file the `@table` is written in: a path to a page, with a
+  heading's id, empty text that takes the page's title, a phrase in the
+  destination, a `#id` alone naming a heading of the page itself, a link to
+  a file that isn't a page, which is an asset, and an external URL, which is
+  passed through. A literal cell beside them shows `<`, `&`, and `*` as
+  they're written.
+spec: ["4.14", "5.2"]
+tags: [resolve]
+
+builds:
+  site:
+    pages:
+      index.md:
+        outputs:
+          site: snapshot
+          plain: snapshot
+          json: snapshot
+      guide/keys.md: {}

@@ -20,6 +20,17 @@ use crate::slug::{default_slugger, slugger_by_name};
 use crate::snippet::{CodeFiles, Snippet, resolve_snippet};
 use crate::table::{DataTable, read_table};
 
+/// A link in a `@table`'s Markdown cell (SPEC §4.14), with what it names.
+/// The link is in the data file, not the page, so its spans are the
+/// `@table` directive line's, and it has no destination span.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TableLink {
+    /// The link, resolved from the file the `@table` is written in.
+    pub reference: Reference,
+    /// What it names.
+    pub resolution: Resolution,
+}
+
 /// What a link or image names, once the project's files are known.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Resolution {
@@ -169,11 +180,11 @@ impl ReverseEdges {
     /// `files`, the links that name a source file, and its asset references.
     /// Each list stays sorted by the linking file and the span, so the result
     /// doesn't depend on the order files were added in.
-    fn add_file(
+    fn add_file<'r>(
         &mut self,
         files: &BTreeMap<RelPath, Arc<FileIndex>>,
         index: &FileIndex,
-        resolutions: &[Resolution],
+        references: impl Iterator<Item = (&'r Reference, &'r Resolution)>,
     ) {
         for include in &index.includes {
             let Some(target) = &include.target else {
@@ -191,7 +202,7 @@ impl ReverseEdges {
                 );
             }
         }
-        for (reference, resolution) in index.references.iter().zip(resolutions) {
+        for (reference, resolution) in references {
             match resolution {
                 Resolution::Source { target, id, .. } => insert_sorted(
                     self.links.entry(target.clone()).or_default(),
@@ -220,7 +231,11 @@ impl ReverseEdges {
     }
 
     /// Forgets everything a file contributed (given what it was, before).
-    fn remove_file(&mut self, index: &FileIndex, resolutions: &[Resolution]) {
+    fn remove_file<'r>(
+        &mut self,
+        index: &FileIndex,
+        resolutions: impl Iterator<Item = &'r Resolution>,
+    ) {
         let path = &index.path;
         self.missing.remove(path);
         for include in &index.includes {
@@ -304,6 +319,9 @@ pub struct Project {
     /// each shows, or `None` when an error keeps it from showing one (the
     /// file-level checks report why).
     tables: BTreeMap<RelPath, Arc<Vec<Option<Arc<DataTable>>>>>,
+    /// Each file's links in its tables' Markdown cells, in the order of
+    /// [`FileIndex::tables`] and then [`DataTable::links`].
+    table_links: BTreeMap<RelPath, Arc<Vec<TableLink>>>,
     edges: ReverseEdges,
     unreadable: Vec<Unreadable>,
     nested: Vec<RelPath>,
@@ -330,6 +348,7 @@ impl Clone for Project {
             resolutions: self.resolutions.clone(),
             snippets: self.snippets.clone(),
             tables: self.tables.clone(),
+            table_links: self.table_links.clone(),
             edges: self.edges.clone(),
             unreadable: self.unreadable.clone(),
             nested: self.nested.clone(),
@@ -422,6 +441,7 @@ impl Project {
             resolutions: BTreeMap::new(),
             snippets: BTreeMap::new(),
             tables: BTreeMap::new(),
+            table_links: BTreeMap::new(),
             edges: ReverseEdges::default(),
             unreadable,
             nested: folders.nested,
@@ -462,6 +482,13 @@ impl Project {
                     Arc::new(project.resolve_tables(index, fs, code)),
                 )
             })
+            .collect();
+        project.table_links = project
+            .files
+            .values()
+            .map(|index| (index.path.clone(), project.resolve_table_links(index, fs)))
+            .filter(|(_, links)| !links.is_empty())
+            .map(|(path, links)| (path, Arc::new(links)))
             .collect();
         project.edges = project.build_edges();
         project
@@ -643,6 +670,26 @@ impl Project {
         self.tables.get(path)?.get(at)?.as_ref()
     }
 
+    /// The links in a file's `@table`s' Markdown cells, with what each
+    /// names (SPEC §4.14).
+    pub fn table_links(&self, path: &RelPath) -> &[TableLink] {
+        self.table_links.get(path).map_or(&[], |l| l.as_slice())
+    }
+
+    /// Every link and image a file holds, its own and its tables', with what
+    /// each names.
+    fn all_references<'a>(
+        &'a self,
+        index: &'a FileIndex,
+    ) -> impl Iterator<Item = (&'a Reference, &'a Resolution)> {
+        let own = index.references.iter().zip(self.resolutions(&index.path));
+        let tables = self
+            .table_links(&index.path)
+            .iter()
+            .map(|l| (&l.reference, &l.resolution));
+        own.chain(tables)
+    }
+
     /// The keys of the phrases the `@table`s' Markdown cells use (SPEC
     /// §4.14), which are uses of those phrases though no page's source
     /// holds them.
@@ -788,6 +835,23 @@ impl Project {
                     }
                 }
             }
+            if block.table.is_some() {
+                for link in self.table_links(&index.path) {
+                    if !block.span.contains_span(link.reference.span) {
+                        continue;
+                    }
+                    if let Resolution::Asset { path, fragment } = &link.resolution {
+                        out.push(PageAsset {
+                            path: path.clone(),
+                            kind: link.reference.kind,
+                            fragment: fragment.clone(),
+                            written_in: index.path.clone(),
+                            location: Location::new(index.file, link.reference.span),
+                            via: block.via.clone(),
+                        });
+                    }
+                }
+            }
         });
         out
     }
@@ -811,10 +875,10 @@ impl Project {
                 out.push(issue);
             }
         }
-        let resolutions = self.resolutions(path);
-        for (reference, resolution) in index.references.iter().zip(resolutions) {
+        for (reference, resolution) in self.all_references(index) {
             out.extend(self.reference_problem(index, reference, resolution));
         }
+        let resolutions = self.resolutions(path);
         out.extend(crate::openapi::examples::problems(self, index, resolutions));
         out.sort_by_key(|i| (i.location.span, i.slug));
         out
@@ -899,7 +963,7 @@ impl Project {
     fn build_edges(&self) -> ReverseEdges {
         let mut edges = ReverseEdges::default();
         for index in self.files.values() {
-            edges.add_file(&self.files, index, self.resolutions(&index.path));
+            edges.add_file(&self.files, index, self.all_references(index));
         }
         edges
     }
@@ -933,7 +997,10 @@ impl Project {
     pub(crate) fn detach_file(&mut self, path: &RelPath) {
         if let Some(index) = self.files.get(path).cloned() {
             let resolutions = self.resolutions.get(path).cloned().unwrap_or_default();
-            self.edges.remove_file(&index, &resolutions);
+            let tables = self.table_links.get(path).cloned().unwrap_or_default();
+            let table_resolutions = tables.iter().map(|l| &l.resolution);
+            self.edges
+                .remove_file(&index, resolutions.iter().chain(table_resolutions));
         }
     }
 
@@ -962,6 +1029,51 @@ impl Project {
             .collect()
     }
 
+    /// What the links in a file's tables' Markdown cells name, from the
+    /// tables [`Project::put_tables`] put in place, read through `fs`.
+    pub(crate) fn resolve_table_links(
+        &self,
+        index: &FileIndex,
+        fs: &dyn FileSystem,
+    ) -> Vec<TableLink> {
+        let Some(tables) = self.tables.get(&index.path) else {
+            return Vec::new();
+        };
+        let mut references = Vec::new();
+        for (table, shown) in index.tables.iter().zip(tables.iter()) {
+            if let Some(shown) = shown {
+                crate::index::collect_references(
+                    &shown.links(table.span),
+                    "",
+                    &index.path,
+                    &self.model,
+                    &[],
+                    &mut references,
+                );
+            }
+        }
+        references
+            .into_iter()
+            .map(|mut reference| {
+                // The destination is in the data file, not the page.
+                reference.destination_span = None;
+                let resolution = resolve_reference(
+                    reference.kind,
+                    &reference.target,
+                    &index.path,
+                    &self.model,
+                    self,
+                    fs,
+                    &self.layout,
+                );
+                TableLink {
+                    reference,
+                    resolution,
+                }
+            })
+            .collect()
+    }
+
     /// Removes a file: its index, its resolutions, and its id's entry.
     pub(crate) fn drop_index(&mut self, path: &RelPath) {
         if let Some(index) = self.files.remove(path) {
@@ -970,6 +1082,15 @@ impl Project {
         self.resolutions.remove(path);
         self.snippets.remove(path);
         self.tables.remove(path);
+        self.table_links.remove(path);
+    }
+
+    pub(crate) fn put_table_links(&mut self, path: &RelPath, links: Vec<TableLink>) {
+        if links.is_empty() {
+            self.table_links.remove(path);
+        } else {
+            self.table_links.insert(path.clone(), Arc::new(links));
+        }
     }
 
     pub(crate) fn put_resolutions(&mut self, path: &RelPath, resolutions: Vec<Resolution>) {
@@ -997,7 +1118,11 @@ impl Project {
     pub(crate) fn attach_file(&mut self, path: &RelPath) {
         if let Some(index) = self.files.get(path).cloned() {
             let resolutions = self.resolutions.get(path).cloned().unwrap_or_default();
-            self.edges.add_file(&self.files, &index, &resolutions);
+            let tables = self.table_links.get(path).cloned().unwrap_or_default();
+            let references = index.references.iter().zip(resolutions.iter());
+            let table_references = tables.iter().map(|l| (&l.reference, &l.resolution));
+            self.edges
+                .add_file(&self.files, &index, references.chain(table_references));
         }
     }
 

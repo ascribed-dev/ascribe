@@ -20,10 +20,10 @@
 //! | Change | Invalidated |
 //! |---|---|
 //! | **A source file's contents** | That file's parse and index. Every page that includes it, directly or through other files ([`Affected::re_resolve`]). If what others see of it changed (its frontmatter, headings, directives; see below), also the pages that link to it or to a page that includes it (their link targets, page ids, and empty-text link titles), and the re-check of those files, of the files that include it, and of the pages that include a fragment that links to it. If it is a glossary target, or a glossary target includes it and the glossary's terms or definitions read differently, every page. |
-//! | **A file created, deleted, or renamed** | The same as a content change of that file, and every reference that resolves, or used to resolve, to that path: links, images, includes, route-like links (which look for `route.md` and `route/index.md`), and case-differing names, found through an index from each file to the paths its references can depend on. A rename is a deletion and a creation. |
+//! | **A file created, deleted, or renamed** | The same as a content change of that file, and every reference that resolves, or used to resolve, to that path: links, a `@table`'s links in its Markdown cells, images, includes, route-like links (which look for `route.md` and `route/index.md`), and case-differing names, found through an index from each file to the paths its references can depend on. A rename is a deletion and a creation. |
 //! | **A source file that can't be read** ([`Change::Unreadable`]) | The same as deleting it: it leaves the index. It is listed in [`Project::unreadable`] (and [`Affected::unreadable`]) until a later change to its path, as a file that can't be read at load is. |
 //! | **A non-source file created or deleted** ([`Change::AssetCreated`]) | The references to it (the resolution of each changes between an asset and a missing file), and so the pages that contain them. |
-//! | **A file a `@snippet` or a `@table` reads, created, changed, or deleted** ([`Change::AssetCreated`], [`Change::AssetDeleted`]) | The snippets and tables of the files that show it, read again: the code or data file itself, or, for a snippet, its source's `ascribe.examples.toml` or observations. Those files are checked again, and every page that is one or includes one is re-resolved. A file that links to it through a source (SPEC §5.2) is checked again too: what the link becomes doesn't depend on the file, but whether it's there and has the heading does. |
+//! | **A file a `@snippet` or a `@table` reads, created, changed, or deleted** ([`Change::AssetCreated`], [`Change::AssetDeleted`]) | The snippets and tables of the files that show it, read again: the code or data file itself, or, for a snippet, its source's `ascribe.examples.toml` or observations. A table's links in its Markdown cells are resolved again, with their edges (SPEC §4.14). Those files are checked again, and every page that is one or includes one is re-resolved. A file that links to it through a source (SPEC §5.2) is checked again too: what the link becomes doesn't depend on the file, but whether it's there and has the heading does. |
 //! | **An image, or its record, `<image>.taken.toml`, created, changed, or deleted, or a file of a source in this repository that the record's `[files]` names** ([`Change::AssetCreated`], [`Change::AssetDeleted`]) | The files that show the image, checked again: whether the picture is stale reads the image, its record, and those files ([`crate::pictures`]). Every page that is one or includes one is re-resolved. |
 //! | **A nested project's `ascribe.toml` created or deleted** | Nothing: it changes which files are sources (a nested project's files aren't), so the batch is refused ([`ApplyError::NestedProjectChanged`]) and the caller loads the project again. A file created, changed, or deleted inside a nested project's folder is a non-source file. |
 //! | **A side file the index reads** ([`Change::SideFiles`]: `ascribe.nav`, `ascribe.addresses`) | Nothing a file holds: the project's [`Project::navigation`] and [`Project::recorded_permalinks`] follow them. A new version when one reads differently. |
@@ -391,10 +391,16 @@ struct Deps {
 }
 
 impl Deps {
-    fn set(&mut self, layout: &Layout, index: &FileIndex) {
+    /// Records a file's references: its own, and the links in its tables'
+    /// Markdown cells (SPEC §4.14), which `project` has resolved.
+    fn set(&mut self, layout: &Layout, index: &FileIndex, project: &Project) {
         self.remove(&index.path);
         let mut keys = BTreeSet::new();
-        for reference in &index.references {
+        let tables = project
+            .table_links(&index.path)
+            .iter()
+            .map(|l| &l.reference);
+        for reference in index.references.iter().chain(tables) {
             let Target::Local(local) = &reference.target else {
                 continue;
             };
@@ -765,7 +771,7 @@ impl IncrementalProject {
             );
             self.sigs
                 .insert(index.path.clone(), structure_signature(index));
-            self.deps.set(self.project.layout(), index);
+            self.deps.set(self.project.layout(), index, &self.project);
             self.include_rev.set(index);
         }
     }
@@ -1149,6 +1155,11 @@ impl IncrementalProject {
             .filter(|p| !new_indexes.contains_key(*p))
             .map(|p| (p.clone(), project.resolution_list(p)))
             .collect();
+        let old_table_links: BTreeMap<RelPath, Vec<crate::TableLink>> = resolve_set
+            .iter()
+            .filter(|p| !new_indexes.contains_key(*p))
+            .map(|p| (p.clone(), project.table_links(p).to_vec()))
+            .collect();
         for path in resolve_set.iter().chain(&gone).chain(new_indexes.keys()) {
             project.detach_file(path);
         }
@@ -1203,7 +1214,7 @@ impl IncrementalProject {
         }
         for (path, index) in new_indexes {
             self.sigs.insert(path.clone(), structure_signature(&index));
-            self.deps.set(&layout, &index);
+            self.deps.set(&layout, &index, project);
             self.include_rev.set(&index);
             project.put_index(index);
         }
@@ -1220,15 +1231,22 @@ impl IncrementalProject {
             project.put_snippets(path, snippets);
             let tables = project.resolve_tables(&index, &self.fs, &code);
             project.put_tables(path, tables);
+            let table_links = project.resolve_table_links(&index, &self.fs);
             self.stats.resolutions += 1;
             if old_resolutions
                 .get(path)
                 .is_some_and(|old| **old != resolutions)
+                || old_table_links
+                    .get(path)
+                    .is_some_and(|old| old.as_slice() != table_links.as_slice())
             {
                 res_changed.insert(path.clone());
             }
             project.put_resolutions(path, resolutions);
+            project.put_table_links(path, table_links);
             project.attach_file(path);
+            // The links in its tables look at paths too.
+            self.deps.set(&layout, &index, project);
         }
         // The files that link to an operation of a spec that changed, in a
         // link or an `@operation`.
@@ -1250,7 +1268,12 @@ impl IncrementalProject {
         for path in showing.iter().filter(|p| !resolve_set.contains(*p)) {
             if let Some(index) = project.file(path).cloned() {
                 project.put_snippets(path, project.resolve_snippets(&index, &self.fs, &code));
+                // A table read again can hold other links (SPEC §4.14).
+                project.detach_file(path);
                 project.put_tables(path, project.resolve_tables(&index, &self.fs, &code));
+                project.put_table_links(path, project.resolve_table_links(&index, &self.fs));
+                project.attach_file(path);
+                self.deps.set(&layout, &index, project);
             }
         }
         self.ids.code = code.into_ids();

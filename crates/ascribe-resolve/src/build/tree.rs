@@ -24,7 +24,7 @@ use std::sync::Arc;
 use ascribe_core::availability::AvailabilitySpec;
 use ascribe_core::{FileId, Location, RelPath, Span};
 use ascribe_model::{Listing, ListingFrom, Segment};
-use ascribe_syntax::{Block, Bound, DirectiveLine, EndLine};
+use ascribe_syntax::{Block, Bound, DirectiveLine, EndLine, Inline, InlineKind};
 
 use crate::expand::{IncludeSite, PageProblem};
 use crate::index::RefKind;
@@ -372,6 +372,44 @@ pub struct ResolvedLink {
     pub destination: String,
     /// What it points at.
     pub target: LinkTarget,
+}
+
+impl ResolvedLink {
+    /// The destination the build left in its node: a page's URL, or else
+    /// the destination as it was.
+    fn written(&self) -> &str {
+        match &self.target {
+            LinkTarget::Page { url, .. } => url,
+            _ => &self.destination,
+        }
+    }
+}
+
+/// The resolved link or image of `node`, among a block's `links`: the one at
+/// its span. The links of a table a `@table` became all have the directive's
+/// span (SPEC §4.14), so there the one whose destination the build left in
+/// the node is: two that leave the same destination name the same target.
+pub fn resolved_link<'a>(
+    links: &'a [ResolvedLink],
+    node: &Inline,
+    kind: RefKind,
+) -> Option<&'a ResolvedLink> {
+    let mut at = links
+        .iter()
+        .filter(|l| l.span == node.span && l.kind == kind);
+    let first = at.next()?;
+    let mut rest = at.peekable();
+    if rest.peek().is_none() {
+        return Some(first);
+    }
+    let now = match &node.kind {
+        InlineKind::Link(link) => &link.destination,
+        InlineKind::Image(image) => &image.destination,
+        _ => return Some(first),
+    };
+    std::iter::once(first)
+        .chain(rest)
+        .find(|l| l.written() == now.as_str())
 }
 
 /// What a resolved link points at.

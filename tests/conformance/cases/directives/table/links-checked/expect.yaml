@@ -1,0 +1,19 @@
+description: >-
+  A link in a `@table`'s Markdown cell is checked as a link in prose is, and
+  each problem is reported at the directive, since the link is written in
+  the data file: a page that doesn't exist, a fragment, a route, a file
+  through a source that isn't there, and, in the page, a heading id the
+  target doesn't have. The same text in a literal cell is not a link.
+spec: ["4.14", "5.2", "8.2"]
+tags: [check, page-check]
+
+diagnostics:
+  - {slug: link-route, file: index.md, line: 7}
+  - {slug: link-source-file-missing, file: index.md, line: 7}
+  - {slug: link-target-missing, file: index.md, line: 7}
+  - {slug: link-to-fragment, file: index.md, line: 7}
+
+builds:
+  site:
+    diagnostics:
+      - {slug: link-id-missing, file: index.md, line: 7}

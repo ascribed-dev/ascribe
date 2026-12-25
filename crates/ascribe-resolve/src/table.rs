@@ -319,6 +319,53 @@ impl DataTable {
     }
 }
 
+impl DataTable {
+    /// The links in its Markdown cells, in the order the table shows them,
+    /// row by row and cell by cell, each with every span `at`: the links
+    /// [`DataTable::as_syntax`] holds, as [`links_mut`] finds them. A link
+    /// there is resolved and checked as a link in prose is, from the file
+    /// the `@table` is written in (SPEC §4.14, §5.2).
+    pub fn links(&self, at: Span) -> Vec<Inline> {
+        let mut table = self.as_syntax(at);
+        links_mut(&mut table)
+            .into_iter()
+            .map(|l| l.clone())
+            .collect()
+    }
+}
+
+/// The links in a table's cells, in order: row by row, cell by cell, and
+/// in a cell in the order they're written. The one walk that pairs a
+/// table's links with what each resolves to ([`DataTable::links`], and the
+/// build's).
+pub fn links_mut(table: &mut Table) -> Vec<&mut Inline> {
+    let mut out = Vec::new();
+    for row in &mut table.rows {
+        for cell in &mut row.cells {
+            push_links(&mut cell.inlines, &mut out);
+        }
+    }
+    out
+}
+
+/// The links in `inlines`. A link holds no link (CommonMark), so a link's
+/// own text isn't searched.
+fn push_links<'a>(inlines: &'a mut [Inline], out: &mut Vec<&'a mut Inline>) {
+    for inline in inlines {
+        if matches!(inline.kind, InlineKind::Link(_)) {
+            out.push(inline);
+            continue;
+        }
+        match &mut inline.kind {
+            InlineKind::Emphasis(children) | InlineKind::Strong(children) => {
+                push_links(children, out);
+            }
+            InlineKind::Image(image) => push_links(&mut image.children, out),
+            _ => {}
+        }
+    }
+}
+
 /// Text on one line, as a cell holds it: each line break a space.
 fn one_line(text: &str) -> String {
     text.replace("\r\n", " ").replace(['\n', '\r'], " ")

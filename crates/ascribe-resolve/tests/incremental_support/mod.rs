@@ -658,8 +658,21 @@ pub fn dump(project: &Project) -> Vec<String> {
             index.path,
             snippets(project, index)
         ));
+        out.push(format!(
+            "table-links {} {:?}",
+            index.path,
+            project.table_links(&index.path)
+        ));
         targets.insert(index.path.clone());
-        for resolution in project.resolutions(&index.path) {
+        let table_resolutions = project
+            .table_links(&index.path)
+            .iter()
+            .map(|l| &l.resolution);
+        for resolution in project
+            .resolutions(&index.path)
+            .iter()
+            .chain(table_resolutions)
+        {
             match resolution {
                 ascribe_resolve::Resolution::Source { target, .. } => {
                     targets.insert(target.clone());

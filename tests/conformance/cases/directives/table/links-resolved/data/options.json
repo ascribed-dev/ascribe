@@ -1,0 +1,11 @@
+{
+  "options": [
+    {"name": "key", "help": "The key to sign with: see [Rotate keys](guide/keys.md#rotate-keys)."},
+    {"name": "keys", "help": "Every key, as [](guide/keys.md) lists them."},
+    {"name": "phrase", "help": "A path with a phrase: [keys]({guide}keys.md)."},
+    {"name": "exit", "help": "Fails with one of the [exit codes](#exit-codes), and [two](#exit-codes) on *[error](guide/keys.md)*."},
+    {"name": "sample", "help": "Reads [a sample](files/sample.txt)."},
+    {"name": "web", "help": "Or [a URL](https://example.com/keys), unchanged."},
+    {"name": "<id> & *more*", "help": "Names a key by `<id>`, in [the guide](guide/keys.md)."}
+  ]
+}

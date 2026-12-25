@@ -113,7 +113,7 @@ pub use build::{
     HeadingIds, InLine, LinkTarget, NAV_LABEL, NavLabel, PagePermalink, PageSection, Permalink,
     Removal, Removed, ResolvedArm, ResolvedBlock, ResolvedBuild, ResolvedItem, ResolvedKind,
     ResolvedLink, ResolvedPage, ResolvedRow, Scope, SectionSummary, Substitution, SummaryForm,
-    find_summaries, glossary_targets, in_release_line, permalinks, select,
+    find_summaries, glossary_targets, in_release_line, permalinks, resolved_link, select,
 };
 pub use closest::{
     Closest, closest_fixes, closest_heading_ids, closest_targets, link_href, offer_closest,
@@ -146,7 +146,8 @@ pub use memos::{
 pub use named::{BadTarget, EntryKind, Named, PREFIXES};
 pub use navigation::{BuildNavigation, NavPage, Navigation, Section, SharedSection, file_label};
 pub use project::{
-    AssetSite, IncludeEdge, LinkSite, Missing, PageAsset, Project, Resolution, Unreadable,
+    AssetSite, IncludeEdge, LinkSite, Missing, PageAsset, Project, Resolution, TableLink,
+    Unreadable,
 };
 pub use references::{
     IncludeTarget, SourceSet, closest_include_hrefs, destination_phrases, destination_span,
@@ -167,7 +168,7 @@ pub use sourced::{
     sourced_link_issue,
 };
 pub use table::{
-    Cell, CellKind, Column, DataTable, TableAddress, TableReading, TableUse, parse_table_address,
-    read_table, table_target,
+    Cell, CellKind, Column, DataTable, TableAddress, TableReading, TableUse,
+    links_mut as table_links_mut, parse_table_address, read_table, table_target,
 };
 pub use uses::{Usable, Use, UseKind};

@@ -2,7 +2,7 @@
 //! so that an unmodified parser reads back the same text.
 
 use ascribe_core::AssetUse;
-use ascribe_resolve::{LinkTarget, RefKind, ResolvedLink};
+use ascribe_resolve::{LinkTarget, RefKind, ResolvedLink, resolved_link};
 use ascribe_syntax::{Image, Inline, InlineKind, Link, LinkForm};
 
 use super::Renderer;
@@ -199,9 +199,7 @@ fn link_inline(
     style: Style,
     st: &mut State,
 ) {
-    let resolved = links
-        .iter()
-        .find(|l| l.span == node.span && l.kind == RefKind::Link);
+    let resolved = resolved_link(links, node, RefKind::Link);
     // A file through a source: its path, as code, and no link (SPEC §5.2).
     if let Some(LinkTarget::Sourced { path, .. }) = resolved.map(|l| &l.target) {
         let shown = sourced_inlines(&link.children, node.span, path);
@@ -287,9 +285,7 @@ fn image_inline(
     image: &Image,
     st: &mut State,
 ) {
-    let resolved = links
-        .iter()
-        .find(|l| l.span == node.span && l.kind == RefKind::Image);
+    let resolved = resolved_link(links, node, RefKind::Image);
     let alt = escape(&plain_text(&image.children), false);
     let destination = match resolved.map(|l| &l.target) {
         _ if r.alt_text => None,

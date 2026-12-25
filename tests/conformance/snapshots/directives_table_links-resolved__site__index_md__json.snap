@@ -1,0 +1,660 @@
+---
+source: tests/conformance/src/runner.rs
+expression: output
+input_file: tests/conformance/cases/directives/table/links-resolved/expect.yaml
+---
+{
+  "schema_version": 2,
+  "format": "ascribe-page",
+  "build": "site",
+  "path": "index.md",
+  "route": "/",
+  "site": null,
+  "title": null,
+  "frontmatter": null,
+  "availability": null,
+  "headings": [
+    {
+      "level": 1,
+      "text": "Options",
+      "id": "options",
+      "source_id": "options",
+      "explicit": false,
+      "source": {
+        "file": "index.md",
+        "span": [0, 9],
+        "lines": [1, 1]
+      }
+    },
+    {
+      "level": 2,
+      "text": "Exit codes",
+      "id": "exit-codes",
+      "source_id": "exit-codes",
+      "explicit": false,
+      "source": {
+        "file": "index.md",
+        "span": [85, 98],
+        "lines": [5, 5]
+      }
+    }
+  ],
+  "assets": [
+    {
+      "source": "files/sample.txt",
+      "path": "files/sample.txt",
+      "reference": "./files/sample.txt",
+      "kind": "link",
+      "fragment": null,
+      "written_in": "index.md",
+      "span": [11, 83]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "level": 1,
+      "id": "options",
+      "source_id": "options",
+      "explicit": false,
+      "text": "Options",
+      "inlines": [
+        {
+          "type": "text",
+          "value": "Options",
+          "span": [2, 9]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [0, 9],
+        "lines": [1, 1]
+      }
+    },
+    {
+      "type": "table",
+      "alignments": ["none", "none"],
+      "rows": [
+        {
+          "header": true,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "name",
+                  "span": [11, 83]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "help",
+                  "span": [11, 83]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "key",
+                  "span": [11, 83]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "The key to sign with: see ",
+                  "span": [11, 83]
+                },
+                {
+                  "type": "link",
+                  "destination": "/guide/keys/#rotate-keys",
+                  "title": null,
+                  "target": {
+                    "type": "page",
+                    "page": "guide/keys.md",
+                    "id": "rotate-keys",
+                    "url": "/guide/keys/#rotate-keys",
+                    "text_filled": false
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "Rotate keys",
+                      "span": [11, 83]
+                    }
+                  ],
+                  "span": [11, 83]
+                },
+                {
+                  "type": "text",
+                  "value": ".",
+                  "span": [11, 83]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "keys",
+                  "span": [11, 83]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "Every key, as ",
+                  "span": [11, 83]
+                },
+                {
+                  "type": "link",
+                  "destination": "/guide/keys/",
+                  "title": null,
+                  "target": {
+                    "type": "page",
+                    "page": "guide/keys.md",
+                    "id": null,
+                    "url": "/guide/keys/",
+                    "text_filled": true
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "API keys",
+                      "span": [11, 83]
+                    }
+                  ],
+                  "span": [11, 83]
+                },
+                {
+                  "type": "text",
+                  "value": " lists them.",
+                  "span": [11, 83]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "phrase",
+                  "span": [11, 83]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "A path with a phrase: ",
+                  "span": [11, 83]
+                },
+                {
+                  "type": "link",
+                  "destination": "/guide/keys/",
+                  "title": null,
+                  "target": {
+                    "type": "page",
+                    "page": "guide/keys.md",
+                    "id": null,
+                    "url": "/guide/keys/",
+                    "text_filled": true
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "keys",
+                      "span": [11, 83]
+                    }
+                  ],
+                  "span": [11, 83]
+                },
+                {
+                  "type": "text",
+                  "value": ".",
+                  "span": [11, 83]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "exit",
+                  "span": [11, 83]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "Fails with one of the ",
+                  "span": [11, 83]
+                },
+                {
+                  "type": "link",
+                  "destination": "/#exit-codes",
+                  "title": null,
+                  "target": {
+                    "type": "page",
+                    "page": "index.md",
+                    "id": "exit-codes",
+                    "url": "/#exit-codes",
+                    "text_filled": false
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "exit codes",
+                      "span": [11, 83]
+                    }
+                  ],
+                  "span": [11, 83]
+                },
+                {
+                  "type": "text",
+                  "value": ", and ",
+                  "span": [11, 83]
+                },
+                {
+                  "type": "link",
+                  "destination": "/#exit-codes",
+                  "title": null,
+                  "target": {
+                    "type": "page",
+                    "page": "index.md",
+                    "id": "exit-codes",
+                    "url": "/#exit-codes",
+                    "text_filled": false
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "two",
+                      "span": [11, 83]
+                    }
+                  ],
+                  "span": [11, 83]
+                },
+                {
+                  "type": "text",
+                  "value": " on ",
+                  "span": [11, 83]
+                },
+                {
+                  "type": "emphasis",
+                  "children": [
+                    {
+                      "type": "link",
+                      "destination": "/guide/keys/",
+                      "title": null,
+                      "target": {
+                        "type": "page",
+                        "page": "guide/keys.md",
+                        "id": null,
+                        "url": "/guide/keys/",
+                        "text_filled": true
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "value": "error",
+                          "span": [11, 83]
+                        }
+                      ],
+                      "span": [11, 83]
+                    }
+                  ],
+                  "span": [11, 83]
+                },
+                {
+                  "type": "text",
+                  "value": ".",
+                  "span": [11, 83]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "sample",
+                  "span": [11, 83]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "Reads ",
+                  "span": [11, 83]
+                },
+                {
+                  "type": "link",
+                  "destination": "files/sample.txt",
+                  "title": null,
+                  "target": {
+                    "type": "asset",
+                    "source": "files/sample.txt",
+                    "path": "files/sample.txt",
+                    "reference": "./files/sample.txt",
+                    "url": null,
+                    "fragment": null
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "a sample",
+                      "span": [11, 83]
+                    }
+                  ],
+                  "span": [11, 83]
+                },
+                {
+                  "type": "text",
+                  "value": ".",
+                  "span": [11, 83]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "web",
+                  "span": [11, 83]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "Or ",
+                  "span": [11, 83]
+                },
+                {
+                  "type": "link",
+                  "destination": "https://example.com/keys",
+                  "title": null,
+                  "target": {
+                    "type": "external"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "a URL",
+                      "span": [11, 83]
+                    }
+                  ],
+                  "span": [11, 83]
+                },
+                {
+                  "type": "text",
+                  "value": ", unchanged.",
+                  "span": [11, 83]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "<id> & *more*",
+                  "span": [11, 83]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "Names a key by ",
+                  "span": [11, 83]
+                },
+                {
+                  "type": "code",
+                  "value": "<id>",
+                  "span": [11, 83]
+                },
+                {
+                  "type": "text",
+                  "value": ", in ",
+                  "span": [11, 83]
+                },
+                {
+                  "type": "link",
+                  "destination": "/guide/keys/",
+                  "title": null,
+                  "target": {
+                    "type": "page",
+                    "page": "guide/keys.md",
+                    "id": null,
+                    "url": "/guide/keys/",
+                    "text_filled": true
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "the guide",
+                      "span": [11, 83]
+                    }
+                  ],
+                  "span": [11, 83]
+                },
+                {
+                  "type": "text",
+                  "value": ".",
+                  "span": [11, 83]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [11, 83],
+        "lines": [3, 3]
+      },
+      "links": [
+        {
+          "span": [11, 83],
+          "kind": "link",
+          "destination": "guide/keys.md#rotate-keys",
+          "target": {
+            "type": "page",
+            "page": "guide/keys.md",
+            "id": "rotate-keys",
+            "url": "/guide/keys/#rotate-keys",
+            "text_filled": false
+          }
+        },
+        {
+          "span": [11, 83],
+          "kind": "link",
+          "destination": "guide/keys.md",
+          "target": {
+            "type": "page",
+            "page": "guide/keys.md",
+            "id": null,
+            "url": "/guide/keys/",
+            "text_filled": true
+          }
+        },
+        {
+          "span": [11, 83],
+          "kind": "link",
+          "destination": "guide/keys.md",
+          "target": {
+            "type": "page",
+            "page": "guide/keys.md",
+            "id": null,
+            "url": "/guide/keys/",
+            "text_filled": false
+          }
+        },
+        {
+          "span": [11, 83],
+          "kind": "link",
+          "destination": "#exit-codes",
+          "target": {
+            "type": "page",
+            "page": "index.md",
+            "id": "exit-codes",
+            "url": "/#exit-codes",
+            "text_filled": false
+          }
+        },
+        {
+          "span": [11, 83],
+          "kind": "link",
+          "destination": "#exit-codes",
+          "target": {
+            "type": "page",
+            "page": "index.md",
+            "id": "exit-codes",
+            "url": "/#exit-codes",
+            "text_filled": false
+          }
+        },
+        {
+          "span": [11, 83],
+          "kind": "link",
+          "destination": "guide/keys.md",
+          "target": {
+            "type": "page",
+            "page": "guide/keys.md",
+            "id": null,
+            "url": "/guide/keys/",
+            "text_filled": false
+          }
+        },
+        {
+          "span": [11, 83],
+          "kind": "link",
+          "destination": "files/sample.txt",
+          "target": {
+            "type": "asset",
+            "source": "files/sample.txt",
+            "path": "files/sample.txt",
+            "reference": "./files/sample.txt",
+            "url": null,
+            "fragment": null
+          }
+        },
+        {
+          "span": [11, 83],
+          "kind": "link",
+          "destination": "https://example.com/keys",
+          "target": {
+            "type": "external"
+          }
+        },
+        {
+          "span": [11, 83],
+          "kind": "link",
+          "destination": "guide/keys.md",
+          "target": {
+            "type": "page",
+            "page": "guide/keys.md",
+            "id": null,
+            "url": "/guide/keys/",
+            "text_filled": false
+          }
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "exit-codes",
+      "source_id": "exit-codes",
+      "explicit": false,
+      "text": "Exit codes",
+      "inlines": [
+        {
+          "type": "text",
+          "value": "Exit codes",
+          "span": [88, 98]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [85, 98],
+        "lines": [5, 5]
+      }
+    },
+    {
+      "type": "paragraph",
+      "inlines": [
+        {
+          "type": "text",
+          "value": "What ",
+          "span": [100, 105]
+        },
+        {
+          "type": "code",
+          "value": "quill build",
+          "span": [105, 118]
+        },
+        {
+          "type": "text",
+          "value": " returns.",
+          "span": [118, 127]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [100, 127],
+        "lines": [7, 7]
+      }
+    }
+  ]
+}

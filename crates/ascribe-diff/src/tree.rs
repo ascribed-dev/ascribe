@@ -21,7 +21,7 @@ use ascribe_resolve::reading::{self, html_text, is_br};
 use ascribe_resolve::references::{operation_target, reference_target};
 use ascribe_resolve::{
     Availability, IncludeSite, LinkTarget, Project, RefKind, Resolution, ResolvedBlock,
-    ResolvedKind, ResolvedPage, Scope,
+    ResolvedKind, ResolvedPage, Scope, resolved_link,
 };
 use ascribe_syntax::{
     Alignment, BlockKind, Bound, DirectiveLine, Inline, InlineKind, PrimaryValue,
@@ -572,7 +572,7 @@ impl<'p> TreeBuilder<'p> {
                 }
                 InlineKind::Link(link) => {
                     out.push_str("\u{2}a");
-                    out.push_str(&self.url(block, node.span, RefKind::Link, &link.destination));
+                    out.push_str(&self.url(block, node, RefKind::Link, &link.destination));
                     if let Some(title) = &link.title {
                         out.push_str(&format!("\u{4}{title}"));
                     }
@@ -582,7 +582,7 @@ impl<'p> TreeBuilder<'p> {
                 }
                 InlineKind::Image(image) => {
                     out.push_str("\u{2}img");
-                    out.push_str(&self.url(block, node.span, RefKind::Image, &image.destination));
+                    out.push_str(&self.url(block, node, RefKind::Image, &image.destination));
                     if let Some(title) = &image.title {
                         out.push_str(&format!("\u{4}{title}"));
                     }
@@ -602,11 +602,8 @@ impl<'p> TreeBuilder<'p> {
     }
 
     /// Where a link or image goes, as the build resolved it.
-    fn url(&self, block: &ResolvedBlock, span: Span, kind: RefKind, written: &str) -> String {
-        let resolved = block
-            .links
-            .iter()
-            .find(|l| l.span == span && l.kind == kind);
+    fn url(&self, block: &ResolvedBlock, node: &Inline, kind: RefKind, written: &str) -> String {
+        let resolved = resolved_link(&block.links, node, kind);
         let url = match resolved.map(|l| &l.target) {
             Some(LinkTarget::Page { url, .. }) => url.clone(),
             Some(LinkTarget::Asset { path, fragment }) => match fragment {

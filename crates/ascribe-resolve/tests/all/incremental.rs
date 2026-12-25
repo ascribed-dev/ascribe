@@ -1231,6 +1231,90 @@ fn a_change_to_a_file_a_table_shows_reads_it_again() {
     assert_eq!(shown_rows(&inc, "index.md"), None);
 }
 
+/// What each link in the page's tables' Markdown cells names.
+fn table_targets(inc: &IncrementalProject, page: &str) -> Vec<String> {
+    inc.snapshot()
+        .table_links(&path(page))
+        .iter()
+        .map(|link| match &link.resolution {
+            ascribe_resolve::Resolution::Source { target, id, .. } => {
+                format!("{target}#{}", id.as_deref().unwrap_or_default())
+            }
+            other => format!("{other:?}"),
+        })
+        .collect()
+}
+
+#[test]
+fn a_link_in_a_table_follows_its_target_and_its_data() {
+    let model = Arc::new(ascribe_model::load_str(SNIPPET_MODEL, FileId::new(0)).expect("a model"));
+    let layout = Layout::from_model(&model);
+    let base = MemoryFs::new(&layout)
+        .with_source(
+            "index.md",
+            "---\ntitle: Home\n---\n\n@table {columns=\"help\", markdown=help}: code:rows.json\n",
+        )
+        .with_file(
+            "code/rows.json",
+            r#"[{"help": "See [keys](keys.md#rotate)."}]"#,
+        );
+    let fs = SharedFs {
+        base: Arc::new(base),
+        changed: Arc::default(),
+    };
+    let mut inc = IncrementalProject::load(model, layout, fs.clone());
+    let missing = |inc: &IncrementalProject| {
+        inc.snapshot()
+            .problems(&path("index.md"))
+            .iter()
+            .map(|i| i.slug.as_str())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(missing(&inc), vec!["link-target-missing"]);
+
+    // The page it names appears: the link resolves, and its file is checked
+    // again.
+    let affected = inc
+        .apply([created("keys.md", "---\ntitle: Keys\n---\n\n## Rotate\n")])
+        .unwrap();
+    assert!(affected.recheck.contains(&path("index.md")));
+    assert_eq!(table_targets(&inc, "index.md"), vec!["keys.md#rotate"]);
+    assert!(missing(&inc).is_empty());
+    assert_eq!(inc.snapshot().links_to(&path("keys.md")).len(), 1);
+
+    // The heading it names goes: the page with the table is checked again.
+    let affected = inc
+        .apply([edited("keys.md", "---\ntitle: Keys\n---\n\n## Revoke\n")])
+        .unwrap();
+    assert!(affected.recheck.contains(&path("index.md")));
+    assert_eq!(missing(&inc), vec!["link-id-missing"]);
+
+    // The data names another page: the link follows it.
+    fs.put("code/rows.json", r#"[{"help": "See [home](index.md)."}]"#);
+    let affected = inc
+        .apply([Change::AssetCreated {
+            path: path("code/rows.json"),
+        }])
+        .unwrap();
+    assert!(affected.recheck.contains(&path("index.md")));
+    assert_eq!(table_targets(&inc, "index.md"), vec!["index.md#"]);
+    assert!(inc.snapshot().links_to(&path("keys.md")).is_empty());
+    assert_eq!(inc.snapshot().links_to(&path("index.md")).len(), 1);
+
+    // And a page that appears at a path the data now names resolves it.
+    fs.put("code/rows.json", r#"[{"help": "See [later](later.md)."}]"#);
+    inc.apply([Change::AssetCreated {
+        path: path("code/rows.json"),
+    }])
+    .unwrap();
+    assert_eq!(missing(&inc), vec!["link-target-missing"]);
+    let affected = inc
+        .apply([created("later.md", "---\ntitle: Later\n---\n")])
+        .unwrap();
+    assert!(affected.recheck.contains(&path("index.md")));
+    assert_eq!(table_targets(&inc, "index.md"), vec!["later.md#"]);
+}
+
 /// The code of the page's snippet, as its expansion shows it.
 fn shown_code(inc: &IncrementalProject, page: &str) -> Option<String> {
     let snapshot = inc.snapshot();

@@ -25,5 +25,8 @@ impl Ctx<'_> {
         for issue in reading.issues {
             self.report(issue);
         }
+        if let Some(shown) = &reading.table {
+            self.check_table_links(table.span, &shown.links(table.span));
+        }
     }
 }
