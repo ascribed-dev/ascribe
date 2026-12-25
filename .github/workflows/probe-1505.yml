@@ -17,15 +17,23 @@ jobs:
           node-version-file: .nvmrc
       - run: cargo build --workspace --locked
       - run: cargo test -p ascribe-cli --test all --locked --no-run
-      - name: The whole test binary, under its own load, 6 times
+      - name: Four copies of the whole test binary at once, 3 times
         shell: bash
         run: |
-          for i in 1 2 3 4 5 6; do
-            cargo test -q -p ascribe-cli --test all --locked -- --nocapture 2>&1 | grep -E "PROBE|help_in_a_product|test result" || true
+          bin=$(ls target/debug/deps/all-*.exe | head -1)
+          cd crates/ascribe-cli
+          for i in 1 2 3; do
+            for j in 1 2 3 4; do ("../../$bin" --nocapture > "$RUNNER_TEMP/out-$i-$j.txt" 2>&1 || true) & done
+            wait
+            cat "$RUNNER_TEMP"/out-$i-*.txt | grep -E "PROBE|test result" || true
           done
-      - name: The test alone, 60 times
+      - name: The test alone, 16 at once, 20 times
         shell: bash
         run: |
-          for i in $(seq 1 60); do
-            cargo test -q -p ascribe-cli --test all --locked -- help_in_a_product --nocapture 2>&1 | grep -E "PROBE|panicked" || true
+          bin=$(ls target/debug/deps/all-*.exe | head -1)
+          cd crates/ascribe-cli
+          for i in $(seq 1 20); do
+            for j in $(seq 1 16); do ("../../$bin" help_in_a_product --nocapture > "$RUNNER_TEMP/one-$j.txt" 2>&1 || true) & done
+            wait
+            cat "$RUNNER_TEMP"/one-*.txt | grep -E "PROBE|panicked" || true
           done
