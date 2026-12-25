@@ -388,6 +388,65 @@ fn an_image_checks_problem_is_located_at_the_images_path() {
 }
 
 #[test]
+fn a_folder_of_unused_images_shows_five_related_places_and_counts_the_rest() {
+    // Issue #1478: one problem for the folder, the first image its place
+    // and the other seven its related places; the text shows five of them.
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    write(
+        &dir.path().join("ascribe.toml"),
+        "spec = \"0.1\"\n\n[project]\ncontent-root = \"docs\"\n",
+    );
+    write(
+        &dir.path().join("docs/index.md"),
+        "---\ntitle: Home\n---\n\nHi.\n",
+    );
+    fs::create_dir_all(dir.path().join("docs/old")).expect("create directories");
+    for i in 1..=8 {
+        fs::write(
+            dir.path().join(format!("docs/old/{i}.svg")),
+            "<svg xmlns=\"http://www.w3.org/2000/svg\"/>",
+        )
+        .expect("write the image");
+    }
+
+    let out = ascribe(dir.path(), &["check", "--format", "json"]);
+    let report: serde_json::Value = serde_json::from_str(&stdout(&out)).expect("valid JSON");
+    let unused: Vec<&serde_json::Value> = report["diagnostics"]
+        .as_array()
+        .expect("an array")
+        .iter()
+        .filter(|d| d["code"] == "ASC159")
+        .collect();
+    assert_eq!(unused.len(), 1, "{unused:#?}");
+    assert_eq!(unused[0]["file"], "docs/old/1.svg");
+    let related: Vec<&str> = unused[0]["related"]
+        .as_array()
+        .expect("an array")
+        .iter()
+        .filter_map(|r| r["file"].as_str())
+        .collect();
+    let others: Vec<String> = (2..=8).map(|i| format!("docs/old/{i}.svg")).collect();
+    assert_eq!(related, others);
+
+    let out = ascribe(dir.path(), &["check"]);
+    let text = stdout(&out);
+    assert!(
+        text.contains("no file shows or links to any of the 8 images in `docs/old`"),
+        "{text}"
+    );
+    for shown in &others[..5] {
+        assert!(text.contains(&format!("{shown}:1:1")), "{text}");
+    }
+    for left in &others[5..] {
+        assert!(!text.contains(&format!("{left}:1:1")), "{text}");
+    }
+    assert!(
+        text.contains("2 more related places, which `--format json` lists"),
+        "{text}"
+    );
+}
+
+#[test]
 fn json_reports_a_project_that_did_not_load() {
     let dir = tempfile::tempdir().expect("a temporary directory");
     write(
