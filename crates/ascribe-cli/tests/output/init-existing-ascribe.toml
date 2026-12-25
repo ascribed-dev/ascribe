@@ -16,6 +16,12 @@ content-root = "docs"
 # - [consumer], the site the pages are published as, and its address:
 #   https://ascribed-dev.com/go/consumer/
 
+# The attributes a picture can take, in a block right after it, as
+# ![The settings page](images/settings.png){width=600}. Add a key to accept
+# another: https://ascribed-dev.com/go/images/
+[images.attributes]
+width = "number?"
+
 # No page types: every page is of the one implicit kind, `page`, and names
 # no type in its frontmatter. Each needs a `title`, and can have a
 # `description`. Once a type is declared here, each page names its own, as

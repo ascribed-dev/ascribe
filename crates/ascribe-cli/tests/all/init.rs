@@ -510,3 +510,43 @@ fn getting_started_s_first_page_is_the_one_init_names() {
         "Getting started doesn't say to create {named}, the page `ascribe init` names"
     );
 }
+
+/// A picture's `{width=600}` is accepted in a project `init` started, with
+/// no edit to `ascribe.toml`: in an empty folder, and in a folder of pages,
+/// whose `ascribe.toml` declares no page types (#1433).
+#[test]
+fn a_project_init_started_accepts_an_image_s_width() {
+    // The smallest PNG: a signature and nothing after it is still a file
+    // that's there, which is all the check asks of it.
+    let png = b"\x89PNG\r\n\x1a\n";
+    for (adopted, frontmatter) in [
+        (
+            false,
+            "type: page\ntitle: Home\ndescription: The first page.\n",
+        ),
+        (true, "title: Home\ndescription: The first page.\n"),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let docs = dir.path().join("docs");
+        fs::create_dir(&docs).unwrap();
+        let page =
+            format!("---\n{frontmatter}---\n\n![The settings page](settings.png){{width=600}}\n");
+        if adopted {
+            fs::write(docs.join("index.md"), &page).unwrap();
+        }
+        let output = ascribe(dir.path(), &["init"]);
+        assert_eq!(code_of(&output), 0, "{}", stderr(&output));
+        let model = fs::read_to_string(dir.path().join("ascribe.toml")).unwrap();
+        assert_eq!(model.contains("[types"), !adopted, "{model}");
+        fs::write(docs.join("index.md"), &page).unwrap();
+        fs::write(docs.join("settings.png"), png).unwrap();
+        let check = ascribe(dir.path(), &["check"]);
+        assert_eq!(code_of(&check), 0, "{}", stdout(&check));
+        assert!(
+            stdout(&check).ends_with("0 errors, 0 warnings, 0 advice\n")
+                || stdout(&check).starts_with("checked 1 file for every build, no problems"),
+            "{}",
+            stdout(&check)
+        );
+    }
+}

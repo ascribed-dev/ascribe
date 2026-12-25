@@ -758,7 +758,7 @@
           "type": "array"
         },
         "guide": {
-          "description": "What to read before writing a page of the type, in the order to read\nit, from the folder `ascribe.toml` is in, from the type's `guide` or\nthe lock, as `template` is; absent when it has none.",
+          "description": "What to read before writing a page of the type, in the order to read\nit, from the folder `ascribe.toml` is in: the type's `guide`, else\n`[project] guide`, else the lock's, as `template` is; absent when it\nhas none.",
           "items": {
             "type": "string"
           },

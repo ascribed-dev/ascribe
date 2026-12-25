@@ -70,7 +70,7 @@ It writes the project's first `ascribe.toml` and `ascribe.addresses`, and makes 
 
 @snippet: code:examples/getting-started/ascribe.toml#init
 
-Every page is of the one type, `page`, and says so with `type: page` in its frontmatter, with a `title` and a `description`. Output goes to `.ascribe/build/`, and there's one build, `site`. `ascribe init --templates` starts the project with six page types too, each with a template to start a page from; see [Start pages from templates](templates/index.md).
+Every page is of the one type, `page`, and says so with `type: page` in its frontmatter, with a `title` and a `description`. A picture can take a `width`, as `{width=600}`. Output goes to `.ascribe/build/`, and there's one build, `site`. `ascribe init --templates` starts the project with six page types too, each with a template to start a page from; see [Start pages from templates](templates/index.md).
 
 ### Add what the page uses
 

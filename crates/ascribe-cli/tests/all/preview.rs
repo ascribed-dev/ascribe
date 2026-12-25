@@ -206,3 +206,108 @@ fn a_build_that_isnt_the_models_stops_it_before_it_serves() {
     assert!(stderr.contains("nope"), "{stderr}");
     assert!(!String::from_utf8_lossy(&output.stdout).contains("previewing"));
 }
+
+/// `ascribe preview` run to its end, as a script runs it.
+fn preview_once(root: &Path, args: &[&str]) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_ascribe"))
+        .current_dir(root)
+        .args(["preview", "--port", "0"])
+        .args(args)
+        .env("NO_COLOR", "1")
+        .output()
+        .unwrap()
+}
+
+/// The fields of `.ascribe/preview.json`.
+fn record(root: &Path) -> serde_json::Value {
+    serde_json::from_str(&fs::read_to_string(root.join(".ascribe/preview.json")).unwrap()).unwrap()
+}
+
+#[test]
+fn a_running_preview_records_where_it_serves_and_a_second_says_so_and_serves_nothing() {
+    let dir = project();
+    let mut preview = Preview::start(dir.path(), &[]);
+    let address = preview.address();
+    assert_eq!(
+        record(dir.path()),
+        serde_json::json!({
+            "url": format!("http://{address}/"),
+            "build": "site",
+            "pid": preview.child.id(),
+        })
+    );
+
+    // A second preview of the project serves nothing, and says where the
+    // first is: what `--open` would open.
+    let second = preview_once(dir.path(), &[]);
+    assert_eq!(second.status.code(), Some(0), "{second:?}");
+    assert_eq!(
+        String::from_utf8_lossy(&second.stdout),
+        format!("build `site` of this project is already being previewed at http://{address}/\n")
+    );
+    // From a folder below the project's root too.
+    let second = Command::new(env!("CARGO_BIN_EXE_ascribe"))
+        .current_dir(dir.path().join("docs"))
+        .args(["preview", "--port", "0", "--build", "site"])
+        .output()
+        .unwrap();
+    assert_eq!(second.status.code(), Some(0), "{second:?}");
+    assert!(String::from_utf8_lossy(&second.stdout).contains("already being previewed"));
+
+    // Another build, asked for by name, is refused while this one runs.
+    let other = preview_once(dir.path(), &["--build", "other"]);
+    assert_eq!(other.status.code(), Some(2), "{other:?}");
+    let stderr = String::from_utf8_lossy(&other.stderr);
+    assert!(
+        stderr.contains(&format!(
+            "build `site` of this project is already being previewed at http://{address}/; stop that preview to preview build `other`"
+        )),
+        "{stderr}"
+    );
+    // The record is still the first preview's.
+    assert_eq!(record(dir.path())["pid"], preview.child.id());
+}
+
+#[test]
+fn a_record_left_by_a_preview_that_didnt_stop_cleanly_is_replaced() {
+    let dir = project();
+    fs::create_dir_all(dir.path().join(".ascribe")).unwrap();
+    fs::write(
+        dir.path().join(".ascribe/preview.json"),
+        r#"{"url":"http://127.0.0.1:1/","build":"site","pid":1}"#,
+    )
+    .unwrap();
+    let mut preview = Preview::start(dir.path(), &[]);
+    let address = preview.address();
+    assert_eq!(record(dir.path())["url"], format!("http://{address}/"));
+    assert_eq!(record(dir.path())["pid"], preview.child.id());
+}
+
+/// Ctrl-C stops it, and it removes its record.
+#[cfg(unix)]
+#[test]
+fn a_preview_that_is_stopped_removes_its_record() {
+    let dir = project();
+    let mut preview = Preview::start(dir.path(), &[]);
+    preview.address();
+    assert!(dir.path().join(".ascribe/preview.json").is_file());
+    let status = Command::new("kill")
+        .args(["-INT", &preview.child.id().to_string()])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let deadline = Instant::now() + WAIT;
+    let code = loop {
+        if let Some(status) = preview.child.try_wait().unwrap() {
+            break status.code();
+        }
+        assert!(Instant::now() < deadline, "it didn't stop");
+        thread::sleep(Duration::from_millis(50));
+    };
+    assert_eq!(code, Some(130));
+    assert!(!dir.path().join(".ascribe/preview.json").exists());
+    // And the next starts.
+    let mut next = Preview::start(dir.path(), &[]);
+    let address = next.address();
+    assert_eq!(record(dir.path())["url"], format!("http://{address}/"));
+}

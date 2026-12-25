@@ -234,3 +234,102 @@ fn a_type_the_model_doesnt_have_is_refused() {
         stderr(&out)
     );
 }
+
+/// `[project] guide`, which a type with no `guide` of its own reads in place
+/// of the lock's (#1440): `ascribe new` and `ascribe model` say so, and a
+/// type's own guide replaces it.
+#[test]
+fn a_type_with_no_guide_of_its_own_reads_the_projects() {
+    let dir = project();
+    let config = dir.path().join("ascribe.toml");
+    let text = fs::read_to_string(&config).unwrap().replacen(
+        "content-root = \"docs\"\n",
+        "content-root = \"docs\"\nguide = [\"writing/rules.md\"]\n",
+        1,
+    );
+    let text = text.replacen(
+        "[types.concept]\n",
+        "[types.concept]\nguide = [\"writing/concept.md\"]\n",
+        1,
+    );
+    fs::write(&config, text).unwrap();
+    fs::create_dir_all(dir.path().join("writing")).unwrap();
+    fs::write(dir.path().join("writing/rules.md"), "Our rules.\n").unwrap();
+    fs::write(dir.path().join("writing/concept.md"), "Concepts.\n").unwrap();
+
+    // The how-to keeps the lock's template, and reads the project's guide.
+    let out = ascribe(
+        dir.path(),
+        &["new", "how-to", "docs/guides", "--title", "Rotate keys"],
+    );
+    assert_eq!(code_of(&out), 0, "{}", stderr(&out));
+    assert!(
+        stdout(&out).starts_with(
+            "wrote docs/guides/rotate-keys.md, a page of type `how-to`, from templates/how-to.md\n\
+             Read its guide before you write: writing/rules.md\n"
+        ),
+        "{}",
+        stdout(&out)
+    );
+    let out = ascribe(
+        dir.path(),
+        &[
+            "new",
+            "page",
+            "docs/about.md",
+            "--title",
+            "About",
+            "--format",
+            "json",
+        ],
+    );
+    let answer: Value = serde_json::from_str(&stdout(&out)).unwrap();
+    assert_eq!(answer["guide"], serde_json::json!(["writing/rules.md"]));
+
+    let out = ascribe(dir.path(), &["model", "--format", "json"]);
+    assert_eq!(code_of(&out), 0, "{}", stderr(&out));
+    let model: Value = serde_json::from_str(&stdout(&out)).unwrap();
+    let guide = |name: &str| {
+        model["types"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|t| t["name"] == name)
+            .unwrap()["guide"]
+            .clone()
+    };
+    assert_eq!(guide("how-to"), serde_json::json!(["writing/rules.md"]));
+    assert_eq!(guide("concept"), serde_json::json!(["writing/concept.md"]));
+    let project = model["project"].as_array().unwrap();
+    let key = project.iter().find(|s| s["key"] == "guide").unwrap();
+    assert_eq!(key["value"], serde_json::json!(["writing/rules.md"]));
+    assert_eq!(key["set"], true);
+
+    // The type's line, which `ascribe agents sync` writes, and the MCP
+    // server's `new-page` prompt.
+    let out = ascribe(dir.path(), &["model", "--section", "types"]);
+    assert!(
+        stdout(&out)
+            .contains("`how-to` (template `templates/how-to.md`; guide `writing/rules.md`)"),
+        "{}",
+        stdout(&out)
+    );
+    let out = ascribe(
+        dir.path(),
+        &[
+            "agents",
+            "prompt",
+            "new-page",
+            "--arg",
+            "type=how-to",
+            "--arg",
+            "title=Rotate keys",
+        ],
+    );
+    assert_eq!(code_of(&out), 0, "{}", stderr(&out));
+    assert!(
+        stdout(&out).contains("read the type's guide, in this order: `writing/rules.md`."),
+        "{}",
+        stdout(&out)
+    );
+}

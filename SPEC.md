@@ -425,6 +425,7 @@ Containers MAY nest, and `@end` always closes the innermost one. Processors SHOU
 | `@term` | line | none | top of section | Make a glossary page's heading a term |
 | `@summary` | line | text, optional | top of section (with primary), else its section, by the following paragraph | Give a section a summary |
 | `@operation` | line | identifier (link to an operation) | self | Show an operation of a declared API, linked to its reference |
+| `@table` | line | identifier (address) | self | Show a table of rows from a data file |
 
 ### 4.1 `@id`
 
@@ -875,6 +876,38 @@ Puts an operation of a declared API (§7.11) in the page: its method, its path, 
 - **Only what names the operation.** It shows the operation's method, path, summary, and deprecation, never its parameters, request, or responses: a page that wants them links to the reference.
 - **It's a block,** so a following-block directive directly above it, such as `@available`, binds it (§3.8).
 - **In the outputs** (§9.4): the site output writes an `<ascribe-operation>` element (§9.7), the plain output a line of text linked to the operation's address, `GET /users/{id}: Get a user`, with `(deprecated)` after it when the spec marks the operation deprecated, and the JSON output a block of type `operation`. For an `@operation` that names no operation the spec has, the site and plain outputs write nothing, and the JSON output keeps the directive.
+
+
+### 4.14 `@table`
+
+Shows a table of rows from a data file outside the content, by name, as `@snippet` shows code (§4.8). The file is read whenever the page is checked or built, so a reference table made from data, such as a command's options or a list of error codes, can't fall behind the data.
+
+```
+@table {columns="name: Option, default: Default, help: What it does", code=name|default, markdown=help}: code:data/options.json#/commands/build/options
+```
+
+- **Form:** line. **Binding:** self. **Primary:** REQUIRED address (an identifier primary). **Title:** none.
+- **The address** is `<source>:<path>`, the file named as a snippet's is (§4.8), optionally followed by `#` and a JSON Pointer (RFC 6901), percent-decoded as the path is (ABNF rule `table-address`). Without a pointer, or with `#` alone, it names the whole file.
+- **The file** MUST be JSON (RFC 8259), in a file whose name ends in `.json`, in any case. The file's extension says how it's read, and the pointer works on the value read, so a later revision can read other formats without changing the directive.
+- **The pointer** MUST name a value in the file, and that value MUST be an array of objects: each object is a row, in the array's order. Each step of the pointer is a key of an object, or the position of an item of an array; a step by position is advice, since an item added before it changes which rows the table shows and passes every check. Data keyed by name, such as `#/commands/build/options`, names the same rows however the data grows.
+- **Attributes:**
+
+  | Key | Type | Default | Meaning |
+  |---|---|---|---|
+  | `columns` | string | REQUIRED | The keys to show, in order, separated by `,`. A key followed by `:` and a header shows that header; a key alone is its own header. A key or a header can't hold a `,` |
+  | `markdown` | value set | none | The columns, by key, whose cells are read as inline Markdown, with phrases |
+  | `code` | value set | none | The columns, by key, whose cells are written as code |
+
+  Each entry of `columns` MUST name a key, and no key twice. `markdown` and `code` MUST name only keys `columns` lists, and no key in both. At least one row MUST have each key `columns` names.
+- **A cell** shows its row's value for its column's key:
+  - a string as it is, a number as the file writes it (`995.0` stays `995.0`), and `true` or `false`;
+  - a list of those, joined with `, `, leaving out each `null`;
+  - nothing, for `null` or a key the row doesn't have.
+
+  A value that's an object, or a list holding an object or a list, MUST NOT be a cell: a table of its own can show it. Line breaks in a value are spaces.
+- **How a cell is written.** By default a cell is literal text: nothing in it is read as Markdown, HTML, or a phrase. A `markdown` column's cells are read as a cell of a table written in the page is (§5), with phrases substituted (§5.1); a link in a `markdown` cell SHOULD be a full URL: this revision doesn't resolve or check one. A `code` column's cells are code: one code span for a value, and for a list one for each item, with `, ` between them. A table's cells aren't prose, so glossary terms aren't linked in them (§5.4).
+- **What it becomes.** A `@table` is a block, allowed wherever a table is, and a following-block directive directly above it binds it (§3.8). It becomes a table whose header row is the headers, with a row for each object. In the outputs (§9.4) it's a table: the site and plain outputs write a GFM table, with `|` in a cell escaped, and the JSON output a block of type `table`. A `@table` with an error shows nothing, as a `@snippet` whose file is missing does.
+- **No history, no network.** As a snippet does, a table reads the file as it is in the working tree, through its source (§4.8, §7.4).
 
 ---
 
@@ -1348,6 +1381,14 @@ These are the specification's diagnostics, and their severities are fixed: a pro
 | `@snippet` | File isn't text | Error |
 | `@snippet` | Region doesn't exist in the file | Error |
 | `@snippet` | The file's tags are unbalanced, name a region twice, or use a reserved tag | Error |
+| `@table` | Address that isn't `<source>:<path>`, optionally with `#<pointer>`, or that names a source the content model doesn't declare | Error |
+| `@table` | File doesn't exist, its source doesn't include it, or it isn't JSON | Error |
+| `@table` | Pointer that names nothing in the file | Error |
+| `@table` | What the address names isn't an array of objects | Error |
+| `@table` | Column that no row has | Error |
+| `@table` | Cell whose value is an object, or a list holding an object or a list | Error |
+| `@table` | `columns` with an empty entry or a key named twice, or `markdown` or `code` naming a column `columns` doesn't list | Error |
+| `@table` | Pointer that steps into an array by position | Advice |
 | Source copies | `ascribe.lock` isn't valid TOML, or doesn't have the shape §7.4 gives it | Error |
 | Source copies | `ascribe.lock` pins a source the content model doesn't declare with `git`, or pins it with another `git` | Error |
 | Source copies | A file `ascribe.lock` lists is missing from the source's folder, or its hash differs | Error |
@@ -1574,6 +1615,7 @@ A compiler MUST provide the site output and the plain-markdown output. It MAY pr
 | Table row's `available`, `filter` | Unavailable rows removed; the rest annotated as in `badge` | Unavailable rows removed; the rest annotated as in `badge` |
 | Project widget | A custom element with the widget's name and attributes | The widget's plain fallback, or nothing |
 | `@snippet` | A fenced code block | A fenced code block |
+| `@table` | A table: a header row of the headers, and a row for each object | The same table |
 | `@summary` | Nothing for `@summary: text`; for `@summary`, the paragraph as it'd be without it | The same as the site output |
 | `@operation` | An `<ascribe-operation>` element with the operation's API, method, path, id, and deprecation, holding a link to its address whose text is its method in capitals, its path, and `: ` and its summary when it has one, then ` (deprecated)` when it's deprecated | A paragraph of the same text, its link absolute |
 | Phrases, includes, links, glossary | Resolved into ordinary markdown | Resolved; links made absolute |
@@ -1638,7 +1680,7 @@ An authoring environment is a processor that edits Ascribe source interactively.
   - for a phrase, its value;
   - for an availability spec or feature key, its resolved availability in the words of §9.4, with a feature's name and key;
   - for a directive or attribute key, its description from the schema; for a dimension key, its values with their labels.
-- **Go to definition:** links and includes go to the target heading when they name a source id, otherwise to the top of the file. A missing id falls back to the existing file; a missing file has no target. Images and asset links go to their file. An `@id` primary goes to its heading, and a glossary term in prose to its term's heading. A `@snippet`'s address goes to its region's start tag in the code file, or to the file's first line for a whole file, and a link to an API operation, or an `@operation`'s, to the operation in its API's spec. Declared phrases and feature keys used as a whole availability spec go to their entries in `ascribe.toml`, a page's `listing` to the content model's rule it falls under, and its `replaces` to the page it replaces. Dimension values and lifecycle states have no definition.
+- **Go to definition:** links and includes go to the target heading when they name a source id, otherwise to the top of the file. A missing id falls back to the existing file; a missing file has no target. Images and asset links go to their file. An `@id` primary goes to its heading, and a glossary term in prose to its term's heading. A `@snippet`'s address goes to its region's start tag in the code file, or to the file's first line for a whole file, a `@table`'s to the value its pointer names in its data file, and a link to an API operation, or an `@operation`'s, to the operation in its API's spec. Declared phrases and feature keys used as a whole availability spec go to their entries in `ascribe.toml`, a page's `listing` to the content model's rule it falls under, and its `replaces` to the page it replaces. Dimension values and lifecycle states have no definition.
 - **Navigation:** a CodeLens or equivalent that names a link's or include's target file and opens it.
 - **Document links:** inline link and image destinations as written, and an include's whole primary, are clickable when their target exists. They open the file or heading; an external link opens its URL, after declared destination phrases are replaced, when its scheme is `http`, `https`, or `mailto`, compared without case. An external link with any other scheme has no document link.
 - **Inline hints:** just inside the `[` of an empty-text link, show the existing source target's title (the heading's text for a source id), with declared phrases replaced and a tooltip naming the destination. Images, missing targets, and targets without a title receive no hint. Hints use source titles without applying build modes.
@@ -1718,6 +1760,11 @@ snippet-path    = path-segment *( "/" path-segment )
 path-segment    = 1*( %x21-22 / %x24-2E / %x30-7E / UTF8-non-ascii )
                                         ; no "/", "#", or whitespace; not "." or ".."
 region-name     = 1*( ALPHA / DIGIT / "-" / "_" / "." )
+
+table-address   = key ":" snippet-path [ "#" json-pointer ]  ; §4.14
+json-pointer    = *( "/" reference-token )                   ; RFC 6901, percent-
+                                        ; encoded where it holds "#", "%", or whitespace
+reference-token = *( %x21-22 / %x24-2E / %x30-7D / UTF8-non-ascii / "~0" / "~1" )
 
 info-string     = [ info-word *( RWS info-word ) ]           ; §3.3.1, with CommonMark's
                                         ; escapes taken off; a first word that isn't

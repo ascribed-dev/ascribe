@@ -33,6 +33,7 @@ mod opening;
 mod phrase_text;
 mod refs;
 mod sources;
+mod tables;
 pub(crate) mod template;
 pub(crate) mod text;
 
@@ -411,6 +412,7 @@ impl Ctx<'_> {
                 self.check_availability_text(&p.text, p.span.start(), p.span, true, removal);
             }
             ("snippet", Some(PrimaryValue::Identifier(_))) => self.check_snippet(d),
+            ("table", Some(PrimaryValue::Identifier(_))) => self.check_table(d),
             ("operation", Some(PrimaryValue::Identifier(p))) => {
                 self.check_operation(&p.text, p.span)
             }

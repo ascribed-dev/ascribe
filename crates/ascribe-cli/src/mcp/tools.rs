@@ -147,23 +147,29 @@ pub const TOOLS: &[Spec] = &[
     },
     Spec {
         name: "ascribe_outline",
-        title: "Outline a page",
+        title: "Outline a page or the project",
         command: "ascribe outline",
         description: "List a page's title, type, and headings with their ids, to write a link \
             to one of them, and the memo files about the page and each heading, to read before \
             changing it. Example: {\"page\": \"docs/keys.md\"} returns `headings` such as \
-            `{\"text\": \"Rotate keys\", \"id\": \"rotate-keys\", \"line\": 11}`.",
+            `{\"text\": \"Rotate keys\", \"id\": \"rotate-keys\", \"line\": 11}`. With no \
+            page, `pages` lists every page's outline in the navigation's order, to plan where \
+            a page goes.",
         input: || {
             json!({
                 "type": "object",
                 "properties": {
                     "page": page(),
+                    "project": {
+                        "type": "string",
+                        "description": "With no `page`, a file or folder in the project. By \
+                            default, the server's working directory.",
+                    },
                     "build": {
                         "type": "string",
-                        "description": "Only the headings this build publishes.",
+                        "description": "Only the pages and headings this build publishes.",
                     },
                 },
-                "required": ["page"],
                 "additionalProperties": false,
             })
         },
@@ -900,12 +906,13 @@ fn call_model(_server: &Server, a: &Arguments<'_>) -> Result<ToolResult, String>
 }
 
 fn call_outline(server: &Server, a: &Arguments<'_>) -> Result<ToolResult, String> {
+    let global = global_at(a.path("project")?.as_deref())?;
     let args = outline::Args {
-        page: a.path("page")?.unwrap_or_default(),
+        page: a.path("page")?,
         build: a.string("build")?,
         format: Format::Json,
     };
-    json_result(&outline::answer(&server.cache, &global(), &args).map_err(|s| s.message())?)
+    json_result(&outline::answer(&server.cache, &global, &args).map_err(|s| s.message())?)
 }
 
 fn call_link(server: &Server, a: &Arguments<'_>) -> Result<ToolResult, String> {

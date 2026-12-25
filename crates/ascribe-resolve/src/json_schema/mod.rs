@@ -10,7 +10,7 @@
 //! `#…` references resolve. Nothing is loaded from a file or the network: a
 //! reference into another document isn't checked, and is said.
 
-mod spans;
+pub(crate) mod spans;
 
 use std::collections::BTreeSet;
 use std::error::Error;

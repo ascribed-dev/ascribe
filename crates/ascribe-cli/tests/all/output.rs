@@ -1090,6 +1090,11 @@ fn answers() {
         "outline.json",
         &json(&run(&root, &["outline", keys, "--format", "json"], 0)),
     );
+    // With no page, every page's, in the navigation's order.
+    expect(
+        "outline-project.txt",
+        &stdout(&run(&root, &["outline", "--config", quill], 0)),
+    );
     // A page with a memo file about one of its sections.
     expect(
         "outline-memos.txt",

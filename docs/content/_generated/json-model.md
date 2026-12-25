@@ -96,7 +96,7 @@ The fields of [`schemas/model.schema.json`]({repo}/blob/v{version}/schemas/model
 | `types` | `object[]` | no | no | Page types, in declaration order: the implicit `page` type when none is declared. |
 | `types[].name` | `string` | yes | no | Its name, which each page of the type gives as its `type`; the implicit `page` type's pages give none. |
 | `types[].fields` | `ModelField[]` | yes | no | Its frontmatter fields, in declaration order. |
-| `types[].guide` | `string[]` | no | no | What to read before writing a page of the type, in the order to read it, from the folder `ascribe.toml` is in, from the type's `guide` or the lock, as `template` is; absent when it has none. |
+| `types[].guide` | `string[]` | no | no | What to read before writing a page of the type, in the order to read it, from the folder `ascribe.toml` is in: the type's `guide`, else `[project] guide`, else the lock's, as `template` is; absent when it has none. |
 | `types[].purpose` | `string` | no | no | What a page of the type is for, as the content model says; absent when it says nothing. |
 | `types[].template` | `string` | no | no | The page a page of the type starts from, from the folder `ascribe.toml` is in: the type's `template`, or the one `templates/templates.lock` gives a type that names neither a template nor a guide; absent when it has none. |
 | `versions` | `ModelSetting[]` | no | no | `[versions]`: each key, with its value in effect. |

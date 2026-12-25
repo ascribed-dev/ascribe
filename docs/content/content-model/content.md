@@ -37,6 +37,7 @@ To set one up, see [Set up a glossary](glossary.md).
 ---
 
 ## 9. `[images]`
+@id {permalink=true}: images
 
 @include: ../_fragments/content-model/images.md
 

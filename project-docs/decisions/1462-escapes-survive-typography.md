@@ -1,0 +1,5 @@
+---
+section: The language
+---
+
+**A renderer of the site output that enables typographic replacements leaves a character escaped with a backslash as it is, so `\--out` renders `--out`, never a dash.** The site-render contract's §5 says so, and the site-render fixture [`escaped-dashes`](../../tests/render/escaped-dashes/input.md) pins it in a paragraph, a link's text, and a table cell for `render_site_html`, Sätteri, and Astro's `unified()` processor. `@ascribed/astro` keeps it in `unified()`, whose smart punctuation runs before any user plugin, with a parser extension that gives each escaped `-` a text node of its own; an unescaped `--` still becomes a dash wherever typographic replacements are on. _Why:_ the site output escapes `-` in literal text, such as an option name in a literal `@table` column, so that it renders as written; CommonMark makes an escaped character literal, comrak and Sätteri already kept it, and only `unified()` turned it into an em dash. _From:_ [#1462](https://github.com/ascribed-dev/ascribe/issues/1462), triage's statement of done and [pull request #1483](https://github.com/ascribed-dev/ascribe/pull/1483), 25 December 2026.

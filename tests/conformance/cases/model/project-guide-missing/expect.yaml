@@ -1,0 +1,8 @@
+description: >-
+  Each file `[project] guide` names is there: one that isn't is an error at
+  its path in ascribe.toml, reported once, though every type reads it.
+spec: ["7.2"]
+tags: [model]
+
+diagnostics:
+  - {slug: model-type-file, file: ascribe.toml, line: 5}

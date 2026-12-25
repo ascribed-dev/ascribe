@@ -89,6 +89,15 @@ type = "string (path)"
 default = ".ascribe/build"
 description = '''Where `ascribe build` writes output. Each build writes each output under `<output-dir>/<build>/<output>/`. It need not exist. It may be outside the project's folder, with `..`, and a build then writes there. A build never writes or removes through a symbolic link on the way to it, or in it ([output-layout contract](../contracts/output-layout.md#2-what-ascribe-owns)).'''
 
+[[setting]]
+table = "project"
+key = "guide"
+kind = "list"
+type = "array of paths"
+default = []
+available = "ascribe planned"
+description = '''What to read before writing a page of any type, in the order to read it, such as a project's own writing rules: files from the folder `ascribe.toml` is in, outside the content root, as a type's `guide` is (below). A type with no `guide` of its own, the implicit `page` included, takes it; a type's own `guide` replaces it.'''
+
 # ---- 4. `[types.<name>]` and `[fragments]` ----------------------------------
 
 [[setting]]
@@ -136,7 +145,7 @@ key = "guide"
 kind = "list"
 type = "array of paths"
 default = []
-description = '''What to read before writing a page of the type, in the order to read it, such as a guide and a project's own notes on it: files from the folder `ascribe.toml` is in, outside the content root (below). Without it or `template`, from `templates/templates.lock`, as `template` is.'''
+description = '''What to read before writing a page of the type, in the order to read it, such as a guide and a project's own notes on it: files from the folder `ascribe.toml` is in, outside the content root (below). It replaces `[project] guide` for the type. Without it, the type takes `[project] guide`; without that too, and without `template`, it takes its guide from `templates/templates.lock`, as `template` is.'''
 
 [[setting]]
 table = ""

@@ -369,7 +369,7 @@
 
 **Fix:** Rename the attribute.
 
-**Read more:** [`[images]`](../content-model/content.md#9-images) in the `ascribe.toml` reference.
+**Read more:** [`[images]`](../content-model/content.md#images) in the `ascribe.toml` reference.
 
 ### ASC141 `model-inline-field`
 @id {permalink=true}: ASC141
@@ -401,15 +401,15 @@
 
 ### ASC193 `model-type-file`
 @id {permalink=true}: ASC193
-@summary: A page type's `template` or `guide` doesn't exist, or is inside the content root or the output folder, or outside the project's folder.
+@summary: A page type's `template` or `guide`, or `[project] guide`, doesn't exist, or is inside the content root or the output folder, or outside the project's folder.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
-**When:** A page type's `template` or `guide` doesn't exist, or is inside the content root or the output folder, or outside the project's folder.
+**When:** A page type's `template` or `guide`, or `[project] guide`, doesn't exist, or is inside the content root or the output folder, or outside the project's folder.
 
 **Message:** `{path}`, the \{key} of content type `{type}`, doesn't exist
 
-**Fix:** Name a file by its path from the folder ascribe.toml is in, with its name's case as it is on disk, outside the content root and the output folder: `template = "templates/how-to.md"`. A type's template and guide are read by people and tools starting a page, and aren't pages themselves.
+**Fix:** Name a file by its path from the folder ascribe.toml is in, with its name's case as it is on disk, outside the content root and the output folder: `template = "templates/how-to.md"`. A type's template and guide, and `[project]`'s guide, are read by people and tools starting a page, and aren't pages themselves.
 
 **Read more:** [Page types](../content-model/index.md#41-page-types) in the `ascribe.toml` reference.
 

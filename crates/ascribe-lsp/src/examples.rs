@@ -464,7 +464,7 @@ fn shown_path(path: &RelPath) -> String {
 /// Text from a config, an observation, or a page, as Markdown that shows it
 /// as it is: every ASCII punctuation character escaped, so none of it is
 /// read as a link, an image, HTML, or emphasis.
-fn escape(text: &str) -> String {
+pub(crate) fn escape(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
         if c.is_ascii_punctuation() {
@@ -476,7 +476,7 @@ fn escape(text: &str) -> String {
 }
 
 /// Text as a Markdown code span, its backticks fenced by a longer run.
-fn code_span(text: &str) -> String {
+pub(crate) fn code_span(text: &str) -> String {
     let longest = text
         .split(|c| c != '`')
         .map(str::len)

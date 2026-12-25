@@ -467,6 +467,19 @@ impl ListingRules {
 }
 
 impl ContentModel {
+    /// What to read before writing a page of type `t`, in the order to read
+    /// it: the type's own `guide`, else `[project] guide`, else what
+    /// `templates/templates.lock` gives the type. A type's own guide
+    /// replaces the project's, and the project's replaces the lock's.
+    pub fn guide<'a>(&'a self, t: &'a ContentType) -> &'a [TypeFile] {
+        let own = t.guide.iter().any(|g| g.lock.is_none());
+        if own || self.project.guide.is_empty() {
+            &t.guide
+        } else {
+            &self.project.guide
+        }
+    }
+
     /// The strictest rule of `[listing]` a page at `path` (from the content
     /// root, with `/`) of the type named `type_name` is under, or `None` when
     /// it's under none, in every build: [`ContentModel::listing_rule_in`]
@@ -600,6 +613,10 @@ pub struct Project {
     pub content_root: String,
     /// The output directory, relative to the project root, as written.
     pub output_dir: String,
+    /// What to read before writing a page of any type, `guide`, in the
+    /// order to read it: what a type with no `guide` of its own reads
+    /// ([`ContentModel::guide`]).
+    pub guide: Vec<TypeFile>,
 }
 
 /// A source (SPEC §7.3): a named set of files outside the content that
@@ -866,7 +883,9 @@ pub struct ContentType {
     /// `templates/templates.lock` gives it.
     pub template: Option<TypeFile>,
     /// What to read before writing a page of the type, `guide`, in the order
-    /// to read it, or what `templates/templates.lock` gives it.
+    /// to read it, or what `templates/templates.lock` gives it. What a page
+    /// of the type reads, with `[project] guide` in place of the lock's, is
+    /// [`ContentModel::guide`].
     pub guide: Vec<TypeFile>,
     /// The `[types.<name>]` key in `ascribe.toml`; empty, at its start, for
     /// the implicit type.

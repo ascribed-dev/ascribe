@@ -90,6 +90,51 @@ impl Section {
         !self.folder.is_empty() && placed(nested, &self.pages)
     }
 
+    /// Its pages in reading order, as [`SharedSection::reading_order`] reads
+    /// a build's share: depth first, its own page, then its pages, each
+    /// nested section whose own page is beside its folder right after that
+    /// page, and the other nested sections after them, each from its own
+    /// page. The content root reads its own page and its pages that aren't
+    /// beside a folder, then each top section from its own page.
+    pub fn reading_order(&self) -> Vec<&RelPath> {
+        let mut out = Vec::new();
+        if self.folder.is_empty() {
+            out.extend(&self.page);
+            out.extend(
+                self.pages
+                    .iter()
+                    .filter(|p| !self.sections.iter().any(|s| s.page.as_ref() == Some(*p))),
+            );
+            for section in &self.sections {
+                section.read(true, &mut out);
+            }
+        } else {
+            self.read(true, &mut out);
+        }
+        out
+    }
+
+    fn read<'s>(&'s self, own: bool, out: &mut Vec<&'s RelPath>) {
+        if own && let Some(page) = &self.page {
+            out.push(page);
+        }
+        let mut read = vec![false; self.sections.len()];
+        for page in &self.pages {
+            out.push(page);
+            for (at, nested) in self.sections.iter().enumerate() {
+                if !read[at] && nested.page.as_ref() == Some(page) {
+                    read[at] = true;
+                    nested.read(false, out);
+                }
+            }
+        }
+        for (nested, read) in self.sections.iter().zip(read) {
+            if !read {
+                nested.read(true, out);
+            }
+        }
+    }
+
     /// Its label as the source has it, whatever a build publishes: its
     /// `label` from the file, else its own page's title, as plain text when
     /// its type's `title` sets `inline`, else its folder's name with `-` and
