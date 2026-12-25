@@ -229,15 +229,15 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 
 ### ASC235 `nav-page-unplaced`
 @id {permalink=true}: ASC235
-@summary: `ascribe.nav` lists `pages` for a page's section and doesn't name the page. A section with no `pages` has the default order, and its pages aren't reported, nor is a section's own page, nor an `unlisted` page or a draft, which no sidebar shows.
+@summary: `ascribe.nav` lists `pages` for a section and doesn't name one or more of its pages, which is reported once for the section, at its `pages`.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.8]({repo}/blob/main/SPEC.md#78-navigation)
 
-**When:** `ascribe.nav` lists `pages` for a page's section and doesn't name the page. A section with no `pages` has the default order, and its pages aren't reported, nor is a section's own page, nor an `unlisted` page or a draft, which no sidebar shows.
+**When:** `ascribe.nav` lists `pages` for a section and doesn't name one or more of its pages, which is reported once for the section, at its `pages`, naming them. A section with no `pages` has the default order, and its pages aren't reported, nor is a section's own page, nor an `unlisted` page or a draft, which no sidebar shows.
 
-**Message:** `{folder}`'s `pages` in ascribe.nav doesn't name this page, so it comes after the pages it does, by title
+**Message:** `{folder}`'s `pages` doesn't name \{pages}: the sidebar puts the pages it leaves out after those it names, by title
 
-**Fix:** Add the page's file name to the section's `pages` in `ascribe.nav`, where it should come. The fix appends the section's pages that aren't named, in the order they come in now, so the navigation is the same after it; move the names to where you want them.
+**Fix:** Add the pages' file names to the section's `pages` in `ascribe.nav`, where each should come. The fix appends every page the list leaves out, in the order they come in now, so the navigation is the same after it; move the names to where you want them.
 
 **Read more:** [The file](../navigation/index.md#the-file) in the navigation reference.
 

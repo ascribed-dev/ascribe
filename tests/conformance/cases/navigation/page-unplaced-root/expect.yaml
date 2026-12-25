@@ -1,0 +1,8 @@
+description: >-
+  The root section's `pages` leaving out three pages is advice once, at its
+  `pages`, naming the three, and not once a page.
+spec: ["7.8"]
+tags: [check]
+
+diagnostics:
+  - {slug: nav-page-unplaced, file: ascribe.nav, line: 5, severity: advice}
