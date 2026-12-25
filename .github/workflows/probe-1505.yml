@@ -1,0 +1,31 @@
+name: probe 1505
+on:
+  push:
+    branches: [claude/project-thread-y2indl]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: cargo build --workspace --locked
+      - run: cargo test -p ascribe-cli --test all --locked --no-run
+      - name: The whole test binary, under its own load, 6 times
+        shell: bash
+        run: |
+          for i in 1 2 3 4 5 6; do
+            cargo test -q -p ascribe-cli --test all --locked -- --nocapture 2>&1 | grep -E "PROBE|help_in_a_product|test result" || true
+          done
+      - name: The test alone, 60 times
+        shell: bash
+        run: |
+          for i in $(seq 1 60); do
+            cargo test -q -p ascribe-cli --test all --locked -- help_in_a_product --nocapture 2>&1 | grep -E "PROBE|panicked" || true
+          done
