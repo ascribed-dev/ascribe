@@ -243,7 +243,7 @@ Each page is the file of its path with `.html`, and the preview serves it at tha
 | `/guide/setup/` | A redirect to `/guide/setup.html`, so the page's relative links lead where they should |
 | `/guide/` | The folder's `index.html`; `/guide` redirects to it |
 
-A folder comes first: when `guide/` and `guide.html` are both there, `/guide` is the folder. An address with nothing there answers `404 Not Found` with a page that links to the closest page the preview has, by its path or its file name, when one is close.
+A folder comes first: when `guide/` and `guide.html` are both there, `/guide` is the folder. An address has the case of the file's name, as on a published site: `/Change.html` finds nothing when the page is `change.html`, even on Windows and macOS, whose file systems would open it. An address with nothing there answers `404 Not Found` with a page that links to the closest page the preview has, by its path or its file name, when one is close.
 
 ### One preview of a project at a time
 
