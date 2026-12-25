@@ -1,28 +1,100 @@
-// The full-size pictures of an archive's pages. `ascribe versions export`,
+// The larger pictures of an archive's pages. `ascribe versions export`,
 // `ascribe export`, and `ascribe preview` write this script, bundled, as the
 // folder's `images.js`, and a `<script>` for it in the head of each page.
 // Once a picture of the page has loaded, and whenever the window is resized
-// or a section is opened, a picture shown narrower than its file is put in a
-// link to the file. A click or Enter on the link opens the file over the
-// page, in an overlay that closes with Escape, its close button, or a click
-// outside the picture, and gives focus back to the link; the file is the one
-// for the color scheme the reader has when they open it. A click with a
-// modifier key follows the link as a link written by hand would, and with
-// scripts off there's no link. A picture already in a link keeps that link,
-// and one shown at its own size is left as it is. Nothing is requested but
-// the picture's own file, and nothing is stored.
+// or a section is opened, a picture that the overlay would show noticeably
+// larger than the page does, at least `GROWTH` times as wide, is put in a
+// link to its file, and one that no longer would is taken out of it. A click
+// or Enter on the link opens the picture over the page, as large as the
+// window allows and never larger than its file, in an overlay that closes
+// with Escape, its close button, or a click outside the picture, and gives
+// focus back to the link; the file is the one for the color scheme the
+// reader has when they open it. A click with a modifier key follows the link
+// as a link written by hand would, and with scripts off there's no link. A
+// picture already in a link keeps that link. Nothing is requested but the
+// picture's own file, and nothing is stored.
 
 /** The class of the link a picture is put in. */
 export const LINK_CLASS = "archive-full-size";
 
-/** Whether `img` is shown narrower than its file: loaded, laid out, and not already in a link. */
-export function shownSmaller(img: HTMLImageElement): boolean {
+/**
+ * How many times as wide as the page shows it the overlay must show a
+ * picture for it to open: a quarter wider. A screenshot of 700 pixels in a
+ * column of 640 would gain a tenth, not worth a click or a zoom pointer; one
+ * of 1,200 shown at 600 doubles.
+ */
+export const GROWTH = 1.25;
+
+/** A width and a height, in CSS pixels. */
+export interface Size {
+  width: number;
+  height: number;
+}
+
+/**
+ * The room the overlay gives a picture in `doc`'s window: the window, less
+ * the overlay's padding of one `--a-space` at the sides and the bottom and
+ * three at the top, as `archive.css` has it.
+ */
+export function roomFor(doc: Document): Size {
+  const win = doc.defaultView;
+  const root = doc.documentElement;
+  const space = Number.parseFloat(win?.getComputedStyle(root).fontSize ?? "") || 16;
+  const width = root.clientWidth || win?.innerWidth || 0;
+  const height = root.clientHeight || win?.innerHeight || 0;
+  return { width: width - space * 2, height: height - space * 4 };
+}
+
+/**
+ * Whether a picture `natural` pixels in size, shown `shown` pixels wide in
+ * the page, would be drawn narrower than that if fitted into `room`: a
+ * picture taller than the window, which the overlay then fits to the
+ * window's width alone and lets scroll.
+ */
+export function tooTall(natural: Size, shown: number, room: Size): boolean {
+  if (natural.width === 0 || natural.height === 0) return false;
+  const fitted = Math.min(
+    natural.width,
+    room.width,
+    (room.height * natural.width) / natural.height,
+  );
+  return fitted < Math.min(shown, natural.width, room.width);
+}
+
+/**
+ * How wide the overlay draws a picture `natural` pixels in size, shown
+ * `shown` wide in the page: as large as `room` allows and no larger than its
+ * file, or as wide as the room when fitting its height too would draw it
+ * narrower than the page does.
+ */
+export function overlayWidth(natural: Size, shown: number, room: Size): number {
+  const wide = Math.min(natural.width, room.width);
+  if (natural.height === 0 || tooTall(natural, shown, room)) return wide;
+  return Math.min(wide, (room.height * natural.width) / natural.height);
+}
+
+/**
+ * Whether the overlay would show `img` at least `GROWTH` times as wide as
+ * the page does in `room`: loaded, laid out, and not in a link or a button
+ * of the page's own.
+ */
+export function opensLarger(
+  img: HTMLImageElement,
+  room: Size = roomFor(img.ownerDocument),
+): boolean {
   if (!img.complete || img.naturalWidth === 0) return false;
-  if (img.closest("a, button") !== null) return false;
+  const around = img.closest("a, button");
+  if (around !== null && !around.classList.contains(LINK_CLASS)) return false;
   const shown = img.getBoundingClientRect().width;
   // Hidden, as in a closed section: decided once it's opened.
   if (shown === 0) return false;
-  return img.naturalWidth > Math.ceil(shown);
+  const natural = { width: img.naturalWidth, height: img.naturalHeight };
+  return overlayWidth(natural, shown, room) >= shown * GROWTH;
+}
+
+/** Takes the picture in `a`, a link this script made, out of it again. */
+export function unlink(a: HTMLAnchorElement): void {
+  a.replaceWith(...a.childNodes);
 }
 
 /**
@@ -103,28 +175,8 @@ export const TALL_CLASS = "archive-overlay-tall";
 /** The class the page's root has while the overlay is open, so the page behind it doesn't scroll. */
 export const OPEN_CLASS = "archive-overlay-open";
 
-/**
- * Whether a picture `natural` pixels in size, shown `shown` pixels wide in
- * the page, would be drawn narrower than that if fitted into `room`: a
- * picture taller than the window, which the overlay then fits to the
- * window's width alone and lets scroll.
- */
-export function tooTall(
-  natural: { width: number; height: number },
-  shown: number,
-  room: { width: number; height: number },
-): boolean {
-  if (natural.width === 0 || natural.height === 0) return false;
-  const fitted = Math.min(
-    natural.width,
-    room.width,
-    (room.height * natural.width) / natural.height,
-  );
-  return fitted < Math.min(shown, natural.width, room.width);
-}
-
 /** The room the overlay gives its picture: its own size, less its padding. */
-function roomOf(dialog: HTMLDialogElement): { width: number; height: number } {
+function roomOf(dialog: HTMLDialogElement): Size {
   const style = dialog.ownerDocument.defaultView?.getComputedStyle(dialog);
   const px = (value: string | undefined): number => Number.parseFloat(value ?? "") || 0;
   return {
@@ -229,21 +281,30 @@ function onClick(event: MouseEvent): void {
   if (openOverlay(a) !== null) event.preventDefault();
 }
 
-/** Links each picture under `root` that's shown narrower than its file; returns how many it linked. */
-export function linkAll(root: ParentNode): number {
+/**
+ * Links each picture under `root` that the overlay would show larger, and
+ * takes out of its link each one this script linked that it no longer
+ * would; returns how many it linked.
+ */
+export function linkAll(root: ParentNode, room?: Size): number {
   let linked = 0;
   for (const img of root.querySelectorAll("img")) {
-    if (shownSmaller(img)) {
+    const ours = img.closest<HTMLAnchorElement>(`a.${LINK_CLASS}`);
+    if (ours === null && img.closest("a, button") !== null) continue;
+    // Hidden, as in a closed section: left as it is until it's shown.
+    if (img.getBoundingClientRect().width === 0) continue;
+    const larger = opensLarger(img, room ?? roomFor(img.ownerDocument));
+    if (larger && ours === null) {
       link(img);
       linked++;
-    }
+    } else if (!larger && ours !== null) unlink(ours);
   }
   return linked;
 }
 
 /**
- * Links the pictures of `doc`'s `<main>` as they load, and again when the
- * window is resized or a section opened, and opens a link's picture in the
+ * Links the pictures of `doc`'s `<main>` as they load, and decides again
+ * when the window is resized or a section opened, and opens a link's picture in the
  * overlay when it's followed.
  */
 export function start(doc: Document): void {
@@ -251,7 +312,7 @@ export function start(doc: Document): void {
   const again = (): void => void linkAll(main);
   for (const img of main.querySelectorAll("img")) {
     if (!img.complete)
-      img.addEventListener("load", () => shownSmaller(img) && link(img), { once: true });
+      img.addEventListener("load", () => opensLarger(img) && link(img), { once: true });
   }
   again();
   const win = doc.defaultView;

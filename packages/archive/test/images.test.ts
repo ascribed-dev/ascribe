@@ -11,21 +11,30 @@ import {
   fileFor,
   largest,
   link,
+  GROWTH,
   linkAll,
   openOverlay,
-  shownSmaller,
+  opensLarger,
+  overlayWidth,
+  roomFor,
   start,
   tooTall,
 } from "../src/images.js";
 
-/** Gives `img` a file `natural` pixels wide, shown `shown` wide, loaded unless `complete` is false. */
+/**
+ * Gives `img` a file `natural` pixels wide, and `tall` high, shown `shown`
+ * wide, loaded unless `complete` is false. A height of 0 is a picture whose
+ * height doesn't bound it.
+ */
 function size(
   img: HTMLImageElement,
   natural: number,
   shown: number,
   complete = true,
+  tall = 0,
 ): HTMLImageElement {
   Object.defineProperty(img, "naturalWidth", { configurable: true, get: () => natural });
+  Object.defineProperty(img, "naturalHeight", { configurable: true, get: () => tall });
   Object.defineProperty(img, "complete", { configurable: true, get: () => complete });
   img.getBoundingClientRect = () => ({ width: shown }) as DOMRect;
   return img;
@@ -75,44 +84,93 @@ afterEach(() => {
 });
 
 describe("which pictures are linked", () => {
-  it("links one shown narrower than its file", () => {
+  // A window of 1,280 by 800, less the overlay's padding.
+  const room = { width: 1248, height: 736 };
+
+  it("links one the overlay would show at least a quarter wider", () => {
     main(`<p><img src="playground.png" alt="The playground"></p>`);
-    size(img(), 1200, 600);
-    expect(shownSmaller(img())).toBe(true);
+    size(img(), 1200, 600, true, 720);
+    expect(opensLarger(img(), room)).toBe(true);
   });
 
   it("leaves one shown at its own size", () => {
     main(`<p><img src="checklist.png" alt="A checklist"></p>`);
     size(img(), 560, 560);
-    expect(shownSmaller(img())).toBe(false);
+    expect(opensLarger(img(), room)).toBe(false);
   });
 
-  it("leaves one shown at its own size, rounded down by the layout", () => {
-    main(`<p><img src="checklist.png" alt="A checklist"></p>`);
-    size(img(), 560, 559.6);
-    expect(shownSmaller(img())).toBe(false);
+  it("leaves one only a little narrower than its file", () => {
+    // 700 shown at 640 would grow by a tenth.
+    main(`<p><img src="dialog.png" alt="A dialog"></p>`);
+    size(img(), 700, 640, true, 400);
+    expect(opensLarger(img(), room)).toBe(false);
+    size(img(), 800, 640, true, 400);
+    expect(opensLarger(img(), room)).toBe(true);
+  });
+
+  it("leaves a wide one the window has no more room for than the page", () => {
+    // 3,000 by 2,000 shown 704 wide: fitted to 736 high it's 1,104 wide,
+    // but in a window of 800 by 600 it's 768 wide, under 704 × 1.25.
+    main(`<p><img src="map.png" alt="A map"></p>`);
+    size(img(), 3000, 704, true, 2000);
+    expect(opensLarger(img(), room)).toBe(true);
+    expect(opensLarger(img(), { width: 768, height: 536 })).toBe(false);
+  });
+
+  it("links a picture taller than the window, which the overlay fits to its width", () => {
+    // 900×5000 shown 600 wide: fitted to the height it would be 132 wide,
+    // so it's drawn 900 wide and scrolls. Shown 760 wide, 900 isn't enough.
+    main(`<p><img src="long.png" alt="A long page"></p>`);
+    size(img(), 900, 600, true, 5000);
+    expect(overlayWidth({ width: 900, height: 5000 }, 600, room)).toBe(900);
+    expect(opensLarger(img(), room)).toBe(true);
+    size(img(), 900, 760, true, 5000);
+    expect(opensLarger(img(), room)).toBe(false);
+  });
+
+  it("never draws a picture larger than its file", () => {
+    expect(overlayWidth({ width: 400, height: 300 }, 200, room)).toBe(400);
+    expect(overlayWidth({ width: 400, height: 0 }, 200, room)).toBe(400);
   });
 
   it("leaves one already in a link with its link", () => {
     main(`<p><a href="https://example.com/"><img src="logo.png" alt="Example"></a></p>`);
     size(img(), 1200, 600);
-    expect(shownSmaller(img())).toBe(false);
-    expect(linkAll(document.body)).toBe(0);
+    expect(opensLarger(img(), room)).toBe(false);
+    expect(linkAll(document.body, room)).toBe(0);
     expect(img().closest("a")?.getAttribute("href")).toBe("https://example.com/");
   });
 
   it("leaves one not loaded yet, or that didn't load", () => {
     main(`<p><img src="a.png" alt="A"></p>`);
     size(img(), 1200, 600, false);
-    expect(shownSmaller(img())).toBe(false);
+    expect(opensLarger(img(), room)).toBe(false);
     size(img(), 0, 600);
-    expect(shownSmaller(img())).toBe(false);
+    expect(opensLarger(img(), room)).toBe(false);
   });
 
   it("leaves one that isn't shown, as in a closed section", () => {
     main(`<details><summary>More</summary><img src="a.png" alt="A"></details>`);
     size(img(), 1200, 0);
-    expect(shownSmaller(img())).toBe(false);
+    expect(opensLarger(img(), room)).toBe(false);
+  });
+
+  it("takes one out of its link when the window no longer has room to show it larger, and back", () => {
+    main(`<p><img src="playground.png" alt="The playground"></p>`);
+    size(img(), 1200, 600, true, 720);
+    expect(linkAll(document.body, room)).toBe(1);
+    expect(img().closest("a")?.className).toBe(LINK_CLASS);
+    expect(linkAll(document.body, { width: 700, height: 500 })).toBe(0);
+    expect(img().closest("a")).toBeNull();
+    expect(img().parentElement?.tagName).toBe("P");
+    expect(linkAll(document.body, room)).toBe(1);
+  });
+
+  it("measures the room from the window, less the overlay's padding", () => {
+    const { width, height } = roomFor(document);
+    expect(width).toBe(window.innerWidth - 32);
+    expect(height).toBe(window.innerHeight - 64);
+    expect(GROWTH).toBe(1.25);
   });
 });
 

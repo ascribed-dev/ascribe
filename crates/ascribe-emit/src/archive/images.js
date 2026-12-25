@@ -4,12 +4,36 @@
 (() => {
   // src/images.ts
   var LINK_CLASS = "archive-full-size";
-  function shownSmaller(img) {
+  var GROWTH = 1.25;
+  function roomFor(doc) {
+    const win = doc.defaultView;
+    const root = doc.documentElement;
+    const space = Number.parseFloat(win?.getComputedStyle(root).fontSize ?? "") || 16;
+    const width = root.clientWidth || win?.innerWidth || 0;
+    const height = root.clientHeight || win?.innerHeight || 0;
+    return { width: width - space * 2, height: height - space * 4 };
+  }
+  function tooTall(natural, shown, room) {
+    if (natural.width === 0 || natural.height === 0) return false;
+    const fitted = Math.min(natural.width, room.width, room.height * natural.width / natural.height);
+    return fitted < Math.min(shown, natural.width, room.width);
+  }
+  function overlayWidth(natural, shown, room) {
+    const wide = Math.min(natural.width, room.width);
+    if (natural.height === 0 || tooTall(natural, shown, room)) return wide;
+    return Math.min(wide, room.height * natural.width / natural.height);
+  }
+  function opensLarger(img, room = roomFor(img.ownerDocument)) {
     if (!img.complete || img.naturalWidth === 0) return false;
-    if (img.closest("a, button") !== null) return false;
+    const around = img.closest("a, button");
+    if (around !== null && !around.classList.contains(LINK_CLASS)) return false;
     const shown = img.getBoundingClientRect().width;
     if (shown === 0) return false;
-    return img.naturalWidth > Math.ceil(shown);
+    const natural = { width: img.naturalWidth, height: img.naturalHeight };
+    return overlayWidth(natural, shown, room) >= shown * GROWTH;
+  }
+  function unlink(a) {
+    a.replaceWith(...a.childNodes);
   }
   function link(img) {
     const doc = img.ownerDocument;
@@ -65,15 +89,6 @@
   var OVERLAY_CLASS = "archive-overlay";
   var TALL_CLASS = "archive-overlay-tall";
   var OPEN_CLASS = "archive-overlay-open";
-  function tooTall(natural, shown, room) {
-    if (natural.width === 0 || natural.height === 0) return false;
-    const fitted = Math.min(
-      natural.width,
-      room.width,
-      room.height * natural.width / natural.height
-    );
-    return fitted < Math.min(shown, natural.width, room.width);
-  }
   function roomOf(dialog) {
     const style = dialog.ownerDocument.defaultView?.getComputedStyle(dialog);
     const px = (value) => Number.parseFloat(value ?? "") || 0;
@@ -160,13 +175,17 @@
     if (a === null) return;
     if (openOverlay(a) !== null) event.preventDefault();
   }
-  function linkAll(root) {
+  function linkAll(root, room) {
     let linked = 0;
     for (const img of root.querySelectorAll("img")) {
-      if (shownSmaller(img)) {
+      const ours = img.closest(`a.${LINK_CLASS}`);
+      if (ours === null && img.closest("a, button") !== null) continue;
+      if (img.getBoundingClientRect().width === 0) continue;
+      const larger = opensLarger(img, room ?? roomFor(img.ownerDocument));
+      if (larger && ours === null) {
         link(img);
         linked++;
-      }
+      } else if (!larger && ours !== null) unlink(ours);
     }
     return linked;
   }
@@ -175,7 +194,7 @@
     const again = () => void linkAll(main);
     for (const img of main.querySelectorAll("img")) {
       if (!img.complete)
-        img.addEventListener("load", () => shownSmaller(img) && link(img), { once: true });
+        img.addEventListener("load", () => opensLarger(img) && link(img), { once: true });
     }
     again();
     const win = doc.defaultView;

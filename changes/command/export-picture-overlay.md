@@ -1,1 +1,0 @@
-- **A picture shown smaller than its file opens over the page, in the reader's color scheme.** Escape, the close button, or a click beside it closes it. See [Images](docs/content/writing/inline.md#a-picture-shown-smaller-than-its-file).

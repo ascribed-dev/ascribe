@@ -260,6 +260,21 @@ describe("searching an archive opened from a disk", () => {
     await page.context().close();
   });
 
+  it("takes a picture out of its link when the window has no room to show it larger, and links it again", async () => {
+    const page = await open("quickstart.html");
+    const link = page.locator("a.archive-full-size");
+    await link.waitFor();
+    // In a window 700 wide the column shows it nearly as wide as the overlay could.
+    await page.setViewportSize({ width: 700, height: 800 });
+    await link.waitFor({ state: "detached" });
+    const img = page.locator('img[src$="playground.png"]');
+    await expect(img.evaluate((e) => e.closest("a"))).resolves.toBeNull();
+    await expect(img.evaluate((e) => getComputedStyle(e).cursor)).resolves.not.toBe("zoom-in");
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await link.waitFor();
+    await page.context().close();
+  });
+
   it("leaves a picture shown at its own size as it is", async () => {
     // prerequisites.png is 560 pixels wide, narrower than the column.
     const page = await open("install-agent.html");
