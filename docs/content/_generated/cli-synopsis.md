@@ -12,7 +12,7 @@ ascribe report            [SECTION]... [--format text|markdown|json|prompt] [--b
 
 ascribe explain           [CODE] [--list] [--format text|json]
 ascribe model             [PATH] [--section types|frontmatter|fragments|dimensions|lifecycle|phrases|features|notes|glossary|images|widgets|releases|builds|sources|apis|from|intended|project|versions|consumer|editor|checks|crawlers|listing|navigation] [--format text|json]
-ascribe outline           PAGE [--build <NAME>] [--format text|json]
+ascribe outline           [PAGE] [--build <NAME>] [--format text|json]
 ascribe link              TARGET --from <PAGE> [--format text|json]
 ascribe refs              TARGET [--limit <N>] [--format text|json]
 ascribe search            QUERY [PATHS]... [--type <NAME>] [--case] [--word] [--summary] [--build <NAME>]... [--limit <N>] [--format text|json]

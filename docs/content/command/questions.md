@@ -64,7 +64,7 @@ The rest of `ascribe.toml` is there too, a section of settings for each of its t
 @id {permalink=true}: cli-outline
 
 @summary
-Shows a page's title and type, and the headings a link to it can name, with the ids links write after `#`: the page's own headings and those that come from the fragments it includes. They're the headings the editor offers after `page.md#`.
+Shows a page's title and type, and the headings a link to it can name, with the ids links write after `#`: the page's own headings and those that come from the fragments it includes. They're the headings the editor offers after `page.md#`. With no page, it shows every page's outline, in the navigation's order.
 
 @include: ../_generated/cli-outline-options.md
 
@@ -87,6 +87,16 @@ With `--format json`, the document is:
 `page` is the path from the content root, as links write it, and `file` is from the project's folder, as `ascribe check` reports it. `type` is null for a fragment. `explicit_id` is true when the heading has an `@id`, which stays when its text changes; prefer those in links. `fragment` is the fragment a heading comes from, or null.
 
 `memos`, on the page and on each heading, lists the memo files about it, in path order: `file`, from the project's folder; `state`, `placed` or `outdated`; `quote`, or null; `first_line`, the first line of its text; and `personal`, which is false for the project's `memos/`.
+
+### The whole project
+
+With no page, `ascribe outline` shows every page of the project in the order its readers meet them, the [navigation](../navigation/index.md)'s order read from top to bottom, to plan where a new page goes. Each page has its title, its file, its type, and its headings, indented by level. Fragments aren't listed.
+
+@snippet {lang=text}: code:crates/ascribe-cli/tests/output/outline-project.txt
+
+With `--build`, it lists only the pages that build publishes, each with the headings the build publishes, and exits with `0`. Run it from the project's folder, or name the project with `--config`.
+
+With `--format json`, the document has `build` and `pages`, a list of the documents `ascribe outline <page>` writes, in the same order. The [schema](../contracts/json-reports/questions.md#ascribe-outline-with-no-page) has the fields. The text leaves out the memo files; the JSON has them.
 
 ## `ascribe resolve`
 @id {permalink=true}: cli-resolve

@@ -844,8 +844,8 @@ fn bad_calls_are_errors_with_what_to_do() {
     );
     assert_eq!(reply["error"]["code"], -32602, "{reply}");
 
-    let message = server.call_error("ascribe_outline", json!({}));
-    assert!(message.contains("needs `page`"), "{message}");
+    let message = server.call_error("ascribe_explain", json!({}));
+    assert!(message.contains("needs `code`"), "{message}");
     let message = server.call_error("ascribe_outline", json!({ "page": 3 }));
     assert!(message.contains("`page` is a string"), "{message}");
     let message = server.call_error("ascribe_outline", json!({ "page": "a.md", "depth": 2 }));
@@ -882,6 +882,14 @@ fn one_server_serves_two_projects_and_says_when_a_path_is_in_neither() {
     assert_eq!(guides["headings"][0]["id"], "rotate-keys", "{guides}");
     let (_, api) = server.call_ok("ascribe_outline", json!({ "page": "api/docs/keys.md" }));
     assert_eq!(api["headings"][0]["id"], "revoke-keys", "{api}");
+    // With no page, the project's outline: each page's, as above.
+    let (_, project) = server.call_ok("ascribe_outline", json!({ "project": "api" }));
+    assert_eq!(project["pages"][0]["page"], "keys.md", "{project}");
+    assert_eq!(
+        project["pages"][0]["headings"][0]["id"],
+        "revoke-keys",
+        "{project}"
+    );
 
     let message = server.call_error("ascribe_outline", json!({ "page": "notes/todo.md" }));
     assert!(message.contains("ascribe.toml"), "{message}");
