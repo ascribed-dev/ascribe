@@ -44,13 +44,37 @@ pub struct Filter {
     pub tags: Vec<String>,
     /// Run only cases whose id contains this text.
     pub case: Option<String>,
+    /// Leave out cases whose id contains any of these, as libtest's `--skip`
+    /// does.
+    pub skip: Vec<String>,
 }
 
 impl Filter {
     fn selects(&self, id: &str, tags: &[String]) -> bool {
         let tag_ok = self.tags.is_empty() || tags.iter().any(|t| self.tags.contains(t));
         let case_ok = self.case.as_deref().is_none_or(|c| id.contains(c));
-        tag_ok && case_ok
+        let not_skipped = !self.skip.iter().any(|s| id.contains(s.as_str()));
+        tag_ok && case_ok && not_skipped
+    }
+}
+
+impl std::fmt::Display for Filter {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut parts = Vec::new();
+        if let Some(case) = &self.case {
+            parts.push(format!("case `{case}`"));
+        }
+        for tag in &self.tags {
+            parts.push(format!("--tag {tag}"));
+        }
+        for skip in &self.skip {
+            parts.push(format!("--skip {skip}"));
+        }
+        if parts.is_empty() {
+            f.write_str("no filter")
+        } else {
+            f.write_str(&parts.join(", "))
+        }
     }
 }
 
@@ -140,6 +164,7 @@ impl Suite {
         let skips = Skips::load(&self.skips_path())?;
         let registry_file = DiagnosticsRegistry::load(&self.diagnostics_path())?;
         let discovered = discover(&self.cases_dir(), &self.shared_model_path())?;
+        let found = discovered.len();
         let mut report = Report::default();
 
         // Skip entries must stay truthful: no full skip for a tag an adapter
@@ -185,6 +210,16 @@ impl Suite {
                 }
             };
             report.cases.push(CaseReport { id: d.id, outcome });
+        }
+        // A run that runs nothing passes nothing: a filter that matches no
+        // case, or a suite with no cases, is an error, so a stray argument
+        // can't turn the suite off (#1453).
+        if report.cases.is_empty() {
+            report.errors.push(if found == 0 {
+                format!("no cases found in {}", self.cases_dir().display())
+            } else {
+                format!("{filter} selects none of the {found} cases")
+            });
         }
         Ok(report)
     }
@@ -659,8 +694,22 @@ impl Report {
     }
 }
 
-/// Parses runner arguments: `--tag <tag>` (repeatable) and a positional case
-/// filter. Other flags, such as those `cargo test` passes, are ignored.
+/// libtest's options that take a value in the next argument. `cargo test`
+/// passes the arguments after `--` to every test binary, this one included,
+/// so a value of one of these must not be taken for a case filter.
+const LIBTEST_OPTIONS_WITH_VALUES: &[&str] = &[
+    "--color",
+    "--format",
+    "--logfile",
+    "--shuffle-seed",
+    "--test-threads",
+    "-Z",
+];
+
+/// Parses runner arguments: `--tag <tag>` (repeatable), `--skip <text>`
+/// (repeatable, as libtest's: leaves out each case whose id contains it), and
+/// a positional case filter. Other flags, such as those `cargo test` passes,
+/// are ignored, with the value of those that take one.
 pub fn filter_from_args(args: impl IntoIterator<Item = String>) -> Filter {
     let mut filter = Filter::default();
     let mut args = args.into_iter();
@@ -671,6 +720,14 @@ pub fn filter_from_args(args: impl IntoIterator<Item = String>) -> Filter {
             }
         } else if let Some(tag) = arg.strip_prefix("--tag=") {
             filter.tags.push(tag.to_owned());
+        } else if arg == "--skip" {
+            if let Some(skip) = args.next() {
+                filter.skip.push(skip);
+            }
+        } else if let Some(skip) = arg.strip_prefix("--skip=") {
+            filter.skip.push(skip.to_owned());
+        } else if LIBTEST_OPTIONS_WITH_VALUES.contains(&arg.as_str()) {
+            args.next();
         } else if !arg.starts_with('-') && filter.case.is_none() {
             filter.case = Some(arg);
         }

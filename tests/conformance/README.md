@@ -14,11 +14,14 @@ cargo test -p ascribe-conformance --test conformance
 cargo test -p ascribe-conformance --test conformance -- --tag structure
 cargo test -p ascribe-conformance --test conformance -- samples/appendix-b
 
+# Leave out cases whose id contains some text (repeatable), as libtest's --skip does.
+cargo test -p ascribe-conformance --test conformance -- --skip samples/
+
 # The harness's own tests.
 cargo test -p ascribe-conformance --lib --test harness
 ```
 
-`cargo test --workspace` runs all of these. The run fails if any case fails or `SKIPS.toml` is stale.
+`cargo test --workspace` runs all of these. The run fails if any case fails, if `SKIPS.toml` is stale, or if it runs no case at all: a filter that selects nothing, or a suite with no cases. `cargo test --workspace -- --skip NAME` passes the skip to this runner too, which reads it as libtest does, so CI's skip of another binary's test leaves every case in.
 
 Every case runs through the runner: each area tag has an adapter (`tests/adapters/`), and `SKIPS.toml` is empty, so nothing is skipped. (No case carries the `output` tag; the emitters' outputs are tested in `ascribe-emit`. A case that uses it needs an adapter first.) The `page-check` adapter reports a build's diagnostics from `ascribe_check::check_pages`, the entry point `ascribe check`, `ascribe build`, and the language server share.
 
