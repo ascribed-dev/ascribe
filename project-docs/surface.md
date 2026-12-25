@@ -345,7 +345,7 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC232` | `nav-folder-unknown` | error | choose | `{folder}` isn't a section: no page is in it or in a folder under it |
 | `ASC233` | `nav-duplicate` | error | fix | the section `{folder}` is listed already, earlier in the file; its first table is the one that counts |
 | `ASC234` | `section-page-both` | error | choose | `{folder}` has this `index.md` and `{page}` beside it, and a section has one own page; keep one of them |
-| `ASC235` | `nav-page-unplaced` | advice | fix | `{folder}`'s `pages` in ascribe.nav doesn't name this page, so it comes after the pages it does, by title |
+| `ASC235` | `nav-page-unplaced` | advice | fix | `{folder}`'s `pages` doesn't name {pages}: the sidebar puts the pages it leaves out after those it names, by title |
 | `ASC236` | `nav-section-unplaced` | advice | fix | ascribe.nav lists other sections in `{parent}` and not `{folder}`, so it comes after them, in path order |
 | `ASC237` | `nav-label-long` | advice | write | this `nav-label` is {length} characters, longer than the {title}-character title it stands for in the sidebar |
 | `ASC238` | `model-glossary-page` | error | choose | `{path}` in `[glossary] pages` doesn't exist |

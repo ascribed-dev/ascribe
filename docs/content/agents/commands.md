@@ -164,7 +164,7 @@ After an edit, it checks the Markdown files the tool wrote that are pages or fra
 - The advice in them that has a safe fix, at most 10, each line followed by its fix's title, which says what to change and where.
 - The build it checked.
 
-It reports the advice the editor shows in the files, so a page's `nav-page-unplaced` too, which `ascribe check <file> --editor-build` leaves to a full check. Warnings and the other advice aren't reported. Neither is the advice [`ascribe.baseline`](../checks/baseline.md#for-agents) baselines: the answer says how many it left out, here and before the agent finishes. When `ascribe.baseline` can't be read, the edit's check leaves nothing out, and the answer says which line to fix.
+It reports the advice the editor shows in the files, so the `nav-page-unplaced` in `ascribe.nav` that names the page too, which `ascribe check <file> --editor-build` leaves to a full check. Warnings and the other advice aren't reported. Neither is the advice [`ascribe.baseline`](../checks/baseline.md#for-agents) baselines: the answer says how many it left out, here and before the agent finishes. When `ascribe.baseline` can't be read, the edit's check leaves nothing out, and the answer says which line to fix.
 
 It also tells the agent what a draft's template left to fill in, at most 10 lines, before the build it checked: [`template-placeholder-left`](../checks/diagnostics/content-checks.md#ASC195) and [`template-section-empty`](../checks/diagnostics/content-checks.md#ASC229), which have no fix, so the agent writes them while the page is its own. In a page that publishes, a placeholder left is an error, among the errors.
 

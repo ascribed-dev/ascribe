@@ -1,0 +1,1 @@
+- **A section's left-out pages are one advice, at its `pages` in `ascribe.nav`.** It names them all, and the section by its label, its folder, or as the root section. See [Navigation](docs/content/navigation/index.md).
