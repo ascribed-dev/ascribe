@@ -1716,8 +1716,9 @@ export interface ModelType {
   fields: ModelField[];
   /**
    * What to read before writing a page of the type, in the order to read
-   * it, from the folder `ascribe.toml` is in, from the type's `guide` or
-   * the lock, as `template` is; absent when it has none.
+   * it, from the folder `ascribe.toml` is in: the type's `guide`, else
+   * `[project] guide`, else the lock's, as `template` is; absent when it
+   * has none.
    */
   guide?: string[];
   /**

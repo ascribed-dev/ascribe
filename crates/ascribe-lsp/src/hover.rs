@@ -765,9 +765,6 @@ pub(crate) fn model_field_markdown(
     })
 }
 
-/// A content type, on its name in `ascribe.toml`: its purpose, and where its
-/// template and guide come from, the keys of its table or the lock `ascribe
-/// templates eject` wrote (decision 809).
 /// A name in `[from]`'s `take` list: where what it takes is written.
 pub(crate) fn taken_markdown(taken: &ascribe_model::Taken) -> String {
     format!(
@@ -776,7 +773,10 @@ pub(crate) fn taken_markdown(taken: &ascribe_model::Taken) -> String {
     )
 }
 
-pub(crate) fn type_markdown(t: &ContentType) -> String {
+/// A content type, on its name in `ascribe.toml`: its purpose, and where its
+/// template and guide come from, the keys of its table or the lock `ascribe
+/// templates eject` wrote (decision 809), or, for the guide, `[project]`'s.
+pub(crate) fn type_markdown(model: &ContentModel, t: &ContentType) -> String {
     let mut out = format!("**Content type `{}`**", t.name);
     if let Some(purpose) = &t.purpose {
         out.push_str(&format!("\n\n{purpose}"));
@@ -788,11 +788,22 @@ pub(crate) fn type_markdown(t: &ContentType) -> String {
             .collect::<Vec<_>>()
             .join(", ")
     };
-    let guide: Vec<&TypeFile> = t.guide.iter().collect();
+    // A type with no guide of its own reads `[project]`'s, in place of the
+    // lock's.
+    let project: Vec<&TypeFile> = if std::ptr::eq(model.guide(t), model.project.guide.as_slice()) {
+        model.project.guide.iter().collect()
+    } else {
+        Vec::new()
+    };
+    let guide: Vec<&TypeFile> = if project.is_empty() {
+        t.guide.iter().collect()
+    } else {
+        Vec::new()
+    };
     let lock = t
         .template
         .iter()
-        .chain(&t.guide)
+        .chain(guide.iter().copied())
         .find_map(|f| f.lock.as_deref());
     let mut said = Vec::new();
     if let Some(template) = &t.template {
@@ -812,9 +823,16 @@ pub(crate) fn type_markdown(t: &ContentType) -> String {
             "{}, named in this table.",
             capitalized(&what)
         )),
+        None if !project.is_empty() => out.push_str("It has no template."),
         None => out.push_str(
             "It has no template or guide. A type takes them from `template` and `guide` in its table, or, naming neither, from `templates/templates.lock` when `ascribe templates eject` wrote one for it.",
         ),
+    }
+    if !project.is_empty() {
+        out.push_str(&format!(
+            " Having no `guide` of its own, it reads `[project]`'s: {}.",
+            listed(&project)
+        ));
     }
     out
 }
