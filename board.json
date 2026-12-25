@@ -10538,6 +10538,9 @@
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1438"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "In progress",
       "title": "ascribe preview: reload the page in the browser after each render"
@@ -10577,7 +10580,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "ascribe init --local: start a project for docs that are never published"
     },
     {
@@ -10615,7 +10618,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "ascribe preview: open the browser, say where it's serving, and don't start twice"
     },
     {
@@ -10653,7 +10656,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "Open a picture at full size when it's shown smaller than its file"
     },
     {
@@ -10672,7 +10675,7 @@
         "documentation"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "Install page: give npm install -g its own entry"
     },
     {
@@ -10691,7 +10694,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "ascribe init: declare an image's width in the ascribe.toml it writes"
     },
     {
@@ -10729,7 +10732,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "@steps: a loose list spaces one-line steps three lines apart"
     },
     {
@@ -10748,7 +10751,7 @@
         "bug"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "ascribe report counts fewer problems than ascribe check when the addresses base has no project"
     },
     {
