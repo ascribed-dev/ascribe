@@ -46,7 +46,7 @@ ascribe vale eject        [--dry-run] [--force] [--format text|json]
 
 ascribe agents sync       [--check] [--dry-run] [--force] [--target agents-md|skills|claude|claude-rules|copilot|codex]... [--with-hook] [--cloud] [--agent] [--command <COMMAND>] [--format text|json]
 ascribe agents rules      [PATH]
-ascribe agents index      [--build <NAME>] [--into <FILE>] [--pages <DIR>] [--dry-run] [--force] [--format text|json]
+ascribe agents index      [--build <NAME>] [--into <FILE>] [--pages <DIR>] [--paths] [--dry-run] [--force] [--format text|json]
 ascribe agents skill      [FILE]
 ascribe agents prompt     [NAME] [--arg <KEY=VALUE>]... [--list] [--format text|json]
 ascribe agents hook       HARNESS [--event edit|stop] [--command <COMMAND>]

@@ -5,7 +5,7 @@
 
 #![allow(clippy::expect_used)]
 
-use ascribe_resolve::llms::{COMPACT_INDEX_LIMIT, CompactIndex, compact_index};
+use ascribe_resolve::llms::{Addresses, COMPACT_INDEX_LIMIT, CompactIndex, compact_index};
 use ascribe_resolve::{AstroRouter, pages};
 
 use crate::build_support::project_with;
@@ -39,8 +39,8 @@ const FILES: &[(&str, &str)] = &[
     ),
 ];
 
-/// The index of [`FILES`] under `model`, with `folder` and `limit`.
-fn index(model: &str, folder: Option<&str>, limit: usize) -> CompactIndex {
+/// The index of [`FILES`] under `model`, with `addresses` and `limit`.
+fn index(model: &str, addresses: Addresses<'_>, limit: usize) -> CompactIndex {
     let project = project_with(model, FILES);
     let build = project.model().build("site").expect("the default build");
     let router = AstroRouter::from_consumer(&project.model().consumer);
@@ -48,7 +48,7 @@ fn index(model: &str, folder: Option<&str>, limit: usize) -> CompactIndex {
     let records = pages::records(project.model(), &resolved.pages);
     let navigation = project.navigation();
     let share = navigation.share(&project, &resolved);
-    compact_index(project.model(), build, &records, &share, folder, limit)
+    compact_index(project.model(), build, &records, &share, addresses, limit)
 }
 
 fn paths(pages: &[ascribe_core::RelPath]) -> Vec<&str> {
@@ -58,7 +58,7 @@ fn paths(pages: &[ascribe_core::RelPath]) -> Vec<&str> {
 #[test]
 fn it_lists_every_offered_page_grouped_as_llms_txt_is() {
     let agents = format!("{MODEL}agents = true\n");
-    let index = index(&agents, None, COMPACT_INDEX_LIMIT);
+    let index = index(&agents, Addresses::Published, COMPACT_INDEX_LIMIT);
     assert_eq!(
         index.text,
         "## Quill\n\n> Everything about Quill.\n\n\
@@ -84,7 +84,7 @@ fn it_lists_every_offered_page_grouped_as_llms_txt_is() {
 #[test]
 fn without_markdown_versions_a_page_s_address_is_its_own() {
     let off = format!("{MODEL}agents = false\n");
-    let index = index(&off, None, COMPACT_INDEX_LIMIT);
+    let index = index(&off, Addresses::Published, COMPACT_INDEX_LIMIT);
     assert!(
         index
             .text
@@ -97,12 +97,12 @@ fn without_markdown_versions_a_page_s_address_is_its_own() {
 #[test]
 fn with_a_folder_each_address_is_a_path_in_it() {
     for (folder, address) in [
-        (Some("docs"), "docs/guides/install.md"),
-        (Some("../pages/"), "../pages/guides/install.md"),
-        (Some("."), "guides/install.md"),
-        (Some("my docs"), "<my docs/guides/install.md>"),
+        ("docs", "docs/guides/install.md"),
+        ("../pages/", "../pages/guides/install.md"),
+        (".", "guides/install.md"),
+        ("my docs", "<my docs/guides/install.md>"),
     ] {
-        let index = index(MODEL, folder, COMPACT_INDEX_LIMIT);
+        let index = index(MODEL, Addresses::Copies(folder), COMPACT_INDEX_LIMIT);
         assert!(
             index
                 .text
@@ -126,8 +126,8 @@ fn long_files() -> Vec<(String, String)> {
         .collect()
 }
 
-/// The index of [`long_files`] under `model`, with `folder` and `limit`.
-fn long_index(model: &str, folder: Option<&str>, limit: usize) -> CompactIndex {
+/// The index of [`long_files`] under `model`, with `addresses` and `limit`.
+fn long_index(model: &str, addresses: Addresses<'_>, limit: usize) -> CompactIndex {
     let files = long_files();
     let files: Vec<(&str, &str)> = files
         .iter()
@@ -140,7 +140,49 @@ fn long_index(model: &str, folder: Option<&str>, limit: usize) -> CompactIndex {
     let records = pages::records(project.model(), &resolved.pages);
     let navigation = project.navigation();
     let share = navigation.share(&project, &resolved);
-    compact_index(project.model(), build, &records, &share, folder, limit)
+    compact_index(project.model(), build, &records, &share, addresses, limit)
+}
+
+#[test]
+fn with_sources_each_address_is_a_page_s_file() {
+    for (folder, address) in [
+        ("docs", "docs/guides/install.md"),
+        ("../docs/", "../docs/guides/install.md"),
+        (".", "guides/install.md"),
+    ] {
+        let index = index(MODEL, Addresses::Sources(folder), COMPACT_INDEX_LIMIT);
+        assert!(
+            index
+                .text
+                .contains(&format!("- [Install Quill]({address}): ")),
+            "{folder:?}:\n{}",
+            index.text
+        );
+        assert!(index.text.contains("- [Quill](") && index.text.starts_with("## Quill\n"));
+    }
+}
+
+#[test]
+fn without_a_page_at_the_base_path_or_a_site_the_heading_is_documentation() {
+    let model = MODEL.replace(
+        "[consumer]\nsite = \"https://docs.example.com\"\nbase-path = \"/docs/\"\n",
+        "",
+    );
+    for addresses in [Addresses::Published, Addresses::Sources("docs")] {
+        let index = long_index(&model, addresses, COMPACT_INDEX_LIMIT);
+        assert!(
+            index.text.starts_with("## Documentation\n\n> Every page"),
+            "{addresses:?}:\n{}",
+            index.text
+        );
+    }
+    // With a site, its host.
+    let index = long_index(MODEL, Addresses::Published, COMPACT_INDEX_LIMIT);
+    assert!(
+        index.text.starts_with("## docs.example.com\n"),
+        "{}",
+        index.text
+    );
 }
 
 #[test]
@@ -149,23 +191,31 @@ fn without_a_page_at_the_base_path_the_summary_says_what_the_links_lead_to() {
     let off = format!("{MODEL}agents = false\n");
     let markdown = "> Every page of this documentation, each linked to its Markdown version.\n";
     let page = "> Every page of this documentation, each linked to its page.\n";
-    for (model, folder, summary) in [
-        (&on, None, markdown),
-        (&off, None, page),
-        (&off, Some("docs"), markdown),
+    let sources = "> Every page of this documentation, each linked to its source file.\n";
+    for (model, addresses, summary) in [
+        (&on, Addresses::Published, markdown),
+        (&off, Addresses::Published, page),
+        (&off, Addresses::Copies("docs"), markdown),
+        (&off, Addresses::Sources("docs"), sources),
     ] {
-        let index = long_index(model, folder, COMPACT_INDEX_LIMIT);
-        assert!(index.text.contains(summary), "{folder:?}:\n{}", index.text);
+        let index = long_index(model, addresses, COMPACT_INDEX_LIMIT);
+        assert!(
+            index.text.contains(summary),
+            "{addresses:?}:\n{}",
+            index.text
+        );
     }
 }
 
 #[test]
 fn descriptions_are_left_out_from_the_last_page_back_before_any_page() {
     let off = format!("{MODEL}agents = false\n");
-    let whole = long_index(&off, None, COMPACT_INDEX_LIMIT).text.len();
+    let whole = long_index(&off, Addresses::Published, COMPACT_INDEX_LIMIT)
+        .text
+        .len();
     // Room for all but about two descriptions, and the sentence saying so.
     let limit = whole - 300;
-    let index = long_index(&off, None, limit);
+    let index = long_index(&off, Addresses::Published, limit);
     assert!(index.text.len() <= limit, "{}", index.text);
     assert!(index.left_out.is_empty(), "{}", index.text);
     assert_eq!(
@@ -187,7 +237,7 @@ fn descriptions_are_left_out_from_the_last_page_back_before_any_page() {
 #[test]
 fn pages_are_left_out_from_the_last_back_and_the_index_says_where_they_are() {
     let agents = format!("{MODEL}agents = true\n");
-    let index = long_index(&agents, None, 500);
+    let index = long_index(&agents, Addresses::Published, 500);
     assert!(index.text.len() <= 500, "{}", index.text);
     assert!(index.without_description.len() == index.listed.len());
     assert_eq!(
@@ -208,7 +258,7 @@ fn pages_are_left_out_from_the_last_back_and_the_index_says_where_they_are() {
         "{}",
         index.text
     );
-    let folder = long_index(&agents, Some("docs"), 350);
+    let folder = long_index(&agents, Addresses::Copies("docs"), 350);
     assert!(
         folder.text.contains("`docs/` has every page."),
         "{}",

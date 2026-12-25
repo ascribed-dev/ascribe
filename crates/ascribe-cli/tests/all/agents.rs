@@ -1749,6 +1749,57 @@ fn an_index_with_its_pages_in_the_content_root_is_refused() {
     assert!(!dir.join("docs/copies").exists());
 }
 
+#[test]
+fn an_index_with_paths_links_each_page_s_file_from_the_index_s_folder() {
+    let repo = repository("quill");
+    let dir = repo.path();
+    // Printed, the paths are from the current folder.
+    let printed = index_json(dir, &["--build", "site", "--paths"]);
+    let text = printed["text"].as_str().unwrap();
+    let listed = printed["listed"].as_array().unwrap();
+    assert!(!listed.is_empty());
+    for page in listed {
+        let page = page.as_str().unwrap();
+        assert!(
+            text.contains(&format!("](docs/{page})")),
+            "{page} isn't in:\n{text}"
+        );
+        assert!(dir.join("docs").join(page).is_file(), "{page}");
+    }
+    assert!(printed["pages"].as_array().unwrap().is_empty());
+    // Written into a file, from the file's folder, and nothing is copied.
+    write(&dir.join("pkg/AGENTS.md"), "# Quill\n");
+    run(
+        dir,
+        &[
+            "agents",
+            "index",
+            "--build",
+            "site",
+            "--into",
+            "pkg/AGENTS.md",
+            "--paths",
+        ],
+        0,
+    );
+    let agents_md = read(&dir.join("pkg/AGENTS.md"));
+    for page in listed {
+        let page = page.as_str().unwrap();
+        assert!(
+            agents_md.contains(&format!("](../docs/{page})")),
+            "{page} isn't in:\n{agents_md}"
+        );
+    }
+    assert_eq!(files(&dir.join("pkg")), ["AGENTS.md"]);
+    // It doesn't go with `--pages`.
+    let out = run(dir, &["agents", "index", "--paths", "--pages", "out"], 2);
+    assert!(
+        stderr(&out).contains("cannot be used with"),
+        "{}",
+        stderr(&out)
+    );
+}
+
 /// Whether `file`, from the repository's root, is one `pattern` from the
 /// page's table names: a folder ending `/`, a name with one `*`, or a path.
 fn names(pattern: &str, file: &str) -> bool {
