@@ -48,10 +48,10 @@ jobs:
       - uses: actions/checkout@v4
       # The docs' list, from their repository; or keep a copy in this one.
       - run: curl -fsSL -o docs.permalinks https://raw.githubusercontent.com/example/docs/main/ascribe.permalinks
-      - run: npx @ascribed/cli permalinks verify --against docs.permalinks --from docs-links.txt
+      - run: npx @ascribed/cli permalinks verify --against docs.permalinks --in src
 ```
 
-`docs-links.txt` lists the names the product links to, one on each line. [`ascribe permalinks verify`](command.md#cli-permalinks-verify) exits with 1, naming each name the list doesn't have, and each the docs retired, with the reason they gave. So a link to a section the docs removed, or never had, fails the product's pull request rather than reaching its users. An alias passes, as the permalink it leads to does.
+The product names the docs' sections in its code as `go:<name>`, as in a comment, `// How to rotate them: go:rotate-keys.`, and `--in src` finds each one under `src`, skipping the files `.gitignore` leaves out. A product that keeps its names in a file of its own, one on each line, passes it with `--from` instead. [`ascribe permalinks verify`](command.md#cli-permalinks-verify) exits with 1, naming each name the list doesn't have, at its file and line, and each the docs retired, with the reason they gave. So a link to a section the docs removed, or never had, fails the product's pull request rather than reaching its users. An alias passes, as the permalink it leads to does.
 
 In the docs, `ascribe check` reports a list that's behind the content (`permalinks-list-behind`): a new permalink, or one that moved. Run `ascribe permalinks sync`, or take the editor's quick fix, and commit the list with the change; `ascribe permalinks sync --check` fails in CI when it wasn't. Moving a permalink to another page changes one line of the list and removes nothing. Deleting one is a warning (`permalink-lost`), which `sync` doesn't clear: restore the name, or record what happened to it ([when a section moves or goes away](index.md#moving-aliasing-and-retiring)).
 

@@ -74,7 +74,13 @@ Checks that each name is a permalink or an alias in a list, and names each one t
 
 ```sh
 ascribe permalinks verify cli-check ASC036
-ascribe permalinks verify --against docs/ascribe.permalinks --from permalinks.txt
+ascribe permalinks verify --against docs/ascribe.permalinks --in src
+```
+
+With `--in`, it reads each name written `go:<name>` in a file, or in the text files under a folder, such as a comment that says `// See go:rotate-keys.` or a message that names the docs' section. A name is the characters a permalink's name can hold, up to the first it can't, so `go:rotate-keys.` at the end of a sentence is `rotate-keys`. In a git repository it reads the files git tracks or would add, so not the ones `.gitignore` leaves out; outside one, every file. It skips binary files, and Go's compiler directives, such as `//go:build`, and reads a file two of the paths reach once. Each name that fails is named at its file and line, once for each place it's written:
+
+```text
+error: src/keys.rs:3: go:rotate-key isn't a permalink in docs.permalinks
 ```
 
 @include: ../_generated/cli-permalinks-verify-options.md
@@ -94,7 +100,7 @@ With `--format json`, it writes the document its [schema](../contracts/json-repo
 |---|---|
 | `0` | The list has every name |
 | `1` | It doesn't have one, or has it as retired; each is named on standard error, a retired one with its reason |
-| `2` | It couldn't check: no list where it looked, or a list or a `--from` file it can't read |
+| `2` | It couldn't check: no list where it looked, or a list, a `--from` file, or an `--in` path it can't read |
 
 ### `ascribe permalinks retire`
 @id {permalink=true}: cli-permalinks-retire

@@ -29,7 +29,7 @@ ascribe versions export   LINE --to <DIR> [--build <NAME>] [--current <URL>] [--
 ascribe versions retire   LINE [--url <URL>] [--dry-run] [--force] [--show-unused] [--remove-unused] [--format text|json]
 ascribe permalinks sync   [--check] [--dry-run] [--force] [--format text|json]
 ascribe permalinks list   [--format text|json]
-ascribe permalinks verify [NAME]... [--from <FILE>] [--against <PATH>] [--format text|json]
+ascribe permalinks verify [NAME]... [--from <FILE>] [--in <PATH>]... [--against <PATH>] [--format text|json]
 ascribe permalinks retire [NAME]... [--reason <TEXT>] [--to <PAGE>] [--page <PAGE>] [--under <FOLDER>] [--dry-run] [--force] [--format text|json]
 ascribe addresses init    [--dry-run] [--force] [--format text|json]
 ascribe addresses move    [OLD] [NEW] [--from-git] [--base <REV>] [--base-exact] [--dry-run] [--force] [--format text|json]
