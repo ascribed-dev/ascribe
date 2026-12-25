@@ -1359,6 +1359,11 @@ fn acknowledgeable(place: Place) -> Vec<String> {
         .collect()
 }
 
+/// The length of what's typed after the `#` of an address.
+fn id_typed_len(typed: &str) -> usize {
+    typed.split_once('#').map_or(0, |(_, id)| id.len())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1415,9 +1420,4 @@ mod tests {
         assert_eq!(score("ate", "Rotate keys"), Some(2));
         assert_eq!(score("zzz", "Rotate keys"), None);
     }
-}
-
-/// The length of what's typed after the `#` of an address.
-fn id_typed_len(typed: &str) -> usize {
-    typed.split_once('#').map_or(0, |(_, id)| id.len())
 }

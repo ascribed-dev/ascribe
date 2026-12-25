@@ -260,39 +260,7 @@ pub fn link(
         // A file through a source (SPEC §5.2), which the outputs show as its
         // path: it's there, with the heading, when the check says nothing.
         Resolution::Sourced { source, path, id } => {
-            answer.kind = LinkKind::File;
-            answer.path = Some(format!("{source}:{path}"));
-            answer.id = id.clone();
-            match sourced_file(&source, &path, model, fs) {
-                SourcedFile::Found(at) => {
-                    let has_id = id.as_deref().is_none_or(|id| {
-                        at.extension() == Some("md")
-                            && markdown_file(&at, model, fs)
-                                .is_some_and(|file| file.ids().any(|known| known == id))
-                    });
-                    if has_id {
-                        answer.exists = true;
-                        answer.href = Some(target.to_owned());
-                    } else if let Some(id) = &id {
-                        answer.problem = Some(format!(
-                            "`{path}` in source `{source}` has no heading with the id `{id}`"
-                        ));
-                    }
-                }
-                SourcedFile::NotIncluded | SourcedFile::Link => {
-                    answer.problem = Some(format!(
-                        "`{path}` isn't a file source `{source}` makes readable"
-                    ));
-                }
-                SourcedFile::Remote => {
-                    answer.problem = Some(format!(
-                        "source `{source}` is in another repository, which a link can't name a file through"
-                    ));
-                }
-                SourcedFile::Missing { .. } => {
-                    answer.problem = Some(format!("`{path}` doesn't exist in source `{source}`"));
-                }
-            }
+            sourced_answer(&mut answer, model, fs, target, &source, &path, id);
         }
         Resolution::SourceMissing { .. } => {
             answer.problem = Some(format!("`{written}` doesn't exist"));
@@ -339,6 +307,48 @@ pub fn link(
         answer.lines = lines(project, &path);
     }
     Ok(answer)
+}
+
+/// The answer for a link to a file through a source (SPEC §5.2), which the
+/// outputs show as its path: it's there, with the heading, when the check
+/// says nothing.
+fn sourced_answer(
+    answer: &mut LinkAnswer,
+    model: &ascribe_model::ContentModel,
+    fs: &dyn FileSystem,
+    target: &str,
+    source: &str,
+    path: &str,
+    id: Option<String>,
+) {
+    answer.kind = LinkKind::File;
+    answer.path = Some(format!("{source}:{path}"));
+    answer.problem = match sourced_file(source, path, model, fs) {
+        SourcedFile::Found(at) => {
+            let has_id = id.as_deref().is_none_or(|id| {
+                at.extension() == Some("md")
+                    && markdown_file(&at, model, fs)
+                        .is_some_and(|file| file.ids().any(|known| known == id))
+            });
+            if has_id {
+                answer.exists = true;
+                answer.href = Some(target.to_owned());
+                None
+            } else {
+                id.as_deref().map(|id| {
+                    format!("`{path}` in source `{source}` has no heading with the id `{id}`")
+                })
+            }
+        }
+        SourcedFile::NotIncluded | SourcedFile::Link => Some(format!(
+            "`{path}` isn't a file source `{source}` makes readable"
+        )),
+        SourcedFile::Remote => Some(format!(
+            "source `{source}` is in another repository, which a link can't name a file through"
+        )),
+        SourcedFile::Missing { .. } => Some(format!("`{path}` doesn't exist in source `{source}`")),
+    };
+    answer.id = id;
 }
 
 /// The answer for a link to an operation: the spec's path and the fragment,
