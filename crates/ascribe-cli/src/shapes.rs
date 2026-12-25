@@ -352,6 +352,13 @@ const SHAPES: &[Shape] = &[
         schema: |g| g.root_schema_for::<crate::commands::versions::ReleaseJson>(),
     },
     Shape {
+        file: "export",
+        title: "ExportReport",
+        written_by: "`ascribe export --format json`",
+        published: true,
+        schema: |g| g.root_schema_for::<crate::commands::export::ExportJson>(),
+    },
+    Shape {
         file: "versions-export",
         title: "VersionsExportReport",
         written_by: "`ascribe versions export --format json`",

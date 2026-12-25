@@ -557,6 +557,36 @@ fn a_folder_that_isnt_empty_or_an_archive_is_refused_and_left_as_it_was() {
 }
 
 #[test]
+fn an_export_and_an_archive_each_refuse_the_others_folder() {
+    let tmp = tempfile::tempdir().expect("tempdir");
+    let archive = tmp.path().join("archive");
+    OutputDir::lock_archive(&archive)
+        .and_then(|o| o.replace_archive("site@3.4", &[page("a.html", "A")]))
+        .expect("archive");
+    let err = OutputDir::lock_archive(&archive)
+        .and_then(|o| o.replace_export("site", &[page("a.html", "B")]))
+        .expect_err("refused");
+    assert!(matches!(err, StoreError::OtherFolder { .. }), "{err}");
+    assert_eq!(
+        ascribe_core::Coded::code(&err),
+        "archive_folder_other_command"
+    );
+    assert_eq!(read(&archive.join("a.html")), "A");
+
+    let export = tmp.path().join("export");
+    OutputDir::lock_archive(&export)
+        .and_then(|o| o.replace_export("handbook", &[page("a.html", "A")]))
+        .expect("export");
+    let manifest = read(&export.join("archive.manifest.json"));
+    assert!(manifest.contains("\"emitter\": \"export\""), "{manifest}");
+    let err = OutputDir::lock_archive(&export)
+        .and_then(|o| o.replace_archive("site@3.4", &[page("a.html", "B")]))
+        .expect_err("refused");
+    assert!(matches!(err, StoreError::OtherFolder { .. }), "{err}");
+    assert_eq!(read(&export.join("a.html")), "A");
+}
+
+#[test]
 fn a_folder_a_run_left_only_its_lock_and_staging_in_is_still_empty() {
     let tmp = tempfile::tempdir().expect("tempdir");
     let dir = tmp.path().join("archive");

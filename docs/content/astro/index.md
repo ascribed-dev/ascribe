@@ -14,13 +14,14 @@ This guide sets a site up, in an Astro project you have. [The `@ascribed/astro` 
 ## Ways to publish
 @id: ways-to-publish
 
-Ascribe checks and builds a project's pages; a site generator publishes them. There are three ways to put them on the web, and one of them isn't for a published site:
+Ascribe checks and builds a project's pages; a site generator publishes them. There are three ways to put them on the web, and one of them isn't for a published site. A fourth publishes them without a host, as a folder to read from a disk:
 
 | Way | What it is | For a published site |
 |---|---|---|
 | **Astro** | `@ascribed/astro`, which this guide sets up | Yes: everything Ascribe builds, published and tested together |
 | **Your own generator** | Another generator that reads the site output, as the contracts say | Yes: what the contracts give, and the rest is yours to write |
 | **`ascribe preview`** | Ascribe's own HTML, on your computer | No |
+| **`ascribe export`** | Ascribe's own HTML, in a folder that needs no server | No host: a folder opened from a disk or a file share |
 
 **Astro** is the way Ascribe builds for and tests. The integration renders the pages, and publishes, from the same build, each page's head, the sitemap and `robots.txt`, the outputs for agents, permalinks, every line of a versioned build, and a host's files. [Set up a site](#set-up-a-site) below, then [deploy it](deploy.md).
 
@@ -33,7 +34,9 @@ Ascribe checks and builds a project's pages; a site generator publishes them. Th
 
 What the integration does beyond rendering is the generator's to do, from the same files: [the head, sitemap, and `robots.txt`](../publishing/site.md), [the permalinks' pages](reference.md#permalinks), and the outputs for agents, copied from the plain Markdown output ([`[consumer]`](../content-model/output.md#consumer)).
 
-**`ascribe preview`** renders the pages as HTML with a sidebar and search, to read them as a site without Astro ([`ascribe preview`](../checks/check.md#cli-preview)). It isn't for a published site: it serves only the computer it runs on, renders a page with errors as far as it goes, and writes none of what a site tells search engines and agents. [`ascribe versions export`](../versions/archive.md) renders the same HTML into a folder that needs nothing else, as an archive of a release line that's leaving the live versions, and every page in it asks not to be listed.
+**`ascribe preview`** renders the pages as HTML with a sidebar and search, to read them as a site without Astro ([`ascribe preview`](../checks/check.md#cli-preview)). It isn't for a published site: it serves only the computer it runs on, renders a page with errors as far as it goes, and writes none of what a site tells search engines and agents.
+
+**`ascribe export`** is the way to publish without a host, for documentation that never goes online, such as a handbook on a file share or docs shipped inside a release's archive ([`ascribe export`](../checks/check.md#cli-export)). It renders the same HTML as `ascribe preview`, once, into a folder you name: every link in it is relative, so it works opened from a disk, and every page asks not to be listed. [`ascribe versions export`](../versions/archive.md) does the same for a release line that's leaving the live versions, as its archive.
 
 ## Set up a site
 

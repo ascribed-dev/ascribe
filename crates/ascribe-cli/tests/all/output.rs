@@ -1578,6 +1578,36 @@ fn versions_export() {
     );
 }
 
+/// `ascribe export` on a copy of `examples/quill`, its `cloud` build into a
+/// folder in it: the command reference's example.
+#[test]
+fn export() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    copy_tree(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/quill"),
+        root,
+    );
+    expect(
+        "export.txt",
+        &stdout(&run(
+            root,
+            &["export", "--build", "cloud", "--to", "handbook"],
+            0,
+        )),
+    );
+    expect(
+        "export.json",
+        &json(&run(
+            root,
+            &[
+                "export", "--build", "cloud", "--to", "handbook", "--format", "json",
+            ],
+            0,
+        )),
+    );
+}
+
 /// `ascribe versions release` on a copy of `examples/quill` that plans 3.6,
 /// with a section marked `planned`: the command reference's example.
 #[test]

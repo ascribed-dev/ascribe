@@ -23,6 +23,7 @@ Each command links to its section, with its options, output, and exit codes, on 
 | [`ascribe diff`](../review/diff.md#cli-diff) | Shows what changed between a git revision and the working tree, as readers will see it. |
 | [`ascribe drift`](../review/diff.md#cli-drift) | Lists the pages whose code examples changed, and whether the words around them changed too. |
 | [`ascribe explain`](questions.md#cli-explain) | Says what a diagnostic means, and how to fix it. |
+| [`ascribe export`](../checks/check.md#cli-export) | Renders a build into a folder of HTML that needs nothing else, to read from a disk. |
 | [`ascribe fmt`](../checks/check.md#cli-fmt) | Rewrites Ascribe constructs into canonical form. |
 | [`ascribe init`](init.md#cli-init) | Starts a project: writes its first `ascribe.toml`, and makes the folder its pages go in. |
 | [`ascribe link`](references.md#cli-link) | Says whether a link works, written on a given page, and the destination to write there. |

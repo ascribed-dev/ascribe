@@ -1097,7 +1097,7 @@ pub(crate) struct ExportJson {
 /// A link an archive writes as its text.
 #[derive(Serialize)]
 #[cfg_attr(test, derive(schemars::JsonSchema))]
-struct UnlinkedJson {
+pub(crate) struct UnlinkedJson {
     /// The page it's on, from the project root.
     file: String,
     /// Its text.
@@ -1224,18 +1224,7 @@ fn run_export(global: &Global, args: &ExportArgs, out: &mut dyn Write, err: &mut
         removed: replaced.removed,
         search_index_bytes: archive.search_index,
         search_index_large: archive.search_index > ascribe_emit::archive::LARGE_SEARCH_INDEX,
-        unlinked: archive
-            .unlinked
-            .iter()
-            .map(|u| UnlinkedJson {
-                file: content
-                    .join(u.page.as_str())
-                    .map_or_else(|_| u.page.to_string(), |p| p.to_string()),
-                text: u.text.clone(),
-                href: u.href.clone(),
-                line: u.line.clone(),
-            })
-            .collect(),
+        unlinked: unlinked_json(&archive, content),
     };
     let result = match args.format {
         Format::Json => answer::write_json(out, &json),
@@ -1245,7 +1234,7 @@ fn run_export(global: &Global, args: &ExportArgs, out: &mut dyn Write, err: &mut
 }
 
 /// A size in bytes, as a person reads it: `12 KB`, `3.4 MB`.
-fn size(bytes: usize) -> String {
+pub(crate) fn size(bytes: usize) -> String {
     let kilobytes = bytes.div_ceil(1_000).max(1);
     if kilobytes < 1_000 {
         format!("{kilobytes} KB")
@@ -1275,31 +1264,55 @@ fn write_export(out: &mut dyn Write, a: &ExportJson, root: &Path) -> io::Result<
         a.folder,
         a.contents
     )?;
-    if a.search_index_large {
+    write_folder(
+        out,
+        a.search_index_bytes,
+        a.search_index_large,
+        &a.unlinked,
+        root,
+        "the line",
+    )?;
+    writeln!(out, "Host the folder, then record its address:")?;
+    writeln!(out, "  [releases.{target}.archived]")?;
+    writeln!(out, "  \"{line}\" = {{ url = \"…\" }}")
+}
+
+/// Writes what an archive's or an export's text says after the pages: the
+/// search index's size, and each link written as its text, which leads out
+/// of `whole`, "the line" or "the build".
+pub(crate) fn write_folder(
+    out: &mut dyn Write,
+    search_index_bytes: usize,
+    large: bool,
+    unlinked: &[UnlinkedJson],
+    root: &Path,
+    whole: &str,
+) -> io::Result<()> {
+    if large {
         writeln!(
             out,
             "Its search index is {}, so a reader's first search waits while it loads.",
-            size(a.search_index_bytes)
+            size(search_index_bytes)
         )?;
     } else {
-        writeln!(out, "Its search index is {}.", size(a.search_index_bytes))?;
+        writeln!(out, "Its search index is {}.", size(search_index_bytes))?;
     }
-    if !a.unlinked.is_empty() {
+    if !unlinked.is_empty() {
         writeln!(
             out,
-            "{} written as text, since the page {} to isn't in the line:",
-            if a.unlinked.len() == 1 {
+            "{} written as text, since the page {} to isn't in {whole}:",
+            if unlinked.len() == 1 {
                 "A link is".to_owned()
             } else {
-                format!("{} links are", a.unlinked.len())
+                format!("{} links are", unlinked.len())
             },
-            if a.unlinked.len() == 1 {
+            if unlinked.len() == 1 {
                 "it leads"
             } else {
                 "each leads"
             }
         )?;
-        for u in &a.unlinked {
+        for u in unlinked {
             let to = match &u.line {
                 Some(l) => format!("{} in {l}", u.href),
                 None => u.href.clone(),
@@ -1312,9 +1325,27 @@ fn write_export(out: &mut dyn Write, a: &ExportJson, root: &Path) -> io::Result<
             )?;
         }
     }
-    writeln!(out, "Host the folder, then record its address:")?;
-    writeln!(out, "  [releases.{target}.archived]")?;
-    writeln!(out, "  \"{line}\" = {{ url = \"…\" }}")
+    Ok(())
+}
+
+/// Each link an archive or an export wrote as its text, its page from the
+/// project's root.
+pub(crate) fn unlinked_json(
+    archive: &ascribe_emit::Archive,
+    content: &RelPath,
+) -> Vec<UnlinkedJson> {
+    archive
+        .unlinked
+        .iter()
+        .map(|u| UnlinkedJson {
+            file: content
+                .join(u.page.as_str())
+                .map_or_else(|_| u.page.to_string(), |p| p.to_string()),
+            text: u.text.clone(),
+            href: u.href.clone(),
+            line: u.line.clone(),
+        })
+        .collect()
 }
 
 /// What `ascribe versions retire --format json` writes: the line, its
