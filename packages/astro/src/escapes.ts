@@ -45,7 +45,7 @@ interface CompileContext {
 }
 
 /** The part of mdast-util-from-markdown's `Extension` this file uses. */
-export interface FromMarkdownExtension {
+interface FromMarkdownExtension {
   exit: Record<string, (this: CompileContext, token: Token) => void>;
   transforms: ((tree: MdastNode) => void)[];
 }
@@ -54,7 +54,7 @@ export interface FromMarkdownExtension {
  * The mdast extension: records each escaped `-` as it's parsed, then splits
  * the text nodes holding one so that each escaped `-` stands alone.
  */
-export function escapedDashes(): FromMarkdownExtension {
+function escapedDashes(): FromMarkdownExtension {
   return {
     exit: {
       // The default handler (`onexitdata`), plus the record of an escaped `-`.
