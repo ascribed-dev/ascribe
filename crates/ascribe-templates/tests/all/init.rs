@@ -89,6 +89,14 @@ fn the_first_ascribe_toml_loads_with_nothing_to_say_and_a_page_type() {
         .map(|f| f.name.as_str())
         .collect();
     assert_eq!(fields, ["title", "description"]);
+    // A picture's width, the attribute nearly every project gives one, is
+    // declared, and optional (#1433).
+    let images: Vec<(&str, bool)> = model
+        .image_attributes
+        .iter()
+        .map(|a| (a.key.as_str(), a.required))
+        .collect();
+    assert_eq!(images, [("width", false)]);
     // It doesn't guess: no site address, builds, or dimensions.
     for absent in ["[consumer]", "[builds", "[dimensions", "[phrases]"] {
         assert!(
@@ -253,6 +261,8 @@ fn the_ascribe_toml_of_a_folder_of_pages_declares_no_page_types() {
             .collect();
         assert_eq!(fields, ["title", "description"]);
         assert_eq!(text.contains("[types"), !adopted, "{text}");
+        let images: Vec<&str> = model.image_attributes.iter().map(|a| a.key.as_str()).collect();
+        assert_eq!(images, ["width"], "{text}");
     }
     // Nothing else changes: the same comments, in the same places.
     let docs = model_text(None, true);
