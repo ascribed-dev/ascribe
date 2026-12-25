@@ -345,6 +345,10 @@ impl ShownHelp {
     }
 }
 
+/// How many of a diagnostic's related places it shows; a note counts the
+/// rest, as a folder of unused images has one for each image.
+const RELATED_SHOWN: usize = 3;
+
 /// Writes one diagnostic with its snippet, from the report's source cache,
 /// and its help, shortened when `shown` has printed it.
 fn write_diagnostic(
@@ -371,7 +375,7 @@ fn write_diagnostic(
         .with_message(&message)
         .with_config(Config::default().with_color(color))
         .with_label(Label::new(primary).with_message(d.slug));
-    for related in &d.related {
+    for related in d.related.iter().take(RELATED_SHOWN) {
         report = report.with_label(
             Label::new((
                 files.path(related.location.file),
@@ -379,6 +383,12 @@ fn write_diagnostic(
             ))
             .with_message(&related.message),
         );
+    }
+    if let Some(more) = d.related.len().checked_sub(RELATED_SHOWN).filter(|n| *n > 0) {
+        report = report.with_note(format!(
+            "{more} more related {}, which `--format json` lists",
+            if more == 1 { "place" } else { "places" }
+        ));
     }
     // The first fix's title, which says what applying it does; else the
     // registry's help, the next step `check`'s JSON gives as `help`, with
