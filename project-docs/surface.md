@@ -848,6 +848,7 @@ The JSON the commands and the language server write, each with a schema:
 | `schemas/drift.schema.json` | DriftReport | The report, as `ascribe drift --format json` writes it. |
 | `schemas/explain-list.schema.json` | ExplainListReport | What `ascribe explain --list` answers: every diagnostic. |
 | `schemas/explain.schema.json` | ExplainReport | What `ascribe explain <CODE>` answers: one diagnostic. |
+| `schemas/export.schema.json` | ExportReport | What `ascribe export --format json` writes: the build, the folder, and what's in it. |
 | `schemas/fmt.schema.json` | FmtReport | What `ascribe fmt --format json` writes: one document. |
 | `schemas/init.schema.json` | InitReport | What `ascribe init` did. |
 | `schemas/json-page.schema.json` | JsonPage | A page of the JSON output: the page as the build resolved it, with every node's place in its source (the JSON output contract). |
