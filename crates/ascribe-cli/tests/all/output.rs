@@ -1386,22 +1386,38 @@ fn search() {
     // Every place, in path order.
     expect(
         "search-path.txt",
-        &stdout(&run(&root, &path(&["\"sign in to quill cloud\"", "--config", quill]), 0)),
+        &stdout(&run(
+            &root,
+            &path(&["\"sign in to quill cloud\"", "--config", quill]),
+            0,
+        )),
     );
     // A fragment's line, found once with the page that shows it.
     expect(
         "search-fragment.txt",
-        &stdout(&run(&root, &path(&["docs repository", "--config", quill]), 0)),
+        &stdout(&run(
+            &root,
+            &path(&["docs repository", "--config", quill]),
+            0,
+        )),
     );
     // A snippet's code, at the code file's line.
     expect(
         "search-snippet.txt",
-        &stdout(&run(&root, &path(&["hello", "--config", "examples/tested"]), 0)),
+        &stdout(&run(
+            &root,
+            &path(&["hello", "--config", "examples/tested"]),
+            0,
+        )),
     );
     // A page's title, at its key, before the rest.
     expect(
         "search-title.txt",
-        &stdout(&run(&root, &path(&["\"upgrade the agent\"", "--config", quill]), 0)),
+        &stdout(&run(
+            &root,
+            &path(&["\"upgrade the agent\"", "--config", quill]),
+            0,
+        )),
     );
     expect(
         "search-none.txt",
@@ -1411,7 +1427,11 @@ fn search() {
     // lacks.
     expect(
         "search-partial.txt",
-        &stdout(&run(&root, &path(&["webhook signature", "--config", quill]), 1)),
+        &stdout(&run(
+            &root,
+            &path(&["webhook signature", "--config", quill]),
+            1,
+        )),
     );
     // Kept to one page, and to whole words.
     expect(

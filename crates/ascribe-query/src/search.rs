@@ -525,7 +525,10 @@ fn sections<'r>(
     let mut fields: Vec<[Vec<String>; 4]> = Vec::new();
     let mut known: HashMap<(&RelPath, Option<&str>), usize> = HashMap::new();
     let words = |text: &str| -> Vec<String> {
-        rank::tokens(text, case).into_iter().map(|t| t.word).collect()
+        rank::tokens(text, case)
+            .into_iter()
+            .map(|t| t.word)
+            .collect()
     };
     for reading in kept(index, read, asked) {
         let of = |kind: In| reading.blocks.iter().find(|b| b.kind == kind);
@@ -534,9 +537,11 @@ fn sections<'r>(
         let description_words = description.map(|b| words(&b.text)).unwrap_or_default();
         let mut here: Vec<Section<'r>> = Vec::new();
         let mut text: Vec<Vec<String>> = Vec::new();
-        for block in reading.blocks.iter().filter(|b| {
-            b.kind.searched() && !matches!(b.kind, In::Title | In::Description)
-        }) {
+        for block in reading
+            .blocks
+            .iter()
+            .filter(|b| b.kind.searched() && !matches!(b.kind, In::Title | In::Description))
+        {
             let id = block.under.as_ref().map(|u| u.id.as_str());
             if here.last().is_none_or(|s| s.id != id) {
                 let opening = id.is_none();
@@ -1726,7 +1731,11 @@ mod tests {
         let found = ranked("upgrade");
         let mut seen = HashSet::new();
         for section in &found.sections {
-            assert!(seen.insert((&section.page, &section.id)), "{}", section.address);
+            assert!(
+                seen.insert((&section.page, &section.id)),
+                "{}",
+                section.address
+            );
         }
         let upgrade = found
             .sections

@@ -56,7 +56,10 @@ pub struct Token {
 pub fn tokens(text: &str, case: bool) -> Vec<Token> {
     let mut out = Vec::new();
     let mut start = None;
-    for (i, c) in text.char_indices().chain(std::iter::once((text.len(), ' '))) {
+    for (i, c) in text
+        .char_indices()
+        .chain(std::iter::once((text.len(), ' ')))
+    {
         match (c.is_alphanumeric(), start) {
             (true, None) => start = Some(i),
             (false, Some(s)) => {
@@ -121,7 +124,10 @@ pub fn terms(words: &[Word], case: bool) -> Vec<Term> {
         if word.phrase {
             push(Term {
                 written: format!("\"{}\"", word.text),
-                words: tokens(&word.text, case).into_iter().map(|t| t.word).collect(),
+                words: tokens(&word.text, case)
+                    .into_iter()
+                    .map(|t| t.word)
+                    .collect(),
                 needed: true,
             });
             continue;
@@ -211,7 +217,12 @@ impl Index {
             .collect();
         // How many sections have each term.
         let df: Vec<usize> = (0..terms.len())
-            .map(|t| counts.iter().filter(|c| c[t].iter().any(|n| *n > 0)).count())
+            .map(|t| {
+                counts
+                    .iter()
+                    .filter(|c| c[t].iter().any(|n| *n > 0))
+                    .count()
+            })
             .collect();
         #[allow(clippy::cast_precision_loss)]
         let total = n as f64;
@@ -365,7 +376,12 @@ mod tests {
     #[test]
     fn a_title_counts_more_than_text() {
         let mut idx = index(&[
-            ["Other", "", "", "Mentions glossary once among many other words here."],
+            [
+                "Other",
+                "",
+                "",
+                "Mentions glossary once among many other words here.",
+            ],
             ["Glossary", "", "", "Terms and their meanings."],
         ]);
         let scored = idx.score(&query("glossary"));

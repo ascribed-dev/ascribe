@@ -381,7 +381,11 @@ fn write_sections(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
     writeln!(out)?;
     write_total(out, s)?;
     if let Some(next) = &s.next_command {
-        writeln!(out, "Showing {} of them; for all: `{next}`", s.sections.len())?;
+        writeln!(
+            out,
+            "Showing {} of them; for all: `{next}`",
+            s.sections.len()
+        )?;
     }
     Ok(())
 }

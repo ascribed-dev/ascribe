@@ -975,9 +975,7 @@ fn call_search(server: &Server, a: &Arguments<'_>) -> Result<ToolResult, String>
             None | Some("relevance") => search::OrderArg::Relevance,
             Some("path") => search::OrderArg::Path,
             Some(other) => {
-                return Err(format!(
-                    "`order` is `relevance` or `path`, not `{other}`"
-                ));
+                return Err(format!("`order` is `relevance` or `path`, not `{other}`"));
             }
         },
         format: if detailed { Format::Json } else { Format::Text },

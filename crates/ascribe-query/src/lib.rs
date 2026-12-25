@@ -34,11 +34,11 @@ pub mod link;
 pub mod model;
 pub mod outline;
 pub mod permalinks;
+mod rank;
 pub mod refs;
 pub mod report;
 pub mod resolve;
 pub mod rules;
-mod rank;
 pub mod search;
 pub mod versions;
 
