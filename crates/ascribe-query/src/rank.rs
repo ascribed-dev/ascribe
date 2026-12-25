@@ -411,6 +411,7 @@ mod tests {
         assert_eq!(scored[0].section, 1);
         let t = tokens("the rate limits apply", false);
         let at = found(&t, &query("\"rate limit\""));
-        assert_eq!(at[&0], [4..15]);
+        assert_eq!(at[&0].first(), Some(&(4..15)));
+        assert_eq!(at[&0].len(), 1);
     }
 }
