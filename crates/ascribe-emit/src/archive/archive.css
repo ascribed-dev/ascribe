@@ -204,6 +204,11 @@ td {
  * a narrow screen, and print are as they were.
  */
 @media screen and (min-width: 70rem) {
+  .archive-page {
+    --a-contents: 13rem;
+    --a-contents-gap: calc(var(--a-space) * 2);
+  }
+
   .archive-page:has(> .archive-on-this-page) {
     display: flow-root;
     max-width: calc(48rem + var(--a-contents) + var(--a-contents-gap));
@@ -214,12 +219,10 @@ td {
     float: right;
     box-sizing: border-box;
     width: var(--a-contents);
-    margin: var(--a-space-small) calc(-1 * (var(--a-contents) + var(--a-contents-gap))) var(--a-space) 0;
-  }
-
-  .archive-page {
-    --a-contents: 13rem;
-    --a-contents-gap: calc(var(--a-space) * 2);
+    margin-top: var(--a-space-small);
+    margin-right: calc(-1 * (var(--a-contents) + var(--a-contents-gap)));
+    margin-bottom: var(--a-space);
+    margin-left: 0;
   }
 }
 
