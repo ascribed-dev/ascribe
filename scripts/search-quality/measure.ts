@@ -68,7 +68,7 @@ interface Question {
 
 /** The questions, from questions.toml. */
 export function questions(): Question[] {
-  const { question } = parse(readFileSync(path.join(root, QUESTIONS), "utf8")) as {
+  const { question } = parse(readFileSync(path.join(root, QUESTIONS), "utf8")) as unknown as {
     question: Question[];
   };
   return question;
