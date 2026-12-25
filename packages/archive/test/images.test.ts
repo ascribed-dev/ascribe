@@ -2,7 +2,18 @@
 // jsdom lays nothing out, so each picture is given the width of its file and
 // the width it's shown at.
 import { afterEach, describe, expect, it } from "vitest";
-import { LINK_CLASS, link, linkAll, shownSmaller, start } from "../src/images.js";
+import {
+  LINK_CLASS,
+  OVERLAY_CLASS,
+  closeOverlay,
+  fileFor,
+  largest,
+  link,
+  linkAll,
+  openOverlay,
+  shownSmaller,
+  start,
+} from "../src/images.js";
 
 /** Gives `img` a file `natural` pixels wide, shown `shown` wide, loaded unless `complete` is false. */
 function size(
@@ -26,8 +37,38 @@ function main(html: string): HTMLElement {
 const img = (selector = "img"): HTMLImageElement =>
   document.querySelector(selector) as HTMLImageElement;
 
+/** The reader's color scheme, as `matchMedia` answers it, and who's told when it changes. */
+const scheme = { dark: false, listeners: [] as (() => void)[] };
+
+/** Gives the window a `matchMedia` that answers `prefers-color-scheme` from `scheme`. */
+function stubMatchMedia(): void {
+  window.matchMedia = ((query: string) => ({
+    media: query,
+    get matches() {
+      if (query.includes("prefers-color-scheme: dark")) return scheme.dark;
+      if (query.includes("prefers-color-scheme: light")) return !scheme.dark;
+      return false;
+    },
+    addEventListener: (_: string, listener: () => void) => scheme.listeners.push(listener),
+    removeEventListener: () => undefined,
+  })) as unknown as typeof window.matchMedia;
+}
+
+/** Switches the reader's color scheme. */
+function switchScheme(dark: boolean): void {
+  scheme.dark = dark;
+  for (const listener of scheme.listeners) listener();
+}
+
+const DARK_PICTURE = `<picture><source media="(prefers-color-scheme: dark)" srcset="window-dark.png"><img src="window.png" alt="The window"></picture>`;
+
+const file = (name: string): string => new URL(name, document.baseURI).href;
+
 afterEach(() => {
+  closeOverlay(document);
   document.body.innerHTML = "";
+  scheme.dark = false;
+  scheme.listeners = [];
 });
 
 describe("which pictures are linked", () => {
@@ -128,5 +169,151 @@ describe("on the page", () => {
     expect(linkAll(document.body)).toBe(1);
     expect(linkAll(document.body)).toBe(0);
     expect(document.querySelectorAll("a")).toHaveLength(1);
+  });
+});
+
+describe("the file for the reader's color scheme", () => {
+  it("is the largest candidate of a srcset", () => {
+    expect(largest("a.png")).toBe("a.png");
+    expect(largest("a.png 1x, b.png 2x")).toBe("b.png");
+    expect(largest("small.png 600w, big.png 1200w, mid.png 900w")).toBe("big.png");
+    expect(largest("")).toBe("");
+  });
+
+  it("is the source whose media matches now, not when the page loaded", () => {
+    stubMatchMedia();
+    main(`<p>${DARK_PICTURE}</p>`);
+    expect(fileFor(img())).toBe(file("window.png"));
+    switchScheme(true);
+    expect(fileFor(img())).toBe(file("window-dark.png"));
+    switchScheme(false);
+    expect(fileFor(img())).toBe(file("window.png"));
+  });
+
+  it("is the file shown, for a picture outside a <picture>", () => {
+    main(`<p><img src="images/playground.png" alt="The playground"></p>`);
+    expect(fileFor(img())).toBe(file("images/playground.png"));
+  });
+
+  it("follows a switch after load, in the link and the overlay", () => {
+    stubMatchMedia();
+    main(`<p>${DARK_PICTURE}</p>`);
+    size(img(), 1200, 600);
+    start(document);
+    const a = img().closest("a") as HTMLAnchorElement;
+    expect(a.href).toBe(file("window.png"));
+    switchScheme(true);
+    expect(a.href).toBe(file("window-dark.png"));
+    a.click();
+    const shown = document.querySelector(`dialog.${OVERLAY_CLASS} img`) as HTMLImageElement;
+    expect(shown.src).toBe(file("window-dark.png"));
+  });
+});
+
+describe("the overlay", () => {
+  /** A page with one linked picture, its script started, and the link. */
+  function page(
+    html = `<p><img src="playground.png" alt="The playground"></p>`,
+  ): HTMLAnchorElement {
+    main(html);
+    size(img(), 1200, 600);
+    start(document);
+    return img().closest("a") as HTMLAnchorElement;
+  }
+
+  const overlay = (): HTMLDialogElement | null =>
+    document.querySelector<HTMLDialogElement>(`dialog.${OVERLAY_CLASS}`);
+
+  it("opens the file over the page on a click, instead of following the link", () => {
+    const a = page();
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+    a.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    expect(overlay()?.hasAttribute("open")).toBe(true);
+    expect(overlay()?.getAttribute("aria-label")).toBe("The playground");
+    const shown = overlay()?.querySelector("img");
+    expect(shown?.src).toBe(file("playground.png"));
+    expect(shown?.alt).toBe("The playground");
+  });
+
+  it("follows the link on a click with a modifier key", () => {
+    const a = page();
+    const click = new MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      button: 0,
+      ctrlKey: true,
+    });
+    // Seen after the script's own listener, then kept from navigating jsdom.
+    let followed = false;
+    const after = (event: Event): void => {
+      followed = !event.defaultPrevented;
+      event.preventDefault();
+    };
+    window.addEventListener("click", after, { once: true });
+    a.dispatchEvent(click);
+    expect(followed).toBe(true);
+    expect(overlay()).toBeNull();
+  });
+
+  it("is named by the file when the picture has no text", () => {
+    const a = page(`<p><img src="settings%20window.png" alt=""></p>`);
+    a.click();
+    expect(overlay()?.getAttribute("aria-label")).toBe("settings window.png");
+  });
+
+  it("moves focus to its close button, and back to the picture's link when it closes", () => {
+    const a = page();
+    a.focus();
+    a.click();
+    const close = overlay()?.querySelector("button");
+    expect(close?.textContent).toBe("Close");
+    expect(document.activeElement).toBe(close);
+    close?.click();
+    expect(overlay()?.hasAttribute("open")).toBe(false);
+    expect(document.activeElement).toBe(a);
+  });
+
+  it("closes with Escape", () => {
+    const a = page();
+    a.click();
+    const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    document.activeElement?.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(true);
+    expect(overlay()?.hasAttribute("open")).toBe(false);
+    expect(document.activeElement).toBe(a);
+  });
+
+  it("closes on a click outside the picture, and stays open on a click on it", () => {
+    const a = page();
+    a.click();
+    overlay()?.querySelector("img")?.click();
+    expect(overlay()?.hasAttribute("open")).toBe(true);
+    overlay()?.click();
+    expect(overlay()?.hasAttribute("open")).toBe(false);
+    expect(document.activeElement).toBe(a);
+  });
+
+  it("is one per page, opened again for each picture", () => {
+    main(
+      `<p><img id="one" src="one.png" alt="One"></p><p><img id="two" src="two.png" alt="Two"></p>`,
+    );
+    size(img("#one"), 1200, 600);
+    size(img("#two"), 1200, 600);
+    start(document);
+    (img("#one").closest("a") as HTMLAnchorElement).click();
+    closeOverlay(document);
+    const two = img("#two").closest("a") as HTMLAnchorElement;
+    two.click();
+    expect(document.querySelectorAll(`dialog.${OVERLAY_CLASS}`)).toHaveLength(1);
+    expect(overlay()?.querySelector("img")?.src).toBe(file("two.png"));
+    closeOverlay(document);
+    expect(document.activeElement).toBe(two);
+  });
+
+  it("is opened only from a full-size link", () => {
+    main(`<p><img src="a.png" alt="A"></p>`);
+    expect(openOverlay(document.createElement("a"))).toBeNull();
+    expect(overlay()).toBeNull();
   });
 });

@@ -3,7 +3,7 @@
 // outside the folder and no script but its own, the search's and the
 // pictures', every link in it leads to a file in it, printing a page hides
 // its sidebar, the search box finds pages and headings, or is absent with
-// scripts off, and a picture shown narrower than its file opens it. axe finds nothing
+// scripts off, and a picture shown narrower than its file opens it over the page. axe finds nothing
 // on any page in either color scheme.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -196,17 +196,39 @@ describe("searching an archive opened from a disk", () => {
     await page.context().close();
   });
 
-  it("links a picture shown narrower than its file to the file, and opens it from the keyboard", async () => {
+  it("links a picture shown narrower than its file to the file, and opens it over the page from the keyboard", async () => {
     // playground.png is 1,200 pixels wide, shown at 600.
     const page = await open("quickstart.html");
     const link = page.locator("a.archive-full-size");
     await link.waitFor();
     await expect(link.count()).resolves.toBe(1);
     expect(await link.locator("img").getAttribute("src")).toBe("./playground.png");
-    expect(await link.getAttribute("href")).toBe(pathToFileURL(path.join(folder, "playground.png")).href);
+    const file = pathToFileURL(path.join(folder, "playground.png")).href;
+    expect(await link.getAttribute("href")).toBe(file);
+    const url = page.url();
     await link.focus();
     await page.keyboard.press("Enter");
-    await page.waitForURL(/\/playground\.png$/);
+    const overlay = page.getByRole("dialog");
+    await overlay.waitFor();
+    expect(page.url()).toBe(url);
+    expect(await overlay.getAttribute("aria-label")).toBe(await link.locator("img").getAttribute("alt"));
+    await expect(overlay.locator("img").evaluate((img: HTMLImageElement) => img.src)).resolves.toBe(file);
+    await overlay.locator("img").evaluate((img: HTMLImageElement) => img.decode());
+    // Larger than the page shows it: as large as the window allows.
+    expect(await overlay.locator("img").evaluate((img) => img.getBoundingClientRect().width)).toBeGreaterThan(600);
+    const close = overlay.getByRole("button", { name: "Close" });
+    await expect(close.evaluate((b) => b === document.activeElement)).resolves.toBe(true);
+    await page.keyboard.press("Escape");
+    await overlay.waitFor({ state: "hidden" });
+    await expect(link.evaluate((a) => a === document.activeElement)).resolves.toBe(true);
+    // A click opens it again, and a click beside the picture closes it.
+    await link.click();
+    await overlay.waitFor();
+    await page.mouse.click(5, 300);
+    await overlay.waitFor({ state: "hidden" });
+    await expect(link.evaluate((a) => a === document.activeElement)).resolves.toBe(true);
+    expect(page.url()).toBe(url);
+    expect(outside).toEqual([]);
     await page.context().close();
   });
 
@@ -273,6 +295,18 @@ describe("an archive's accessibility", () => {
         expect(await audit(page), `${file}, ${scheme}`).toEqual([]);
         await page.context().close();
       }
+    });
+  }
+
+  for (const scheme of ["light", "dark"] as const) {
+    it(`finds nothing with a picture open over the page, in ${scheme}`, async () => {
+      const page = await open("quickstart.html", "screen", true, scheme);
+      const link = page.locator("a.archive-full-size");
+      await link.waitFor();
+      await link.click();
+      await page.getByRole("dialog").waitFor();
+      expect(await audit(page)).toEqual([]);
+      await page.context().close();
     });
   }
 

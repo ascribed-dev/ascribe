@@ -98,6 +98,59 @@ img {
   cursor: zoom-in;
 }
 
+/* The overlay images.js opens a linked picture in: the file, over the page,
+   as large as the window allows and no larger than the file. */
+.archive-overlay {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: calc(var(--a-space) * 3) var(--a-space) var(--a-space);
+  border: 0;
+  background: var(--a-page);
+  color: var(--a-ink);
+  cursor: zoom-out;
+}
+
+.archive-overlay[open] {
+  display: grid;
+  place-items: center;
+}
+
+.archive-overlay::backdrop {
+  background: transparent;
+}
+
+.archive-overlay img {
+  max-width: 100%;
+  /* The window's height, less the overlay's padding. */
+  max-height: calc(100vh - var(--a-space) * 4);
+  object-fit: contain;
+  cursor: default;
+}
+
+.archive-overlay-close {
+  position: absolute;
+  top: var(--a-space-small);
+  right: var(--a-space-small);
+  padding: var(--a-space-small) var(--a-space);
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius);
+  background: var(--a-side);
+  color: var(--a-ink);
+  font: var(--a-small) var(--a-ui);
+  cursor: pointer;
+}
+
+.archive-overlay-close:focus-visible {
+  outline: 2px solid var(--a-focus);
+  outline-offset: 1px;
+}
+
 table {
   border-collapse: collapse;
 }
@@ -332,7 +385,8 @@ td {
   .archive-search,
   .archive-current,
   .archive-pager,
-  .archive-all-link {
+  .archive-all-link,
+  .archive-overlay[open] {
     display: none;
   }
 

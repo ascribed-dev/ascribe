@@ -15,7 +15,7 @@
     const doc = img.ownerDocument;
     const a = doc.createElement("a");
     a.className = LINK_CLASS;
-    a.href = img.currentSrc || img.src;
+    a.href = fileFor(img);
     if ((img.getAttribute("alt") ?? "").trim() === "") {
       const name = new URL(a.href).pathname.split("/").pop() ?? "";
       let file = name;
@@ -30,6 +30,110 @@
     wrapped.replaceWith(a);
     a.append(wrapped);
     return a;
+  }
+  function largest(srcset) {
+    let best = "";
+    let bestSize = -1;
+    for (const candidate of srcset.split(/,\s+/)) {
+      const [url = "", descriptor = ""] = candidate.trim().split(/\s+/);
+      if (url === "") continue;
+      const size = Number.parseFloat(descriptor) || 1;
+      if (size > bestSize) {
+        best = url.replace(/,$/, "");
+        bestSize = size;
+      }
+    }
+    return best;
+  }
+  function fileFor(img) {
+    const doc = img.ownerDocument;
+    const picture = img.parentElement;
+    if (!(picture instanceof HTMLPictureElement)) return img.currentSrc || img.src;
+    const win = doc.defaultView;
+    const matches = (media) => win !== null && typeof win.matchMedia === "function" && win.matchMedia(media).matches;
+    for (const source of picture.querySelectorAll(":scope > source")) {
+      const media = (source.getAttribute("media") ?? "").trim();
+      if (media !== "" && !matches(media)) continue;
+      const type = source.getAttribute("type") ?? "";
+      if (type !== "" && !type.startsWith("image/")) continue;
+      const file = largest(source.getAttribute("srcset") ?? "");
+      if (file !== "") return new URL(file, doc.baseURI).href;
+    }
+    const own = largest(img.getAttribute("srcset") ?? "");
+    return own !== "" ? new URL(own, doc.baseURI).href : img.src;
+  }
+  var OVERLAY_CLASS = "archive-overlay";
+  function nameOf(a, img) {
+    const alt = (img.getAttribute("alt") ?? "").trim();
+    return alt !== "" ? alt : a.getAttribute("aria-label") ?? "The picture at full size";
+  }
+  function overlayOf(doc) {
+    const found = doc.querySelector(`dialog.${OVERLAY_CLASS}`);
+    if (found !== null) return found;
+    const dialog = doc.createElement("dialog");
+    dialog.className = OVERLAY_CLASS;
+    const close = doc.createElement("button");
+    close.type = "button";
+    close.className = `${OVERLAY_CLASS}-close`;
+    close.textContent = "Close";
+    const picture = doc.createElement("img");
+    picture.alt = "";
+    dialog.append(close, picture);
+    close.addEventListener("click", () => closeOverlay(doc));
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) closeOverlay(doc);
+    });
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      closeOverlay(doc);
+    });
+    dialog.addEventListener("close", () => returnFocus(dialog));
+    doc.body.append(dialog);
+    return dialog;
+  }
+  var opener = /* @__PURE__ */ new WeakMap();
+  function returnFocus(dialog) {
+    const a = opener.get(dialog);
+    opener.delete(dialog);
+    a?.focus();
+  }
+  function openOverlay(a) {
+    const img = a.querySelector("img");
+    if (img === null) return null;
+    const doc = a.ownerDocument;
+    const file = fileFor(img);
+    a.href = file;
+    const dialog = overlayOf(doc);
+    dialog.setAttribute("aria-label", nameOf(a, img));
+    const picture = dialog.querySelector("img");
+    if (picture !== null) {
+      picture.src = file;
+      picture.alt = (img.getAttribute("alt") ?? "").trim();
+    }
+    opener.set(dialog, a);
+    if (!dialog.hasAttribute("open")) {
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+    }
+    dialog.querySelector("button")?.focus();
+    return dialog;
+  }
+  function closeOverlay(doc) {
+    const dialog = doc.querySelector(`dialog.${OVERLAY_CLASS}`);
+    if (dialog === null || !dialog.hasAttribute("open")) return;
+    if (typeof dialog.close === "function") dialog.close();
+    else dialog.removeAttribute("open");
+    returnFocus(dialog);
+  }
+  function onClick(event) {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const a = target.closest(`a.${LINK_CLASS}`);
+    if (a === null) return;
+    if (openOverlay(a) !== null) event.preventDefault();
   }
   function linkAll(root) {
     let linked = 0;
@@ -57,6 +161,14 @@
       frame = win.requestAnimationFrame(again);
     });
     doc.addEventListener("toggle", again, true);
+    doc.addEventListener("click", onClick);
+    if (typeof win.matchMedia !== "function") return;
+    win.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      for (const a of main.querySelectorAll(`a.${LINK_CLASS}`)) {
+        const img = a.querySelector("img");
+        if (img !== null) a.href = fileFor(img);
+      }
+    });
   }
   if (typeof document !== "undefined") start(document);
 })();
