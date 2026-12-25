@@ -61,7 +61,7 @@ Each changes nothing, and each takes `--format json`.
 - `ascribe model{config}`: what the content model allows: page types and their frontmatter, dimensions, phrases, features, glossary terms, widgets, builds, and sources.
 - `ascribe outline <page>`: a page's title, type, and headings, with the ids links use.
 - `ascribe link <target> --from <page>`: whether a link works from a page, and what to write.
-- `ascribe resolve <page> --build <name>`: a page as one build's readers see it. Add `--emit site` to see what a reader of the site gets: the page as the site output gives it to the site, with Ascribe's elements, which [reading the site output]("#,
+- `ascribe resolve <page> --build <name>`: a page as one build's readers see it. `ascribe resolve <page>#<id>` writes one heading's section, to read part of a long page. Add `--emit site` to see what a reader of the site gets: the page as the site output gives it to the site, with Ascribe's elements, which [reading the site output]("#,
     ascribe_core::docs_permalink!("reading-site-output"),
     r#") explains.
 - `ascribe refs <target>`: where a page, a heading (`guides/install.md#configure`), a phrase (`phrase:product`), or another entry is used.

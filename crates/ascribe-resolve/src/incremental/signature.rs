@@ -247,6 +247,9 @@ impl Fingerprints {
             // is read only by the editor's hover and Go to Definition.
             taken: _,
             warnings,
+            // Read only by the diagnostics of `ascribe.toml`, as the
+            // warnings are.
+            set_aside,
         } = model;
         // `parse` reads the directive schemas (built-ins and widgets) and the
         // note type names (`index_file`'s parse options).
@@ -345,7 +348,7 @@ impl Fingerprints {
                 ),
             )
         ));
-        let with_warnings = hash_of(&format!("{whole}{warnings:?}{declared:?}"));
+        let with_warnings = hash_of(&format!("{whole}{warnings:?}{set_aside:?}{declared:?}"));
         Fingerprints {
             parse,
             index,

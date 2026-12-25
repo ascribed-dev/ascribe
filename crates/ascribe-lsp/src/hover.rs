@@ -13,7 +13,7 @@ use ascribe_core::schema::{
 use ascribe_core::{LineIndex, RelPath, Span};
 use ascribe_emit::labels::{availability_display, availability_display_of_text};
 use ascribe_model::{
-    ContentModel, ContentType, Field, FieldSource, LineStatus, Placement, TypeFile,
+    ContentModel, ContentType, Field, FieldSource, GuideFrom, LineStatus, Placement, TypeFile,
 };
 use ascribe_resolve::openapi::Operation;
 use ascribe_resolve::{
@@ -791,10 +791,9 @@ pub(crate) fn type_markdown(model: &ContentModel, t: &ContentType) -> String {
     };
     // A type with no guide of its own reads `[project]`'s, in place of the
     // lock's.
-    let project: Vec<&TypeFile> = if std::ptr::eq(model.guide(t), model.project.guide.as_slice()) {
-        model.project.guide.iter().collect()
-    } else {
-        Vec::new()
+    let project: Vec<&TypeFile> = match model.guide_from(t) {
+        (files, GuideFrom::Project) => files.iter().collect(),
+        _ => Vec::new(),
     };
     let guide: Vec<&TypeFile> = if project.is_empty() {
         t.guide.iter().collect()

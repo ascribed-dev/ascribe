@@ -1,0 +1,1 @@
+- **`image-unused` reports a folder of unused images once.** When every image in a folder is unused, one advice names the folder and how many images it has, and lists them as related places. See [Images](docs/content/writing/inline.md#images).

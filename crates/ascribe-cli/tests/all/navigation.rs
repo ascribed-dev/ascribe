@@ -115,7 +115,7 @@ fn a_misspelled_page_is_an_error_where_its_written_with_a_fix() {
 }
 
 #[test]
-fn an_unplaced_page_is_advice_on_it_and_fix_places_it() {
+fn an_unplaced_page_is_advice_at_its_sections_pages_and_fix_places_it() {
     let dir = astro_site();
     let nav = dir.path().join("ascribe.nav");
     write(
@@ -130,8 +130,8 @@ fn an_unplaced_page_is_advice_on_it_and_fix_places_it() {
         nav_problems(dir.path()),
         [(
             "nav-page-unplaced".to_owned(),
-            "content/Reference/Defaults.md".to_owned(),
-            3,
+            "ascribe.nav".to_owned(),
+            5,
             vec![(
                 "Add `Defaults.md` to `Reference/`'s pages in ascribe.nav".to_owned(),
                 "safe".to_owned()
@@ -209,10 +209,8 @@ fn fix_leaves_the_order_a_reader_sees_as_it_was() {
             .map(|(slug, file, _, _)| (slug.as_str(), file.as_str()))
             .collect::<Vec<_>>(),
         [
+            ("nav-page-unplaced", "ascribe.nav"),
             ("nav-section-unplaced", "docs/apple/index.md"),
-            ("nav-page-unplaced", "docs/guides/a.md"),
-            ("nav-page-unplaced", "docs/guides/b.md"),
-            ("nav-page-unplaced", "docs/guides/c.md"),
             ("nav-section-unplaced", "docs/middle/one.md"),
             ("nav-section-unplaced", "docs/zebra/index.md"),
         ]

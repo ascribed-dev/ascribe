@@ -166,7 +166,7 @@ After an edit, it checks the Markdown files the tool wrote that are pages or fra
 - The advice in them that has a safe fix, at most 10, each line followed by its fix's title, which says what to change and where.
 - The build it checked.
 
-It reports the advice the editor shows in the files, so a page's `nav-page-unplaced` too, which `ascribe check <file> --editor-build` leaves to a full check. Warnings and the other advice aren't reported. Neither is the advice [`ascribe.baseline`](../checks/baseline.md#for-agents) baselines: the answer says how many it left out, here and before the agent finishes. When `ascribe.baseline` can't be read, the edit's check leaves nothing out, and the answer says which line to fix.
+It reports the advice the editor shows in the files, so the `nav-page-unplaced` in `ascribe.nav` that names the page too, which `ascribe check <file> --editor-build` leaves to a full check. Warnings and the other advice aren't reported. Neither is the advice [`ascribe.baseline`](../checks/baseline.md#for-agents) baselines: the answer says how many it left out, here and before the agent finishes. When `ascribe.baseline` can't be read, the edit's check leaves nothing out, and the answer says which line to fix.
 
 It also tells the agent what a draft's template left to fill in, at most 10 lines, before the build it checked: [`template-placeholder-left`](../checks/diagnostics/content-checks.md#ASC195) and [`template-section-empty`](../checks/diagnostics/content-checks.md#ASC229), which have no fix, so the agent writes them while the page is its own. In a page that publishes, a placeholder left is an error, among the errors.
 
@@ -205,7 +205,7 @@ Each tool's result is what its command writes, as its text and as `structuredCon
 | `ascribe_link` | `ascribe link`, which answers a link to an API's operation with the operation |
 | `ascribe_refs` | `ascribe refs`, with `response_format` as for `ascribe_check` |
 | `ascribe_search` | `ascribe search`, with `response_format` as for `ascribe_check`, and `project` to find the project when no `paths` are given |
-| `ascribe_resolve` | `ascribe resolve`, and its `go:<name>` with `project` to find the project. A page's path finds its own project: with `project`, it's an error that gives the call to make without it. `emit` is its `--emit`, `plain` (the default) or `site`, to read the page [as the site output gives it](../command/site-output.md), and isn't for `go:<name>` |
+| `ascribe_resolve` | `ascribe resolve`, and its `go:<name>` with `project` to find the project. A page's path finds its own project: with `project`, it's an error that gives the call to make without it. A page's path with `#<id>` after it reads that heading's section alone. `emit` is its `--emit`, `plain` (the default) or `site`, to read the page [as the site output gives it](../command/site-output.md), and isn't for `go:<name>`, nor `site` for a section |
 | `ascribe_fmt` | `ascribe fmt --check --format json`: the edits, and nothing written |
 | `ascribe_diff` | `ascribe diff --format json --pages-only`, or with `blocks` each changed block too |
 | `ascribe_rename` | `ascribe rename --format json`, with `target` and `new`, and `project` to find the project for a target that isn't a path: each changed file's whole `text`, the page that `moved`, and the entries `recorded` in `ascribe.addresses`, with `written` false and nothing written or moved |

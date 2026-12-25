@@ -1,70 +1,81 @@
-// The screenshots, the site's and the docs' scenes, are there, in light and dark, and none is more than
-// one minor release behind the current line of `[releases.ascribe]` in
-// docs/ascribe.toml, the release the docs describe. A picture's release is in the record beside it,
-// which `node scripts/docs-site/screenshots.ts <name>` writes when it retakes
-// the picture; the failure names that command. One minor release is where
-// the plan started: a picture of the previous release still shows what the
-// current one does, two releases back may not.
+// The screenshots, the site's and the docs' scenes, are there, in light and
+// dark, each image with its record beside it, `<image>.taken.toml`, which
+// `node scripts/docs-site/screenshots.ts <name>` writes when it retakes the
+// picture. Whether a picture is stale is `ascribe check`'s to say, from the
+// record (`image-stale`, a warning in docs/ascribe.toml): this holds that
+// every picture has the records it reads, since an image without one is
+// never reported.
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parse } from "smol-toml";
 import { describe, expect, test } from "vitest";
 import {
   codeSources,
   currentRelease,
   FOLDER,
+  hash,
+  images,
   PICTURES,
+  RECORD_SUFFIX,
+  record,
+  retake,
   SCENES,
-  SCHEMES,
-  stale,
-  type Taken,
+  TARGET,
 } from "./screenshots.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
-const current = currentRelease();
 
 describe.each(PICTURES)("the $name picture", ({ name, folder }) => {
-  test("is there in each scheme", () => {
-    for (const scheme of SCHEMES) {
-      const file = `${folder}/${name}-${scheme}.png`;
-      expect(existsSync(path.join(root, file)), `${file} is missing`).toBe(true);
-    }
-  });
-
-  test("is no more than one minor release behind the current one", () => {
-    const file = path.join(root, folder, `${name}.json`);
-    const record = JSON.parse(readFileSync(file, "utf8")) as Taken;
-    expect(stale(name, record.release, current, folder)).toBeUndefined();
+  test.each(images(name))("%s is there, with its record", (image) => {
+    const file = path.join(root, folder, image);
+    expect(existsSync(file), `${folder}/${image} is missing`).toBe(true);
+    const recordFile = `${folder}/${image}${RECORD_SUFFIX}`;
+    expect(
+      existsSync(path.join(root, recordFile)),
+      `${recordFile} is missing: run \`${retake(name)}\``,
+    ).toBe(true);
+    const written = parse(readFileSync(path.join(root, recordFile), "utf8")) as {
+      command?: unknown;
+      release?: Record<string, unknown>;
+    };
+    expect(written.command).toBe(retake(name));
+    expect(typeof written.release?.[TARGET]).toBe("string");
   });
 });
 
 test("the site's folder holds its pictures and their records, and nothing else", () => {
-  const expected = PICTURES.filter(({ folder }) => folder === FOLDER).flatMap(({ name }) => [
-    `${name}.json`,
-    ...SCHEMES.map((scheme) => `${name}-${scheme}.png`),
-  ]);
+  const expected = PICTURES.filter(({ folder }) => folder === FOLDER).flatMap(({ name }) =>
+    images(name).flatMap((image) => [image, `${image}${RECORD_SUFFIX}`]),
+  );
   expect(readdirSync(path.join(root, FOLDER)).sort()).toEqual(expected.sort());
 });
 
 test("each record among the docs' images is a scene's", () => {
-  const records = readdirSync(path.join(root, SCENES)).filter((file) => file.endsWith(".json"));
-  const expected = PICTURES.filter(({ folder }) => folder === SCENES).map(
-    ({ name }) => `${name}.json`,
+  const records = readdirSync(path.join(root, SCENES)).filter((file) =>
+    file.endsWith(RECORD_SUFFIX),
+  );
+  const expected = PICTURES.filter(({ folder }) => folder === SCENES).flatMap(({ name }) =>
+    images(name).map((image) => `${image}${RECORD_SUFFIX}`),
   );
   expect(records.sort()).toEqual(expected.sort());
 });
 
-test("a picture two minor releases back is stale, and names the command that retakes it", () => {
-  expect(stale("review", "0.2.0", "0.2.0")).toBeUndefined();
-  expect(stale("review", "0.1.4", "0.2.0")).toBeUndefined();
-  expect(stale("review", "0.0.9", "0.2.0")).toBe(
-    "site/home/content/screenshots/review-*.png show 0.0.9, more than 1 minor release behind 0.2.0: run `node scripts/docs-site/screenshots.ts review`",
-  );
-  expect(stale("editor", "0.9.0", "1.0.0")).toContain(
-    "node scripts/docs-site/screenshots.ts editor",
-  );
-  expect(stale("build-lens", "0.1.0", "0.3.0", SCENES)).toBe(
-    "docs/content/images/build-lens-*.png show 0.1.0, more than 1 minor release behind 0.3.0: run `node scripts/docs-site/screenshots.ts build-lens`",
+test("a record is written in the format ascribe check reads", () => {
+  const bytes = Buffer.from("a\r\nb\n", "latin1");
+  const sha = createHash("sha256").update("a\nb\n").digest("hex");
+  expect(hash(bytes)).toBe(`sha256-lf:${sha}`);
+  expect(record("review", bytes, "0.4.5")).toBe(
+    [
+      "version = 1",
+      `image = "sha256-lf:${sha}"`,
+      'command = "node scripts/docs-site/screenshots.ts review"',
+      "",
+      "[release]",
+      'ascribe = "0.4.5"',
+      "",
+    ].join("\n"),
   );
 });
 

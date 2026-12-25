@@ -145,6 +145,7 @@ fn load(global: &Global, args: &Args) -> Result<Loaded, Failure> {
     let file = ascribe_check::LOADER
         .load_model(&config)
         .map_err(Failure::Load)?;
+    crate::context::warn_set_aside(&file.text, &file.model);
     let fs = DiskFs::new(&file.root, &Layout::from_model(&file.model));
     let workspace = ascribe_check::load(&config).map_err(Failure::Load)?;
     let index = workspace.snapshot().index().clone();

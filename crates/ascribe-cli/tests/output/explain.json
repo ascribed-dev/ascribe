@@ -6,6 +6,7 @@
   "severity": "error",
   "next": "choose",
   "level": "file",
+  "configurable": false,
   "message": "`{path}` doesn't exist",
   "variants": [
     {

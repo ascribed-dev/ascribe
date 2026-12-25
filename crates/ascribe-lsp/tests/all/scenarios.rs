@@ -343,9 +343,9 @@ fn a_model_that_stops_loading_clears_every_file_until_it_loads_again() {
     assert_eq!(client.codes(&page), ["directive-unknown"]);
     assert_eq!(client.codes(&other), ["directive-unknown"]);
 
-    // An unknown key, on disk: the model's problem goes on `ascribe.toml`,
+    // An unknown key at the top, outside `[checks]`, on disk: the model's problem goes on `ascribe.toml`,
     // and every page's diagnostics are cleared.
-    f.write("ascribe.toml", &format!("{MODEL}unknown-key = 1\n"));
+    f.write("ascribe.toml", &format!("unknown-key = 1\n{MODEL}"));
     client.watched(&[(&config, FileChangeType::CHANGED)]);
     client.settle();
     assert!(!client.diagnostics(&config).is_empty());

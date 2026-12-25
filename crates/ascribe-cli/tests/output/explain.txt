@@ -1,4 +1,5 @@
-ASC036 link-target-missing: error, found in each file
+ASC036 link-target-missing: error, found in each file; can't be set in `[checks]`
+To clear it, fix what it reports: a project can't lower it or turn it off.
 
 Message: `{path}` doesn't exist
   or: `{path}` doesn't exist; `{actual}` differs only in case, and paths are case-sensitive

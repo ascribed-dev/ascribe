@@ -95,7 +95,10 @@ pub fn load_model_changed(
     if problems.is_empty() {
         return Ok(model);
     }
-    Err(model.warnings.into_iter().chain(problems).collect())
+    let mut all: Vec<Issue> = model.warnings.into_iter().chain(model.set_aside).collect();
+    all.sort_by_key(|i| i.location.span.start());
+    all.extend(problems);
+    Err(all)
 }
 
 /// The project's `FileSystem` for what `[from]` takes. It's read as the
@@ -147,7 +150,8 @@ impl ascribe_model::TakenFiles for Taking<'_> {
 /// the files `templates/templates.lock`, read through `fs`, records under
 /// the type's name: its template, and its guide, theirs and then Ascribe's
 /// notes on the type, in the order to read them. A type that names either
-/// keeps what it names. A lock that isn't there, or that can't be read as
+/// keeps what it names; one that writes `guide = []` takes the lock's
+/// template and no guide. A lock that isn't there, or that can't be read as
 /// one of the version eject writes, gives nothing: `ascribe templates
 /// status` says what's wrong with it. Whether each file is there is
 /// [`check`]'s.
@@ -170,7 +174,10 @@ pub fn from_lock(model: &mut ContentModel, fs: &dyn FileSystem) {
             lock: Some(lock.to_string()),
         };
         t.template = entry.template.as_ref().map(file);
-        t.guide = entry.guide.iter().map(file).collect();
+        // `guide = []` reads no guide, the lock's included.
+        if !t.guide_written {
+            t.guide = entry.guide.iter().map(file).collect();
+        }
     }
 }
 

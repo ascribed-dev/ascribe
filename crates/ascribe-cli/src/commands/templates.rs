@@ -11,6 +11,7 @@ use std::process::ExitCode;
 use ascribe_core::Coded;
 use ascribe_core::RelPath;
 use ascribe_core::path::{normalize, relative_path};
+use ascribe_model::ContentModel;
 use ascribe_resolve::{DiskFs, Layout};
 use ascribe_templates::{
     Change, EjectAnswer, FileStatus, Record, SectionChangeKind, StatusAnswer, TEMPLATES_DIR,
@@ -305,7 +306,14 @@ fn run_eject(global: &Global, args: &EjectArgs, out: &mut dyn Write, err: &mut d
     }
     let result = match args.format {
         Format::Json => answer::write_json(out, &ejected),
-        Format::Text => write_eject(out, err, &file.root, &ejected, args.guard.dry_run),
+        Format::Text => write_eject(
+            out,
+            err,
+            &file.root,
+            &ejected,
+            Some(&file.model),
+            args.guard.dry_run,
+        ),
     };
     if let Some(code) = answer::written(result, err) {
         return code;
@@ -330,6 +338,7 @@ fn write_eject(
     err: &mut dyn Write,
     root: &Path,
     ejected: &EjectAnswer,
+    model: Option<&ContentModel>,
     dry_run: bool,
 ) -> io::Result<()> {
     if !ejected.refused.is_empty() {
@@ -342,7 +351,7 @@ fn write_eject(
     if dry_run {
         return Ok(());
     }
-    write_added(out, root, ejected, true)
+    write_added(out, root, ejected, model, true)
 }
 
 /// What eject refused, on standard error.
@@ -359,11 +368,14 @@ const PAGES_LISTED: usize = 10;
 
 /// The types eject added, and how to start a page of one. With `untyped`,
 /// the project's pages that name no type are listed; a project just started
-/// has none to list.
+/// has none to list. `model` is the content model eject started from: a
+/// type that takes its files from the lock reads `[project] guide` in place
+/// of the lock's guide, and one that writes `guide = []` reads none.
 pub(crate) fn write_added(
     out: &mut dyn Write,
     root: &Path,
     ejected: &EjectAnswer,
+    model: Option<&ContentModel>,
     untyped: bool,
 ) -> io::Result<()> {
     if ejected.page_declared {
@@ -422,12 +434,41 @@ pub(crate) fn write_added(
     // a type kept isn't changed.
     let lock = ascribe_check::type_files::lock_path();
     let from_lock = ejected.written.iter().any(|w| w == lock.as_str());
+    // What a type eject gave its files through the lock reads: its own
+    // `guide = []`, which reads none, else `[project] guide`, else the
+    // lock's.
+    let project_guide: Vec<String> = model
+        .map(|m| m.project.guide.iter().map(|g| g.path.clone()).collect())
+        .unwrap_or_default();
+    let opted_out = |name: &str| {
+        model.is_some_and(|m| {
+            m.types
+                .iter()
+                .any(|t| t.name == name && t.guide_written && t.guide.is_empty())
+        })
+    };
+    let guide = |name: &str, own: &[String]| -> Vec<String> {
+        if !from_lock {
+            own.to_vec()
+        } else if opted_out(name) {
+            Vec::new()
+        } else if !project_guide.is_empty() {
+            project_guide.clone()
+        } else {
+            own.to_vec()
+        }
+    };
     for kept in ejected.kept.iter().filter(|_| from_lock) {
         writeln!(
             out,
-            "[types.{}] in {} takes its template and guide from {}, and is left as it was",
+            "[types.{}] in {} takes its {} from {}, and is left as it was",
             kept.name,
             from_here(root, ascribe_check::MODEL_FILE),
+            if opted_out(&kept.name) {
+                "template"
+            } else {
+                "template and guide"
+            },
             from_here(root, lock.as_str()),
         )?;
     }
@@ -446,6 +487,11 @@ pub(crate) fn write_added(
         )?;
     }
     let start = |name: &str, guide: &[String]| {
+        if guide.is_empty() {
+            return format!(
+                "To start a page, run `ascribe new {name} <PATH>`, which writes the template there as a draft."
+            );
+        }
         format!(
             "To start a page, run `ascribe new {name} <PATH>`, which writes the template there as a draft, and read {} first.",
             guide
@@ -455,10 +501,20 @@ pub(crate) fn write_added(
                 .join(" and ")
         )
     };
+    let project = from_lock && !project_guide.is_empty();
     match (ejected.added.as_slice(), ejected.kept.as_slice()) {
         ([], []) => {}
-        ([], [one]) => writeln!(out, "{}", start(&one.name, &one.guide))?,
-        ([one], []) => writeln!(out, "{}", start(&one.name, &one.guide))?,
+        ([], [one]) => writeln!(out, "{}", start(&one.name, &guide(&one.name, &one.guide)))?,
+        ([one], []) => writeln!(out, "{}", start(&one.name, &guide(&one.name, &one.guide)))?,
+        _ if project => writeln!(
+            out,
+            "To start a page, run `ascribe new <TYPE> <PATH>`, which writes its type's template there as a draft, and read {} first.",
+            project_guide
+                .iter()
+                .map(|g| from_here(root, g))
+                .collect::<Vec<_>>()
+                .join(" and ")
+        )?,
         _ => writeln!(
             out,
             "To start a page, run `ascribe new <TYPE> <PATH>`, which writes its type's template there as a draft, and read its guide and Ascribe's notes on it first."

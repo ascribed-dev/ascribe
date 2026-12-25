@@ -1,8 +1,9 @@
 // The archive of `examples/quill`'s `self-managed 3.4`, opened from a disk
 // in Chromium with the network off: every page loads with nothing from
-// outside the folder and no script but the search's, every link in it leads
-// to a file in it, printing a page hides its sidebar, and the search box
-// finds pages and headings, or is absent with scripts off. axe finds nothing
+// outside the folder and no script but its own, the search's and the
+// pictures', every link in it leads to a file in it, printing a page hides
+// its sidebar, the search box finds pages and headings, or is absent with
+// scripts off, and a picture shown narrower than its file opens it. axe finds nothing
 // on any page in either color scheme.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -80,12 +81,12 @@ async function open(
 }
 
 describe("an archive opened from a disk", () => {
-  it("loads every page with its stylesheet, nothing from outside, and no script but the search's", async () => {
+  it("loads every page with its stylesheet, nothing from outside, and no script but its own", async () => {
     expect(pages()).toContain("index.html");
     for (const file of pages()) {
       const scripts = readFileSync(path.join(folder, file), "utf8").match(/<script[^>]*>/g) ?? [];
-      for (const script of scripts) expect(script, file).toMatch(/^<script src="(\.\/|(\.\.\/)+)search\.js" /);
-      expect(scripts.length, file).toBe(file === "all.html" ? 0 : 1);
+      for (const script of scripts) expect(script, file).toMatch(/^<script src="(\.\/|(\.\.\/)+)(search|images)\.js" /);
+      expect(scripts.length, file).toBe(file === "all.html" ? 1 : 2);
       const page = await open(file);
       expect(await page.locator('meta[name="robots"]').getAttribute("content"), file).toBe("noindex");
       await expect(page.locator(".archive-statement").innerText()).resolves.toContain(
@@ -193,6 +194,41 @@ describe("searching an archive opened from a disk", () => {
     await expect(page.getByRole("status").innerText()).resolves.toBe("Nothing found for “zeppelin”.");
     expect(outside).toEqual([]);
     await page.context().close();
+  });
+
+  it("links a picture shown narrower than its file to the file, and opens it from the keyboard", async () => {
+    // playground.png is 1,200 pixels wide, shown at 600.
+    const page = await open("quickstart.html");
+    const link = page.locator("a.archive-full-size");
+    await link.waitFor();
+    await expect(link.count()).resolves.toBe(1);
+    expect(await link.locator("img").getAttribute("src")).toBe("./playground.png");
+    expect(await link.getAttribute("href")).toBe(pathToFileURL(path.join(folder, "playground.png")).href);
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForURL(/\/playground\.png$/);
+    await page.context().close();
+  });
+
+  it("leaves a picture shown at its own size as it is", async () => {
+    // prerequisites.png is 560 pixels wide, narrower than the column.
+    const page = await open("install-agent.html");
+    await page.waitForFunction(() => [...document.images].every((img) => img.complete));
+    const img = page.locator('img[src$="prerequisites.png"]');
+    await expect(img.count()).resolves.toBe(1);
+    await expect(img.evaluate((e) => e.closest("a"))).resolves.toBeNull();
+    await page.context().close();
+  });
+
+  it("links no picture with scripts off, and prints a picture's link without its address", async () => {
+    const off = await open("quickstart.html", "screen", false);
+    await expect(off.locator("a.archive-full-size").count()).resolves.toBe(0);
+    await off.context().close();
+    const print = await open("quickstart.html", "print");
+    const link = print.locator("a.archive-full-size");
+    await link.waitFor({ state: "attached" });
+    await expect(link.evaluate((a) => getComputedStyle(a, "::after").content)).resolves.toBe("none");
+    await print.context().close();
   });
 
   it("leaves the box out with scripts off, and every page whole", async () => {

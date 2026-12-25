@@ -10,8 +10,8 @@ use std::collections::BTreeMap;
 
 use ascribe_core::RelPath;
 use ascribe_emit::{
-    Archive, ArchiveOptions, Contents, FileKind, RELOAD_SCRIPT, RELOAD_STAMP, archive, export,
-    preview,
+    Archive, ArchiveOptions, Contents, FileKind, IMAGES_SCRIPT, RELOAD_SCRIPT, RELOAD_STAMP,
+    archive, export, preview,
 };
 use support::{load, quill};
 
@@ -112,8 +112,8 @@ fn a_preview_is_the_archive_with_its_own_statement() {
                 &format!(" · {build} preview</title>"),
             )
             .replace(
-                "\" defer></script>",
-                &format!("\" data-label=\"Search build {build}\" defer></script>"),
+                "/\" defer></script>",
+                &format!("/\" data-label=\"Search build {build}\" defer></script>"),
             )
             .replace(
                 "\n<title>",
@@ -163,8 +163,8 @@ fn an_export_is_the_archive_with_no_statement_and_the_docs_name() {
             )
             .replace(" · self-managed 3.4</title>", &format!(" · {name}</title>"))
             .replace(
-                "\" defer></script>",
-                &format!("\" data-label=\"Search {name}\" defer></script>"),
+                "/\" defer></script>",
+                &format!("/\" data-label=\"Search {name}\" defer></script>"),
             );
         assert_eq!(text, expected, "{path}");
     }
@@ -222,6 +222,7 @@ fn the_folder_has_the_pages_their_assets_and_its_own_files() {
             "_fragments/prerequisites.png",
             "all.html",
             "configure-legacy.html",
+            "images.js",
             "index.html",
             "install-agent.html",
             "keys.html",
@@ -266,7 +267,7 @@ fn every_link_and_image_in_the_folder_leads_to_a_file_in_it() {
 }
 
 #[test]
-fn every_page_says_what_it_is_keeps_crawlers_out_and_runs_only_the_search() {
+fn every_page_says_what_it_is_keeps_crawlers_out_and_runs_only_its_own_scripts() {
     let archive = archived(Some("https://docs.quill.dev/"));
     for (path, html) in texts(&archive).iter().filter(|(p, _)| p.ends_with(".html")) {
         assert!(
@@ -291,11 +292,19 @@ fn every_page_says_what_it_is_keeps_crawlers_out_and_runs_only_the_search() {
             ),
             "{path}"
         );
+        let root = match path.matches('/').count() {
+            0 => "./".to_owned(),
+            depth => "../".repeat(depth),
+        };
+        // Each picture shown narrower than its file, linked to the file, in
+        // every page's head.
+        let images = format!("<script src=\"{root}{IMAGES_SCRIPT}\" defer></script>\n<title>");
+        assert!(html.contains(&images), "{path}");
         let scripts = html.matches("<script").count();
         if path == "all.html" {
-            assert_eq!(scripts, 0, "{path}");
-        } else {
             assert_eq!(scripts, 1, "{path}");
+        } else {
+            assert_eq!(scripts, 2, "{path}");
             assert!(
                 html.contains(
                     "<script src=\"./search.js\" data-index=\"./search-index.js\" data-root=\"./\" defer></script>"

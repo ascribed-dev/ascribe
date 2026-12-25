@@ -17,6 +17,7 @@ output-dir = ".ascribe/build"
 [from."../../docs/ascribe.toml"]
 take = [
   "releases",
+  "checks.image-stale",
   "dimensions.pm",
   "phrases.version",
   "phrases.node",

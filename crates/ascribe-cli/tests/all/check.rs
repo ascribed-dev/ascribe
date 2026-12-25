@@ -207,6 +207,31 @@ fn a_content_model_with_errors_exits_2_and_shows_them() {
 }
 
 #[test]
+fn a_mistake_in_checks_is_an_error_and_the_rest_is_checked() {
+    let dir = project(&[("index.md", CLEAN)]);
+    // A misspelt check, beside the entries that turn the content checks
+    // across the project off: those stay in force.
+    let model = format!("{MODEL}headng-duplicate = \"off\"\n");
+    fs::write(dir.path().join("ascribe.toml"), model).expect("write the model");
+    let out = ascribe(dir.path(), &["check", "--format", "concise"]);
+    assert_eq!(code(&out), 1, "{}{}", stdout(&out), stderr(&out));
+    let text = stdout(&out);
+    let lines: Vec<&str> = text.lines().collect();
+    assert!(
+        lines[0].starts_with("ascribe.toml:19: [ASC061] unknown key `headng-duplicate`"),
+        "{lines:?}"
+    );
+    assert_eq!(lines.len(), 2, "only the mistake, and the count: {lines:?}");
+    assert!(!stderr(&out).contains("warning:"), "{}", stderr(&out));
+
+    let out = ascribe(dir.path(), &["check", "--format", "json"]);
+    assert_eq!(code(&out), 1);
+    let report: serde_json::Value = serde_json::from_str(&stdout(&out)).expect("valid JSON");
+    assert_eq!(report["error"], serde_json::Value::Null);
+    assert_eq!(report["diagnostics"][0]["code"], "ASC061");
+}
+
+#[test]
 fn finds_the_model_in_a_parent_directory() {
     let dir = project(&[("guides/index.md", WITH_ERROR)]);
     let out = ascribe(&dir.path().join("docs/guides"), &["check"]);
@@ -385,6 +410,65 @@ fn an_image_checks_problem_is_located_at_the_images_path() {
     assert!(text.contains("docs/images/x.jpg:1:1"), "{text}");
     assert!(!text.contains("<file "), "{text}");
     assert!(!text.contains("Unable to fetch"), "{text}");
+}
+
+#[test]
+fn a_folder_of_unused_images_shows_five_related_places_and_counts_the_rest() {
+    // Issue #1478: one problem for the folder, the first image its place
+    // and the other seven its related places; the text shows five of them.
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    write(
+        &dir.path().join("ascribe.toml"),
+        "spec = \"0.1\"\n\n[project]\ncontent-root = \"docs\"\n",
+    );
+    write(
+        &dir.path().join("docs/index.md"),
+        "---\ntitle: Home\n---\n\nHi.\n",
+    );
+    fs::create_dir_all(dir.path().join("docs/old")).expect("create directories");
+    for i in 1..=8 {
+        fs::write(
+            dir.path().join(format!("docs/old/{i}.svg")),
+            "<svg xmlns=\"http://www.w3.org/2000/svg\"/>",
+        )
+        .expect("write the image");
+    }
+
+    let out = ascribe(dir.path(), &["check", "--format", "json"]);
+    let report: serde_json::Value = serde_json::from_str(&stdout(&out)).expect("valid JSON");
+    let unused: Vec<&serde_json::Value> = report["diagnostics"]
+        .as_array()
+        .expect("an array")
+        .iter()
+        .filter(|d| d["code"] == "ASC159")
+        .collect();
+    assert_eq!(unused.len(), 1, "{unused:#?}");
+    assert_eq!(unused[0]["file"], "docs/old/1.svg");
+    let related: Vec<&str> = unused[0]["related"]
+        .as_array()
+        .expect("an array")
+        .iter()
+        .filter_map(|r| r["file"].as_str())
+        .collect();
+    let others: Vec<String> = (2..=8).map(|i| format!("docs/old/{i}.svg")).collect();
+    assert_eq!(related, others);
+
+    let out = ascribe(dir.path(), &["check"]);
+    let text = stdout(&out);
+    assert!(
+        text.contains("no file shows or links to any of the 8 images in `docs/old`"),
+        "{text}"
+    );
+    for shown in &others[..5] {
+        assert!(text.contains(&format!("{shown}:1:1")), "{text}");
+    }
+    for left in &others[5..] {
+        assert!(!text.contains(&format!("{left}:1:1")), "{text}");
+    }
+    assert!(
+        text.contains("2 more related places, which `--format json` lists"),
+        "{text}"
+    );
 }
 
 #[test]
