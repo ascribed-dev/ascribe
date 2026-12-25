@@ -1988,7 +1988,6 @@ fn help_in_a_product() {
     let answer = |status: &str, body: &serde_json::Value| {
         let (folder, server) = serve_once(status, &body.to_string());
         let out = help(&["prerequisites", &folder]);
-        eprintln!("PROBE {status}: {}", String::from_utf8_lossy(&out.stderr).trim());
         server.join().unwrap();
         out
     };

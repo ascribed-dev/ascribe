@@ -45,20 +45,16 @@ if (bundled.version !== 1) {
 
 /** The entry the docs publish now for this line, or `undefined` for any reason not to use it. */
 async function fetched(folder: string, name: string): Promise<Entry | undefined> {
-  const start = performance.now();
   try {
     const response = await fetch(new URL(`${name}.json`, folder), {
       signal: AbortSignal.timeout(2000),
     });
-    console.error(`PROBE fetch answered ${response.status} after ${Math.round(performance.now() - start)} ms`);
     if (!response.ok) return undefined;
     const help = (await response.json()) as Help;
     // Another line's text describes another release: only this line's will do.
     if (help.version !== 1 || help.line !== bundled.line) return undefined;
     return Object.hasOwn(help.help, name) ? help.help[name] : undefined;
-  } catch (e) {
-    const cause = (e as { cause?: unknown }).cause;
-    console.error(`PROBE fetch failed after ${Math.round(performance.now() - start)} ms: ${String(e)}; cause: ${String(cause)} ${(cause as { code?: string } | undefined)?.code ?? ""}`);
+  } catch {
     return undefined;
   }
 }
