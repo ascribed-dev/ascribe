@@ -522,7 +522,7 @@ fn sections<'r>(
     case: bool,
 ) -> (Vec<Section<'r>>, rank::Index) {
     let mut sections: Vec<Section<'r>> = Vec::new();
-    let mut fields: Vec<[Vec<String>; 4]> = Vec::new();
+    let mut fields: Vec<([Vec<String>; 4], [Vec<String>; 4])> = Vec::new();
     let mut known: HashMap<(&RelPath, Option<&str>), usize> = HashMap::new();
     let words = |text: &str| -> Vec<String> {
         rank::tokens(text, case)
@@ -537,6 +537,7 @@ fn sections<'r>(
         let description_words = description.map(|b| words(&b.text)).unwrap_or_default();
         let mut here: Vec<Section<'r>> = Vec::new();
         let mut text: Vec<Vec<String>> = Vec::new();
+        let mut texts: Vec<Vec<String>> = Vec::new();
         for block in reading
             .blocks
             .iter()
@@ -558,8 +559,11 @@ fn sections<'r>(
                     builds: vec![reading.build.clone()],
                 });
                 text.push(Vec::new());
+                texts.push(Vec::new());
             }
-            let (Some(section), Some(words)) = (here.last_mut(), text.last_mut()) else {
+            let (Some(section), Some(words), Some(blocks)) =
+                (here.last_mut(), text.last_mut(), texts.last_mut())
+            else {
                 continue;
             };
             let tokens = rank::tokens(&block.text, case);
@@ -567,10 +571,13 @@ fn sections<'r>(
                 section.heading = Some(block);
             } else {
                 words.extend(tokens.iter().map(|t| t.word.clone()));
+                blocks.push(block.text.clone());
             }
             section.blocks.push((block, tokens));
         }
-        for (section, text) in here.into_iter().zip(text) {
+        let page_texts =
+            [title, description].map(|b| b.map(|b| vec![b.text.clone()]).unwrap_or_default());
+        for ((section, text), body) in here.into_iter().zip(text).zip(texts) {
             let key = (&reading.page, section.id);
             if let Some(&i) = known.get(&key) {
                 if let Some(first) = sections.get_mut(i)
@@ -585,19 +592,31 @@ fn sections<'r>(
                 continue;
             }
             let heading = section.heading.map(|b| words(&b.text)).unwrap_or_default();
-            fields.push([
-                title_words.clone(),
-                description_words.clone(),
-                heading,
-                text,
-            ]);
+            let [title_text, description_text] = page_texts.clone();
+            fields.push((
+                [
+                    title_words.clone(),
+                    description_words.clone(),
+                    heading,
+                    text,
+                ],
+                [
+                    title_text,
+                    description_text,
+                    section
+                        .heading
+                        .map(|b| vec![b.text.clone()])
+                        .unwrap_or_default(),
+                    body,
+                ],
+            ));
             known.insert(key, sections.len());
             sections.push(section);
         }
     }
     let mut ranking = rank::Index::new();
-    for f in fields {
-        ranking.add(f);
+    for (words, texts) in fields {
+        ranking.add(words, texts);
     }
     (sections, ranking)
 }
@@ -615,7 +634,24 @@ fn ranked(
     let case = parsed.case();
     let terms = rank::terms(&parsed.words(), case);
     let (sections, mut ranking) = sections(index, read, asked, case);
-    let scored = ranking.score(&terms);
+    let mut scored = ranking.score(&terms);
+    // The sections path order's matching finds that the scorer doesn't, as
+    // where `rule` is only inside "rules", come after, in path order.
+    let ranked: HashSet<usize> = scored.iter().map(|s| s.section).collect();
+    for (i, section) in sections.iter().enumerate() {
+        if !ranked.contains(&i)
+            && section
+                .blocks
+                .iter()
+                .any(|(block, _)| parsed.find_in(&block.text).is_some())
+        {
+            scored.push(rank::Scored {
+                section: i,
+                score: 0.0,
+                has: terms.iter().map(|t| t.needed).collect(),
+            });
+        }
+    }
     if scored.is_empty() {
         return None;
     }
@@ -640,11 +676,13 @@ fn ranked(
             .iter()
             .filter(|(block, _)| !matches!(block.kind, In::Title | In::Description | In::Heading))
             .filter_map(|(block, tokens)| {
-                let at = rank::found(tokens, &terms);
+                let at = rank::found(&block.text, tokens, &terms);
                 let ranges = at
                     .iter()
                     .filter(|(t, _)| terms.get(**t).is_some_and(|t| t.needed))
-                    .flat_map(|(_, r)| r);
+                    .flat_map(|(_, r)| r.iter().cloned())
+                    // Where path order matches it, too.
+                    .chain(parsed.find_in(&block.text));
                 let start = ranges.clone().map(|r| r.start).min()?;
                 let end = ranges.map(|r| r.end).max()?;
                 Some((*block, start..end))
@@ -1746,13 +1784,66 @@ mod tests {
     }
 
     #[test]
-    fn words_no_section_has_whole_are_found_in_path_order() {
+    fn words_only_inside_longer_ones_are_listed_after_the_ranked_sections() {
+        // `webho` is no word of Quill's, but path order finds it in
+        // "webhooks": those sections are listed, after any that score.
         let found = ranked("webho");
+        assert_eq!(found.order, Order::Relevance);
+        assert!(!found.sections.is_empty());
+        assert!(found.sections.iter().all(|s| s.score == 0.0));
+        assert!(found.sections.iter().any(|s| s.page == "webhooks.md"));
+        assert!(found.sections.iter().all(|s| s.lacks.is_empty()));
+    }
+
+    #[test]
+    fn nothing_matched_either_way_is_path_order_s_answer() {
+        let found = ranked("zebra");
         assert_eq!(found.order, Order::Path);
         assert!(found.unranked);
-        assert!(found.total > 0 && found.sections.is_empty());
-        let json = serde_json::to_value(&found).unwrap();
-        assert_eq!(json["order"], "path");
+        assert_eq!(found.total, 0);
+        assert_eq!(found.nothing, Some(Nothing::Unwritten));
+    }
+
+    /// Every page path order lists for `query` on the docs, and every
+    /// page ranking lists, best first.
+    fn both_orders(project: &Project, query: &str) -> (HashSet<String>, Vec<String>) {
+        let readings = Readings::default();
+        let asked_in = |order| Search {
+            order,
+            ..asked(query, &[], usize::MAX)
+        };
+        let path = search(project, project.index(), &readings, &asked_in(Order::Path)).unwrap();
+        let ranked = search(
+            project,
+            project.index(),
+            &readings,
+            &asked_in(Order::Relevance),
+        )
+        .unwrap();
+        assert_eq!(ranked.order, Order::Relevance, "{query}");
+        let listed: HashSet<String> = path
+            .places
+            .iter()
+            .flat_map(|p| p.pages.iter().map(|p| p.page.clone()))
+            .collect();
+        let pages = ranked.sections.iter().map(|s| s.page.clone()).collect();
+        (listed, pages)
+    }
+
+    #[test]
+    fn a_word_finds_every_page_path_order_finds_it_on() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs");
+        let project = ascribe_check::load(&root.join("ascribe.toml"))
+            .map(|w| Project::new(w.snapshot()))
+            .expect("the docs load");
+        // `rule` is in "rules", which the scorer reads as `rul`, and the
+        // phrase `"page type"` is in "page types".
+        for query in ["rule", "\"page type\"", "pages"] {
+            let (path, ranked) = both_orders(&project, query);
+            assert!(!path.is_empty(), "{query}");
+            let missing: Vec<&String> = path.iter().filter(|p| !ranked.contains(p)).collect();
+            assert!(missing.is_empty(), "{query}: {missing:?}");
+        }
     }
 
     #[test]

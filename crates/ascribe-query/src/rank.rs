@@ -22,7 +22,7 @@
 use std::collections::HashMap;
 use std::ops::Range;
 
-use ascribe_resolve::reading::{Word, is_stop_word};
+use ascribe_resolve::reading::{Query, Word, is_stop_word};
 
 /// How much more a word counts in the title, the description, or the
 /// heading than in the text.
@@ -104,6 +104,9 @@ pub struct Term {
     pub words: Vec<String>,
     /// Whether a section needs it to match: false for a stop word.
     pub needed: bool,
+    /// For a phrase, the phrase as path order matches it: as written,
+    /// inside longer words too, so `"page type"` finds "page types".
+    pub phrase: Option<Query>,
 }
 
 /// The terms of a query: each word of each word it writes (`llms.txt` is
@@ -114,7 +117,10 @@ pub fn terms(words: &[Word], case: bool) -> Vec<Term> {
         if term.words.is_empty() {
             return;
         }
-        match out.iter_mut().find(|t| t.words == term.words) {
+        match out
+            .iter_mut()
+            .find(|t| t.words == term.words && t.phrase.is_some() == term.phrase.is_some())
+        {
             // The same word written twice, once needed: needed.
             Some(t) => t.needed |= term.needed,
             None => out.push(term),
@@ -122,13 +128,15 @@ pub fn terms(words: &[Word], case: bool) -> Vec<Term> {
     };
     for word in words {
         if word.phrase {
+            let written = format!("\"{}\"", word.text);
             push(Term {
-                written: format!("\"{}\"", word.text),
                 words: tokens(&word.text, case)
                     .into_iter()
                     .map(|t| t.word)
                     .collect(),
                 needed: true,
+                phrase: Query::parse(&written).ok().map(|q| q.matching_case(case)),
+                written,
             });
             continue;
         }
@@ -139,6 +147,7 @@ pub fn terms(words: &[Word], case: bool) -> Vec<Term> {
                 written: raw.to_owned(),
                 needed: !is_stop_word(raw),
                 words: vec![token.word],
+                phrase: None,
             });
         }
     }
@@ -167,6 +176,9 @@ pub struct Scored {
 pub struct Index {
     /// Each section's fields' words, in [`WEIGHTS`]' order.
     sections: Vec<[Vec<String>; 4]>,
+    /// Each section's fields' texts, a block each, in [`WEIGHTS`]' order:
+    /// where a phrase is looked for.
+    texts: Vec<[Vec<String>; 4]>,
     /// Each field's average length, in words.
     average: [f64; 4],
 }
@@ -177,10 +189,11 @@ impl Index {
         Index::default()
     }
 
-    /// Adds a section, its fields' words in [`WEIGHTS`]' order, and says its
-    /// place.
-    pub fn add(&mut self, fields: [Vec<String>; 4]) -> usize {
+    /// Adds a section, its fields' words and their texts, a block each, in
+    /// [`WEIGHTS`]' order, and says its place.
+    pub fn add(&mut self, fields: [Vec<String>; 4], texts: [Vec<String>; 4]) -> usize {
         self.sections.push(fields);
+        self.texts.push(texts);
         self.sections.len() - 1
     }
 
@@ -202,13 +215,19 @@ impl Index {
         let counts: Vec<Vec<[usize; 4]>> = self
             .sections
             .iter()
-            .map(|fields| {
+            .zip(&self.texts)
+            .map(|(fields, texts)| {
                 terms
                     .iter()
                     .map(|term| {
                         let mut c = [0; 4];
-                        for (f, words) in fields.iter().enumerate() {
-                            c[f] = occurrences(words, &term.words);
+                        for f in 0..4 {
+                            c[f] = match &term.phrase {
+                                Some(phrase) => {
+                                    texts[f].iter().map(|t| matches(phrase, t).len()).sum()
+                                }
+                                None => occurrences(&fields[f], &term.words),
+                            };
                         }
                         c
                     })
@@ -279,11 +298,32 @@ fn occurrences(words: &[String], phrase: &[String]) -> usize {
     }
 }
 
-/// Where `terms` are in `tokens`: for each term, the ranges of the words it
-/// covers wherever it is, in order.
-pub fn found(tokens: &[Token], terms: &[Term]) -> HashMap<usize, Vec<Range<usize>>> {
+/// Where `query`, a phrase, matches `text`, each match once, in order.
+fn matches(query: &Query, text: &str) -> Vec<Range<usize>> {
+    let mut out = Vec::new();
+    let mut from = 0;
+    while let Some(range) = query.find_from(text, from) {
+        if range.end <= from || range.is_empty() {
+            break;
+        }
+        from = range.end;
+        out.push(range);
+    }
+    out
+}
+
+/// Where `terms` are in `text`, whose words are `tokens`: for each term,
+/// the ranges it covers wherever it is, in order.
+pub fn found(text: &str, tokens: &[Token], terms: &[Term]) -> HashMap<usize, Vec<Range<usize>>> {
     let mut at: HashMap<usize, Vec<Range<usize>>> = HashMap::new();
     for (t, term) in terms.iter().enumerate() {
+        if let Some(phrase) = &term.phrase {
+            let ranges = matches(phrase, text);
+            if !ranges.is_empty() {
+                at.insert(t, ranges);
+            }
+            continue;
+        }
         let len = term.words.len();
         if len == 0 || tokens.len() < len {
             continue;
@@ -354,7 +394,7 @@ mod tests {
     fn index(sections: &[[&str; 4]]) -> Index {
         let mut index = Index::new();
         for s in sections {
-            index.add(s.map(words));
+            index.add(s.map(words), s.map(|t| vec![t.to_owned()]));
         }
         index
     }
@@ -401,17 +441,22 @@ mod tests {
     }
 
     #[test]
-    fn a_phrase_needs_its_words_in_order() {
+    fn a_phrase_matches_as_written_inside_longer_words_too() {
         let mut idx = index(&[
             ["A", "", "", "limit the rate"],
             ["B", "", "", "the rate limit"],
+            ["C", "", "", "page types"],
         ]);
         let scored = idx.score(&query("\"rate limit\""));
         assert_eq!(scored.len(), 1);
         assert_eq!(scored[0].section, 1);
-        let t = tokens("the rate limits apply", false);
-        let at = found(&t, &query("\"rate limit\""));
-        assert_eq!(at[&0].first(), Some(&(4..15)));
+        let scored = idx.score(&query("\"page type\""));
+        assert_eq!(scored.len(), 1, "as path order finds it");
+        assert_eq!(scored[0].section, 2);
+        let text = "the rate limits apply";
+        let t = tokens(text, false);
+        let at = found(text, &t, &query("\"rate limit\""));
+        assert_eq!(at[&0].first(), Some(&(4..14)));
         assert_eq!(at[&0].len(), 1);
     }
 }
