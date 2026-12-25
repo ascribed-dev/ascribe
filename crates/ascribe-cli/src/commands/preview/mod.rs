@@ -6,7 +6,9 @@
 //! `.ascribe/preview/`, which is served at `127.0.0.1` ([`serve`]). The
 //! project's files are listed again every few hundred milliseconds, as the
 //! MCP server lists them ([`crate::mcp::cache::watched`]), and any change
-//! renders the build again. It runs until it's stopped.
+//! renders the build again. Each render writes the folder's stamp, which
+//! the pages' reload script watches, so an open page reloads after it
+//! ([`ascribe_emit::RELOAD_STAMP`]). It runs until it's stopped.
 
 use std::io::{self, Write};
 use std::path::PathBuf;

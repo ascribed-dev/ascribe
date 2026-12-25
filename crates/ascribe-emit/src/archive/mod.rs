@@ -21,7 +21,9 @@
 //! and listed in [`Archive::unlinked`].
 //!
 //! [`preview`] renders any build the same way, for `ascribe preview`: the
-//! same files, under a statement that the folder is a preview.
+//! same files, under a statement that the folder is a preview, and two of
+//! its own: the reload script, which each page loads, and the stamp it
+//! watches, which changes when the folder's other files do.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -56,6 +58,15 @@ const CONTENTS: &str = "contents.html";
 /// What keeps crawlers out of a host that serves the folder at its own
 /// origin.
 const ROBOTS: &str = "robots.txt";
+/// The preview's reload script, at the top of its folder. The archive has
+/// none.
+pub const RELOAD_SCRIPT: &str = "reload.js";
+/// What the reload script watches, at the top of the preview's folder: a
+/// line that changes when the folder's other files do.
+pub const RELOAD_STAMP: &str = "reload-stamp.txt";
+/// The reload script, from `packages/archive`'s `src/reload.ts` by `pnpm
+/// --filter @ascribed/archive embed`.
+const RELOAD_JS: &str = include_str!("reload.js");
 
 /// The id of each page's `<main>`, which the skip link leads to: prefixed,
 /// as no heading's id of a page is in practice.
@@ -151,6 +162,7 @@ pub fn archive(
         ),
         what,
         search: None,
+        reload: false,
     };
     render(index, root, build, &resolved, statement)
 }
@@ -178,6 +190,7 @@ pub fn preview(project: &Project, root: &Path, build: &Build) -> Result<Archive,
             encode(&build.name)
         ),
         search: Some(format!("Search build {}", build.name)),
+        reload: true,
     };
     render(index, root, build, &resolved, statement)
 }
@@ -190,9 +203,23 @@ fn render(
     resolved: &ResolvedBuild,
     statement: Statement,
 ) -> Result<Archive, EmitError> {
+    let reload = statement.reload;
     let emitter = ArchiveEmitter::new(index, resolved, statement);
     let cx = EmitContext::new(index, root, build);
-    let emission = emit(&emitter, &cx, resolved)?;
+    let mut emission = emit(&emitter, &cx, resolved)?;
+    if reload {
+        let stamp = EmittedFile {
+            path: RelPath::parse(RELOAD_STAMP).map_err(|e| EmitError::Invalid {
+                message: format!("bad path for a generated file: {e}"),
+            })?,
+            kind: FileKind::Generated,
+            source: None,
+            url: None,
+            contents: Contents::Text(stamp(&emission.files)),
+        };
+        let at = emission.files.partition_point(|f| f.path < stamp.path);
+        emission.files.insert(at, stamp);
+    }
     let pages = emission
         .files
         .iter()
@@ -240,6 +267,9 @@ struct Statement {
     /// What the search box is labeled, when it isn't the script's own
     /// "Search this version".
     search: Option<String>,
+    /// Whether each page loads the reload script, which the preview's do
+    /// and the archive's don't.
+    reload: bool,
 }
 
 /// A page in the archive's navigation.
@@ -627,6 +657,14 @@ impl ArchiveEmitter {
         out.push_str(
             "<meta http-equiv=\"Content-Security-Policy\" content=\"script-src 'self' file:\">\n",
         );
+        if self.statement.reload {
+            let file = |name: &str| RelPath::parse(name).unwrap_or_else(|_| RelPath::root());
+            out.push_str(&format!(
+                "<script src=\"{}\" data-stamp=\"{}\" defer></script>\n",
+                encode(&relative(dir, &file(RELOAD_SCRIPT))),
+                encode(&relative(dir, &file(RELOAD_STAMP))),
+            ));
+        }
         out.push_str(&format!("<title>{}</title>\n", encode(title)));
         out.push_str(&format!(
             "<link rel=\"stylesheet\" href=\"{}\">\n</head>\n<body>\n",
@@ -834,15 +872,44 @@ impl Emitter for ArchiveEmitter {
                 contents: Contents::Text(text),
             })
         };
-        Ok(vec![
+        let mut files = vec![
             generated(ARCHIVE_STYLESHEET, stylesheet())?,
             generated(ROBOTS, "User-agent: *\nDisallow: /\n".to_owned())?,
             generated(self.nav.contents.as_str(), self.contents_html())?,
             generated(ARCHIVE_ALL, self.all_html(cx, build))?,
             generated(SEARCH_SCRIPT, search::SCRIPT.to_owned())?,
             generated(SEARCH_INDEX, self.search_index(build))?,
-        ])
+        ];
+        if self.statement.reload {
+            files.push(generated(RELOAD_SCRIPT, RELOAD_JS.to_owned())?);
+        }
+        Ok(files)
     }
+}
+
+/// The preview's stamp: a line, from every file's path and contents, so it
+/// changes when any of them does. An asset's file counts by its size and
+/// when it was changed.
+fn stamp(files: &[EmittedFile]) -> String {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let mut hasher = DefaultHasher::new();
+    for file in files {
+        file.path.as_str().hash(&mut hasher);
+        match &file.contents {
+            Contents::Text(text) => text.hash(&mut hasher),
+            Contents::Copy(from) => {
+                from.hash(&mut hasher);
+                // Outside FileSystem: the asset's file, which the build's
+                // emit already found through it; only its size and when it
+                // was changed are read, so a new picture reloads its page.
+                if let Ok(meta) = std::fs::metadata(from) {
+                    meta.len().hash(&mut hasher);
+                    meta.modified().ok().hash(&mut hasher);
+                }
+            }
+        }
+    }
+    format!("{:016x}\n", hasher.finish())
 }
 
 /// The archive's stylesheet: the element library's, then the archive's
@@ -976,6 +1043,31 @@ mod tests {
                 &dir
             ),
             "<a href=\"./guide/index.html#x\">a</a><img src=\"./guide/deep/a.png\" alt=\"./b\" /><a href=\"https://x/\">c</a>"
+        );
+    }
+
+    #[test]
+    fn the_stamp_changes_when_a_file_does() {
+        let file = |path: &str, text: &str| EmittedFile {
+            path: RelPath::parse(path).unwrap(),
+            kind: FileKind::Page,
+            source: None,
+            url: None,
+            contents: Contents::Text(text.to_owned()),
+        };
+        let before = stamp(&[file("index.html", "a"), file("guide.html", "b")]);
+        assert_eq!(
+            before,
+            stamp(&[file("index.html", "a"), file("guide.html", "b")])
+        );
+        assert_ne!(
+            before,
+            stamp(&[file("index.html", "a"), file("guide.html", "c")])
+        );
+        assert_ne!(before, stamp(&[file("index.html", "a")]));
+        assert_ne!(
+            before,
+            stamp(&[file("index.html", "a"), file("other.html", "b")])
         );
     }
 

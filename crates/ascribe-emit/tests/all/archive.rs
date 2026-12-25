@@ -9,7 +9,9 @@ use crate::support;
 use std::collections::BTreeMap;
 
 use ascribe_core::RelPath;
-use ascribe_emit::{Archive, ArchiveOptions, Contents, FileKind, archive, preview};
+use ascribe_emit::{
+    Archive, ArchiveOptions, Contents, FileKind, RELOAD_SCRIPT, RELOAD_STAMP, archive, preview,
+};
 use support::{load, quill};
 
 fn archived(current: Option<&str>) -> Archive {
@@ -51,11 +53,8 @@ fn values<'a>(html: &'a str, name: &str) -> Vec<&'a str> {
         .collect()
 }
 
-/// `ascribe preview`'s rendering of a build is the archive's: the same
-/// files, the same bytes but for the statement at the top of each page,
-/// what each page's title says it's of, and the search box's label.
-#[test]
-fn a_preview_is_the_archive_with_its_own_statement() {
+/// The preview of Quill's `self-managed 3.4` line.
+fn previewed() -> (Archive, String) {
     let root = quill();
     let project = load(&root);
     let line = ascribe_model::named_line("self-managed 3.4")
@@ -66,6 +65,17 @@ fn a_preview_is_the_archive_with_its_own_statement() {
         .line_build("site", &line)
         .expect("the line's build");
     let previewed = preview(&project, &root, &build).expect("previewed");
+    (previewed, build.name)
+}
+
+/// `ascribe preview`'s rendering of a build is the archive's: the same
+/// files, the same bytes but for the statement at the top of each page,
+/// what each page's title says it's of, the search box's label, and the
+/// reload script each page loads, with that script and its stamp beside
+/// them.
+#[test]
+fn a_preview_is_the_archive_with_its_own_statement() {
+    let (previewed, build) = previewed();
     let archived = archived(None);
     let paths = |a: &Archive| {
         a.files
@@ -73,31 +83,70 @@ fn a_preview_is_the_archive_with_its_own_statement() {
             .map(|f| f.path.to_string())
             .collect::<Vec<_>>()
     };
-    assert_eq!(paths(&previewed), paths(&archived));
+    let mut expected = paths(&archived);
+    expected.extend([RELOAD_SCRIPT.to_owned(), RELOAD_STAMP.to_owned()]);
+    expected.sort();
+    assert_eq!(paths(&previewed), expected);
     assert_eq!(previewed.pages, archived.pages);
     let statement =
         "<p>Documentation for self-managed 3.4. This version is no longer maintained.</p>";
     let previewing = format!(
-        "<p>A preview of build <code>{}</code>, written by <code>ascribe preview</code>. The published site has its own look.</p>",
-        build.name
+        "<p>A preview of build <code>{build}</code>, written by <code>ascribe preview</code>. The published site has its own look.</p>",
     );
     let archived = texts(&archived);
     for (path, text) in texts(&previewed) {
+        if path == RELOAD_SCRIPT || path == RELOAD_STAMP {
+            continue;
+        }
+        let root = match path.matches('/').count() {
+            0 => "./".to_owned(),
+            depth => "../".repeat(depth),
+        };
         let expected = archived[&path]
             .replace(statement, &previewing)
             .replace(
                 " · self-managed 3.4</title>",
-                &format!(" · {} preview</title>", build.name),
+                &format!(" · {build} preview</title>"),
             )
             .replace(
                 "\" defer></script>",
+                &format!("\" data-label=\"Search build {build}\" defer></script>"),
+            )
+            .replace(
+                "\n<title>",
                 &format!(
-                    "\" data-label=\"Search build {}\" defer></script>",
-                    build.name
+                    "\n<script src=\"{root}{RELOAD_SCRIPT}\" data-stamp=\"{root}{RELOAD_STAMP}\" defer></script>\n<title>"
                 ),
             );
         assert_eq!(text, expected, "{path}");
     }
+}
+
+/// The reload script is the preview's alone: no page of an archive loads
+/// it, and the archive's folder doesn't have it or its stamp.
+#[test]
+fn an_archive_has_no_reload_script() {
+    let archive = archived(Some("https://quill.example/docs/"));
+    for file in &archive.files {
+        let path = file.path.as_str();
+        assert!(path != RELOAD_SCRIPT && path != RELOAD_STAMP, "{path}");
+    }
+    for (path, text) in texts(&archive) {
+        assert!(!text.contains(RELOAD_SCRIPT), "{path}");
+        assert!(!text.contains("data-stamp"), "{path}");
+    }
+}
+
+/// The preview's stamp is one line, the same for the same files.
+#[test]
+fn a_preview_s_stamp_is_one_line_the_same_for_the_same_files() {
+    let stamp = |a: &Archive| texts(a)[RELOAD_STAMP].clone();
+    let (first, _) = previewed();
+    let (again, _) = previewed();
+    let line = stamp(&first);
+    assert_eq!(line.lines().count(), 1, "{line}");
+    assert!(line.ends_with('\n'), "{line}");
+    assert_eq!(line, stamp(&again));
 }
 
 #[test]
