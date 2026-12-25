@@ -3,7 +3,8 @@
 //! headings are the ones the editor's completion offers after `page.md#`
 //! ([`Project::link_headings`]): the page's own and those that arrive
 //! through the fragments it includes. The page and each heading list the
-//! memo files about them (SPEC §7.7), placed or outdated.
+//! memo files about them (SPEC §7.7), placed or outdated. The project's
+//! outline is every page's, in the order its readers meet them.
 
 use std::collections::HashSet;
 
@@ -46,6 +47,25 @@ pub struct Outline {
     /// The headings a link to the page can name, in document order, each id
     /// once.
     pub headings: Vec<OutlineHeading>,
+}
+
+/// What `ascribe outline` with no page answers: every page's outline, in
+/// the order its readers meet them.
+#[derive(Debug, Serialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
+pub struct ProjectOutline {
+    /// The version of this schema. It changes only when a field is removed
+    /// or changes meaning.
+    pub schema_version: u32,
+    /// The release of Ascribe that wrote it, as `0.4.5`.
+    pub ascribe_version: &'static str,
+    /// The build the pages and headings are limited to, with `--build`.
+    pub build: Option<String>,
+    /// Each page's outline, as `ascribe outline <PAGE>` writes it, in the
+    /// navigation's reading order: `ascribe.nav`'s order over the default.
+    /// Fragments aren't listed; with `--build`, nor are the pages it
+    /// doesn't publish.
+    pub pages: Vec<Outline>,
 }
 
 /// A heading a link can name.
@@ -145,6 +165,41 @@ pub fn outline(
     build: Option<&Build>,
     memos: &[MemoFile],
 ) -> Result<Outline, QueryError> {
+    page_outline(project, path, build, &placed_memos(project, memos))
+}
+
+/// The outline of every page of the project, in the navigation's reading
+/// order (SPEC §7.8), with the memos of `memos` about each; with `build`,
+/// only the pages it publishes, each with the headings it publishes.
+pub fn project_outline(
+    project: &Project,
+    build: Option<&Build>,
+    memos: &[MemoFile],
+) -> ProjectOutline {
+    let placed = placed_memos(project, memos);
+    let navigation = project.navigation();
+    let pages = navigation
+        .root
+        .reading_order()
+        .into_iter()
+        .filter(|path| build.is_none_or(|build| project.dropped(path, build).is_none()))
+        .filter_map(|path| page_outline(project, path, build, &placed).ok())
+        .collect();
+    ProjectOutline {
+        schema_version: SCHEMA_VERSION,
+        ascribe_version: ASCRIBE_VERSION,
+        build: build.map(|b| b.name.clone()),
+        pages,
+    }
+}
+
+/// [`outline`], with the memos already placed.
+fn page_outline(
+    project: &Project,
+    path: &RelPath,
+    build: Option<&Build>,
+    placed: &[(Usable, &MemoFile, MemoState)],
+) -> Result<Outline, QueryError> {
     let file = project.file(path).ok_or_else(|| QueryError::NotASource {
         path: path.to_string(),
     })?;
@@ -162,8 +217,7 @@ pub fn outline(
         memos: Vec::new(),
         headings: Vec::new(),
     };
-    let placed = placed_memos(project, memos);
-    answer.memos = listed(&placed, &Usable::File(path.clone()));
+    answer.memos = listed(placed, &Usable::File(path.clone()));
     // With a build, the headings it keeps, by where they're written.
     let kept: Option<HashSet<(RelPath, usize)>> = match build {
         Some(build) if !fragment => {
@@ -206,7 +260,7 @@ pub fn outline(
             line,
             fragment: (written_in != *path).then(|| written_in.to_string()),
             memos: listed(
-                &placed,
+                placed,
                 &Usable::Heading {
                     file: written_in.clone(),
                     id: heading.source_id.clone(),

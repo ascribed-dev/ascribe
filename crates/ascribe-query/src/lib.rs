@@ -52,7 +52,10 @@ pub use model::{
     ModelNavPage, ModelNavSection, ModelReport, ModelSetting, ModelTerm, Section, model,
     navigation, navigation_summary, summary, terms,
 };
-pub use outline::{Outline, OutlineHeading, OutlineMemo, OutlineMemoState, outline};
+pub use outline::{
+    Outline, OutlineHeading, OutlineMemo, OutlineMemoState, ProjectOutline, outline,
+    project_outline,
+};
 pub use permalinks::{PermalinksAnswer, Retire, RetireAnswer, SyncAnswer, VerifyAnswer};
 pub use refs::{Asked, Place, Refs, TargetKind, image_refs, refs, release_refs, release_target};
 pub use report::{Report, report};
