@@ -10,12 +10,17 @@
 // and `rehypeHeadingIds` keeps an id a heading already has and records it for
 // the table of contents. A rehype plugin, not a remark one, so that both of
 // Astro's processors can share `findEdits`.
+//
+// It also adds a parser extension (`escapes.ts`) that keeps an escaped `-`
+// out of remark-smartypants, which runs before any plugin of the user's.
 
 import type { Root } from "hast";
+import { addEscapedDashes } from "./escapes.js";
 import { findAnchors, findEdits, toProperty, type HastNode } from "./attributes.js";
 
 /** Applies the site output's attribute markers (`ascribe-attributes`) and source anchors. */
-export default function rehypeAscribeAttributes(): (tree: Root) => void {
+export default function rehypeAscribeAttributes(this: unknown): (tree: Root) => void {
+  addEscapedDashes(this);
   return (tree) => {
     const edits = findEdits(tree as HastNode);
     const anchors = findAnchors(tree as HastNode);
