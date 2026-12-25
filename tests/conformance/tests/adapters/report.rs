@@ -129,6 +129,7 @@ fn found(case: &Case) -> Result<(Project, Vec<ascribe_check::Diagnostic>), Adapt
         baseline: true,
         not_listed: false,
         site: site.as_deref(),
+        more_problems: None,
         tools: &tools,
         link_cache: cache.as_ref(),
         link_history: history.as_ref(),
