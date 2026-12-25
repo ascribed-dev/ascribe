@@ -8,14 +8,15 @@
 //!   unsafe fix to the closest name; and a folder listed twice, or a page
 //!   named twice in one `pages`, at the second (`nav-duplicate`), with a
 //!   safe fix that removes it.
-//! - On a page: one a section's `pages` leaves out (`nav-page-unplaced`),
-//!   unless it's `unlisted`, which no sidebar shows, and the first page of
-//!   a section the file leaves out where it lists a sibling, unless its own
-//!   page beside its folder places it (`nav-section-unplaced`), each advice with a safe fix to the file. A
-//!   section's fix appends every page it reports, and the
-//!   file's appends every section, in the order the navigation has them
-//!   now, so applying it changes no order a reader sees; each diagnostic
-//!   of a section, or of the file, offers the same fix, which `--fix`
+//! - At a section's `pages`, once for the section: the pages it leaves
+//!   out (`nav-page-unplaced`), unless they're `unlisted` or drafts, which
+//!   no sidebar shows, named in one list, each a related place. On a page: the first page of a
+//!   section the file leaves out where it lists a sibling, unless its own
+//!   page beside its folder places it (`nav-section-unplaced`). Each is
+//!   advice with a safe fix to the file: a section's appends every page it
+//!   names, and the file's appends every section, in the order the
+//!   navigation has them now, so applying it changes no order a reader
+//!   sees; each `nav-section-unplaced` offers the same fix, which `--fix`
 //!   applies once.
 //!
 //! And whether or not there's a file, a folder with an `index.md` and a
@@ -35,7 +36,7 @@ use ascribe_model::{Checks, Listing, NavFile, NavSection};
 use ascribe_resolve::{FileKind, Navigation, Section};
 
 use crate::across::title_span;
-use crate::checks::text::{quoted_list, suggest};
+use crate::checks::text::{quoted_and, quoted_list, suggest};
 use crate::project::NAV_FILE_ID;
 use crate::{Diagnostic, Project};
 
@@ -235,9 +236,11 @@ impl Checker<'_> {
         }
     }
 
-    /// `nav-page-unplaced`, on each page of a listed section's that its
-    /// `pages` leaves out and that isn't `unlisted` or a draft: no sidebar
-    /// shows one that is (SPEC §7.8), so it has no place to need yet.
+    /// `nav-page-unplaced`, once for each listed section whose `pages`
+    /// leaves out a page that isn't `unlisted` or a draft (no sidebar shows
+    /// one that is, SPEC §7.8, so it has no place to need yet), at the
+    /// section's `pages`, naming the pages it leaves out, each a related
+    /// place.
     fn unplaced_pages(&self, out: &mut Vec<Issue>) {
         let mut seen: BTreeSet<&str> = BTreeSet::new();
         for entry in &self.nav.sections {
@@ -260,31 +263,44 @@ impl Checker<'_> {
                 .filter(|p| !named.contains(name(p)) && !self.unlisted(p) && !self.draft(p))
                 .collect();
             let names: Vec<&str> = left.iter().map(|p| name(p)).collect();
-            let Some(edit) = append_names(self.text, list, written, &names) else {
+            if names.is_empty() {
                 continue;
-            };
-            let title = match left.as_slice() {
-                [one] => format!(
-                    "Add `{}` to `{}`'s pages in ascribe.nav",
-                    name(one),
-                    entry.folder
-                ),
-                _ => format!(
-                    "Add the {} pages `{}`'s list leaves out to it in ascribe.nav",
-                    left.len(),
-                    entry.folder
-                ),
-            };
-            for page in &left {
-                let Some(at) = self.on_page(page) else {
-                    continue;
-                };
-                out.push(
-                    Issue::new(diagnostics::NAV_PAGE_UNPLACED, at)
-                        .with_arg("folder", entry.folder.clone())
-                        .with_fix(fix(title.clone(), vec![edit.clone()], Applicability::Safe)),
-                );
             }
+            // The section by its label, else its folder; the root's folder
+            // is empty, so it's "the root section".
+            let (variant, called) = match (&entry.label, entry.folder.as_str()) {
+                (Some(label), _) => (Some("label"), format!("`{label}`")),
+                (None, "") => (Some("root"), "the root section".to_owned()),
+                (None, folder) => (None, format!("`{folder}`")),
+            };
+            let mut issue = Issue::new(
+                diagnostics::NAV_PAGE_UNPLACED,
+                Location::new(NAV_FILE_ID, list),
+            )
+            .with_arg("folder", entry.folder.clone())
+            .with_arg("label", entry.label.clone().unwrap_or_default())
+            .with_arg("pages", quoted_and(&names));
+            if let Some(variant) = variant {
+                issue = issue.with_variant(variant);
+            }
+            // Each page it leaves out, at its title: `ascribe check <page>`,
+            // and so an agent's hook after an edit, shows the advice there.
+            for page in &left {
+                if let Some(at) = self.on_page(page) {
+                    issue = issue.with_related(at, "left out");
+                }
+            }
+            if let Some(edit) = append_names(self.text, list, written, &names) {
+                let title = match names.as_slice() {
+                    [one] => format!("Add `{one}` to {called}'s pages in ascribe.nav"),
+                    _ => format!(
+                        "Add the {} pages {called}'s list leaves out to it in ascribe.nav",
+                        names.len()
+                    ),
+                };
+                issue = issue.with_fix(fix(title, vec![edit], Applicability::Safe));
+            }
+            out.push(issue);
         }
     }
 

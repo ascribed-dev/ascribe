@@ -1,0 +1,6 @@
+version = 1
+image = "sha256-lf:3170e7f7a54e06bd90f1e0ea6f81b229e42077410c56b83076971928b02178fd"
+command = "node scripts/docs-site/screenshots.ts starter-sidebar"
+
+[release]
+ascribe = "0.4.4"

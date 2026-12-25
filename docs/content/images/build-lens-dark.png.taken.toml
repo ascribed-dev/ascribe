@@ -1,0 +1,6 @@
+version = 1
+image = "sha256-lf:33e92a1eb4be148b52313485d861673e987d7e17f53b39dc851db983ace30122"
+command = "node scripts/docs-site/screenshots.ts build-lens"
+
+[release]
+ascribe = "0.4.1"

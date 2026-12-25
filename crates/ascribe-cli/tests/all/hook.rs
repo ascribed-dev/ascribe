@@ -771,7 +771,7 @@ fn an_edit_that_adds_an_unplaced_page_names_the_fix_and_makes_none() {
     fs::write(root.join("docs/guides/new.md"), page("New")).unwrap();
     let cache = tempfile::tempdir().unwrap();
     let said = "`ascribe check docs/guides/new.md` reports 1 advice with a safe fix, which you make:\n\
-                docs/guides/new.md:2: [ASC235] `guides/`'s `pages` in ascribe.nav doesn't name this page, so it comes after the pages it does, by title\n  \
+                ascribe.nav:5: [ASC235] `guides/`'s `pages` doesn't name `new.md`: the sidebar puts the pages it leaves out after those it names, by title\n  \
                 Fix: Add `new.md` to `guides/`'s pages in ascribe.nav.\n\
                 Checked build `site` only. Run `ascribe explain <code>` for any you don't recognize.\n";
     for harness in HARNESSES {

@@ -1,8 +1,9 @@
 description: >-
-  A page of a section whose `pages` leaves it out is advice on the page.
-  The section's own page isn't, nor is a page of a section with no `pages`.
+  A page of a section whose `pages` leaves it out is advice at the
+  section's `pages` in ascribe.nav. The section's own page isn't, nor is a
+  page of a section with no `pages`.
 spec: ["7.8"]
 tags: [check]
 
 diagnostics:
-  - {slug: nav-page-unplaced, file: Reference/Defaults.md, line: 2, severity: advice}
+  - {slug: nav-page-unplaced, file: ascribe.nav, line: 5, severity: advice}

@@ -1,0 +1,6 @@
+version = 1
+image = "sha256-lf:5f5bd841a53891000d9939e6236ff37a04e1e109b6402deb5bab2de45ddabf72"
+command = "node scripts/docs-site/screenshots.ts pages"
+
+[release]
+ascribe = "0.4.1"

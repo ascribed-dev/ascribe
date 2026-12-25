@@ -124,7 +124,7 @@ pub struct InventoryNavPage {
     pub path: String,
     /// Whether it has its place: its section lists no pages, or lists it,
     /// or it's `unlisted`. One that isn't comes after those that are, and
-    /// `nav-page-unplaced` reports it.
+    /// `nav-page-unplaced` names it.
     pub placed: bool,
     /// Whether it's `unlisted`: no build's sidebar shows it, so it needs no
     /// place.

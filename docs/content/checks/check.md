@@ -114,6 +114,8 @@ Each problem shows its code, message, and source, and its next step as `Help:`: 
 - How many files have a problem reported.
 - The counts of errors, warnings, and advice.
 
+A problem shows each of its related places in its own file, and up to five in other files; a note counts the rest, as `3 more related places, which --format json lists`, and the JSON lists them all. A folder of unused images is one problem, with a related place for each of its other images.
+
 The JSON's `files_reported` counts the files reported on, all of them when no paths are given:
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/check.txt
@@ -239,7 +241,7 @@ Each page is the file of its path with `.html`, and the preview serves it at tha
 | `/guide/setup/` | A redirect to `/guide/setup.html`, so the page's relative links lead where they should |
 | `/guide/` | The folder's `index.html`; `/guide` redirects to it |
 
-A folder comes first: when `guide/` and `guide.html` are both there, `/guide` is the folder. An address with nothing there answers `404 Not Found` with a page that links to the closest page the preview has, by its path or its file name, when one is close.
+A folder comes first: when `guide/` and `guide.html` are both there, `/guide` is the folder. An address has the case of the file's name, as on a published site: `/Change.html` finds nothing when the page is `change.html`, even on Windows and macOS, whose file systems would open it. An address with nothing there answers `404 Not Found` with a page that links to the closest page the preview has, by its path or its file name, when one is close.
 
 ### One preview of a project at a time
 
