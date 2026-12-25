@@ -71,7 +71,16 @@ table = ""
 key = "project"
 kind = "table"
 type = "table"
-description = '''Where the source lives and where builds write.'''
+description = '''The project's name, where the source lives, and where builds write.'''
+
+[[setting]]
+table = "project"
+key = "name"
+kind = "text"
+type = "string"
+default-text = ""
+available = "ascribe planned"
+description = '''The project's name, as a person reads it. `ascribe preview` ends each page's title with it and labels its search box with it, in place of the build's name, and `ascribe agents index` heads its index with it when no page is at the base path and there's no `[consumer] site`. It isn't the published site's name, which `[consumer]` and the site set.'''
 
 [[setting]]
 table = "project"
@@ -97,6 +106,15 @@ type = "array of paths"
 default = []
 available = "ascribe planned"
 description = '''What to read before writing a page of any type, in the order to read it, such as a project's own writing rules: files from the folder `ascribe.toml` is in, outside the content root, as a type's `guide` is (below). A type that writes no `guide`, the implicit `page` included, takes it; a type's own `guide` replaces it, and `guide = []` reads none.'''
+
+[[setting]]
+table = "project"
+key = "preview-banner"
+kind = "switch"
+type = "boolean"
+default = true
+available = "ascribe planned"
+description = '''Whether each page of `ascribe preview` starts with a line saying it's a preview of the build, and that the published site has its own look. `false` leaves it out, for a project read only through the preview, with no published site.'''
 
 # ---- 4. `[types.<name>]` and `[fragments]` ----------------------------------
 

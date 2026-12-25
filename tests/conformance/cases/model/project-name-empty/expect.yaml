@@ -1,0 +1,8 @@
+description: >-
+  `[project] name` is the project's name, a string with something in it: a
+  blank one is an error at its value. `preview-banner` takes a boolean.
+spec: ["7.2"]
+tags: [model]
+
+diagnostics:
+  - {slug: model-empty-text, file: ascribe.toml, line: 5}

@@ -1,0 +1,6 @@
+spec = "0.1"
+
+[project]
+content-root = "files"
+name = " "
+preview-banner = false

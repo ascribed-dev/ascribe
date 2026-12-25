@@ -619,6 +619,8 @@ impl CheckLevel {
 /// `[project]`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Project {
+    /// The project's name, `name`, as a person reads it, when it has one.
+    pub name: Option<String>,
     /// The content root, relative to the project root, as written.
     pub content_root: String,
     /// The output directory, relative to the project root, as written.
@@ -627,6 +629,9 @@ pub struct Project {
     /// order to read it: what a type with no `guide` of its own reads
     /// ([`ContentModel::guide`]).
     pub guide: Vec<TypeFile>,
+    /// Whether `ascribe preview`'s pages start with the statement that
+    /// they're a preview, `preview-banner`.
+    pub preview_banner: bool,
 }
 
 /// A source (SPEC §7.3): a named set of files outside the content that

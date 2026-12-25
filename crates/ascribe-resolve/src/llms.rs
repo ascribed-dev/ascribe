@@ -656,8 +656,9 @@ pub enum Addresses<'a> {
 /// A page's address is as `addresses` says ([`Addresses`]).
 ///
 /// Its heading and summary are the title and description of the page at the
-/// base path; without one, the site's host, or "Documentation" when there's
-/// no `site`, and a sentence saying what the addresses lead to.
+/// base path; without one, the site's host, or, when there's no `site`, the
+/// project's name (`[project] name`) or "Documentation", and a sentence
+/// saying what the addresses lead to.
 ///
 /// Of a line of a versioned build, its heading names the line as that
 /// line's `llms.txt` does. An index longer than `limit` leaves out
@@ -700,7 +701,12 @@ pub fn compact_index(
         }
     };
     if name.trim().is_empty() {
-        "Documentation".clone_into(&mut name);
+        model
+            .project
+            .name
+            .as_deref()
+            .unwrap_or("Documentation")
+            .clone_into(&mut name);
     }
     let sections = sections(entries, navigation);
     let everywhere = match addresses {

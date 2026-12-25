@@ -212,6 +212,16 @@ it renders again as the project's files change; Ctrl-C stops it
 
 With `--open`, it opens that address in your default browser once it's serving.
 
+Each page starts with a line saying it's a preview of the build and that the published site has its own look. Each page's title ends with the project's name, and the search box is labeled with it, when `ascribe.toml` names the project; without a name, they name the build. For a project read only through the preview, with no published site, name it and turn the line off:
+
+```toml
+[project]
+name = "Field handbook"
+preview-banner = false
+```
+
+[The content model reference](../content-model/index.md#3-project) has both keys.
+
 When a page, a fragment, `ascribe.toml`, or a file a snippet takes code from changes, it checks and renders the build again, and prints what it found. A page open in the browser reloads within a second of the render, at the place you were reading, and a render with errors reloads it too, to show them. It runs until you stop it.
 
 @include: ../_generated/cli-preview-options.md
