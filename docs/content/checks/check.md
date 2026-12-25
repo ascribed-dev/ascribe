@@ -86,6 +86,10 @@ ascribe check --fix
 
 The output starts with a line for each file changed (`fixed 2 problems in docs/guides/install.md`). It changes only files git could put back, as every [command that writes](../command/index.md#commands-that-write) does: a page with changes not committed is refused, and named, unless you pass `--force`. With `--dry-run`, it says what it would fix (`would fix 2 problems in docs/guides/install.md`), changes nothing, and reports the check of the files as they are. When two fixes would edit the same text, it applies the first and leaves the other's problem for the next run. `--fix` can't be combined with `--stdin`, whose text isn't on disk.
 
+#### Giving every page a type
+
+@available: ascribe planned
+
 A page's type is yours to choose, so `--fix` doesn't add `type:` to a page that names none: `content-type-missing`'s fixes are `unsafe`. `--type` chooses one for every such page the check reports on, under the paths named or in the whole project, and the safe fixes are applied beside it:
 
 ```sh

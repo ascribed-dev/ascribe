@@ -165,7 +165,7 @@ pub struct Args {
 
     /// With `--fix`, add `type: <NAME>` to every page that names no type.
     ///
-    /// A page's type is the author's to choose, so `--fix` alone
+    /// A page's type is the writer's to choose, so `--fix` alone
     /// leaves `content-type-missing`; with this, its fix that adds this type
     /// is applied to each page it reports, under the paths named or in the
     /// whole project, beside the safe fixes. A page that names a type keeps
