@@ -130,7 +130,8 @@ fn with_line(table: &str, line: Option<(&str, &str)>) -> (String, Span) {
 
 fn issues(text: &str) -> Vec<Issue> {
     match load_str(text, FileId::new(0)) {
-        Ok(m) => m.warnings,
+        // A mistake in `[checks]` is set aside, and the model loads.
+        Ok(m) => m.warnings.into_iter().chain(m.set_aside).collect(),
         Err(issues) => issues,
     }
 }

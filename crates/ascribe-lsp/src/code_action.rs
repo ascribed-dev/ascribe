@@ -702,7 +702,7 @@ fn model_actions(ctx: &Ctx, params: CodeActionParams) -> Vec<CodeActionOrCommand
 }
 
 /// The fixes of a diagnostic that edit another file, as its data's
-/// `elsewhere` carries them: a page's `nav-page-unplaced` is fixed in
+/// `elsewhere` carries them: a page's `nav-section-unplaced` is fixed in
 /// `ascribe.nav`.
 fn fixes_elsewhere(diagnostic: &Diagnostic) -> Vec<CodeActionOrCommand> {
     fixes_in(diagnostic, "elsewhere", |fix| {

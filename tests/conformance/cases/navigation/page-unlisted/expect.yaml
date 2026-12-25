@@ -6,4 +6,4 @@ spec: ["7.8"]
 tags: [check]
 
 diagnostics:
-  - {slug: nav-page-unplaced, file: Reference/Defaults.md, line: 2, severity: advice}
+  - {slug: nav-page-unplaced, file: ascribe.nav, line: 5, severity: advice}

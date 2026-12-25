@@ -53,6 +53,8 @@ In VS Code, the sidebar's [This page](../editor/sidebar.md#this-page) shows a pa
 
 **Rules.** A key that isn't a check is an unknown key, with the closest check suggested (`model-unknown-key`), and so is a setting the check doesn't have. A check that isn't configurable can't be named (`model-check-not-configurable`). A level is one of the four (`model-invalid-value`). `page-size`'s, `memo-long`'s, `summary-long`'s, and `image-stale`'s `limit` is a whole number above 0, and `image-large`'s a size (`model-wrong-type`).
 
+A mistake in `[checks]`, `[checks.vale]`, or `[checks.links]` doesn't stop the project loading: the entry it's in is ignored, and the rest are in force. `ascribe check`, `ascribe build`, and the editor report it as an error, so the check still fails; `ascribe search`, `outline`, `refs`, `model`, the MCP server's tools, and the other commands that don't check print a warning naming it, and answer.
+
 ### `[[intended]]`: acknowledgements
 @id {permalink=true}: intended-acknowledgements
 
@@ -122,4 +124,4 @@ A broken link is `link-external-broken` and a moved one `link-external-moved`; b
 
 ## 25. Validation
 
-A content model with errors is reported, and nothing else is checked, since every other check depends on it. Its warnings are reported with the rest of the problems. Every rule Ascribe holds `ascribe.toml` to is listed in the diagnostics reference, on [Diagnostics: the content model](../checks/diagnostics/content-model.md) and [Diagnostics: the content model's builds and site](../checks/diagnostics/content-model-builds.md), with its code and how to fix it. The [contract's §25](../contracts/content-model/validation.md#25-validation-rules) states each rule for someone building a tool that reads `ascribe.toml`.
+A content model with errors is reported, and nothing else is checked, since every other check depends on it. An error in `[checks]` is the exception: its entry is left out, and everything is checked with the others ([§22](#22-checks)). Its warnings are reported with the rest of the problems. Every rule Ascribe holds `ascribe.toml` to is listed in the diagnostics reference, on [Diagnostics: the content model](../checks/diagnostics/content-model.md) and [Diagnostics: the content model's builds and site](../checks/diagnostics/content-model-builds.md), with its code and how to fix it. The [contract's §25](../contracts/content-model/validation.md#25-validation-rules) states each rule for someone building a tool that reads `ascribe.toml`.

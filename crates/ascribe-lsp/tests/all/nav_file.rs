@@ -1,6 +1,6 @@
 //! `ascribe.nav` in the editor: its problems as it's typed, their quick
-//! fixes, the quick fix on a page its section leaves out, which edits the
-//! file, and completion in it. The rules are `ascribe-check`'s.
+//! fixes, among them the advice on the pages a section leaves out, with
+//! each page a related place, and completion in it. The rules are `ascribe-check`'s.
 
 #![allow(clippy::expect_used, clippy::panic, clippy::unwrap_used)]
 
@@ -79,14 +79,29 @@ fn applied(action: &Value, path: &std::path::Path, text: &str) -> String {
 }
 
 #[test]
-fn a_page_its_section_leaves_out_is_placed_by_a_quick_fix_to_the_file() {
+fn a_page_its_section_leaves_out_is_shown_at_its_pages_and_placed_by_a_quick_fix() {
     let f = project();
     let mut client = Client::start(&f.root());
     client.settle();
     let page = f.path("docs/Reference/Defaults.md");
     let nav = f.path("ascribe.nav");
-    assert_eq!(client.codes(&page), ["nav-page-unplaced"]);
-    let actions = actions(&mut client, &page, "nav-page-unplaced");
+    assert!(client.codes(&page).is_empty(), "{:?}", client.codes(&page));
+    let found: Diagnostic = client
+        .diagnostics(&nav)
+        .into_iter()
+        .find(|d| slug(d) == "nav-page-unplaced")
+        .expect("the advice, at the section's `pages`");
+    assert_eq!(found.range.start.line, 4);
+    // The page it leaves out is a related place, at its title.
+    let related = found.related_information.clone().unwrap_or_default();
+    assert_eq!(
+        related
+            .iter()
+            .map(|r| (r.location.uri.as_str(), r.location.range.start.line))
+            .collect::<Vec<_>>(),
+        [(uri(&page).as_str(), 1)]
+    );
+    let actions = actions(&mut client, &nav, "nav-page-unplaced");
     let place = actions
         .iter()
         .find(|a| a["title"] == "Add `Defaults.md` to `Reference/`'s pages in ascribe.nav")
@@ -98,11 +113,11 @@ fn a_page_its_section_leaves_out_is_placed_by_a_quick_fix_to_the_file() {
         "version = 1\n\n[[sections]]\nfolder = \"Reference/\"\npages = [\"Options.md\", \"Defaults.md\"]\n"
     );
 
-    // The editor applies it to the file; the page has nothing left.
+    // The editor applies it to the file, and the advice goes.
     client.open(&nav, 1, NAV);
     client.replace(&nav, 2, &placed);
     client.settle();
-    assert!(client.codes(&page).is_empty(), "{:?}", client.codes(&page));
+    assert!(client.codes(&nav).is_empty(), "{:?}", client.codes(&nav));
 }
 
 #[test]
@@ -111,7 +126,7 @@ fn the_files_problems_are_shown_as_its_typed_with_their_fixes() {
     let mut client = Client::start(&f.root());
     client.settle();
     let nav = f.path("ascribe.nav");
-    assert!(client.codes(&nav).is_empty());
+    assert_eq!(client.codes(&nav), ["nav-page-unplaced"]);
     client.open(&nav, 1, NAV);
     let typed = NAV.replace(
         "pages = [\"Options.md\"]",
@@ -119,7 +134,10 @@ fn the_files_problems_are_shown_as_its_typed_with_their_fixes() {
     );
     client.replace(&nav, 2, &typed);
     client.settle();
-    assert_eq!(client.codes(&nav), ["nav-duplicate", "nav-page-unknown"]);
+    assert_eq!(
+        client.codes(&nav),
+        ["nav-duplicate", "nav-page-unknown", "nav-page-unplaced"]
+    );
     let renamed = actions(&mut client, &nav, "nav-page-unknown");
     assert_eq!(renamed[0]["title"], "Change it to `Defaults.md`");
     assert_eq!(renamed[0]["isPreferred"], false, "it's unsafe");
@@ -139,7 +157,7 @@ fn the_files_problems_are_shown_as_its_typed_with_their_fixes() {
     assert_eq!(client.codes(&nav), ["nav-invalid"]);
     client.close(&nav);
     client.settle();
-    assert!(client.codes(&nav).is_empty());
+    assert_eq!(client.codes(&nav), ["nav-page-unplaced"]);
 }
 
 #[test]

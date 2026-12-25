@@ -35,6 +35,9 @@ pub(crate) struct Loader<'s> {
     pub review: &'s [(DiagnosticSlug, Place)],
     pub issues: Vec<Issue>,
     pub warnings: Vec<Issue>,
+    /// The errors in `[checks]`, set aside from [`Loader::issues`]: they
+    /// leave out their entries, and don't stop the model loading.
+    pub set_aside: Vec<Issue>,
 }
 
 pub(crate) fn load(
@@ -120,6 +123,7 @@ fn load_with(
         review,
         issues: Vec::new(),
         warnings: Vec::new(),
+        set_aside: Vec::new(),
     };
     let model = l.run();
     let mut all: Vec<Issue> = Vec::new();
@@ -129,9 +133,14 @@ fn load_with(
         Some(mut m) if !has_errors => {
             m.warnings = std::mem::take(&mut l.warnings);
             m.warnings.sort_by_key(|i| i.location.span.start());
+            m.set_aside = std::mem::take(&mut l.set_aside);
+            m.set_aside.sort_by_key(|i| i.location.span.start());
             Ok(m)
         }
         _ => {
+            // A model that doesn't load lists every problem, `[checks]`'s
+            // too.
+            all.append(&mut l.set_aside);
             all.append(&mut l.warnings);
             all.sort_by_key(|i| i.location.span.start());
             Err(all)
@@ -416,7 +425,12 @@ impl<'s> Loader<'s> {
         self.project_paths(&project, root.get("project"));
         let sources = self.sources(root.get("sources"), &project.value.content_root);
         let apis = self.apis(root.get("apis"));
+        // `[checks]` only sets how loudly each check speaks: an error in it
+        // leaves out its entry, and the model still loads (decision #1473).
+        let before = self.issues.len();
         let checks = self.checks(root.get("checks"));
+        let mut set_aside = self.issues.split_off(before);
+        self.set_aside.append(&mut set_aside);
         let intended = self.intended(root.get("intended"), &phrases, &features);
         let crawlers = self.crawlers(root.get("crawlers"));
         let listing = self.listing(root.get("listing"), &types, &project.value.content_root);
@@ -449,6 +463,7 @@ impl<'s> Loader<'s> {
             listing,
             taken,
             warnings: Vec::new(),
+            set_aside: Vec::new(),
         })
     }
 

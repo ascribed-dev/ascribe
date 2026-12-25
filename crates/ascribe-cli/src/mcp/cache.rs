@@ -70,13 +70,16 @@ impl Projects for Cache {
                 return Err(e);
             }
             let snapshot = entry.kept.snapshot();
+            crate::context::warn_set_aside_in(&snapshot);
             if !entry.loaded.is_of(&snapshot) {
                 entry.loaded = Rc::new(Loaded::new(snapshot));
             }
             return Ok(Rc::clone(&entry.loaded));
         }
         let kept = Kept::load(LOADER, &key, self.bound())?;
-        let loaded = Rc::new(Loaded::new(kept.snapshot()));
+        let snapshot = kept.snapshot();
+        crate::context::warn_set_aside_in(&snapshot);
+        let loaded = Rc::new(Loaded::new(snapshot));
         entries.insert(
             key,
             Entry {

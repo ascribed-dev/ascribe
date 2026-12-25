@@ -32,7 +32,12 @@ impl ConformanceAdapter for ModelAdapter {
                 let disk = DiskFs::new(&case.dir, &Layout::from_model(&model));
                 ascribe_check::type_files::from_lock(&mut model, &disk);
                 let files = ascribe_check::type_files::check(&model, &disk);
-                model.warnings.into_iter().chain(files).collect()
+                model
+                    .warnings
+                    .into_iter()
+                    .chain(model.set_aside)
+                    .chain(files)
+                    .collect()
             }
             Err(issues) => issues,
         };

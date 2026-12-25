@@ -200,7 +200,8 @@ fn a_model_that_stops_loading_clears_them_and_they_come_back_when_it_loads() {
     let (config, b) = (f.path("ascribe.toml"), f.path("docs/b.md"));
     let before = found(&client, &config);
     client.open(&config, 1, MODEL);
-    client.replace(&config, 2, &format!("{MODEL}unknown-key = 1\n"));
+    // At the top, outside `[checks]`, where a mistake wouldn't stop it.
+    client.replace(&config, 2, &format!("unknown-key = 1\n{MODEL}"));
     client.settle();
     assert_eq!(client.codes(&config), ["model-unknown-key"]);
     assert!(client.codes(&b).is_empty());

@@ -1,0 +1,13 @@
+description: >-
+  A mistake in `[checks]` is an error, and leaves out only its own entry:
+  the project is still checked, with the other entries in force, so the
+  orphan the second entry turns off isn't reported.
+spec: ["8.2"]
+tags: [model, page-check, resolve]
+
+diagnostics:
+  - {slug: model-unknown-key, file: ascribe.toml, line: 12}
+
+builds:
+  site:
+    diagnostics: []

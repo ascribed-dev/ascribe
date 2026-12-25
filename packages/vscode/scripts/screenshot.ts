@@ -11,8 +11,8 @@
 // picture of each step.
 //
 // `node scripts/docs-site/screenshots.ts <name>`, at the repository's root,
-// builds the extension, runs this, and records the release beside the
-// pictures. It needs ASCRIBE_BIN, the path to a built `ascribe`. The page is
+// builds the extension, runs this, and writes each picture's record beside
+// it. It needs ASCRIBE_BIN, the path to a built `ascribe`. The page is
 // laid out at a fixed size whatever the screen, so a picture is the same on
 // every run on one machine: on Linux VS Code is drawn on a virtual screen of
 // that size (`xvfb-run`), and elsewhere in a window whose page is held to it.
