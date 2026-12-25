@@ -2,5 +2,5 @@ version = 1
 
 [[sections]]
 folder = ""
-label = "Course editor"
+label = "Handbook"
 pages = ["core.md"]

@@ -93,7 +93,7 @@ fn the_root_section_is_named_as_such_once_with_every_page_it_leaves_out() {
 
 #[test]
 fn a_labeled_section_is_named_by_its_label() {
-    let nav = "version = 1\n\n[[sections]]\nfolder = \"\"\nlabel = \"Course editor\"\npages = [\"core.md\", \"one.md\", \"three.md\"]\n";
+    let nav = "version = 1\n\n[[sections]]\nfolder = \"\"\nlabel = \"Handbook\"\npages = [\"core.md\", \"one.md\", \"three.md\"]\n";
     let found = unplaced(&project(&ROOT_PAGES, nav));
     let [(d, _, line)] = found.as_slice() else {
         panic!("one for the section: {found:?}");
@@ -101,12 +101,12 @@ fn a_labeled_section_is_named_by_its_label() {
     assert_eq!(*line, 6);
     assert_eq!(
         d.message,
-        "`Course editor`'s `pages` doesn't name `two.md`: \
+        "`Handbook`'s `pages` doesn't name `two.md`: \
          the sidebar puts the pages it leaves out after those it names, by title"
     );
     assert_eq!(
         d.fixes.iter().map(|f| f.title.as_str()).collect::<Vec<_>>(),
-        ["Add `two.md` to `Course editor`'s pages in ascribe.nav"]
+        ["Add `two.md` to `Handbook`'s pages in ascribe.nav"]
     );
 }
 
