@@ -1,0 +1,1 @@
+- **Fixed:** `ascribe agents sync` above several projects warns of each one's `[checks]` mistake. Each warning names that project's `ascribe.toml`, such as `docs/ascribe.toml`. See [`[checks]`](docs/content/content-model/checks.md).

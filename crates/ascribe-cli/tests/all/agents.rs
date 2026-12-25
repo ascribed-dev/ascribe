@@ -2043,3 +2043,35 @@ fn a_mistake_in_checks_is_a_warning_and_sync_writes_as_without_it() {
         }
     }
 }
+
+#[test]
+fn above_several_projects_each_ones_mistake_in_checks_is_a_warning_naming_it() {
+    let clean = repository("monorepo");
+    let wrong = repository("monorepo");
+    for project in ["docs", "handbook"] {
+        let config = wrong.path().join(project).join("ascribe.toml");
+        let model = read(&config) + "\n[checks]\nheadng-duplicate = \"off\"\n";
+        write(&config, &model);
+    }
+    let mut args = vec!["agents", "sync"];
+    args.extend_from_slice(EVERY_TARGET);
+    let expected = run(clean.path(), &args, 0);
+    let out = run(wrong.path(), &args, 0);
+    assert_eq!(stdout(&out), stdout(&expected));
+    let err = stderr(&out);
+    let warnings: Vec<&str> = err.lines().filter(|l| l.starts_with("warning:")).collect();
+    assert_eq!(warnings.len(), 2, "{err}");
+    for (warning, project) in warnings.iter().zip(["docs", "handbook"]) {
+        assert!(
+            warning.starts_with(&format!("warning: {project}/ascribe.toml:"))
+                && warning.contains("unknown key `headng-duplicate`")
+                && warning
+                    .ends_with("the entry is ignored, and `ascribe check` reports it as an error"),
+            "{err}"
+        );
+    }
+    // The project without a mistake has no warning, and the rest of
+    // standard error is as it was.
+    let rest: Vec<&str> = err.lines().filter(|l| !l.starts_with("warning:")).collect();
+    assert_eq!(rest, stderr(&expected).lines().collect::<Vec<_>>());
+}

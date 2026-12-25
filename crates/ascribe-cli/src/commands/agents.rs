@@ -462,7 +462,12 @@ fn sync(global: &Global, args: &SyncArgs, out: &mut dyn Write, err: &mut dyn Wri
         match ascribe_check::load(config) {
             Ok(workspace) => {
                 let snapshot = workspace.snapshot();
-                crate::context::warn_set_aside_in(&snapshot);
+                // Above several projects, each one's mistakes, by its path.
+                if configs.len() > 1 {
+                    crate::context::warn_set_aside_named(&snapshot, &shown(config));
+                } else {
+                    crate::context::warn_set_aside_in(&snapshot);
+                }
                 projects.push(crate::context::checked_snapshot(snapshot));
             }
             Err(e) => return answer::report_failure(err, &Failure::Load(e)),

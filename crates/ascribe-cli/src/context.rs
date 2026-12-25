@@ -88,7 +88,23 @@ pub fn warn_set_aside(text: &str, model: &ContentModel) {
     {
         return;
     }
-    let files = FileTable::of_model(text.to_owned());
+    warn(FileTable::of_model(text.to_owned()), model);
+}
+
+/// [`warn_set_aside_in`] for one of several projects a command loads in
+/// turn (`agents sync` above several): each warns of its own mistakes,
+/// naming its `ascribe.toml` by `shown`, the path the person can open.
+pub fn warn_set_aside_named(snapshot: &WorkspaceSnapshot, shown: &str) {
+    let model = snapshot.model();
+    if model.set_aside.is_empty() || !WARNS_OF_SET_ASIDE.load(Ordering::Relaxed) {
+        return;
+    }
+    let files = FileTable::of_model_at(shown.to_owned(), snapshot.model_text().to_owned());
+    warn(files, model);
+}
+
+/// Writes the warning for each error `model` set aside, in `files`.
+fn warn(files: FileTable, model: &ContentModel) {
     let diagnostics = model.set_aside.iter().map(Diagnostic::from_issue).collect();
     let mut err = std::io::stderr().lock();
     for reported in Reported::all(diagnostics) {
