@@ -886,8 +886,7 @@ fn one_server_serves_two_projects_and_says_when_a_path_is_in_neither() {
     let (_, project) = server.call_ok("ascribe_outline", json!({ "project": "api" }));
     assert_eq!(project["pages"][0]["page"], "keys.md", "{project}");
     assert_eq!(
-        project["pages"][0]["headings"][0]["id"],
-        "revoke-keys",
+        project["pages"][0]["headings"][0]["id"], "revoke-keys",
         "{project}"
     );
 

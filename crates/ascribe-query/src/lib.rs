@@ -53,7 +53,8 @@ pub use model::{
     navigation, navigation_summary, summary, terms,
 };
 pub use outline::{
-    Outline, OutlineHeading, OutlineMemo, OutlineMemoState, ProjectOutline, outline, project_outline,
+    Outline, OutlineHeading, OutlineMemo, OutlineMemoState, ProjectOutline, outline,
+    project_outline,
 };
 pub use permalinks::{PermalinksAnswer, Retire, RetireAnswer, SyncAnswer, VerifyAnswer};
 pub use refs::{Asked, Place, Refs, TargetKind, image_refs, refs, release_refs, release_target};

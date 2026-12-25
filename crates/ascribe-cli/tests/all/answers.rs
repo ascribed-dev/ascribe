@@ -767,7 +767,10 @@ fn outline_with_no_page_lists_every_page_in_the_navigations_order() {
         "{text}"
     );
     assert!(text.contains("\n  ## Configure  #configure\n"), "{text}");
-    assert!(text.contains("\n3 pages in the navigation's order."), "{text}");
+    assert!(
+        text.contains("\n3 pages in the navigation's order."),
+        "{text}"
+    );
 }
 
 #[test]
@@ -781,7 +784,11 @@ fn outline_with_no_page_and_a_build_lists_what_it_publishes() {
     assert_eq!(value["build"], "cloud");
     let pages = value["pages"].as_array().unwrap();
     let paths: Vec<&str> = pages.iter().map(|p| p["page"].as_str().unwrap()).collect();
-    assert_eq!(paths, ["keys.md", "install.md"], "server.md isn't published");
+    assert_eq!(
+        paths,
+        ["keys.md", "install.md"],
+        "server.md isn't published"
+    );
     let ids: Vec<&str> = pages[1]["headings"]
         .as_array()
         .unwrap()
