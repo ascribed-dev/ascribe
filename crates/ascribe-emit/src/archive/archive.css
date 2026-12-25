@@ -93,6 +93,11 @@ img {
   height: auto;
 }
 
+/* A picture shown narrower than its file, linked to it by images.js. */
+.archive-full-size {
+  cursor: zoom-in;
+}
+
 table {
   border-collapse: collapse;
 }
@@ -362,8 +367,8 @@ td {
     break-inside: avoid;
   }
 
-  .archive-page a[href]:not([href^="#"])::after,
-  .archive-all a[href]:not([href^="#"])::after {
+  .archive-page a[href]:not([href^="#"], .archive-full-size)::after,
+  .archive-all a[href]:not([href^="#"], .archive-full-size)::after {
     content: " (" attr(href) ")";
     font-size: 0.875em;
   }

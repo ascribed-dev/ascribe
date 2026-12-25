@@ -419,8 +419,10 @@ pub fn count_errors_in(project: &Project, build: &Build) -> usize {
         .count()
 }
 
-/// The diagnostics located in `files` (content paths of source files) of
-/// the checks across the project that hold for every build: the
+/// The diagnostics located in `files` (content paths of source files), or
+/// with a related place in one, of the checks across the project that hold
+/// for every build, such as `nav-page-unplaced` in `ascribe.nav` naming a
+/// page its section leaves out: the
 /// navigation's, the permalinks list's, the glossary's, `fragment-unused`,
 /// and the content model's unused entries, with levels and acknowledgements
 /// applied. The language server reports them in a file on save, besides
@@ -434,9 +436,12 @@ pub fn diagnose_every_build_in(project: &Project, files: &[RelPath]) -> Vec<Diag
         .collect();
     let diagnostics = PageChecker::new(project)
         .for_every_build(false)
-        .into_iter()
-        .filter(|(id, _)| ids.contains(id))
-        .flat_map(|(_, found)| found)
+        .into_values()
+        .flatten()
+        .filter(|d| {
+            ids.contains(&d.location.file)
+                || d.related.iter().any(|r| ids.contains(&r.location.file))
+        })
         .collect();
     let diagnostics =
         crate::generated::mark(project, apply_levels(&project.model().checks, diagnostics));

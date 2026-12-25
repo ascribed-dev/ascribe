@@ -9,10 +9,10 @@ use std::path::Path;
 use ascribe_core::RelPath;
 use ascribe_emit::{
     EmitContext, Help, HelpEntry, PlainEmitter, SiteEmitter, emit_page, help, help_header,
-    split_frontmatter,
+    plain_section, split_frontmatter,
 };
 use ascribe_model::{Build, edit_distance};
-use ascribe_resolve::{AstroRouter, FileKind, Project};
+use ascribe_resolve::{AstroRouter, FileKind, Project, ResolvedPage, closest_heading_ids};
 use serde::Serialize;
 
 use crate::{ASCRIBE_VERSION, QueryError, SCHEMA_VERSION};
@@ -52,8 +52,13 @@ pub struct Resolved {
     pub not_published: Option<String>,
     /// The page's route in the build's site.
     pub route: Option<String>,
+    /// For one section of the page (`<page>#<id>`), the id of its heading
+    /// as asked for; `text` is then the section, in the plain form. Absent
+    /// for the whole page.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
     /// The page as the output `emit` names writes it: with its frontmatter
-    /// first when asked for.
+    /// first when asked for. For one section, the section alone.
     pub text: String,
 }
 
@@ -75,6 +80,68 @@ pub fn resolve(
     emit: Emit,
     frontmatter: bool,
 ) -> Result<Resolved, QueryError> {
+    match page_or_section(project, project_root, path, None, build, emit, frontmatter)? {
+        ResolvedSection::Found(resolved) => Ok(resolved),
+        // Only a section can be missing; a page that isn't there is
+        // `NotASource`.
+        ResolvedSection::Missing { .. } => Err(QueryError::NotASource {
+            path: path.to_string(),
+        }),
+    }
+}
+
+/// What `ascribe resolve <page>#<id>` finds.
+#[derive(Debug)]
+pub enum ResolvedSection {
+    /// The section, or why the build leaves it out.
+    Found(Resolved),
+    /// The page has no heading with the id.
+    Missing {
+        /// The page's heading ids closest to the one asked for, best first,
+        /// as `ascribe link` ranks them.
+        closest: Vec<String>,
+    },
+}
+
+/// The section of the page at content path `path` whose heading has the id
+/// `id`, resolved for `build`: the heading and everything under it, to the
+/// next heading at its level or above, as the plain output writes it in the
+/// page. The id is the one a link writes after `#`, or the heading's anchor
+/// on the published page. When the page has the heading but the build
+/// leaves it out, the answer's `not_published` says so, as for a page the
+/// build doesn't publish. `project_root` is the directory of `ascribe.toml`.
+///
+/// # Errors
+///
+/// `path` isn't a page of the project, or the page can't be written.
+pub fn resolve_section(
+    project: &Project,
+    project_root: &Path,
+    path: &RelPath,
+    id: &str,
+    build: &Build,
+) -> Result<ResolvedSection, QueryError> {
+    page_or_section(
+        project,
+        project_root,
+        path,
+        Some(id),
+        build,
+        Emit::Plain,
+        false,
+    )
+}
+
+/// [`resolve`], or with `id`, [`resolve_section`].
+fn page_or_section(
+    project: &Project,
+    project_root: &Path,
+    path: &RelPath,
+    id: Option<&str>,
+    build: &Build,
+    emit: Emit,
+    frontmatter: bool,
+) -> Result<ResolvedSection, QueryError> {
     let file = project.file(path).ok_or_else(|| QueryError::NotASource {
         path: path.to_string(),
     })?;
@@ -91,6 +158,7 @@ pub fn resolve(
         emit,
         not_published: None,
         route: None,
+        id: id.map(str::to_owned),
         text: String::new(),
     };
     if let Some(reason) = project.dropped(path, build) {
@@ -99,7 +167,7 @@ pub fn resolve(
             build.name,
             reason.explanation()
         ));
-        return Ok(answer);
+        return Ok(ResolvedSection::Found(answer));
     }
     // An older line's addresses are under its folder, as its output's are.
     let project = project.for_build(build);
@@ -111,6 +179,29 @@ pub fn resolve(
         });
     };
     let cx = EmitContext::new(project, project_root, build);
+    if let Some(id) = id {
+        let plain = PlainEmitter::new(project.model()).with_html_links();
+        let section =
+            anchor(&page, id).and_then(|anchor| plain_section(&cx, &plain, &page, &anchor));
+        match section {
+            Some(text) => answer.text = text,
+            // A heading of the page that this build leaves out.
+            None if project.page_heading(path, id).is_some() => {
+                answer.not_published = Some(format!(
+                    "build `{}` publishes `{path}` without its heading `#{id}`",
+                    build.name
+                ));
+                return Ok(ResolvedSection::Found(answer));
+            }
+            None => {
+                return Ok(ResolvedSection::Missing {
+                    closest: closest_heading_ids(project, path, id),
+                });
+            }
+        }
+        answer.route = Some(page.route.clone());
+        return Ok(ResolvedSection::Found(answer));
+    }
     match emit {
         Emit::Plain => {
             // One page alone: a link keeps its page's HTML address, since
@@ -144,7 +235,34 @@ pub fn resolve(
         }
     }
     answer.route = Some(page.route.clone());
-    Ok(answer)
+    Ok(ResolvedSection::Found(answer))
+}
+
+/// The anchor on `page` of the heading `id` names: the heading whose anchor
+/// it is, else the first whose id in its own file it is, a heading of the
+/// page's own file before one an include brings in.
+fn anchor(page: &ResolvedPage, id: &str) -> Option<String> {
+    let mut by_anchor = None;
+    let mut own = None;
+    let mut included = None;
+    for block in &page.blocks {
+        block.visit(&mut |b| {
+            let Some(ids) = &b.heading else { return };
+            if ids.page_id == id && by_anchor.is_none() {
+                by_anchor = Some(ids.page_id.clone());
+            } else if ids.source_id == id {
+                let slot = if b.via.is_empty() {
+                    &mut own
+                } else {
+                    &mut included
+                };
+                if slot.is_none() {
+                    *slot = Some(ids.page_id.clone());
+                }
+            }
+        });
+    }
+    by_anchor.or(own).or(included)
 }
 
 /// What `ascribe resolve go:<name> --format json` answers: the name's entry

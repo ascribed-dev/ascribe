@@ -1,0 +1,17 @@
+description: >-
+  When every image in a folder is unused, the folder is reported once, at
+  its first image, with each of its other images as a related place. A
+  folder inside it whose images are unused too is part of it, and isn't
+  reported again. A folder with only one unused image reports it as an
+  image.
+spec: ["5.3"]
+tags: [check]
+
+diagnostics:
+  - slug: image-unused
+    file: img/old/a.svg
+    line: 1
+    related:
+      - {file: img/old/b.svg, line: 1, label: not shown or linked to either}
+      - {file: img/old/shots/c.svg, line: 1, label: not shown or linked to either}
+  - {slug: image-unused, file: img/single/d.svg, line: 1}

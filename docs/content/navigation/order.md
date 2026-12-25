@@ -32,7 +32,7 @@ A section is a folder, and a page is in its folder's section. To put a page in a
    Whatever the file leaves out keeps the default order, after what it names. A nested section whose own page is beside its folder [moves with that page](index.md#a-nested-section-s-place), in its parent's `pages`.
 
 4. To give a section a label other than its own page's title, add `label = "How-to guides"` to its table. To give a page a shorter label in the sidebar and in previous and next, give it a [`nav-label`](index.md#a-page-s-label) in its frontmatter.
-5. Run `ascribe check`. A name that isn't a page, or a folder that isn't a section, is an error at the value, and a page that a section's `pages` doesn't name is advice, `nav-page-unplaced`: `ascribe check --fix` adds it where it shows now, and you move it from there. Every key and problem is in [the reference](index.md#the-file).
+5. Run `ascribe check`. A name that isn't a page, or a folder that isn't a section, is an error at the value, and the pages a section's `pages` doesn't name are advice, `nav-page-unplaced`, once for the section at its `pages`, naming them: `ascribe check --fix` adds them where they show now, and you move them from there. Every key and problem is in [the reference](index.md#the-file).
 
 ## Or drag them in the editor
 

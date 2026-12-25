@@ -1,0 +1,1 @@
+- **`ascribe explain` says whether a check can be set in `[checks]`.** Its first line names the setting or says there's none, and its JSON has `configurable`. See [`ascribe explain`](docs/content/command/questions.md#cli-explain).

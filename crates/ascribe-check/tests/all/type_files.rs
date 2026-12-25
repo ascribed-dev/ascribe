@@ -198,6 +198,9 @@ guide = ["templates/how-to.guide.md", "templates/notes.md"]
 template = "templates/how-to.md"
 
 [types.index]
+
+[types.faq]
+guide = []
 "#;
 
 #[test]
@@ -213,6 +216,8 @@ fn a_type_with_no_guide_of_its_own_reads_the_projects_and_one_with_its_own_reads
     );
     assert_eq!(guide("concept"), ["writing/rules.md"]);
     assert_eq!(guide("index"), ["writing/rules.md"]);
+    // `guide = []` opts out: the type reads none.
+    assert!(guide("faq").is_empty());
 
     // A project with no types: its implicit `page` reads it too.
     let model = ascribe_model::load_str(
@@ -238,6 +243,19 @@ fn the_projects_guide_takes_the_place_of_the_locks_but_not_its_template() {
     // but a page of the type reads the project's.
     assert_eq!(index.guide[0].path, "templates/index.guide.md");
     assert_eq!(model.guide(index)[0].path, "writing/rules.md");
+
+    // A type that writes `guide = []` still takes its template from the
+    // lock, and reads no guide, neither the lock's nor the project's.
+    let lock = lock.replace("\"index\"", "\"faq\"");
+    let mut model =
+        ascribe_model::load_str(PROJECT_GUIDE, FileId::new(0)).expect("the model loads");
+    let fs =
+        MemoryFs::new(&Layout::from_model(&model)).with_file("templates/templates.lock", &lock);
+    ascribe_check::type_files::from_lock(&mut model, &fs);
+    let faq = model.types.iter().find(|t| t.name == "faq").unwrap();
+    assert_eq!(faq.template.as_ref().unwrap().path, "templates/index.md");
+    assert!(faq.guide.is_empty());
+    assert!(model.guide(faq).is_empty());
 }
 
 #[test]

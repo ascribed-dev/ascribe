@@ -114,6 +114,8 @@ Each problem shows its code, message, and source, and its next step as `Help:`: 
 - How many files have a problem reported.
 - The counts of errors, warnings, and advice.
 
+A problem shows each of its related places in its own file, and up to five in other files; a note counts the rest, as `3 more related places, which --format json lists`, and the JSON lists them all. A folder of unused images is one problem, with a related place for each of its other images.
+
 The JSON's `files_reported` counts the files reported on, all of them when no paths are given:
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/check.txt

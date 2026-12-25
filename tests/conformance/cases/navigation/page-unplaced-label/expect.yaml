@@ -1,0 +1,8 @@
+description: >-
+  The root section with a `label` gets the advice once, at its `pages`,
+  for the two pages it leaves out; the message names it by its label.
+spec: ["7.8"]
+tags: [check]
+
+diagnostics:
+  - {slug: nav-page-unplaced, file: ascribe.nav, line: 6, severity: advice}

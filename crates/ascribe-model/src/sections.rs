@@ -178,6 +178,7 @@ impl Loader<'_> {
                     own,
                     purpose,
                     template,
+                    guide_written: tt.contains_key("guide"),
                     guide,
                     span: name_span,
                 });
@@ -195,6 +196,7 @@ impl Loader<'_> {
                 purpose: None,
                 template: None,
                 guide: Vec::new(),
+                guide_written: false,
                 span: Span::empty(0),
             });
         }

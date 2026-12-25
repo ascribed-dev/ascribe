@@ -187,6 +187,55 @@ fn explain_text_writes_links_for_a_terminal() {
 }
 
 #[test]
+fn explain_says_whether_a_check_can_be_set() {
+    let dir = tempfile::tempdir().unwrap();
+    // A content check: its first line names it as `[checks]` takes it.
+    assert_eq!(
+        json(dir.path(), &["explain", "page-orphan"], 0)["configurable"],
+        true
+    );
+    let text = stdout(&run(dir.path(), &["explain", "page-orphan"], 0));
+    let first = text.lines().next().unwrap();
+    assert!(
+        first.ends_with("; set it in `[checks]` as `page-orphan`"),
+        "{text}"
+    );
+    // A warning about whether the project is valid: it says so first, and
+    // the line after it says to fix what it reports.
+    assert_eq!(
+        json(dir.path(), &["explain", "ASC046"], 0)["configurable"],
+        false
+    );
+    let text = stdout(&run(dir.path(), &["explain", "ASC046"], 0));
+    let mut lines = text.lines();
+    assert!(
+        lines
+            .next()
+            .unwrap()
+            .ends_with("; can't be set in `[checks]`"),
+        "{text}"
+    );
+    assert!(
+        lines.next().unwrap().starts_with("To clear it, fix"),
+        "{text}"
+    );
+    // Advice that can't be set can still be baselined.
+    let text = stdout(&run(dir.path(), &["explain", "intended-unused"], 0));
+    let mut lines = text.lines();
+    assert!(
+        lines
+            .next()
+            .unwrap()
+            .ends_with("; can't be set in `[checks]`"),
+        "{text}"
+    );
+    assert!(
+        lines.next().unwrap().contains("`ascribe baseline write`"),
+        "{text}"
+    );
+}
+
+#[test]
 fn explain_names_the_closest_for_an_unknown_code() {
     let dir = tempfile::tempdir().unwrap();
     let out = run(dir.path(), &["explain", "link-targt"], 2);
@@ -1485,6 +1534,110 @@ fn resolve_shows_a_permalinks_help() {
         stderr(&moved),
         "error: permalink `old-keys` was moved, and has no entry of its own: its address leads to `keys.md`\n"
     );
+}
+
+#[test]
+fn resolve_writes_one_section_of_a_page() {
+    let dir = tempfile::tempdir().unwrap();
+    write(&dir.path().join("ascribe.toml"), MODEL);
+    write(
+        &dir.path().join("docs/guide.md"),
+        "---\ntitle: Guide\n---\n\nOpening.\n\n## The binding\n\n{product} binds keys.\n\n### Its size\n\nSmall.\n\n## Upgrade\n@available: self-managed\n\nUpgrade {product}.\n\n## Last\n\n@include: _fragments/part.md\n",
+    );
+    write(
+        &dir.path().join("docs/_fragments/part.md"),
+        "## The binding\n\nFrom the fragment.\n",
+    );
+    let text = stdout(&run(
+        dir.path(),
+        &["resolve", "docs/guide.md#the-binding", "--build", "cloud"],
+        0,
+    ));
+    assert_eq!(
+        text, "## The binding\n\nQuill binds keys.\n\n### Its size\n\nSmall.\n",
+        "the heading, phrases resolved, to the next heading at its level"
+    );
+    let included = stdout(&run(
+        dir.path(),
+        &["resolve", "guide.md#the-binding-1", "--build", "cloud"],
+        0,
+    ));
+    assert_eq!(
+        included, "## The binding\n\nFrom the fragment.\n",
+        "a heading an include brings in, by its anchor on the page"
+    );
+    let value = json(
+        dir.path(),
+        &["resolve", "docs/guide.md#its-size", "--build", "cloud"],
+        0,
+    );
+    assert_eq!(value["id"], "its-size", "{value}");
+    assert_eq!(value["page"], "guide.md", "{value}");
+    assert_eq!(value["emit"], "plain", "{value}");
+    assert_eq!(value["text"], "### Its size\n\nSmall.\n", "{value}");
+    let whole = json(
+        dir.path(),
+        &["resolve", "docs/guide.md", "--build", "cloud"],
+        0,
+    );
+    assert!(whole.get("id").is_none(), "{whole}");
+
+    let dropped = run(
+        dir.path(),
+        &["resolve", "docs/guide.md#upgrade", "--build", "cloud"],
+        1,
+    );
+    assert!(stdout(&dropped).is_empty(), "{}", stdout(&dropped));
+    assert_eq!(
+        stderr(&dropped),
+        "error: build `cloud` publishes `guide.md` without its heading `#upgrade`\n"
+    );
+    let kept = stdout(&run(
+        dir.path(),
+        &[
+            "resolve",
+            "docs/guide.md#upgrade",
+            "--build",
+            "self-managed",
+        ],
+        0,
+    ));
+    assert!(kept.starts_with("## Upgrade\n"), "{kept}");
+    assert!(kept.contains("Upgrade Quill."), "{kept}");
+
+    let missing = run(
+        dir.path(),
+        &[
+            "resolve",
+            "docs/guide.md#the-bindin",
+            "--build",
+            "cloud",
+            "--format",
+            "json",
+        ],
+        1,
+    );
+    assert!(stdout(&missing).is_empty(), "{}", stdout(&missing));
+    assert!(
+        stderr(&missing).starts_with(
+            "error: `guide.md` has no heading `#the-bindin`; the closest are: `#the-binding`, "
+        ),
+        "{}",
+        stderr(&missing)
+    );
+    let site = run(
+        dir.path(),
+        &[
+            "resolve",
+            "docs/guide.md#the-binding",
+            "--build",
+            "cloud",
+            "--emit",
+            "site",
+        ],
+        2,
+    );
+    assert!(stderr(&site).contains("--emit site"), "{}", stderr(&site));
 }
 
 #[test]

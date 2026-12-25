@@ -560,6 +560,34 @@ pub(crate) fn render_section(
     Rendered { text, summary }
 }
 
+/// The section of `page` whose heading's page id is `anchor`, as `emitter`
+/// writes it in the page: the heading, then its blocks to the next heading
+/// at its level or above ([`ResolvedPage::section`]). A heading in a variant
+/// arm says which, as it does in the page. `None` when the page has no such
+/// heading. It's what `ascribe resolve <page>#<id>` writes.
+pub fn plain_section(
+    cx: &EmitContext<'_>,
+    emitter: &PlainEmitter,
+    page: &ResolvedPage,
+    anchor: &str,
+) -> Option<String> {
+    let section = page.section(Some(anchor))?;
+    let heading = section.heading?;
+    let page_cx = PageContext::new(cx, emitter.page_path(&page.path), emitter);
+    let agents = emitter.agents.as_ref().filter(|_| !emitter.html_links);
+    let r = Renderer::new(&page_cx, false, agents);
+    for (group, arm) in &section.arms {
+        if let Some(label) = r.arm_label(group, &arm.opener) {
+            r.arms.borrow_mut().push(label);
+        }
+    }
+    let mut chunks = r.blocks(std::slice::from_ref(heading));
+    chunks.extend(r.blocks(section.blocks));
+    let mut out = chunks.join("\n\n");
+    out.push('\n');
+    Some(out)
+}
+
 /// One page's plain Markdown in `build`, as the build writes it: what
 /// `ascribe-check`'s `page-size` measures, which it's given as
 /// `ascribe_check::page::PlainMarkdown`. `None` when the page can't be rendered,

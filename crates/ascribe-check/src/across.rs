@@ -466,7 +466,7 @@ fn crawlers_disallowed(model: &ContentModel, issues: &mut Vec<Issue>) {
 /// `image-unused` and `image-large`, for each image file under the content
 /// root: files whose extension is an image's, outside folders whose names
 /// start with `.`, nested projects' folders, and the output directory, as
-/// the sources are found.
+/// the sources are found. Unused images are grouped by [`unused_folders`].
 fn images(
     project: &Project,
     index: &ascribe_resolve::Project,
@@ -496,26 +496,52 @@ fn images(
     } else {
         index.files().flat_map(|f| f.mentioned_paths()).collect()
     };
+    let unused: Vec<bool> = listed
+        .iter()
+        .map(|(_, content)| {
+            on(diagnostics::IMAGE_UNUSED)
+                && index.asset_users(content).is_empty()
+                && !mentioned.contains(content)
+        })
+        .collect();
+    let folders = unused_folders(project.model(), listed, &unused);
+    let at = |i: usize| Location::new(image_id(i), Span::new(0, 0));
     for (i, (path, content)) in listed.iter().enumerate() {
-        let at = Location::new(image_id(i), Span::new(0, 0));
         let shown = path.to_string();
         let entry = entry_arg(EntryKind::Image, content.as_str());
-        if on(diagnostics::IMAGE_UNUSED)
-            && index.asset_users(content).is_empty()
-            && !mentioned.contains(content)
-        {
-            issues.push(
-                Issue::new(diagnostics::IMAGE_UNUSED, at)
-                    .with_arg("path", shown.clone())
-                    .with_arg(ENTRY_ARG, entry.clone()),
-            );
+        match folders.get(&i) {
+            // The folder's first image reports the folder, and lists the
+            // others; they report nothing of their own.
+            Some(UnusedIn::Folder(folder, others)) => {
+                let shown_folder = layout
+                    .content_root
+                    .join(folder.as_str())
+                    .map_or_else(|_| folder.to_string(), |f| f.to_string());
+                let mut issue = Issue::new(diagnostics::IMAGE_UNUSED, at(i))
+                    .with_variant("folder")
+                    .with_arg("folder", shown_folder)
+                    .with_arg("count", (others.len() + 1).to_string());
+                for &other in others {
+                    issue = issue.with_related(at(other), "not shown or linked to either");
+                }
+                issues.push(issue);
+            }
+            Some(UnusedIn::Grouped) => {}
+            None if unused.get(i).copied().unwrap_or(false) => {
+                issues.push(
+                    Issue::new(diagnostics::IMAGE_UNUSED, at(i))
+                        .with_arg("path", shown.clone())
+                        .with_arg(ENTRY_ARG, entry.clone()),
+                );
+            }
+            None => {}
         }
         if on(diagnostics::IMAGE_LARGE)
             && let Some(size) = project.file_system().size(path)
             && size > limit
         {
             issues.push(
-                Issue::new(diagnostics::IMAGE_LARGE, at)
+                Issue::new(diagnostics::IMAGE_LARGE, at(i))
                     .with_arg("path", shown)
                     .with_arg("size", size_text(size))
                     .with_arg("limit", size_text(limit))
@@ -523,6 +549,78 @@ fn images(
             );
         }
     }
+}
+
+/// How an unused image is reported when a folder reports it.
+enum UnusedIn {
+    /// It's the first image of a folder every image of which is unused: it
+    /// reports the folder (its path from the content root) and lists the
+    /// folder's other unused images, by their place in the list.
+    Folder(RelPath, Vec<usize>),
+    /// Its folder's first image reports it.
+    Grouped,
+}
+
+/// The unused images a folder reports, by their place in `listed`: those in
+/// a folder under the content root every image of which, in it or in a
+/// folder inside it, is unused, reported by the outermost such folder when
+/// it has two or more to report. An image `[[intended]]` acknowledges is
+/// left to report itself, so the acknowledgement still covers it; it
+/// counts as unused, so it doesn't keep its folder from reporting the rest.
+fn unused_folders(
+    model: &ContentModel,
+    listed: &[(RelPath, RelPath)],
+    unused: &[bool],
+) -> HashMap<usize, UnusedIn> {
+    let acknowledged: HashSet<&str> = model
+        .intended
+        .iter()
+        .filter(|i| i.check == diagnostics::IMAGE_UNUSED && i.kind == EntryKind::Image)
+        .map(|i| i.name.as_str())
+        .collect();
+    // Each folder's images, and whether all of them are unused.
+    let mut all_unused: HashMap<RelPath, bool> = HashMap::new();
+    for (i, (_, content)) in listed.iter().enumerate() {
+        let is_unused = unused.get(i).copied().unwrap_or(false);
+        let mut folder = content.parent();
+        while let Some(f) = folder.filter(|f| !f.is_root()) {
+            let next = f.parent();
+            let all = all_unused.entry(f).or_insert(true);
+            *all = *all && is_unused;
+            folder = next;
+        }
+    }
+    let mut groups: BTreeMap<RelPath, Vec<usize>> = BTreeMap::new();
+    for (i, (_, content)) in listed.iter().enumerate() {
+        if !unused.get(i).copied().unwrap_or(false) || acknowledged.contains(content.as_str()) {
+            continue;
+        }
+        let mut outermost = None;
+        let mut folder = content.parent();
+        while let Some(f) = folder.filter(|f| !f.is_root()) {
+            if all_unused.get(&f).copied().unwrap_or(false) {
+                outermost = Some(f.clone());
+            }
+            folder = f.parent();
+        }
+        if let Some(f) = outermost {
+            groups.entry(f).or_default().push(i);
+        }
+    }
+    let mut out = HashMap::new();
+    for (folder, images) in groups {
+        let [first, rest @ ..] = images.as_slice() else {
+            continue;
+        };
+        if rest.is_empty() {
+            continue;
+        }
+        for &other in rest {
+            out.insert(other, UnusedIn::Grouped);
+        }
+        out.insert(*first, UnusedIn::Folder(folder, rest.to_vec()));
+    }
+    out
 }
 
 /// The latest version a feature's spec names, with its target and that

@@ -656,15 +656,32 @@ fn run_across(
         ),
         ..Across::default()
     };
+    // A related place, in whichever file it is.
+    let related = |r: &ascribe_check::RelatedInfo| -> Option<Location> {
+        let other = project.file(r.location.file)?;
+        let abs = normalize(&job.root.join(&other.display_path));
+        let range = job
+            .encoding
+            .range(&LineIndex::new(other.text), r.location.span);
+        Some(Location {
+            uri: path_to_uri(&abs)?,
+            range,
+        })
+    };
     // What's at each side file they report on, at the levels `[checks]`
-    // sets (none of them is configurable, so as they are).
+    // sets: `nav-page-unplaced`, in `ascribe.nav`, is configurable, and
+    // names the pages it's about as related places.
     for side in across_side_files() {
-        let list = hold(by_file.remove(&side.id).unwrap_or_default()).diagnostics;
+        let list = hold(apply_levels(
+            &job.model.checks,
+            by_file.remove(&side.id).unwrap_or_default(),
+        ))
+        .diagnostics;
         if let Some(entry) = project.file(side.id) {
             let index = LineIndex::new(entry.text);
             let list: Vec<_> = list
                 .iter()
-                .map(|d| to_lsp(d, &index, job.encoding, &|_| None))
+                .map(|d| to_lsp(d, &index, job.encoding, &related))
                 .collect();
             if !list.is_empty() {
                 found.side.insert(side.path, list);
@@ -725,17 +742,6 @@ fn run_across(
         if diagnostics.is_empty() {
             continue;
         }
-        let related = |r: &ascribe_check::RelatedInfo| -> Option<Location> {
-            let other = project.file(r.location.file)?;
-            let abs = normalize(&job.root.join(&other.display_path));
-            let range = job
-                .encoding
-                .range(&LineIndex::new(other.text), r.location.span);
-            Some(Location {
-                uri: path_to_uri(&abs)?,
-                range,
-            })
-        };
         let lsp = diagnostics
             .iter()
             .map(|d| {
@@ -799,7 +805,7 @@ pub(crate) fn checked_project(
 
 /// Adds to `lsp`'s data the fixes of `d` that edit another file the project
 /// has, as `elsewhere`: each with that file's URI, and its edits in that
-/// file's positions. A page's `nav-page-unplaced` is fixed in `ascribe.nav`.
+/// file's positions. A page's `nav-section-unplaced` is fixed in `ascribe.nav`.
 fn fixes_elsewhere(
     lsp: &mut lsp_types::Diagnostic,
     d: &Diagnostic,

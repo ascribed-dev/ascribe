@@ -27,7 +27,7 @@ pub(crate) fn quoted_list<S: AsRef<str>>(values: &[S]) -> String {
 }
 
 /// Joins values in backticks with "and": `` `a` and `b` ``, `` `a`, `b`, and `c` ``.
-pub(super) fn quoted_and<S: AsRef<str>>(values: &[S]) -> String {
+pub(crate) fn quoted_and<S: AsRef<str>>(values: &[S]) -> String {
     let quoted: Vec<String> = values.iter().map(|v| format!("`{}`", v.as_ref())).collect();
     match quoted.as_slice() {
         [] => String::new(),

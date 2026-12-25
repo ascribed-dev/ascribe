@@ -60,7 +60,9 @@ pub use outline::{
 pub use permalinks::{NamePlace, PermalinksAnswer, Retire, RetireAnswer, SyncAnswer, VerifyAnswer};
 pub use refs::{Asked, Place, Refs, TargetKind, image_refs, refs, release_refs, release_target};
 pub use report::{Report, report};
-pub use resolve::{Emit, PermalinkHelp, Resolved, ResolvedPermalink, resolve};
+pub use resolve::{
+    Emit, PermalinkHelp, Resolved, ResolvedPermalink, ResolvedSection, resolve, resolve_section,
+};
 pub use rules::{pointer, rules};
 pub use search::{
     Order, PageCount, PartialPlace, Readings, SEARCH_SCHEMA_VERSION, Search, SearchPage,

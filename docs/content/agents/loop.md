@@ -35,6 +35,7 @@ Other commands answer what an agent would otherwise guess at. Each changes nothi
 | [`ascribe outline <page>`](../command/questions.md#cli-outline) | A page's title and type, and the headings a link can name, with their ids |
 | [`ascribe link <target> --from <page>`](../command/references.md#cli-link) | Whether a link works from a page, and what to write when it doesn't |
 | [`ascribe resolve <page> --build <name>`](../command/questions.md#cli-resolve) | The page as one build's readers see it, in the plain Markdown output, or with `--emit site` [as the site output gives it](../command/site-output.md) |
+| [`ascribe resolve <page>#<id> --build <name>`](../command/questions.md#cli-resolve) | One section of a page as the build's readers see it: the heading with that id and everything under it, to read part of a long page without reading it all |
 | [`ascribe resolve go:<name> --build <build>`](../command/questions.md#cli-resolve) | What a product shows for a permalink: its section's title, summary, and text, and its address |
 | [`ascribe refs <target>`](../command/references.md#cli-refs) | Every place that uses a page, a heading, a phrase, or another entry of the content model, such as the links to fix after renaming a heading |
 | [`ascribe search "<words>"`](../command/questions.md#cli-search) | Where the pages already say something, as their readers read it, with the line to edit: run before writing a page about a subject. It finds the words a phrase, a fragment, or a snippet puts on a page, which `grep` over the source can't |
