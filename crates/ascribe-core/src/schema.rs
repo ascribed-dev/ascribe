@@ -214,37 +214,7 @@ impl Builtin {
                 description: Some("Collapsible content.".into()),
                 ..base
             },
-            Builtin::Snippet => DirectiveSchema {
-                primary: Primary::Identifier { required: true },
-                binding: Some(Binding::SelfBound),
-                attributes: Attributes::Declared(vec![
-                    AttributeSchema {
-                        key: "lang".into(),
-                        ty: AttributeType::String,
-                        required: false,
-                        default: None,
-                        description: Some(
-                            "The code block's language; by default, the file's extension.".into(),
-                        ),
-                    },
-                    AttributeSchema {
-                        key: "title".into(),
-                        ty: AttributeType::String,
-                        required: false,
-                        default: None,
-                        description: Some("A title for the code block.".into()),
-                    },
-                    AttributeSchema {
-                        key: "phrases".into(),
-                        ty: AttributeType::Boolean,
-                        required: false,
-                        default: Some(DefaultValue::Boolean(false)),
-                        description: Some("Whether phrases in the code are substituted.".into()),
-                    },
-                ]),
-                description: Some("Take a code example from a file.".into()),
-                ..base
-            },
+            Builtin::Snippet => snippet_schema(base),
             Builtin::Intended => DirectiveSchema {
                 // SPEC §3.4: a line primary, the rest of the line.
                 primary: Primary::Reason { required: true },
@@ -288,6 +258,41 @@ impl Builtin {
             Builtin::Operation => operation_schema(base),
             Builtin::Table => table_schema(base),
         }
+    }
+}
+
+/// `@snippet`'s schema (SPEC §4.8), apart from what every built-in shares.
+fn snippet_schema(base: DirectiveSchema) -> DirectiveSchema {
+    DirectiveSchema {
+        primary: Primary::Identifier { required: true },
+        binding: Some(Binding::SelfBound),
+        attributes: Attributes::Declared(vec![
+            AttributeSchema {
+                key: "lang".into(),
+                ty: AttributeType::String,
+                required: false,
+                default: None,
+                description: Some(
+                    "The code block's language; by default, the file's extension.".into(),
+                ),
+            },
+            AttributeSchema {
+                key: "title".into(),
+                ty: AttributeType::String,
+                required: false,
+                default: None,
+                description: Some("A title for the code block.".into()),
+            },
+            AttributeSchema {
+                key: "phrases".into(),
+                ty: AttributeType::Boolean,
+                required: false,
+                default: Some(DefaultValue::Boolean(false)),
+                description: Some("Whether phrases in the code are substituted.".into()),
+            },
+        ]),
+        description: Some("Take a code example from a file.".into()),
+        ..base
     }
 }
 

@@ -448,14 +448,19 @@ struct DataFile {
     places: HashMap<String, Place>,
 }
 
-/// An issue still to be located.
-struct Unplaced(Issue);
+/// An issue still to be located. Boxed, since it's the error of a
+/// `Result` that's otherwise small.
+struct Unplaced(Box<Issue>);
 
 impl Unplaced {
+    fn new(issue: Issue) -> Unplaced {
+        Unplaced(Box::new(issue))
+    }
+
     fn at(self, at: Location) -> Issue {
         Issue {
             location: at,
-            ..self.0
+            ..*self.0
         }
     }
 }
@@ -472,10 +477,10 @@ fn data_file(
         let issue = Issue::new(diagnostics::TABLE_FILE, nowhere)
             .with_arg("path", address.path.clone())
             .with_arg("source", address.source.clone());
-        Unplaced(match variant {
+        match variant {
             Some(v) => issue.with_variant(v),
             None => issue,
-        })
+        }
     };
     let file = match source_file(address, model, fs, code) {
         Ok((_, file)) => file,
@@ -483,7 +488,7 @@ fn data_file(
             let names: Vec<&str> = model.sources.iter().map(|s| s.name.as_str()).collect();
             let issue = Issue::new(diagnostics::TABLE_ADDRESS, nowhere)
                 .with_arg("source", address.source.clone());
-            return Err(Unplaced(if names.is_empty() {
+            return Err(Unplaced::new(if names.is_empty() {
                 issue.with_variant("source-none")
             } else if let Some(s) = suggest(&address.source, names.iter().copied()) {
                 issue
@@ -498,32 +503,37 @@ fn data_file(
         Err(SnippetError::Missing {
             actual: Some(actual),
         }) => {
-            let Unplaced(issue) = file_issue(Some("case"));
-            return Err(Unplaced(issue.with_arg("actual", actual)));
+            return Err(Unplaced::new(
+                file_issue(Some("case")).with_arg("actual", actual),
+            ));
         }
         Err(SnippetError::Missing { actual: None }) => {
             let remote = model
                 .source(&address.source)
                 .is_some_and(|s| s.git.is_some());
-            return Err(file_issue(remote.then_some("no-copy")));
+            return Err(Unplaced::new(file_issue(remote.then_some("no-copy"))));
         }
-        Err(SnippetError::NotIncluded) => return Err(file_issue(Some("not-included"))),
-        Err(SnippetError::Link) => return Err(file_issue(Some("link"))),
+        Err(SnippetError::NotIncluded) => {
+            return Err(Unplaced::new(file_issue(Some("not-included"))));
+        }
+        Err(SnippetError::Link) => return Err(Unplaced::new(file_issue(Some("link")))),
         Err(SnippetError::NotText(reason)) => {
-            let Unplaced(issue) = file_issue(Some("not-text"));
-            return Err(Unplaced(issue.with_arg("reason", reason)));
+            return Err(Unplaced::new(
+                file_issue(Some("not-text")).with_arg("reason", reason),
+            ));
         }
         // Only a snippet's region and tags give these.
         Err(SnippetError::Tags(file) | SnippetError::RegionMissing(file)) => file,
     };
     if !is_json(&file.path) {
-        return Err(file_issue(Some("format")));
+        return Err(Unplaced::new(file_issue(Some("format"))));
     }
     let value: Value = match serde_json::from_str(&file.text) {
         Ok(value) => value,
         Err(e) => {
-            let Unplaced(issue) = file_issue(Some("not-json"));
-            return Err(Unplaced(issue.with_arg("reason", e.to_string())));
+            return Err(Unplaced::new(
+                file_issue(Some("not-json")).with_arg("reason", e.to_string()),
+            ));
         }
     };
     let places = places(&file.text).unwrap_or_default();
