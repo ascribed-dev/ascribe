@@ -10463,7 +10463,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "A table from a data file: point at JSON, name the columns"
     },
     {
@@ -10501,7 +10501,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "Pictures that know when they're stale"
     },
     {
@@ -10520,7 +10520,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "Save what a command printed, so a page can show it and keep it current"
     },
     {
@@ -10539,7 +10539,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "ascribe preview: reload the page in the browser after each render"
     },
     {
@@ -10558,7 +10558,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "Export any build as a folder of HTML, for docs that never go online"
     }
   ]
