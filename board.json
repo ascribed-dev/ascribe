@@ -10542,7 +10542,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1438"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "In review",
       "title": "ascribe preview: reload the page in the browser after each render"
     },
     {
@@ -10843,7 +10843,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVFPA0",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "cargo deny: RUSTSEC-2026-0592 in url 2.5.8"
     }
   ]
