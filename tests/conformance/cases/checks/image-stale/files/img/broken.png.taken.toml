@@ -1,0 +1,5 @@
+version = 1
+image = "sha256-lf:cdd6c109503d4e19cad782eef4d9ba162af0d84727445edbb9d300df1adc6048"
+
+[release]
+web = "1.0"

@@ -1,0 +1,8 @@
+version = 1
+image = "sha256-lf:48aa6cae8c70abdb28631d22b316e6d9f9d0768ec2911de7090e248b2afe6ca1"
+
+[release]
+app = "2.4"
+
+[files]
+"code:src/list.ts" = "sha256-lf:7c41e715644d876bd71e72c62138068e0972a3ca58f4714e1532605e44742d0d"

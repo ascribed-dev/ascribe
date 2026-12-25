@@ -691,6 +691,15 @@ impl Project {
             .filter(move |l| l.id.as_deref() == Some(id))
     }
 
+    /// Every asset a reference resolves to, by its content path, with the
+    /// files that use it.
+    pub(crate) fn used_assets(&self) -> impl Iterator<Item = (&RelPath, &[AssetSite])> {
+        self.edges
+            .assets
+            .iter()
+            .map(|(path, sites)| (path, sites.as_slice()))
+    }
+
     /// The files that use an asset, by its source path.
     pub fn asset_users(&self, asset: &RelPath) -> &[AssetSite] {
         self.edges.assets.get(asset).map_or(&[], Vec::as_slice)

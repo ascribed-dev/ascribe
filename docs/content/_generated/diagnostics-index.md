@@ -288,3 +288,5 @@
 | [ASC298](../checks/diagnostics/project-files.md#ASC298) | `table-cell` | Error | File | write |
 | [ASC299](../checks/diagnostics/project-files.md#ASC299) | `table-columns` | Error | File | write |
 | [ASC300](../checks/diagnostics/project-files.md#ASC300) | `table-pointer-position` | Advice | File | write |
+| [ASC303](../checks/diagnostics/output-checks.md#ASC303) | `image-stale` | Advice | File | outside |
+| [ASC304](../checks/diagnostics/output-checks.md#ASC304) | `image-record-invalid` | Warning | File | outside |

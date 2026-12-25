@@ -2,7 +2,8 @@
 //! edits, creations, deletions, renames, asset changes, sources that can't be
 //! read, changes to the files outside the content root the project reads
 //! (code a `@snippet` shows and its source's examples, a declared API's spec,
-//! memo files, `ascribe.nav`), a base revision's specs, and model changes
+//! memo files, `ascribe.nav`), an image and its record (`<image>.taken.toml`,
+//! naming a code file), a base revision's specs, and model changes
 //! (among them snippets' sources, the API, and release lines), the
 //! incremental project equals a from-scratch load of the same files, and a
 //! consumer that redoes only what [`Affected`] lists holds exactly what a
@@ -253,7 +254,7 @@ impl Run {
                 ),
                 (
                     "_shared.md",
-                    "## Shared setup\n\n![l](logo.png)\n\n@snippet: code:app.py#main\n",
+                    "## Shared setup\n\n![l](logo.png) ![s](shot.png)\n\n@snippet: code:app.py#main\n",
                 ),
                 (
                     "glossary.md",
@@ -274,7 +275,7 @@ impl Run {
         }
         let disk = world.disk(&layout);
         let inc = IncrementalProject::load(model.clone(), layout.clone(), disk.clone());
-        let consumer = Consumer::from_scratch(&inc.snapshot());
+        let consumer = Consumer::from_scratch(&inc.snapshot(), &world.fs(&layout));
         let apis = ApiSpecs::read(&model, &world.disk(&layout));
         Run {
             inc,
@@ -528,7 +529,8 @@ impl Run {
                     dump(&reference),
                     "a fresh load differs after {batch:?}"
                 );
-                self.consumer = Consumer::from_scratch(&self.inc.snapshot());
+                self.consumer =
+                    Consumer::from_scratch(&self.inc.snapshot(), &self.world.fs(&self.layout));
                 return;
             }
             Err(ApplyError::LayoutChanged) => panic!("no model moves the content root"),
@@ -553,8 +555,9 @@ impl Run {
         }
 
         // 2. What Affected leaves out didn't change.
-        self.consumer.update(&snapshot, &affected);
-        let fresh = Consumer::from_scratch(&reference);
+        let fs = self.world.fs(&self.layout);
+        self.consumer.update(&snapshot, &affected, &fs);
+        let fresh = Consumer::from_scratch(&reference, &fs);
         assert_eq!(
             self.consumer.files.keys().collect::<Vec<_>>(),
             fresh.files.keys().collect::<Vec<_>>(),
@@ -678,7 +681,7 @@ fn the_differential_check_notices_an_update_that_under_reports() {
         ],
     );
     let layout = Layout::from_model(&spec.model());
-    let mut consumer = Consumer::from_scratch(&inc.snapshot());
+    let mut consumer = Consumer::from_scratch(&inc.snapshot(), &world.fs(&layout));
     let change = Change::Edited {
         path: path("_f.md"),
         text: "## Two\n".to_owned(),
@@ -690,8 +693,11 @@ fn the_differential_check_notices_an_update_that_under_reports() {
         "the includer is re-resolved"
     );
     affected.re_resolve.clear();
-    consumer.update(&inc.snapshot(), &affected);
-    let fresh = Consumer::from_scratch(&scratch(&inc, &Arc::clone(&spec.model()), &world));
+    consumer.update(&inc.snapshot(), &affected, &world.fs(&layout));
+    let fresh = Consumer::from_scratch(
+        &scratch(&inc, &Arc::clone(&spec.model()), &world),
+        &world.fs(&layout),
+    );
     assert_ne!(
         consumer.pages, fresh.pages,
         "the stale page result is detected"

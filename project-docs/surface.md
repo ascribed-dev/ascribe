@@ -120,7 +120,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 
 For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 
-287 in all. By severity: 65 advice, 191 error, 31 warning. By level: 256 file, 31 page. By kind of next step: 59 choose, 23 fix, 12 outside, 13 review, 180 write.
+289 in all. By severity: 66 advice, 191 error, 32 warning. By level: 258 file, 31 page. By kind of next step: 59 choose, 23 fix, 14 outside, 13 review, 180 write.
 
 | Code | Name | Severity | Next step | Message |
 |---|---|---|---|---|
@@ -411,6 +411,8 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC298` | `table-cell` | error | write | the `{column}` of row {row} in {at} is an object, which a table can't show in a cell; show it in a table of its own, with `#{pointer}` |
 | `ASC299` | `table-columns` | error | write | `{attribute}` names `{column}`, which `columns` doesn't list; the columns are: {columns} |
 | `ASC300` | `table-pointer-position` | advice | write | `{pointer}` steps into an array by position, at `{step}`, so an item added before it changes which rows the table shows; key the data by name, and name it in the pointer |
+| `ASC303` | `image-stale` | advice | outside | `{path}` isn't the picture its record was written for; take it again, or write its record again if it was replaced on purpose |
+| `ASC304` | `image-record-invalid` | warning | outside | `{record}`, the record of `{path}`, can't be read: {detail} |
 
 ## The VS Code extension
 
@@ -1004,6 +1006,7 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `examples/docs-repository.md` | Keep the docs in another repository | how-to |
 | `examples/drift.md` | Report the pages whose examples changed | how-to |
 | `examples/index.md` | Examples and drift | concept |
+| `examples/pictures.md` | Keep pictures current | how-to |
 | `examples/snippets.md` | Show an example from the code | how-to |
 | `examples/sources.md` | `ascribe sources` and `observe` | reference |
 | `examples/tested.md` | Show what an example was tested with | how-to |

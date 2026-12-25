@@ -25,6 +25,7 @@ use crate::vale::Preset;
 pub const SETTINGS: &[(DiagnosticSlug, &[&str])] = &[
     (diagnostics::PAGE_SIZE, &["limit"]),
     (diagnostics::IMAGE_LARGE, &["limit"]),
+    (diagnostics::IMAGE_STALE, &["limit"]),
     (diagnostics::MEMO_LONG, &["limit"]),
     (diagnostics::SUMMARY_LONG, &["limit"]),
 ];
