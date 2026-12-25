@@ -144,8 +144,12 @@ fn respond(request_line: &str, host: Option<&str>, port: u16, folder: &Path) -> 
     if ascribe_resolve::link_on_the_way(folder, &rel).is_some() {
         return not_found(path, folder);
     }
-    // Outside FileSystem: as above.
-    let found = std::fs::metadata(&file).ok();
+    // Outside FileSystem: as above. A name in another case than the file's
+    // is no file, as on the published site, even where the file system
+    // would find it.
+    let found = std::fs::metadata(&file)
+        .ok()
+        .filter(|_| exact_case(folder, &rel));
     if found.as_ref().is_some_and(std::fs::Metadata::is_dir) {
         if !path.ends_with('/') {
             return redirect(&format!("/{}/", raw_segments(path).join("/")));
@@ -163,8 +167,11 @@ fn respond(request_line: &str, host: Option<&str>, port: u16, folder: &Path) -> 
         }
         file = page;
     }
+    let exact = file
+        .strip_prefix(folder)
+        .is_ok_and(|rel| exact_case(folder, rel));
     // Outside FileSystem: as above.
-    let Ok(body) = std::fs::read(&file) else {
+    let (true, Ok(body)) = (exact, std::fs::read(&file)) else {
         return not_found(path, folder);
     };
     let mut out = format!(
@@ -200,6 +207,25 @@ fn as_page(folder: &Path, rel: &Path) -> Option<PathBuf> {
     std::fs::metadata(&page)
         .is_ok_and(|m| m.is_file())
         .then_some(page)
+}
+
+/// Whether each name of `rel` is in `folder` in the case it's written:
+/// `Change.html` isn't `change.html`, though a file system that ignores
+/// case, as Windows's and macOS's do by default, opens one for the other.
+fn exact_case(folder: &Path, rel: &Path) -> bool {
+    let mut dir = folder.to_owned();
+    for name in rel.components() {
+        let name = name.as_os_str();
+        // Outside FileSystem: the preview's own output, as in `respond`.
+        let Ok(mut entries) = std::fs::read_dir(&dir) else {
+            return false;
+        };
+        if !entries.any(|e| e.is_ok_and(|e| e.file_name() == name)) {
+            return false;
+        }
+        dir.push(name);
+    }
+    true
 }
 
 /// The most pages a 404 looks through for the one a request meant.
@@ -511,6 +537,29 @@ mod tests {
             response.contains("Location: /guide/a%20b.html\r\n"),
             "{response}"
         );
+    }
+
+    /// A name in another case than the file's is a 404 on every platform,
+    /// as on the published site, though Windows's and macOS's file systems
+    /// would open the file.
+    #[test]
+    fn a_name_in_another_case_is_not_found() {
+        let dir = folder();
+        for target in [
+            "/Change.html",
+            "/Change",
+            "/Guide/",
+            "/Guide/index.html",
+            "/guide/A%20b.html",
+        ] {
+            let response = ask(&format!("GET {target} HTTP/1.1"), dir.path());
+            assert!(
+                response.starts_with("HTTP/1.1 404 "),
+                "{target}: {response}"
+            );
+        }
+        assert!(ask("GET /change HTTP/1.1", dir.path()).ends_with("change"));
+        assert!(ask("GET /guide/a%20b.html HTTP/1.1", dir.path()).ends_with("spaced"));
     }
 
     /// A folder is served as before, even with a page of its name beside it.
