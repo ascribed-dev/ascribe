@@ -10493,9 +10493,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Pictures that know when they're stale",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1423",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1423"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVEreE",
       "labels": [
@@ -10505,7 +10503,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1481"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "In review",
       "title": "Pictures that know when they're stale"
     },
     {
@@ -10555,9 +10553,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Export any build as a folder of HTML, for docs that never go online",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1426",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1426"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVErgM",
       "labels": [
@@ -10567,7 +10563,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1459"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "In review",
       "title": "Export any build as a folder of HTML, for docs that never go online"
     },
     {
@@ -10605,8 +10601,11 @@
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1491"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In review",
       "title": "Link to a repository file outside the project, checked through a source"
     },
     {
@@ -10913,7 +10912,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVF-e0",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "Resolve and check links in @table markdown cells"
     },
     {
@@ -10928,8 +10927,11 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVF-eY",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1483"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In review",
       "title": "Astro's unified renderer turns an escaped \\-- into an em dash"
     },
     {
@@ -10947,8 +10949,11 @@
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1490"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "In review",
       "title": "Measure how often ascribe search puts the right page first"
     },
     {
@@ -11004,8 +11009,11 @@
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1493"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "nav-page-unplaced: name the root section, and report once a section"
     },
     {
@@ -11023,8 +11031,11 @@
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1492"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "In review",
       "title": "ascribe preview: serve a page at its address without .html"
     },
     {
@@ -11042,8 +11053,11 @@
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1489"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "In review",
       "title": "ascribe resolve page.md#id: read one section of a page"
     },
     {
@@ -11062,7 +11076,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "Link checks: say when a target is in another project or is a folder, and drop unrelated suggestions"
     },
     {
@@ -11080,8 +11094,11 @@
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1487"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "In review",
       "title": "ascribe agents index --paths: list files, not published addresses"
     },
     {
@@ -11100,7 +11117,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "Type many untyped pages at once when a project starts declaring types"
     },
     {
@@ -11118,8 +11135,11 @@
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1486"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "In review",
       "title": "A mistake in [checks] shouldn't stop search, outline, and the other reading commands"
     },
     {
@@ -11138,7 +11158,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "Allow a type's guide in a dot folder inside the content root"
     },
     {
@@ -11156,8 +11176,11 @@
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1484"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "In review",
       "title": "ascribe explain: say whether a check can be set in [checks]"
     },
     {
@@ -11175,8 +11198,11 @@
       "labels": [
         "bug"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1482"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "In review",
       "title": "Windows: the guard names files with a //?/ prefix"
     },
     {
@@ -11194,8 +11220,11 @@
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1485"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "In review",
       "title": "ascribe permalinks verify --in: find the go: names in code"
     },
     {
@@ -11213,8 +11242,11 @@
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1494"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "image-unused: one advice for a folder whose pictures are all unused"
     },
     {
