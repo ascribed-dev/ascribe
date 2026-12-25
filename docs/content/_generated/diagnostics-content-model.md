@@ -369,7 +369,7 @@
 
 **Fix:** Rename the attribute.
 
-**Read more:** [`[images]`](../content-model/content.md#9-images) in the `ascribe.toml` reference.
+**Read more:** [`[images]`](../content-model/content.md#images) in the `ascribe.toml` reference.
 
 ### ASC141 `model-inline-field`
 @id {permalink=true}: ASC141

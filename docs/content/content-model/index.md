@@ -34,7 +34,7 @@ What pages are, on this page:
 6. [`[notes.<type>]`](content.md#6-notestype)
 7. [`[phrases]`](content.md#phrases)
 8. [`[glossary]`](content.md#8-glossary)
-9. [`[images]`](content.md#9-images)
+9. [`[images]`](content.md#images)
 10. [`[widgets.<name>]`](content.md#10-widgetsname)
 
 [How content varies](variation.md):
