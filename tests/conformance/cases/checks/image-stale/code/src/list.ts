@@ -1,1 +1,1 @@
-export function list() {}
+export const list = ["a", "b"];

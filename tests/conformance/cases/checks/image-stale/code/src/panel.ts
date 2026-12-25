@@ -1,1 +1,1 @@
-export function panel() {}
+export const panel = "settings";
