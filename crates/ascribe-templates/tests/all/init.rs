@@ -261,7 +261,11 @@ fn the_ascribe_toml_of_a_folder_of_pages_declares_no_page_types() {
             .collect();
         assert_eq!(fields, ["title", "description"]);
         assert_eq!(text.contains("[types"), !adopted, "{text}");
-        let images: Vec<&str> = model.image_attributes.iter().map(|a| a.key.as_str()).collect();
+        let images: Vec<&str> = model
+            .image_attributes
+            .iter()
+            .map(|a| a.key.as_str())
+            .collect();
         assert_eq!(images, ["width"], "{text}");
     }
     // Nothing else changes: the same comments, in the same places.

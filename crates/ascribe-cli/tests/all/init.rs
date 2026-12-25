@@ -520,15 +520,17 @@ fn a_project_init_started_accepts_an_image_s_width() {
     // that's there, which is all the check asks of it.
     let png = b"\x89PNG\r\n\x1a\n";
     for (adopted, frontmatter) in [
-        (false, "type: page\ntitle: Home\ndescription: The first page.\n"),
+        (
+            false,
+            "type: page\ntitle: Home\ndescription: The first page.\n",
+        ),
         (true, "title: Home\ndescription: The first page.\n"),
     ] {
         let dir = tempfile::tempdir().unwrap();
         let docs = dir.path().join("docs");
         fs::create_dir(&docs).unwrap();
-        let page = format!(
-            "---\n{frontmatter}---\n\n![The settings page](settings.png){{width=600}}\n"
-        );
+        let page =
+            format!("---\n{frontmatter}---\n\n![The settings page](settings.png){{width=600}}\n");
         if adopted {
             fs::write(docs.join("index.md"), &page).unwrap();
         }
