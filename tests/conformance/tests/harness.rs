@@ -9,7 +9,7 @@ use std::path::PathBuf;
 
 use ascribe_conformance::{
     AdapterResult, BuildResult, Case, ConformanceAdapter, Diagnostic, Directive, Filter, Form,
-    Node, Outcome, OutputKind, PageResult, Registry, Suite,
+    Node, Outcome, OutputKind, PageResult, Registry, Suite, filter_from_args,
 };
 
 /// A toy "parser": blank-line-separated chunks; lines starting with `@` are
@@ -333,7 +333,7 @@ fn filters_select_by_tag_and_id() {
             &registry,
             &Filter {
                 tags: vec!["skipped-area".into()],
-                case: None,
+                ..Filter::default()
             },
         )
         .unwrap();
@@ -344,11 +344,107 @@ fn filters_select_by_tag_and_id() {
         .run(
             &registry,
             &Filter {
-                tags: vec![],
                 case: Some("fake/pa".into()),
+                ..Filter::default()
             },
         )
         .unwrap();
     let ids: Vec<&str> = by_id.cases.iter().map(|c| c.id.as_str()).collect();
     assert_eq!(ids, ["fake/partial", "fake/pass"]);
+
+    let skipping = selftest()
+        .run(
+            &registry,
+            &Filter {
+                case: Some("fake/pa".into()),
+                skip: vec!["partial".into()],
+                ..Filter::default()
+            },
+        )
+        .unwrap();
+    let ids: Vec<&str> = skipping.cases.iter().map(|c| c.id.as_str()).collect();
+    assert_eq!(ids, ["fake/pass"]);
+}
+
+#[test]
+fn a_filter_that_selects_no_case_fails_and_names_the_filter() {
+    // #1453: CI's `--skip` for another binary's test was read as a case
+    // name, selected nothing, and passed.
+    let report = selftest()
+        .run(
+            &fake_registry(vec!["fake"]),
+            &Filter {
+                case: Some("no-such-case".into()),
+                skip: vec!["pass".into()],
+                ..Filter::default()
+            },
+        )
+        .unwrap();
+    assert!(report.cases.is_empty());
+    assert!(!report.success());
+    let [error] = report.errors.as_slice() else {
+        panic!("expected one suite error, got {:?}", report.errors);
+    };
+    assert!(
+        error.starts_with("case `no-such-case`, --skip pass selects none of the ")
+            && error.ends_with(" cases"),
+        "{error}"
+    );
+}
+
+#[test]
+fn a_suite_with_no_cases_fails() {
+    let empty = tempfile::tempdir().unwrap();
+    std::fs::create_dir(empty.path().join("cases")).unwrap();
+    std::fs::write(empty.path().join("SKIPS.toml"), "").unwrap();
+    let selftest = selftest();
+    std::fs::copy(
+        selftest.diagnostics_path(),
+        empty.path().join("diagnostics.toml"),
+    )
+    .unwrap();
+    let report = Suite::new(empty.path())
+        .run(&fake_registry(vec!["fake"]), &Filter::default())
+        .unwrap();
+    assert!(!report.success());
+    assert_eq!(report.errors.len(), 1, "{:?}", report.errors);
+    assert!(
+        report.errors[0].starts_with("no cases found in "),
+        "{:?}",
+        report.errors
+    );
+}
+
+#[test]
+fn filter_from_args_reads_tags_skips_and_a_case_as_libtest_would() {
+    let parse = |args: &[&str]| filter_from_args(args.iter().map(|a| (*a).to_owned()));
+
+    // CI's line: the skip is for another binary's test, and selects nothing
+    // to run here.
+    let f = parse(&["--skip", "every_output_is_the_same_twice"]);
+    assert_eq!(f.case, None);
+    assert_eq!(f.skip, ["every_output_is_the_same_twice"]);
+
+    let f = parse(&["--skip=a", "--skip", "b"]);
+    assert_eq!(f.case, None);
+    assert_eq!(f.skip, ["a", "b"]);
+
+    let f = parse(&["--tag", "structure", "--tag=check"]);
+    assert_eq!(f.tags, ["structure", "check"]);
+    assert_eq!(f.case, None);
+
+    let f = parse(&["samples/appendix-b"]);
+    assert_eq!(f.case.as_deref(), Some("samples/appendix-b"));
+
+    // libtest's options with a value don't leave it behind as a case.
+    let f = parse(&[
+        "--test-threads",
+        "2",
+        "--format",
+        "pretty",
+        "--nocapture",
+        "fake/pass",
+    ]);
+    assert_eq!(f.case.as_deref(), Some("fake/pass"));
+    assert!(f.tags.is_empty() && f.skip.is_empty());
 }
