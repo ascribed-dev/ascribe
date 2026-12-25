@@ -48,7 +48,12 @@ template = "templates/how-to.md"
 guide = ["templates/how-to.guide.md", "templates/how-to.ascribe.md"]
 ```
 
-Each file must be there, with its name's case as it is on disk, inside the folder `ascribe.toml` is in, and outside the output folder, which a build writes and removes. It can't be where the content root's files would read it as a page: a file in the content root can be named only when its name, or a folder's on the way, starts with `.`, such as `docs/.guides/writing.md`, or its name doesn't end in `.md`, or it's in another project's folder. A symbolic link is followed to where it leads (`model-type-file`). `guide` is always a list, even with one file in it (`model-wrong-type`). The template is read when the content model loads, and must read as a page: valid YAML between its `---` lines, and no error in its Ascribe syntax (`model-type-template`). Either is a problem with the content model, reported at the path, once, rather than on every page made from the template.
+Each file must be there, with its name's case as it is on disk, inside the folder `ascribe.toml` is in, and outside the content root, where it would be read as a page, and the output folder, which a build writes and removes. A symbolic link is followed to where it leads (`model-type-file`).
+
+@available: ascribe planned
+**A file the content root doesn't read as a page.** A file in the content root can be named when no page is read from it: when its name, or a folder's on the way, starts with `.`, such as `docs/.guides/writing.md`, when its name doesn't end in `.md`, or when it's in another project's folder. A file anywhere else in the content root is still refused.
+
+`guide` is always a list, even with one file in it (`model-wrong-type`). The template is read when the content model loads, and must read as a page: valid YAML between its `---` lines, and no error in its Ascribe syntax (`model-type-template`). Either is a problem with the content model, reported at the path, once, rather than on every page made from the template.
 
 @available: ascribe planned
 **A guide for every type.** `guide` under `[project]` names what to read before writing a page of any type, such as the project's own writing rules, held to the same rules as a type's `guide`:
