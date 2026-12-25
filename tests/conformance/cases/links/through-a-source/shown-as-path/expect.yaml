@@ -1,0 +1,17 @@
+description: >-
+  A link to a file through a source is shown as the file's path, relative to
+  the source's folder, in code: after the link's text, in parentheses, or
+  alone when the link has no text. No output links to the file. The `#id`
+  names a heading of the Markdown file, and isn't shown.
+spec: ["5.2", "7.3"]
+tags: [check, resolve]
+
+diagnostics: []
+builds:
+  site:
+    pages:
+      index.md:
+        outputs:
+          site: snapshot
+          plain: snapshot
+          json: snapshot

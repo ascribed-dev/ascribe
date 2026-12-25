@@ -43,6 +43,27 @@ See [](keys.md#rotate-keys).
 - In each build, a link's target page must be published. To link from shared content to a page a build drops, put the link in a [`@variant`](directives.md#variant) alternative the same build removes.
 - A link to an OpenAPI spec the content model declares, with an `operationId` as its fragment, `[Get a user](../api/openapi.yaml#getUser)`, is a link to that operation: the spec must have it, and each output writes the operation's address in the published reference. See [Link to your API reference](../openapi/index.md). An operation with no id is linked by its method and path, `#delete/users/{id}`, with Redoc 3: see [Link to an operation with no id](../openapi/no-id.md).
 
+### A file outside the content
+
+@available: ascribe planned
+
+A link can name a file outside the content, such as a README or a design note elsewhere in the repository, through a [source](../content-model/sources.md) that `ascribe.toml` declares. Write the source's name, a colon, and the file's path in the source's folder, as a [`@snippet`](directives.md#snippet) names its file:
+
+```toml
+[sources.repo]
+path = ".."
+include = ["notes/**", "README.md"]
+```
+
+```markdown
+See [the release notes](repo:notes/releasing.md#before-a-release).
+```
+
+- The file must be there, with exactly that name, and the source's `include` and `ignore` must take it in. With `#id`, the file must be Markdown and have a heading with that id: the slug of its text, or its `@id`, as a page's heading has.
+- Each output shows the file's path in the source's folder as code, after the link's text: "the release notes (`notes/releasing.md`)". A link with no text shows the path alone. No output links to the file or copies it.
+- `ascribe check` reports a file that isn't there, one the source's patterns leave out, and a heading the file doesn't have. In the editor, go to definition opens the file at the heading, and completion offers the source's files after the colon and the file's headings after `#`.
+- Only a source with `path`, a folder in this repository, can be linked through. A source can't be named like a URL scheme, such as `https` or `mailto`, and a destination with any other scheme, such as `ftp:`, is an external link.
+
 ### Links between lines
 
 In a build versioned by a target, a link to a page a line doesn't publish isn't an error: it goes to the page that [replaces it](frontmatter.md#a-page-that-replaces-another), or that it replaces, and otherwise to the page in the nearest line that has it. [Links between lines](../versions/lines.md#links-between-lines), in the release lines reference, has each step and what the output says about a link out of its line. `ascribe link --from <page> <target>` says where a link goes in each line.

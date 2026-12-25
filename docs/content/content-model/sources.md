@@ -22,11 +22,11 @@ branch = "main"                           # what `ascribe sources update` follow
 include = ["src/**", "examples/**"]
 ```
 
-A page names a file through its source as `<source>:<path>`, with the path relative to the source's folder: `@snippet: code:examples/quill/ascribe.toml#dimensions`. Both kinds of source are addressed the same way, so moving code to another repository, or back, changes `ascribe.toml` and no page.
+A page names a file through its source as `<source>:<path>`, with the path relative to the source's folder: `@snippet: code:examples/quill/ascribe.toml#dimensions`. A link names one the same way, `[the guide](code:docs/guide.md)`, and shows its path ([A file outside the content](../writing/inline.md#a-file-outside-the-content)). Both kinds of source are addressed the same way, so moving code to another repository, or back, changes `ascribe.toml` and no page.
 
 @include: ../_generated/content-model-sources.md
 
-`<name>` follows the rules for keys (§1.2). A project can declare several sources, of either kind.
+`<name>` follows the rules for keys (§1.2), and can't be a URL scheme links use, such as `https` or `mailto` (`model-source-scheme`), since a link to `https:…` would read both ways. A project can declare several sources, of either kind.
 
 **Rules.** `path` is relative (`model-path-absolute`); its folder must exist and be a folder (`model-source-path-missing`) inside the project's repository (`model-source-outside-repository`). With no repository, as in a copy made with `git archive`, `ascribe build` and the other commands read a source wherever `path` leads. The editor reads one only inside a folder of the workspace it opened, and `ascribe mcp` only inside the folder it was started in: open the folder that contains the source. A source has `path` or `git`, never both, and `branch` only with `git` (`model-source-remote`).
 

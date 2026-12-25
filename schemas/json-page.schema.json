@@ -1559,6 +1559,37 @@
           "type": "object"
         },
         {
+          "description": "A file through a source the content model declares, which the\noutputs show as its path and don't link to.",
+          "properties": {
+            "id": {
+              "description": "The heading id after `#`, if any.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "description": "The file's path relative to the source's folder.",
+              "type": "string"
+            },
+            "source": {
+              "description": "The source's name.",
+              "type": "string"
+            },
+            "type": {
+              "const": "sourced",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "source",
+            "path",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
           "description": "The build couldn't resolve it; the checks report why.",
           "properties": {
             "type": {

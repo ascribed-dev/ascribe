@@ -308,6 +308,22 @@ fn describe_resolution(ctx: &Ctx, resolution: &Resolution, destination: &str) ->
                 None => format!("Operation `{id}` of API `{api}`, whose spec can't be read"),
             }
         }
+        Resolution::Sourced { source, path, id } => {
+            let fs: &dyn ascribe_resolve::fs::FileSystem = &*ctx.fs;
+            let found = matches!(
+                ascribe_resolve::sourced_file(source, path, &ctx.model, fs),
+                ascribe_resolve::SourcedFile::Found(_)
+            );
+            let named = match id {
+                Some(id) => format!("`{path}#{id}`"),
+                None => format!("`{path}`"),
+            };
+            if found {
+                format!("File {named} in source `{source}`, shown as its path")
+            } else {
+                format!("**Not found:** {named} in source `{source}`")
+            }
+        }
         Resolution::SpecOutside { api } => format!(
             "The spec of API `{api}`, outside the project's folder: link to one of its operations"
         ),

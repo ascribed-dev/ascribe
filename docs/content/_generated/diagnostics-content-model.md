@@ -243,6 +243,20 @@
 
 **Read more:** [A source in another repository](../content-model/sources.md#a-source-in-another-repository) in the `ascribe.toml` reference.
 
+### ASC310 `model-source-scheme`
+@id {permalink=true}: ASC310
+@summary: A source's name is a URL scheme links use, such as `https` or `mailto`.
+
+[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.3]({repo}/blob/main/SPEC.md#73-sources)
+
+**When:** A source's name is a URL scheme links use, such as `https` or `mailto`.
+
+**Message:** source `{source}` is named like the URL scheme `{source}:`, so a link to `{source}:…` would read both as a URL and as a file through the source; give the source another name
+
+**Fix:** Rename the source, in `[sources.<name>]` and in every address that names it. A link to `<source>:<path>` names a file through a source, so a source can't share its name with a scheme such as `https` or `mailto`.
+
+**Read more:** [`[sources.<name>]`](../content-model/sources.md#20-sourcesname) in the `ascribe.toml` reference.
+
 ## Content types, fields, and attributes
 
 ### ASC074 `model-field-reserved`

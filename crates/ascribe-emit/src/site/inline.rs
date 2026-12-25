@@ -16,7 +16,7 @@ use ascribe_syntax::{Image, Inline, InlineKind, Link, LinkForm};
 use super::blocks::Renderer;
 use super::element::marker;
 use crate::assets::{encode_path, markdown_destination};
-use crate::labels::plain_text;
+use crate::labels::{plain_text, sourced_inlines};
 use crate::plain::inline::{code_span, escape, title};
 
 /// How inline content is written.
@@ -135,6 +135,12 @@ fn link_inline(
     st: &mut State,
 ) {
     let resolved = resolved(block, node, RefKind::Link);
+    // A file through a source: its path, as code, and no link (SPEC §5.2).
+    if let Some(LinkTarget::Sourced { path, .. }) = resolved.map(|l| &l.target) {
+        let shown = sourced_inlines(&link.children, node.span, path);
+        write(r, block, &shown, mode, st);
+        return;
+    }
     let mut term = None;
     // A link out of a line says which line it leads to (element contract
     // §10).
@@ -156,7 +162,8 @@ fn link_inline(
         Some(LinkTarget::Operation { address, .. }) => markdown_destination(address),
         // A link the build couldn't resolve is an error the checks report; if
         // one gets here anyway, its text stays and the link goes.
-        Some(LinkTarget::Unresolved) => {
+        // A file through a source is written above, before this.
+        Some(LinkTarget::Unresolved | LinkTarget::Sourced { .. }) => {
             write(r, block, &link.children, mode, st);
             return;
         }
@@ -222,9 +229,12 @@ fn image_inline(
             AssetUse::Image,
         )),
         Some(LinkTarget::External) | None => Some(markdown_destination(&image.destination)),
-        Some(LinkTarget::Page { .. } | LinkTarget::Operation { .. } | LinkTarget::Unresolved) => {
-            None
-        }
+        Some(
+            LinkTarget::Page { .. }
+            | LinkTarget::Operation { .. }
+            | LinkTarget::Sourced { .. }
+            | LinkTarget::Unresolved,
+        ) => None,
     };
     let Some(destination) = destination else {
         st.out.push_str(&alt);

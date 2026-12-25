@@ -102,8 +102,35 @@ pub(crate) fn resolution_location(
         Resolution::Source { target, id, .. } => source_location(ctx, lines, target, id.as_deref()),
         Resolution::Asset { path, .. } => lines.location(path, None),
         Resolution::Operation { api, id } => operation_location(ctx, api, id),
+        Resolution::Sourced { source, path, id } => {
+            sourced_location(ctx, source, path, id.as_deref())
+        }
         _ => None,
     }
+}
+
+/// A file through a source (SPEC §5.2), at the heading its `#id` names
+/// when it's a Markdown file that has it, and otherwise at its top.
+fn sourced_location(ctx: &Ctx, source: &str, path: &str, id: Option<&str>) -> Option<Location> {
+    let fs: &dyn ascribe_resolve::fs::FileSystem = &*ctx.fs;
+    let ascribe_resolve::SourcedFile::Found(at) =
+        ascribe_resolve::sourced_file(source, path, &ctx.model, fs)
+    else {
+        return None;
+    };
+    let range = id
+        .and_then(|id| {
+            let file = ascribe_resolve::markdown_file(&at, &ctx.model, fs)?;
+            let heading = file.headings.iter().find(|h| h.id == id)?;
+            let index = LineIndex::new(&file.text);
+            Some(ctx.encoding.range(&index, heading.span))
+        })
+        .unwrap_or_default();
+    let path = ascribe_core::path::normalize(&ctx.config.parent()?.join(at.as_str()));
+    Some(Location {
+        uri: crate::uri::path_to_uri(&path)?,
+        range,
+    })
 }
 
 /// The spec of a declared API, at the line of the operation a link names:

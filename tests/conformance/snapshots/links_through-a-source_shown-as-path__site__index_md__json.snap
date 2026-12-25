@@ -1,0 +1,155 @@
+---
+source: tests/conformance/src/runner.rs
+expression: output
+input_file: tests/conformance/cases/links/through-a-source/shown-as-path/expect.yaml
+---
+{
+  "schema_version": 2,
+  "format": "ascribe-page",
+  "build": "site",
+  "path": "index.md",
+  "route": "/",
+  "site": null,
+  "title": "Notes",
+  "frontmatter": {
+    "title": "Notes"
+  },
+  "availability": null,
+  "headings": [],
+  "assets": [],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "inlines": [
+        {
+          "type": "text",
+          "value": "See ",
+          "span": [22, 26]
+        },
+        {
+          "type": "link",
+          "destination": "notes:guide.md",
+          "title": null,
+          "target": {
+            "type": "sourced",
+            "source": "notes",
+            "path": "guide.md",
+            "id": null
+          },
+          "children": [
+            {
+              "type": "text",
+              "value": "the guide",
+              "span": [27, 36]
+            }
+          ],
+          "span": [26, 53]
+        },
+        {
+          "type": "text",
+          "value": ", and ",
+          "span": [53, 59]
+        },
+        {
+          "type": "link",
+          "destination": "notes:guide.md#set-up",
+          "title": null,
+          "target": {
+            "type": "sourced",
+            "source": "notes",
+            "path": "guide.md",
+            "id": "set-up"
+          },
+          "children": [
+            {
+              "type": "text",
+              "value": "setting up",
+              "span": [60, 70]
+            }
+          ],
+          "span": [59, 94]
+        },
+        {
+          "type": "text",
+          "value": ".",
+          "span": [94, 95]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [22, 95],
+        "lines": [5, 5]
+      },
+      "links": [
+        {
+          "span": [26, 53],
+          "kind": "link",
+          "destination": "notes:guide.md",
+          "target": {
+            "type": "sourced",
+            "source": "notes",
+            "path": "guide.md",
+            "id": null
+          }
+        },
+        {
+          "span": [59, 94],
+          "kind": "link",
+          "destination": "notes:guide.md#set-up",
+          "target": {
+            "type": "sourced",
+            "source": "notes",
+            "path": "guide.md",
+            "id": "set-up"
+          }
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "inlines": [
+        {
+          "type": "text",
+          "value": "With no text: ",
+          "span": [97, 111]
+        },
+        {
+          "type": "link",
+          "destination": "notes:run.py",
+          "title": null,
+          "target": {
+            "type": "sourced",
+            "source": "notes",
+            "path": "run.py",
+            "id": null
+          },
+          "children": [],
+          "span": [111, 127]
+        },
+        {
+          "type": "text",
+          "value": ".",
+          "span": [127, 128]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [97, 128],
+        "lines": [7, 7]
+      },
+      "links": [
+        {
+          "span": [111, 127],
+          "kind": "link",
+          "destination": "notes:run.py",
+          "target": {
+            "type": "sourced",
+            "source": "notes",
+            "path": "run.py",
+            "id": null
+          }
+        }
+      ]
+    }
+  ]
+}

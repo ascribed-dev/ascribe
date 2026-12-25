@@ -9,7 +9,7 @@ These sections of the contract are the rules of `[sources.<name>]`, with `ascrib
 
 ## 20. `[sources.<name>]`
 
-A source is a folder outside the content root, or another repository, that a page's snippets MAY read (SPEC §4.8, §7.3, §7.4); a page MUST NOT read a file outside the project's folder any other way. `<name>` is the source's name (§1.2), and a snippet's address starts with it.
+A source is a folder outside the content root, or another repository, that a page's snippets MAY read (SPEC §4.8, §7.3, §7.4), and whose files a page's links MAY name (SPEC §5.2); a page MUST NOT read a file outside the project's folder any other way. `<name>` is the source's name (§1.2), and a snippet's address starts with it. It MUST NOT be a URL scheme links use, such as `https` or `mailto` (`model-source-scheme`).
 
 @include: ../../_generated/content-model-sources.md
 

@@ -252,6 +252,36 @@ impl LocalDestination {
     }
 }
 
+/// The URL schemes links commonly use, in lowercase: a source may not take
+/// one as its name, since `<name>:<path>` in a link would read both ways
+/// (SPEC §7.3).
+pub const LINK_SCHEMES: &[&str] = &[
+    "about",
+    "blob",
+    "file",
+    "ftp",
+    "ftps",
+    "geo",
+    "git",
+    "http",
+    "https",
+    "irc",
+    "ircs",
+    "javascript",
+    "mailto",
+    "news",
+    "sftp",
+    "sip",
+    "sips",
+    "sms",
+    "ssh",
+    "tel",
+    "urn",
+    "ws",
+    "wss",
+    "xmpp",
+];
+
 /// RFC 3986: `ALPHA *( ALPHA / DIGIT / "+" / "-" / "." ) ":"`.
 fn has_scheme(dest: &str) -> bool {
     let Some(colon) = dest.find(':') else {

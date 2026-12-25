@@ -288,3 +288,7 @@
 | [ASC298](../checks/diagnostics/project-files.md#ASC298) | `table-cell` | Error | File | write |
 | [ASC299](../checks/diagnostics/project-files.md#ASC299) | `table-columns` | Error | File | write |
 | [ASC300](../checks/diagnostics/project-files.md#ASC300) | `table-pointer-position` | Advice | File | write |
+| [ASC307](../checks/diagnostics/pages.md#ASC307) | `link-source-file-missing` | Error | File | choose |
+| [ASC308](../checks/diagnostics/pages.md#ASC308) | `link-source-file-not-included` | Error | File | write |
+| [ASC309](../checks/diagnostics/pages.md#ASC309) | `link-source-id-missing` | Error | File | choose |
+| [ASC310](../checks/diagnostics/content-model.md#ASC310) | `model-source-scheme` | Error | File | write |

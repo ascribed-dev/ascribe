@@ -30,6 +30,7 @@ use crate::index::{Local, RefKind, Target};
 use crate::layout::Layout;
 use crate::links::{encode_destination, link_path};
 use crate::project::{Missing, Resolution};
+use crate::snippet::AddressError;
 
 /// The source files a reference can name.
 pub trait SourceSet {
@@ -293,6 +294,17 @@ pub fn resolve_reference(
 ) -> Resolution {
     let local = match target {
         Target::External => return Resolution::External,
+        Target::Sourced(sourced) => {
+            return match &sourced.address {
+                Ok(address) => Resolution::Sourced {
+                    source: address.source.clone(),
+                    path: address.path.clone(),
+                    id: sourced.fragment.clone(),
+                },
+                // `reference_issue` says why.
+                Err(_) => Resolution::AssetMissing(Missing::Absent),
+            };
+        }
         Target::Local(local) => local,
     };
     let Some(path) = &local.path else {
@@ -528,6 +540,25 @@ pub fn reference_issue(
     // SPEC §8.1: the destination as written for inline forms,
     // the whole link or image for reference forms.
     let here = Location::new(at.file, destination.unwrap_or(at.span));
+    // A file through a source: whether it's there is
+    // `crate::sourced::sourced_link_issue`'s to say, from the file system.
+    if let Target::Sourced(sourced) = target {
+        return match &sourced.address {
+            Ok(_) => None,
+            Err(error) => Some(
+                Issue::new(diagnostics::LINK_SOURCE_FILE_MISSING, here)
+                    .with_variant("address")
+                    .with_arg("address", sourced.written.clone())
+                    .with_arg(
+                        "detail",
+                        match error {
+                            AddressError::NoSource => "there's no path after the source",
+                            AddressError::Invalid(detail) => detail,
+                        },
+                    ),
+            ),
+        };
+    }
     let written = match target {
         Target::Local(l) if l.written.is_empty() && !written_destination.is_empty() => {
             written_destination.to_owned()
@@ -543,7 +574,10 @@ pub fn reference_issue(
     match resolution {
         // Whether the spec has the operation is the source index's to say
         // (`crate::openapi::operation_issue`).
-        Resolution::External | Resolution::Asset { .. } | Resolution::Operation { .. } => None,
+        Resolution::External
+        | Resolution::Asset { .. }
+        | Resolution::Operation { .. }
+        | Resolution::Sourced { .. } => None,
         Resolution::SpecOutside { api } => Some(
             Issue::new(diagnostics::LINK_SPEC_OUTSIDE_PROJECT, here)
                 .with_arg("path", written)

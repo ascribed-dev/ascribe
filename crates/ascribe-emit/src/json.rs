@@ -685,6 +685,17 @@ enum TargetJson {
         /// The operation's address in the published reference.
         address: String,
     },
+    /// A file through a source the content model declares, which the
+    /// outputs show as its path and don't link to.
+    #[serde(rename_all = "snake_case")]
+    Sourced {
+        /// The source's name.
+        source: String,
+        /// The file's path relative to the source's folder.
+        path: String,
+        /// The heading id after `#`, if any.
+        id: Option<String>,
+    },
     /// The build couldn't resolve it; the checks report why.
     Unresolved,
 }
@@ -1310,6 +1321,11 @@ impl Writer<'_, '_> {
                     address: address.clone(),
                 }
             }
+            LinkTarget::Sourced { source, path, id } => TargetJson::Sourced {
+                source: source.clone(),
+                path: path.clone(),
+                id: id.clone(),
+            },
             LinkTarget::Unresolved => TargetJson::Unresolved,
         }
     }

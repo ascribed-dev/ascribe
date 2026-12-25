@@ -7,8 +7,9 @@
 use ascribe_core::RelPath;
 use ascribe_resolve::openapi::Operation;
 use ascribe_resolve::{
-    Closest, DefaultRouter, FileSystem, LinkTarget, Missing, Project, RefKind, Resolution, Target,
-    closest_targets, encode_destination, link_href, link_path, reference_target, resolve_reference,
+    Closest, DefaultRouter, FileSystem, LinkTarget, Missing, Project, RefKind, Resolution,
+    SourcedFile, Target, closest_targets, encode_destination, link_href, link_path, markdown_file,
+    reference_target, resolve_reference, sourced_file,
 };
 use serde::Serialize;
 
@@ -187,6 +188,7 @@ pub fn link(
     };
     let written = match &parsed {
         Target::Local(local) => local.written.clone(),
+        Target::Sourced(sourced) => sourced.written.clone(),
         Target::External => String::new(),
     };
     let closest = closest_targets(project, from, &parsed, &resolution);
@@ -255,6 +257,43 @@ pub fn link(
                 "`{written}` is the spec of API `{api}`, outside the project's folder; link to one of its operations with `#` and its `operationId`"
             ));
         }
+        // A file through a source (SPEC §5.2), which the outputs show as its
+        // path: it's there, with the heading, when the check says nothing.
+        Resolution::Sourced { source, path, id } => {
+            answer.kind = LinkKind::File;
+            answer.path = Some(format!("{source}:{path}"));
+            answer.id = id.clone();
+            match sourced_file(&source, &path, model, fs) {
+                SourcedFile::Found(at) => {
+                    let has_id = id.as_deref().is_none_or(|id| {
+                        at.extension() == Some("md")
+                            && markdown_file(&at, model, fs)
+                                .is_some_and(|file| file.ids().any(|known| known == id))
+                    });
+                    if has_id {
+                        answer.exists = true;
+                        answer.href = Some(target.to_owned());
+                    } else if let Some(id) = &id {
+                        answer.problem = Some(format!(
+                            "`{path}` in source `{source}` has no heading with the id `{id}`"
+                        ));
+                    }
+                }
+                SourcedFile::NotIncluded | SourcedFile::Link => {
+                    answer.problem = Some(format!(
+                        "`{path}` isn't a file source `{source}` makes readable"
+                    ));
+                }
+                SourcedFile::Remote => {
+                    answer.problem = Some(format!(
+                        "source `{source}` is in another repository, which a link can't name a file through"
+                    ));
+                }
+                SourcedFile::Missing { .. } => {
+                    answer.problem = Some(format!("`{path}` doesn't exist in source `{source}`"));
+                }
+            }
+        }
         Resolution::SourceMissing { .. } => {
             answer.problem = Some(format!("`{written}` doesn't exist"));
         }
@@ -313,12 +352,12 @@ fn operation_answer(
 ) {
     let written = match parsed {
         Target::Local(local) => local.written.as_str(),
-        Target::External => "",
+        Target::External | Target::Sourced(_) => "",
     };
     answer.kind = LinkKind::Operation;
     answer.path = match parsed {
         Target::Local(local) => local.path.as_ref().map(ToString::to_string),
-        Target::External => None,
+        Target::External | Target::Sourced(_) => None,
     };
     answer.id = Some(id.to_owned());
     let spec = project.apis().spec(api);

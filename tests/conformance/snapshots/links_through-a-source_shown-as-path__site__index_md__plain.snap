@@ -1,0 +1,10 @@
+---
+source: tests/conformance/src/runner.rs
+expression: output
+input_file: tests/conformance/cases/links/through-a-source/shown-as-path/expect.yaml
+---
+# Notes
+
+See the guide (`guide.md`), and setting up (`guide.md`).
+
+With no text: `run.py`.

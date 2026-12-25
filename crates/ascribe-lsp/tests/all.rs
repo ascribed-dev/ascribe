@@ -82,6 +82,8 @@ mod shown;
 mod snippet_files;
 #[path = "all/snippets.rs"]
 mod snippets;
+#[path = "all/sourced_links.rs"]
+mod sourced_links;
 #[path = "all/tokens.rs"]
 mod tokens;
 #[path = "all/type_hover.rs"]

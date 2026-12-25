@@ -1,0 +1,8 @@
+spec = "0.1"
+
+[sources.code]
+path = "code"
+
+# A link to `https:…` would read both ways.
+[sources.https]
+path = "code"

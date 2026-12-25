@@ -2,6 +2,7 @@
 //! group's arm, and inline content as plain text; and why a build leaves
 //! content out, which the editor's build lens and `ascribe report` show.
 
+use ascribe_core::Span;
 use ascribe_core::availability::{AvailabilitySpec, Detail, Entry, parse_availability};
 use ascribe_model::{AvailabilityMode, Build, ContentModel, VariantMode};
 use ascribe_resolve::{Removal, Removed};
@@ -249,4 +250,24 @@ pub(crate) fn operation_text(operation: &ascribe_resolve::EmbeddedOperation) -> 
     } else {
         format!("{head}: {summary}")
     }
+}
+
+/// What a link to a file through a source shows in every output (SPEC
+/// §5.2): its text, then the file's path as code in parentheses, or the path
+/// alone when the link has no text. No output links to the file.
+pub(crate) fn sourced_inlines(children: &[Inline], span: Span, path: &str) -> Vec<Inline> {
+    let code = Inline {
+        span,
+        kind: InlineKind::Code(path.to_owned()),
+    };
+    if children.is_empty() {
+        return vec![code];
+    }
+    let text = |t: &str| Inline {
+        span,
+        kind: InlineKind::Text(t.to_owned()),
+    };
+    let mut out = children.to_vec();
+    out.extend([text(" ("), code, text(")")]);
+    out
 }

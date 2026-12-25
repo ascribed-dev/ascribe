@@ -451,6 +451,32 @@ pub(crate) fn source_file<'m>(
     fs: &dyn FileSystem,
     code: &CodeFiles,
 ) -> Result<(&'m Source, Arc<CodeFile>), SnippetError> {
+    let (source, folder, path) = locate(address, model, fs)?;
+    let file = code.read(fs, &path).map_err(|e| match e {
+        ReadError::Missing => SnippetError::Missing { actual: None },
+        ReadError::Case(actual) => SnippetError::Missing {
+            actual: actual
+                .relative_to(&folder)
+                .map(|rest| rest.as_str().to_owned()),
+        },
+        ReadError::NotText(reason) => SnippetError::NotText(reason),
+    })?;
+    Ok((source, file))
+}
+
+/// Where the file an address names is, through its source, without reading
+/// it: the source, its folder, and the file's path, both from the project
+/// root. The error is [`SnippetError::UnknownSource`],
+/// [`SnippetError::NotIncluded`], [`SnippetError::Link`], or
+/// [`SnippetError::Missing`] for a path that can't be joined to the folder;
+/// whether a file is there is the caller's to probe. A `@snippet`, a
+/// `@table`, and a link to a file through a source (SPEC §5.2) all find
+/// their file this way.
+pub(crate) fn locate<'m>(
+    address: &Address,
+    model: &'m ContentModel,
+    fs: &dyn FileSystem,
+) -> Result<(&'m Source, RelPath, RelPath), SnippetError> {
     let source = model
         .source(&address.source)
         .ok_or(SnippetError::UnknownSource)?;
@@ -471,16 +497,7 @@ pub(crate) fn source_file<'m>(
     if fs.probe(&path) == Probe::File && !links_stay_in(source, &folder, &path, fs) {
         return Err(SnippetError::Link);
     }
-    let file = code.read(fs, &path).map_err(|e| match e {
-        ReadError::Missing => SnippetError::Missing { actual: None },
-        ReadError::Case(actual) => SnippetError::Missing {
-            actual: actual
-                .relative_to(&folder)
-                .map(|rest| rest.as_str().to_owned()),
-        },
-        ReadError::NotText(reason) => SnippetError::NotText(reason),
-    })?;
-    Ok((source, file))
+    Ok((source, folder, path))
 }
 
 /// Whether a file of a source is still in it once its links are followed.

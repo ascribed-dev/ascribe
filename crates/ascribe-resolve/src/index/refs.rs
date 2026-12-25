@@ -1,11 +1,14 @@
 //! Links and images: what each one names, resolved from the file it's
 //! written in.
 
-use ascribe_core::{Destination, LocalDestination, RelPath, Span, classify_destination};
+use ascribe_core::{
+    Destination, LocalDestination, RelPath, Span, classify_destination, percent_decode,
+};
 use ascribe_model::ContentModel;
 use ascribe_syntax::{Inline, InlineKind, LinkDefinition, LinkForm, Phrase};
 
 use super::walk::walk_inlines;
+use crate::snippet::{Address, AddressError, parse_address};
 
 /// Whether a reference is a link or an image.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -58,6 +61,24 @@ pub enum Target {
     External,
     /// A file in the project.
     Local(Local),
+    /// A file outside the content, named through a source the content model
+    /// declares: `<source>:<path>`, with an optional `#id` (SPEC §5.2,
+    /// §7.3). Only a link names one; an image's `<source>:` is a scheme.
+    Sourced(Sourced),
+}
+
+/// A link's destination that names a file through a source.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Sourced {
+    /// The address, without the `#id`, read as a `@snippet`'s is (SPEC
+    /// §4.8), or why it can't be read.
+    pub address: Result<Address, AddressError>,
+    /// The part after `#`, percent-decoded: a heading's id in a Markdown
+    /// file. `None` when there is no `#` or nothing after it.
+    pub fragment: Option<String>,
+    /// The destination as written, phrases substituted, without the `#`
+    /// part: what messages call the file.
+    pub written: String,
 }
 
 /// A local destination, resolved.
@@ -165,9 +186,29 @@ pub(crate) fn target_of(
     // passes them, so every form is substituted the same way.
     let text = substitute(destination, phrases, model);
     match classify_destination(&text) {
-        Destination::External => Target::External,
+        Destination::External => sourced_of(kind, &text, model).unwrap_or(Target::External),
         Destination::Local(local) => Target::Local(local_of(kind, &text, &local, written_in)),
     }
+}
+
+/// A link's destination as a file through a source: `<name>:` where `name`
+/// is a source the content model declares (SPEC §5.2). `None` for anything
+/// else, which stays an external URL.
+fn sourced_of(kind: RefKind, text: &str, model: &ContentModel) -> Option<Target> {
+    if kind != RefKind::Link {
+        return None;
+    }
+    let (name, _) = text.split_once(':')?;
+    model.source(name)?;
+    let (written, fragment) = match text.split_once('#') {
+        Some((written, fragment)) => (written, Some(percent_decode(fragment))),
+        None => (text, None),
+    };
+    Some(Target::Sourced(Sourced {
+        address: parse_address(written),
+        fragment: fragment.filter(|f| !f.is_empty()),
+        written: written.to_owned(),
+    }))
 }
 
 fn local_of(kind: RefKind, text: &str, local: &LocalDestination, written_in: &RelPath) -> Local {

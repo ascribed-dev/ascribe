@@ -101,6 +101,7 @@ A `target` has a `type`:
 | `page` | `page` (its source path), `id` (a page id, or null), `url`, `text_filled` (the link had no text and took the page's title), and, for a link out of a line of a versioned build, `line` (the line it leads to) |
 | `asset` | `source`, `path` (the copy), `reference` (as written on this page), `url`, `fragment` |
 | `operation` | `api` (its `[apis.<name>]`), `operation_id`, or `method` and `path` for an operation with no id, and `address`, the operation's in the published reference |
+| `sourced` | A file outside the content, named through a source (SPEC §5.2), which no output links to: `source` (its `[sources.<name>]`), `path` (relative to the source's folder), and `id` (the heading it names, or null) |
 | `unresolved` | The build couldn't resolve it; the checks report why |
 
 ## 6. Example

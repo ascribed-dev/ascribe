@@ -158,6 +158,11 @@ fn cases() -> Vec<Case> {
             "spec = \"0.1\"\n[sources.code]\npath = \"/code\" #!\n",
         ),
         case(
+            "model-source-scheme",
+            None,
+            "spec = \"0.1\"\n[sources.https] #!\npath = \"code\"\n",
+        ),
+        case(
             "model-source-remote",
             Some("neither"),
             "spec = \"0.1\"\n[sources.code] #!\ninclude = [\"*.py\"]\n",

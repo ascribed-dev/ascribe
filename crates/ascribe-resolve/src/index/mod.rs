@@ -43,7 +43,7 @@ pub use examples::{ExampleMarker, ExampleOf};
 pub(crate) use frontmatter::key_line as frontmatter_key;
 pub use headings::{ExplicitId, Heading, TermMark, plain_text as heading_text};
 pub use mentions::{Mention, MentionKind};
-pub use refs::{Local, RefKind, Reference, Target};
+pub use refs::{Local, RefKind, Reference, Sourced, Target};
 pub(crate) use refs::{substitute_with, target_of};
 
 /// Whether a file is published (SPEC §2.2).

@@ -1,0 +1,17 @@
+description: >-
+  A link to `<source>:<path>`, naming a declared source, names a file
+  through it, which must be there with exactly that name and be one the
+  source's `include` and `ignore` patterns take in; its `#id` must be a
+  heading of a Markdown file. A path with `..` isn't an address. A scheme
+  that isn't a declared source's name is still an external link.
+spec: ["5.2", "7.3", "8.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: link-source-file-missing, file: index.md, line: 5}
+  - {slug: link-source-file-missing, file: index.md, line: 7}
+  - {slug: link-source-file-not-included, file: index.md, line: 9}
+  - {slug: link-source-id-missing, file: index.md, line: 11}
+  - {slug: link-source-id-missing, file: index.md, line: 13}
+  - {slug: link-source-id-missing, file: index.md, line: 15}
+  - {slug: link-source-file-missing, file: index.md, line: 17}

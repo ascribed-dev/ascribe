@@ -101,6 +101,7 @@ mod replaces;
 pub mod side_file;
 pub mod slug;
 pub mod snippet;
+pub mod sourced;
 pub mod table;
 mod uses;
 
@@ -129,8 +130,8 @@ pub use incremental::{
 };
 pub use index::{
     AvailabilityMarker, ExampleMarker, ExampleOf, ExplicitId, FileIndex, FileKind, Heading,
-    Include, Local, Mention, MentionKind, PhrasePlace, PhraseUse, RefKind, Reference, Target,
-    TermMark, heading_text, index_file,
+    Include, Local, Mention, MentionKind, PhrasePlace, PhraseUse, RefKind, Reference, Sourced,
+    Target, TermMark, heading_text, index_file,
 };
 pub use layout::Layout;
 pub use links::{encode_destination, link_path, named_headings};
@@ -157,6 +158,10 @@ pub use snippet::examples::{
 pub use snippet::{
     Address, AddressError, CodeFile, CodeFiles, Snippet, SnippetUse, SourceFile, resolve_snippet,
     snippet_issues, source_files,
+};
+pub use sourced::{
+    MarkdownFile, MarkdownHeading, SourcedFile, markdown_file, source_paths, sourced_file,
+    sourced_link_issue,
 };
 pub use table::{
     Cell, CellKind, Column, DataTable, TableAddress, TableReading, TableUse, parse_table_address,
