@@ -1,0 +1,1 @@
+- **A picture shown smaller than its file opens at full size in `ascribe preview` and `ascribe export`.** A click or Enter opens the file, with nothing written in the page; `ascribe versions export` does it too. See [Images](docs/content/writing/inline.md#a-picture-shown-smaller-than-its-file).

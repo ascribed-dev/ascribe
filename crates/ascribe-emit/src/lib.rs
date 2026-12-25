@@ -53,8 +53,8 @@ mod write;
 pub mod zod;
 
 pub use archive::{
-    ARCHIVE_ALL, ARCHIVE_STYLESHEET, Archive, ArchiveOptions, RELOAD_SCRIPT, RELOAD_STAMP,
-    Unlinked, archive, export, page_file as archive_page_file, preview,
+    ARCHIVE_ALL, ARCHIVE_STYLESHEET, Archive, ArchiveOptions, IMAGES_SCRIPT, RELOAD_SCRIPT,
+    RELOAD_STAMP, Unlinked, archive, export, page_file as archive_page_file, preview,
 };
 pub use assets::Placement;
 pub use emitter::{
