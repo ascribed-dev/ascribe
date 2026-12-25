@@ -1,5 +1,5 @@
 # Written by `ascribe observe`. Don't edit it by hand.
-version = 2
+version = 3
 ascribe = "9.0.0"
 command = "true"
 

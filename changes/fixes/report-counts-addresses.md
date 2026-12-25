@@ -1,0 +1,1 @@
+- **Fixed:** `ascribe report` counts the addresses compared with the base, as `ascribe check` does. Its problems then match the check's, `addresses-base-unreadable` included. See [Act on the project report](docs/content/checks/report.md#problems).

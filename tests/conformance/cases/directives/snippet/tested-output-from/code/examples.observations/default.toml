@@ -1,0 +1,30 @@
+# Written by `ascribe observe`. Don't edit it by hand.
+version = 2
+ascribe = "0.4.5"
+
+[environment]
+os = "linux"
+arch = "x64"
+
+[files]
+"output/help.txt" = "sha256-lf:57b83599a050c59564d55b6881db2f313e533715a5e0780504066b4f126f23c2"
+"output/list.txt" = "sha256-lf:c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8"
+"output/version.txt" = "sha256-lf:b633010f34e7b17b33f36372daad61fc0c5650cd2553de2ebe3b8a499a9cd1b9"
+
+[outputs."output/help.txt"]
+command = "mytool --help"
+status = 0
+
+[outputs."output/help.txt".from]
+"src/help.rs" = "sha256-lf:88857c11bf8447d41768aa401d0dc9cc0eb8cbf523c6ca293c2cb1b05574516e"
+
+[outputs."output/list.txt"]
+command = "mytool list"
+status = 0
+
+[outputs."output/list.txt".from]
+"src/list.rs" = "sha256-lf:3a85383f6469e15f4362b2fe6dd9bebe4e24984993492af663605aae61111248"
+
+[outputs."output/version.txt"]
+command = "mytool version"
+status = 0

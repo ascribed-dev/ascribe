@@ -3759,11 +3759,12 @@ configurable = true
 area = "examples"
 spec = "4.8"
 reference = "writing/directives.md#snippet"
-when = "A `@snippet` shows a file that its source's `ascribe.examples.toml` makes an example, and the file has changed since the observation that lists it was made. For a source in another repository, the config, the observation, and the file are the copies `ascribe sources fetch` made. Reported once for each snippet of the file, whichever region it shows"
+when = "A `@snippet` shows a file that its source's `ascribe.examples.toml` makes an example, and the file has changed since the observation that lists it was made, or, for a saved output, a file its `from` names has. For a source in another repository, the config, the observation, and the file are the copies `ascribe sources fetch` made. Reported once for each snippet of the file, whichever region it shows"
 summary = "A `@snippet` shows a tested example whose file has changed since the observation that lists it was made"
 message = "`{path}` changed after its last test run, so the page doesn't say what it was tested with; run `ascribe observe` in `{folder}` to test it again"
 messages.other-repository = "`{path}` changed after its last test run, so the page doesn't say what it was tested with; the fix is in source `{source}`'s repository: run `ascribe observe` there and commit, and it arrives with the next `ascribe sources update {source}`"
-fix = "Run `ascribe observe` in the folder named, where `ascribe.examples.toml` is, and commit the observation it writes. It runs the folder's test command, and writes the observation only when the command passes. An observation covers a whole file: an edit anywhere in it, even outside the region a page shows, needs a new test run. For a source in another repository, that's done in the code's repository, and `ascribe sources update` copies the new observation here; nothing in this repository runs the test."
+messages.made-from = "`{path}` is a saved output, and `{from}`, which it's made from, changed after it was saved, so the page doesn't say what it was tested with; run `ascribe observe` in `{folder}` to save it again"
+fix = "Run `ascribe observe` in the folder named, where `ascribe.examples.toml` is, and commit the observation it writes. It runs the folder's test command, and writes the observation only when the command passes. An observation covers a whole file: an edit anywhere in it, even outside the region a page shows, needs a new test run. A saved output, an `[[output]]`'s file, is stale too when a file its `from` names changed: running `ascribe observe` saves it again. For a source in another repository, that's done in the code's repository, and `ascribe sources update` copies the new observation here; nothing in this repository runs the test."
 
 [[diagnostic]]
 code = "ASC200"
@@ -4793,7 +4794,7 @@ summary = "The project has `ascribe.addresses`, and `ascribe check` can't read t
 when = "The project has `ascribe.addresses`, and `ascribe check` can't read the base it compares the addresses with, as in a shallow clone. Before the first commit, or outside git, with no `--base`, nothing was published, so it isn't reported; a base with no project is advice. Reported once, at `ascribe.addresses`"
 message = "the addresses weren't compared with the base: {reason}"
 messages.no-project = "the addresses weren't compared with the base: {base} has no Ascribe project here, so it published nothing to keep"
-fix = "Give the check a base it can read. In CI, fetch the history (`fetch-depth: 0` on actions/checkout), and pass the branch a pull request targets, `--base origin/$GITHUB_BASE_REF`, or, on a push, the commit before it, `--base ${{ github.event.before }} --base-exact`. A base with no project, as a migration's first pull request has, published nothing, so there's nothing to compare: it's reported, as advice, so a check that compared nothing never passes silently. See [The base](https://ascribed-dev.com/go/addresses-base/)."
+fix = "Give the check a base it can read. In CI, fetch the history (`fetch-depth: 0` on actions/checkout), and pass the branch a pull request targets, `--base origin/$GITHUB_BASE_REF`, or, on a push, the commit before it, `--base ${{ github.event.before }} --base-exact`. A base with no project, as a migration's first pull request has, published nothing, so there's nothing to compare: it's reported, as advice, so a check that compared nothing never passes silently; on a branch, it stays until the project reaches the base. Docs that are never published don't need `ascribe.addresses`: delete it, or start such a project with `ascribe init --local`, which writes none. See [The base](https://ascribed-dev.com/go/addresses-base/)."
 
 [[diagnostic]]
 code = "ASC258"

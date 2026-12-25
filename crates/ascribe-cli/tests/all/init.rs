@@ -159,6 +159,7 @@ fn init_s_json_lists_what_it_wrote() {
     assert_eq!(answer["content_root"], "docs");
     assert_eq!(answer["content_root_made"], true);
     assert_eq!(answer["pages"], 0);
+    assert_eq!(answer["local"], false);
     assert_eq!(answer["templates"], Value::Null);
     assert_eq!(answer["next"], "https://ascribed-dev.com/go/astro-guide/");
     assert!(dir.path().join("site/ascribe.toml").is_file());
@@ -373,6 +374,64 @@ fn before_the_first_commit_the_addresses_compare_nothing_and_say_nothing() {
             stdout(&named)
         );
     }
+}
+
+/// `init --local` writes no `ascribe.addresses` and leaves out the Astro
+/// guide, with `--dry-run` too; and the project it starts on a branch whose
+/// base has no project checks clean, where one started without it gets
+/// `addresses-base-unreadable` as advice (#1427).
+#[test]
+fn a_local_project_on_a_branch_checks_clean() {
+    let dir = tempfile::tempdir().unwrap();
+    git(dir.path(), &["init", "-q", "-b", "main"]);
+    git(
+        dir.path(),
+        &["commit", "-q", "--allow-empty", "-m", "first"],
+    );
+    git(dir.path(), &["switch", "-q", "-c", "work"]);
+
+    let planned = ascribe(dir.path(), &["init", "docs", "--local", "--dry-run"]);
+    assert_eq!(code_of(&planned), 0, "{}", stderr(&planned));
+    assert_eq!(
+        stdout(&planned),
+        "would write docs/ascribe.toml\n\
+         would make docs/docs/, the folder the pages go in\n"
+    );
+    assert!(!dir.path().join("docs").exists());
+
+    let page = "---\ntype: page\ntitle: Home\ndescription: The first page.\n---\n\nHello.\n";
+    for (folder, local) in [("docs", true), ("published", false)] {
+        let mut args = vec!["init", folder];
+        if local {
+            args.push("--local");
+        }
+        let output = ascribe(dir.path(), &args);
+        assert_eq!(code_of(&output), 0, "{}", stderr(&output));
+        let said = stdout(&output);
+        assert_eq!(said.contains("ascribe.addresses"), !local, "{said}");
+        assert_eq!(said.contains("astro-guide"), !local, "{said}");
+        assert_eq!(
+            dir.path().join(folder).join("ascribe.addresses").exists(),
+            !local
+        );
+        fs::write(dir.path().join(folder).join("docs/index.md"), page).unwrap();
+        let check = ascribe(&dir.path().join(folder), &["check"]);
+        assert_eq!(code_of(&check), 0, "{}", stderr(&check));
+        let advice = if local { "0 advice" } else { "1 advice" };
+        assert!(
+            stdout(&check).ends_with(&format!(
+                "checked 1 file for every build, {} with problems: 0 errors, 0 warnings, {advice}\n",
+                usize::from(!local)
+            )),
+            "{}",
+            stdout(&check)
+        );
+    }
+
+    let output = ascribe(dir.path(), &["init", "json", "--local", "--format", "json"]);
+    let answer: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(answer["local"], true, "{answer}");
+    assert_eq!(answer["written"], serde_json::json!(["ascribe.toml"]));
 }
 
 #[test]

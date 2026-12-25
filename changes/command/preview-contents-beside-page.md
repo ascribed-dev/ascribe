@@ -1,0 +1,1 @@
+- **The preview shows a page's contents beside it on a wide window.** The text starts under the title; on a narrow window and in print, the list stays above the text. See [`ascribe preview`](docs/content/checks/check.md).

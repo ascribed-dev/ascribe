@@ -314,6 +314,65 @@ fn a_base_with_no_project_published_nothing_to_keep() {
     );
 }
 
+/// `ascribe report` counts what `ascribe check` reports, the addresses
+/// compared with the base included: here, by default, with `main`, which
+/// has no project yet.
+#[test]
+fn the_report_counts_the_addresses_compared_with_the_base_as_the_check_does() {
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    git(dir.path(), &["init", "-q", "-b", "main"]);
+    fs::write(dir.path().join("README.md"), "Before the docs.\n").expect("write a file");
+    commit(dir.path(), "first");
+    git(dir.path(), &["switch", "-q", "-c", "docs"]);
+    write_project(dir.path());
+    let out = ascribe(dir.path(), &["addresses", "init"]);
+    assert_eq!(code(&out), 0, "{}", both(&out));
+
+    let check = ascribe(dir.path(), &["check", "--format", "json"]);
+    let check: serde_json::Value = serde_json::from_slice(&check.stdout).expect("the check's JSON");
+    let diagnostics = check["diagnostics"].as_array().expect("diagnostics");
+    let count = |severity: &str| {
+        diagnostics
+            .iter()
+            .filter(|d| d["severity"] == severity)
+            .count()
+    };
+    assert!(
+        diagnostics
+            .iter()
+            .any(|d| d["slug"] == "addresses-base-unreadable"),
+        "{check:#}"
+    );
+
+    let report = ascribe(dir.path(), &["report", "problems", "--format", "json"]);
+    assert_eq!(code(&report), 0, "{}", both(&report));
+    let report: serde_json::Value =
+        serde_json::from_slice(&report.stdout).expect("the report's JSON");
+    let summary = &report["problems"]["summary"];
+    assert_eq!(
+        (
+            summary["errors"].as_u64(),
+            summary["warnings"].as_u64(),
+            summary["advice"].as_u64()
+        ),
+        (
+            Some(count("error") as u64),
+            Some(count("warning") as u64),
+            Some(count("advice") as u64)
+        ),
+        "{report:#}"
+    );
+    let checks = report["problems"]["by_check"]["items"]
+        .as_array()
+        .expect("by check");
+    assert!(
+        checks
+            .iter()
+            .any(|c| c["slug"] == "addresses-base-unreadable"),
+        "{report:#}"
+    );
+}
+
 /// The project with `ascribe.addresses` on `main`, and a branch where a
 /// page is moved with `git mv` and another deleted, as phase 2's goal has
 /// it.

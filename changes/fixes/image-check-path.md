@@ -1,0 +1,1 @@
+- **Fixed:** `ascribe check` gives an image check's problem the image's path in every format. It gave an internal file id, and the text output printed an error first.

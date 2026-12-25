@@ -351,6 +351,43 @@ fn json_output_carries_fixes_as_edits() {
 }
 
 #[test]
+fn an_image_checks_problem_is_located_at_the_images_path() {
+    // Issue #1439: the image's file id wasn't in the report's files, so the
+    // JSON gave `<file 1073741824>` and the text printed an error first.
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    write(
+        &dir.path().join("ascribe.toml"),
+        "spec = \"0.1\"\n\n[project]\ncontent-root = \"docs\"\n",
+    );
+    write(
+        &dir.path().join("docs/index.md"),
+        "---\ntitle: Home\n---\n\nHi.\n",
+    );
+    fs::create_dir_all(dir.path().join("docs/images")).expect("create directories");
+    fs::write(
+        dir.path().join("docs/images/x.jpg"),
+        [0xff, 0xd8, 0xff, 0xe0],
+    )
+    .expect("write the image");
+
+    let out = ascribe(dir.path(), &["check", "--format", "json"]);
+    let report: serde_json::Value = serde_json::from_str(&stdout(&out)).expect("valid JSON");
+    let d = report["diagnostics"]
+        .as_array()
+        .expect("an array")
+        .iter()
+        .find(|d| d["code"] == "ASC159")
+        .expect("the unused image");
+    assert_eq!(d["file"], "docs/images/x.jpg");
+
+    let out = ascribe(dir.path(), &["check"]);
+    let text = format!("{}{}", stdout(&out), stderr(&out));
+    assert!(text.contains("docs/images/x.jpg:1:1"), "{text}");
+    assert!(!text.contains("<file "), "{text}");
+    assert!(!text.contains("Unable to fetch"), "{text}");
+}
+
+#[test]
 fn json_reports_a_project_that_did_not_load() {
     let dir = tempfile::tempdir().expect("a temporary directory");
     write(

@@ -27,6 +27,8 @@ The same problems as `ascribe check`, counted three ways: by check, by file, and
 | `review` | It may be fine as it is. Look, then fix it or acknowledge it. |
 | `outside` | Nothing in the source fixes it: a setting somewhere else, or a bug to report. |
 
+The problems include the [addresses compared with the base](../publishing/redirects.md#addresses-base), as `ascribe check` compares them by default when the project has `ascribe.addresses`. [Vale](vale.md)'s findings aren't counted, even with `in-check = true`: `ascribe check --vale` lists them.
+
 It also lists every problem [acknowledged as intended](../writing/directives.md#intended), with its reason, so an acknowledgement that's no longer true is easy to find. `ascribe check --format concise` lists each problem.
 
 The advice the project has [baselined](baseline.md) isn't in the counts, as it isn't in `ascribe check`'s. The section says how much is baselined instead, `0 errors, 0 warnings, 2 advice, and 3412 in the baseline`, and the JSON's `problems` as `baselined`: the backlog, which goes down as the team fixes it and prunes the file. `--no-baseline` reports everything, without reading the file.
