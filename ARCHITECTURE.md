@@ -52,6 +52,7 @@ All in `packages/`, a pnpm workspace with `examples/astro-site` and `tests/zod`.
 | `tests/commonmark` | The CommonMark spec's examples, run against the fork and the parser. |
 | `tests/corpora` | Real documentation sets, the 3,000-page synthetic project (`tests/corpora/synthetic`), and the performance benchmarks with their baselines. |
 | `tests/render` | The site-render fixtures both HTML renderers must pass. |
+| [`tests/search-quality`](tests/search-quality) | Questions with the pages that answer them, for measuring how often `ascribe search` finds the right page first; `scripts/search-quality/measure.ts` runs them. It measures and fails nothing. |
 | `fuzz` | The fuzz targets (`cargo-fuzz`): the parser, the content model's loader, and the formatter on arbitrary text. A crate of its own, outside the workspace, on a dated nightly ([CONTRIBUTING.md](CONTRIBUTING.md#fuzzing)). |
 | [`tests/zod`](tests/zod) | Type-checks the generated Zod schemas and validates pages with them. |
 | `examples/` | Example projects. `examples/quill` is the complete one most tests use; `examples/astro-site` publishes one with Astro. |
