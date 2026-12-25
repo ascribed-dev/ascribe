@@ -38,6 +38,7 @@ fn available(builtin: Builtin) -> Option<&'static str> {
         | Builtin::Term
         | Builtin::Summary
         | Builtin::Operation => None,
+        Builtin::Table => Some("ascribe planned"),
     }
 }
 
@@ -52,6 +53,7 @@ fn primary(builtin: Builtin, schema: &DirectiveSchema) -> String {
             Builtin::Include => "a path",
             Builtin::Snippet => "an address",
             Builtin::Operation => "a link to an operation",
+            Builtin::Table => "an address",
             Builtin::Intended => "a reason",
             Builtin::Memo => "text",
             _ => panic!(

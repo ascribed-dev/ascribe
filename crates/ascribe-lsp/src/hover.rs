@@ -207,6 +207,7 @@ fn hover_at(ctx: &Ctx, position: Position) -> Option<Hover> {
             snippet.primary?,
             crate::examples::snippet_hover(ctx, snippet)?,
         ),
+        Hit::Table(table) => (table.primary?, crate::tables::table_hover(ctx, table)?),
         Hit::Availability(text, span) => (span, availability_markdown(&ctx.model, text)?),
         Hit::Frontmatter(text, span) => (span, availability_markdown(&ctx.model, &text)?),
         Hit::Listing(span) => (

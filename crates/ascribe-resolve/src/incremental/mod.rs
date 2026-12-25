@@ -23,7 +23,7 @@
 //! | **A file created, deleted, or renamed** | The same as a content change of that file, and every reference that resolves, or used to resolve, to that path: links, images, includes, route-like links (which look for `route.md` and `route/index.md`), and case-differing names, found through an index from each file to the paths its references can depend on. A rename is a deletion and a creation. |
 //! | **A source file that can't be read** ([`Change::Unreadable`]) | The same as deleting it: it leaves the index. It is listed in [`Project::unreadable`] (and [`Affected::unreadable`]) until a later change to its path, as a file that can't be read at load is. |
 //! | **A non-source file created or deleted** ([`Change::AssetCreated`]) | The references to it (the resolution of each changes between an asset and a missing file), and so the pages that contain them. |
-//! | **A file a `@snippet` reads, created, changed, or deleted** ([`Change::AssetCreated`], [`Change::AssetDeleted`]) | The snippets of the files that show it, read again: the code file itself, or its source's `ascribe.examples.toml` or observations. Those files are checked again, and every page that is one or includes one is re-resolved. |
+//! | **A file a `@snippet` or a `@table` reads, created, changed, or deleted** ([`Change::AssetCreated`], [`Change::AssetDeleted`]) | The snippets and tables of the files that show it, read again: the code or data file itself, or, for a snippet, its source's `ascribe.examples.toml` or observations. Those files are checked again, and every page that is one or includes one is re-resolved. |
 //! | **A nested project's `ascribe.toml` created or deleted** | Nothing: it changes which files are sources (a nested project's files aren't), so the batch is refused ([`ApplyError::NestedProjectChanged`]) and the caller loads the project again. A file created, changed, or deleted inside a nested project's folder is a non-source file. |
 //! | **A side file the index reads** ([`Change::SideFiles`]: `ascribe.nav`, `ascribe.addresses`) | Nothing a file holds: the project's [`Project::navigation`] and [`Project::recorded_permalinks`] follow them. A new version when one reads differently. |
 //! | **The content model** | See [`ModelImpact`]: a new directive keyword or note type reparses every file, including ones no one has open; changed phrases, fragment patterns, slugger, or sources re-index every file (parses are reused); anything else re-checks every file and re-resolves every page. |
@@ -438,11 +438,11 @@ fn fold(path: &RelPath) -> String {
     path.as_str().to_lowercase()
 }
 
-/// The files with a `@snippet` that reads one of `changed`, paths from the
-/// project root: the file it shows, in any case, or a folder it's in (a
-/// folder deleted is one change, not one per file in it), or its source's
-/// `ascribe.examples.toml` or a file in its observations' folder, which say
-/// what its example was tested with.
+/// The files with a `@snippet` or a `@table` that reads one of `changed`,
+/// paths from the project root: the file it shows, in any case, or a folder
+/// it's in (a folder deleted is one change, not one per file in it), or, for
+/// a snippet, its source's `ascribe.examples.toml` or a file in its
+/// observations' folder, which say what its example was tested with.
 fn showing(project: &Project, changed: &[&RelPath]) -> BTreeSet<RelPath> {
     if changed.is_empty() {
         return BTreeSet::new();
@@ -471,22 +471,27 @@ fn showing(project: &Project, changed: &[&RelPath]) -> BTreeSet<RelPath> {
     project
         .files()
         .filter(|file| {
+            let reads = |address: &crate::snippet::Address| {
+                folders
+                    .get(address.source.as_str())
+                    .and_then(|folder| folder.join(&address.path).ok())
+                    .is_some_and(|path| {
+                        let path = fold(&path);
+                        keys.iter().any(|key| {
+                            path.strip_prefix(key.as_str())
+                                .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+                        })
+                    })
+            };
             file.snippets.iter().any(|snippet| {
                 let Some(Ok(address)) = &snippet.address else {
                     return false;
                 };
-                examples.contains(address.source.as_str())
-                    || folders
-                        .get(address.source.as_str())
-                        .and_then(|folder| folder.join(&address.path).ok())
-                        .is_some_and(|path| {
-                            let path = fold(&path);
-                            keys.iter().any(|key| {
-                                path.strip_prefix(key.as_str())
-                                    .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
-                            })
-                        })
-            })
+                examples.contains(address.source.as_str()) || reads(address)
+            }) || file
+                .tables
+                .iter()
+                .any(|table| matches!(&table.address, Some(Ok(address)) if reads(&address.file)))
         })
         .map(|file| file.path.clone())
         .collect()
@@ -1143,6 +1148,8 @@ impl IncrementalProject {
             let resolutions = project.resolve_file(&index, &self.fs);
             let snippets = project.resolve_snippets(&index, &self.fs, &code);
             project.put_snippets(path, snippets);
+            let tables = project.resolve_tables(&index, &self.fs, &code);
+            project.put_tables(path, tables);
             self.stats.resolutions += 1;
             if old_resolutions
                 .get(path)
@@ -1173,6 +1180,7 @@ impl IncrementalProject {
         for path in showing.iter().filter(|p| !resolve_set.contains(*p)) {
             if let Some(index) = project.file(path).cloned() {
                 project.put_snippets(path, project.resolve_snippets(&index, &self.fs, &code));
+                project.put_tables(path, project.resolve_tables(&index, &self.fs, &code));
             }
         }
         self.ids.code = code.into_ids();

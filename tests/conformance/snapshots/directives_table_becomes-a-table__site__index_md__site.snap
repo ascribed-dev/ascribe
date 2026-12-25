@@ -1,0 +1,56 @@
+---
+source: tests/conformance/src/runner.rs
+expression: output
+input_file: tests/conformance/cases/directives/table/becomes-a-table/expect.yaml
+---
+---
+source: index.md
+---
+
+Literal cells, the default, with a header for the key:
+
+| Option | max | values |
+| --- | --- | --- |
+| out | 995\.0 | a, b |
+| format |  | 1, 2.50 |
+| quiet |  |  |
+
+A number as the file writes it, and a key a row lacks as an empty cell:
+
+| max | name |
+| --- | --- |
+| 995\.0 | out |
+|  | format |
+|  | quiet |
+
+A list of plain values joined with commas, leaving out `null`:
+
+| values |
+| --- |
+| a, b |
+| 1, 2.50 |
+|  |
+
+A column read as Markdown, with phrases:
+
+| What it does | name |
+| --- | --- |
+| Where *Quill* writes `dist` | out |
+| Takes a **format** \| x | format |
+|  | quiet |
+
+A column written as code, one code span for each item of a list, with a row that lacks the key:
+
+| Default | name | values |
+| --- | --- | --- |
+| `dist` | `out` | `a`, `b` |
+|  | `format` | `1`, `2.50` |
+| `false` | `quiet` |  |
+
+The same column as literal text, which shows Markdown as it's written:
+
+| help |
+| --- |
+| Where \*{product}\* writes \`dist\` |
+| Takes a \*\*format\*\* \| x |
+|  |

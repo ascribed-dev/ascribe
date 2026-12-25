@@ -693,6 +693,7 @@ impl Annotator<'_> {
             heading: None,
             annotation: self.annotation(block),
             snippet: block.snippet.clone(),
+            table: block.table.clone(),
             operation: None,
             rows,
             substitutions: Vec::new(),

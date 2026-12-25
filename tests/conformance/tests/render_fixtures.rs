@@ -72,3 +72,23 @@ fn every_fixture_is_listed_and_complete() {
         "every fixture directory is listed in fixtures.toml"
     );
 }
+
+/// `table-from-data`'s input is copied from the site output of conformance
+/// case `directives/table/becomes-a-table`: each of its tables is in that
+/// case's `site` snapshot, word for word, so the two renderers are held to
+/// what the emitter writes for a `@table`.
+#[test]
+fn the_data_table_fixture_is_the_cases_site_output() {
+    let input =
+        std::fs::read_to_string(repo().join("tests/render/table-from-data/input.md")).unwrap();
+    let snapshot = std::fs::read_to_string(repo().join(
+        "tests/conformance/snapshots/directives_table_becomes-a-table__site__index_md__site.snap",
+    ))
+    .unwrap();
+    for table in input.split("\n\n").map(str::trim).filter(|t| !t.is_empty()) {
+        assert!(
+            snapshot.contains(table),
+            "this table in table-from-data/input.md isn't in the case's site snapshot:\n{table}"
+        );
+    }
+}

@@ -5369,3 +5369,127 @@ Install Quill on your computer.
 
 Download the installer.
 '''
+
+[[diagnostic]]
+code = "ASC293"
+slug = "table-address"
+severity = "error"
+level = "file"
+next = "write"
+evidence = []
+spec = "4.14"
+reference = "writing/directives.md#table"
+row = "`@table` | Address that isn't `<source>:<path>`, optionally with `#<pointer>`, or that names a source the content model doesn't declare"
+message = "`{address}` isn't a table's address: {detail}; write `<source>:<path>`, optionally with `#` and a JSON Pointer, as `#/options`"
+messages.no-source = "`{address}` doesn't name a source: a table's file is named through a source declared in ascribe.toml, as `<source>:<path>`; declare one with `[sources.<name>]` and the `path` of the folder the file is in"
+messages.source-unknown = "there's no source named `{source}`; the declared sources are: {sources}"
+messages.source-suggestion = "there's no source named `{source}`; did you mean `{suggestion}`?"
+messages.source-none = "there's no source named `{source}`, and ascribe.toml declares none: add `[sources.{source}]` with the `path` of the folder the file is in"
+fix = "Write the address as `<source>:<path>`, with the path relative to the source's folder, then `#` and a JSON Pointer to the array of rows when it isn't the whole file. A file outside the project's folder can only be named through a source: declare one in `[sources.<name>]`."
+
+[[diagnostic]]
+code = "ASC294"
+slug = "table-file"
+severity = "error"
+level = "file"
+next = "write"
+evidence = []
+spec = "4.14"
+reference = "writing/directives.md#table"
+row = "`@table` | File doesn't exist, its source doesn't include it, or it isn't JSON"
+message = "`{path}` doesn't exist in source `{source}`"
+messages.case = "`{path}` doesn't exist in source `{source}`, but `{actual}` does: names must match exactly, including case"
+messages.not-included = "`{path}` is in source `{source}`'s folder, but the source's `include` and `ignore` patterns don't make it readable"
+messages.link = "`{path}` is a symbolic link, or is in a linked folder, that leads out of source `{source}`'s folder or to a file its patterns don't make readable; a table doesn't follow a link out of its source"
+messages.no-copy = "`{path}` from source `{source}`, in another repository, hasn't been copied into this one; run `ascribe sources fetch`"
+messages.format = "`{path}` from source `{source}` isn't a file a table can read: a table reads JSON, from a file whose name ends in `.json`"
+messages.not-text = "`{path}` from source `{source}` isn't text ({reason}), so it can't be read as JSON"
+messages.not-json = "`{path}` from source `{source}` isn't JSON: {reason}"
+fix = "Fix the path, which is relative to the source's folder, or fix the file so it's valid JSON. A table reads a JSON file: one whose name ends in `.json`, which the source's `include` patterns make readable."
+
+[[diagnostic]]
+code = "ASC295"
+slug = "table-pointer-missing"
+severity = "error"
+level = "file"
+next = "write"
+evidence = []
+spec = "4.14"
+reference = "writing/directives.md#table"
+row = "`@table` | Pointer that names nothing in the file"
+message = "`{pointer}` names nothing in `{file}`: {detail}"
+messages.suggestion = "`{pointer}` names nothing in `{file}`: {detail}; did you mean `{suggestion}`?"
+fix = "Fix the JSON Pointer after `#`: each step after a `/` is a key of an object, or the position of an item of an array, from 0. Write `~1` for a `/` in a key, and `~0` for a `~`."
+
+[[diagnostic]]
+code = "ASC296"
+slug = "table-not-rows"
+severity = "error"
+level = "file"
+next = "write"
+evidence = []
+spec = "4.14"
+reference = "writing/directives.md#table"
+row = "`@table` | What the address names isn't an array of objects"
+message = "{at} is {found}, not an array of objects: a table has a row for each object"
+messages.item = "item {item} of {at} is {found}, not an object: a table has a row for each item, so each must be an object"
+fix = "Point the address at an array of objects, one for each row, with the pointer after `#`. A table's columns are the objects' keys that `columns` names."
+
+[[diagnostic]]
+code = "ASC297"
+slug = "table-column-missing"
+severity = "error"
+level = "file"
+next = "choose"
+evidence = []
+spec = "4.14"
+reference = "writing/directives.md#table"
+row = "`@table` | Column that no row has"
+message = "no row of {at} has the key `{column}`; the keys its rows have are: {keys}"
+messages.suggestion = "no row of {at} has the key `{column}`; did you mean `{suggestion}`?"
+messages.none = "no row of {at} has the key `{column}`: its rows have no keys at all"
+fix = "Fix the key's name in `columns`, or remove it. A row that lacks a key has an empty cell, so a key only some rows have is fine."
+
+[[diagnostic]]
+code = "ASC298"
+slug = "table-cell"
+severity = "error"
+level = "file"
+next = "write"
+evidence = []
+spec = "4.14"
+reference = "writing/directives.md#table"
+row = "`@table` | Cell whose value is an object, or a list holding an object or a list"
+message = "the `{column}` of row {row} in {at} is an object, which a table can't show in a cell; show it in a table of its own, with `#{pointer}`"
+messages.list = "the `{column}` of row {row} in {at} is a list holding an object or a list, which a table can't show in a cell; show it in a table of its own, with `#{pointer}`"
+fix = "Leave the column out of `columns`, or point a table of its own at the value. A cell shows a string, a number, `true` or `false`, or a list of those, joined with commas."
+
+[[diagnostic]]
+code = "ASC299"
+slug = "table-columns"
+severity = "error"
+level = "file"
+next = "write"
+evidence = []
+spec = "4.14"
+reference = "writing/directives.md#table"
+row = "`@table` | `columns` with an empty entry or a key named twice, or `markdown` or `code` naming a column `columns` doesn't list"
+message = "`{attribute}` names `{column}`, which `columns` doesn't list; the columns are: {columns}"
+messages.empty = "`columns` has an empty entry: name a key, with its header after a colon when it isn't the key, and separate the entries with commas"
+messages.header-empty = "`{column}` in `columns` has a colon with nothing after it; write its header after the colon, or leave the colon out to use the key as the header"
+messages.duplicate = "`columns` names `{column}` twice"
+messages.both = "`{column}` is in both `markdown` and `code`; a column's cells are written one way"
+fix = "List each key once in `columns`, separated by commas, as `name: Option, default`. `markdown` and `code` name columns by their keys, which `columns` lists."
+
+[[diagnostic]]
+code = "ASC300"
+slug = "table-pointer-position"
+severity = "advice"
+level = "file"
+next = "write"
+evidence = []
+spec = "4.14"
+reference = "writing/directives.md#table"
+row = "`@table` | Pointer that steps into an array by position"
+message = "`{pointer}` steps into an array by position, at `{step}`, so an item added before it changes which rows the table shows; key the data by name, and name it in the pointer"
+fix = "Write the data with an object keyed by name where the array is, such as `\"commands\": {\"build\": {…}}`, and point at the name: `#/commands/build/options`. A pointer by position shows other rows, and passes every check, once an item is added above the one it means."

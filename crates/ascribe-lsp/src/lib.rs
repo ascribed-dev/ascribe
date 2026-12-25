@@ -43,6 +43,7 @@ mod server;
 mod settings;
 mod shown;
 mod summary;
+mod tables;
 mod targets;
 mod tokens;
 

@@ -20,7 +20,7 @@ cargo test -p ascribe-conformance --lib --test harness
 
 `cargo test --workspace` runs all of these. The run fails if any case fails or `SKIPS.toml` is stale.
 
-Every case runs through the runner: each area tag has an adapter (`tests/adapters/`), and `SKIPS.toml` is empty, so nothing is skipped. (No case carries the `output` tag; the emitters' outputs are tested in `ascribe-emit`. A case that uses it needs an adapter first.) The `page-check` adapter reports a build's diagnostics from `ascribe_check::check_pages`, the entry point `ascribe check`, `ascribe build`, and the language server share.
+Every case runs through the runner: each area tag has an adapter (`tests/adapters/`), and `SKIPS.toml` is empty, so nothing is skipped. (No case carries the `output` tag; the emitters' outputs are tested in `ascribe-emit`. A case that uses it needs an adapter first. A case under another tag can still expect `outputs`: the resolve adapter emits them, from `ascribe_emit::outputs_in_memory`, only for a case that expects some.) The `page-check` adapter reports a build's diagnostics from `ascribe_check::check_pages`, the entry point `ascribe check`, `ascribe build`, and the language server share.
 
 ## Layout
 

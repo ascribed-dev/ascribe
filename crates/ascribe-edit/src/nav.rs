@@ -148,6 +148,8 @@ pub enum Hit<'a> {
     Include(&'a Include),
     /// The address of a `@snippet`.
     Snippet(&'a ascribe_resolve::SnippetUse),
+    /// The address of a `@table`.
+    Table(&'a ascribe_resolve::TableUse),
     /// The primary of an `@available`, as text.
     Availability(&'a str, Span),
     /// The value of a frontmatter `available:` key.
@@ -193,6 +195,11 @@ pub fn hit_at(file: &FileIndex, offset: usize) -> Option<Hit<'_>> {
     for snippet in &file.snippets {
         if let Some(primary) = snippet.primary {
             offer(&mut best, offset, primary, Hit::Snippet(snippet));
+        }
+    }
+    for table in &file.tables {
+        if let Some(primary) = table.primary {
+            offer(&mut best, offset, primary, Hit::Table(table));
         }
     }
     for marker in &file.availability {

@@ -30,6 +30,7 @@ use crate::expand::{IncludeSite, PageProblem};
 use crate::index::RefKind;
 use crate::project::PageAsset;
 use crate::snippet::Snippet;
+use crate::table::DataTable;
 
 use super::summary::SectionSummary;
 
@@ -176,6 +177,8 @@ pub struct ResolvedBlock {
     pub annotation: Option<Annotation>,
     /// For a code block a `@snippet` became, the snippet (SPEC §4.8).
     pub snippet: Option<Arc<Snippet>>,
+    /// For a table a `@table` became, the data it shows (SPEC §4.14).
+    pub table: Option<Arc<DataTable>>,
     /// For an `@operation` whose link names an operation the spec has, the
     /// operation (SPEC §4.13).
     pub operation: Option<Arc<EmbeddedOperation>>,

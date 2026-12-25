@@ -139,8 +139,10 @@ pub(crate) fn for_every_build(
         let model = project.model();
         let at = |span: Span| Location::new(FileId::new(0), span);
         if on(diagnostics::PHRASE_UNUSED) {
+            // A `@table`'s Markdown cells use phrases too.
+            let in_tables = index.table_phrases();
             for p in &model.phrases {
-                if unused(Usable::Phrase(p.key.clone())) {
+                if unused(Usable::Phrase(p.key.clone())) && !in_tables.contains(&p.key) {
                     issues.push(
                         Issue::new(diagnostics::PHRASE_UNUSED, at(p.span))
                             .with_arg("key", p.key.clone())
