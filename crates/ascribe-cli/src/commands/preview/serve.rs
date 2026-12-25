@@ -4,8 +4,9 @@
 //! This is the one place the binary opens a socket, and it only listens
 //! on the loopback address, so nothing beyond this computer reaches it and
 //! it reaches nothing (decision #981). It answers `GET` and `HEAD` with a
-//! file of the folder, `index.html` for a folder, and nothing else: no
-//! file outside the folder, and no listing.
+//! file of the folder, `index.html` for a folder, and a page at its address
+//! without `.html`, and nothing else: no file outside the folder, and no
+//! listing. A 404 names the page the request most likely meant.
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
@@ -132,37 +133,39 @@ fn respond(request_line: &str, host: Option<&str>, port: u16, folder: &Path) -> 
     };
     let path = target.split(['?', '#']).next().unwrap_or_default();
     let Some(segments) = segments(path) else {
-        return status(404, "Not Found", "No file of the preview is there.");
+        return not_found(path, folder);
     };
-    let mut file = folder.to_owned();
-    let mut rel = std::path::PathBuf::new();
-    for segment in &segments {
-        file.push(segment);
-        rel.push(segment);
-    }
+    let rel: PathBuf = segments.iter().collect();
+    let mut file = folder.join(&rel);
     // Outside FileSystem: the preview's own output, which `ascribe preview`
     // just wrote, not a project file. Nothing on the way to the file is a
     // link: the folder is written beside a manifest a repository can commit,
     // and a committed link in it would serve any file on the machine.
     if ascribe_resolve::link_on_the_way(folder, &rel).is_some() {
-        return status(404, "Not Found", "No file of the preview is there.");
+        return not_found(path, folder);
     }
-    let is_folder = std::fs::metadata(&file).is_ok_and(|m| m.is_dir());
-    if is_folder {
+    // Outside FileSystem: as above.
+    let found = std::fs::metadata(&file).ok();
+    if found.as_ref().is_some_and(std::fs::Metadata::is_dir) {
         if !path.ends_with('/') {
-            // From the path's own segments, so `//x` leads to `/x/`, never
-            // to another host.
-            let raw: Vec<&str> = path
-                .split('/')
-                .filter(|s| !s.is_empty() && *s != ".")
-                .collect();
-            return redirect(&format!("/{}/", raw.join("/")));
+            return redirect(&format!("/{}/", raw_segments(path).join("/")));
         }
         file.push("index.html");
+    } else if found.is_none()
+        && let Some(page) = as_page(folder, &rel)
+    {
+        // A page's address without `.html`: `/change` is `change.html`,
+        // served there, since its relative links lead from the same folder
+        // either way. `/change/` would lead them from a folder that isn't
+        // there, so it's sent to `/change.html`.
+        if path.ends_with('/') {
+            return redirect(&format!("/{}.html", raw_segments(path).join("/")));
+        }
+        file = page;
     }
     // Outside FileSystem: as above.
     let Ok(body) = std::fs::read(&file) else {
-        return status(404, "Not Found", "No file of the preview is there.");
+        return not_found(path, folder);
     };
     let mut out = format!(
         "HTTP/1.1 200 OK\r\nContent-Type: {}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n",
@@ -172,6 +175,159 @@ fn respond(request_line: &str, host: Option<&str>, port: u16, folder: &Path) -> 
     .into_bytes();
     if !head_only {
         out.extend(body);
+    }
+    out
+}
+
+/// A request's path cut into its segments as written, still `%`-encoded,
+/// so `//x` leads to `/x/`, never to another host.
+fn raw_segments(path: &str) -> Vec<&str> {
+    path.split('/')
+        .filter(|s| !s.is_empty() && *s != ".")
+        .collect()
+}
+
+/// The page `rel` names without its `.html`: `change` for `change.html`,
+/// when that's a file of `folder` with no link on the way to it.
+fn as_page(folder: &Path, rel: &Path) -> Option<PathBuf> {
+    let name = rel.file_name()?.to_str()?;
+    let rel = rel.with_file_name(format!("{name}.html"));
+    if ascribe_resolve::link_on_the_way(folder, &rel).is_some() {
+        return None;
+    }
+    let page = folder.join(rel);
+    // Outside FileSystem: the preview's own output, as in `respond`.
+    std::fs::metadata(&page)
+        .is_ok_and(|m| m.is_file())
+        .then_some(page)
+}
+
+/// The most pages a 404 looks through for the one a request meant.
+const MOST_PAGES: usize = 20_000;
+
+/// A 404 for `path`, naming the page of `folder` it most likely meant, as
+/// a link, when one is close enough.
+fn not_found(path: &str, folder: &Path) -> Vec<u8> {
+    let wanted = segments(path).map(|s| page_key(&s.join("/")));
+    let closest = wanted.and_then(|wanted| closest_page(&wanted, &pages(folder)));
+    let said = escape(path);
+    let body = match closest {
+        Some(page) => {
+            let address = escape(&page_address(&page));
+            format!(
+                "<!doctype html>\n<meta charset=\"utf-8\">\n<title>Not found</title>\n<p>No page of the preview is at <code>{said}</code>. The closest is <a href=\"{address}\">{address}</a>.</p>\n"
+            )
+        }
+        None => format!(
+            "<!doctype html>\n<meta charset=\"utf-8\">\n<title>Not found</title>\n<p>No page of the preview is at <code>{said}</code>.</p>\n"
+        ),
+    };
+    format!(
+        "HTTP/1.1 404 Not Found\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    )
+    .into_bytes()
+}
+
+/// The pages of `folder`, each its path from the folder with `/`, such as
+/// `guide/index.html`, in order; none through a link.
+fn pages(folder: &Path) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut folders = vec![(folder.to_owned(), String::new())];
+    while let Some((dir, prefix)) = folders.pop() {
+        // Outside FileSystem: the preview's own output, as in `respond`.
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let Ok(name) = entry.file_name().into_string() else {
+                continue;
+            };
+            // The entry's own type: a link is neither a file nor a folder.
+            let Ok(kind) = entry.file_type() else {
+                continue;
+            };
+            let rel = format!("{prefix}{name}");
+            if kind.is_dir() {
+                folders.push((entry.path(), format!("{rel}/")));
+            } else if kind.is_file() && name.ends_with(".html") {
+                out.push(rel);
+                if out.len() >= MOST_PAGES {
+                    out.sort();
+                    return out;
+                }
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
+/// What a page or a request is compared by: its path without `.html`, or
+/// a folder's without `index`, so `guide/index.html`, `/guide/`, and
+/// `/guide` are all `guide`.
+fn page_key(path: &str) -> String {
+    let path = path.trim_matches('/');
+    let path = path.strip_suffix(".html").unwrap_or(path);
+    let path = match path.strip_suffix("index") {
+        Some(folder) if folder.is_empty() || folder.ends_with('/') => folder,
+        _ => path,
+    };
+    path.trim_end_matches('/').to_owned()
+}
+
+/// The page of `pages` closest to `wanted`, a [`page_key`]: by its whole
+/// path, or by its last segment alone, for a page that moved; none within
+/// a third of the longer name's characters.
+fn closest_page(wanted: &str, pages: &[String]) -> Option<String> {
+    let last = |key: &str| key.rsplit('/').next().unwrap_or_default().to_owned();
+    let near = |a: &str, b: &str| {
+        let longer = a.chars().count().max(b.chars().count());
+        ascribe_model::edit_distance_within(a, b, longer / 3).filter(|_| longer > 0)
+    };
+    pages
+        .iter()
+        .filter_map(|page| {
+            let key = page_key(page);
+            let whole = near(wanted, &key);
+            let moved = near(&last(wanted), &last(&key));
+            let distance = whole.into_iter().chain(moved).min()?;
+            Some((distance, page))
+        })
+        .min_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.len().cmp(&b.1.len())))
+        .map(|(_, page)| page.clone())
+}
+
+/// The address a page is served at: `/guide/` for `guide/index.html`,
+/// `/guide/a%20b.html` for `guide/a b.html`.
+fn page_address(page: &str) -> String {
+    let page = match page.strip_suffix("index.html") {
+        Some(folder) if folder.is_empty() || folder.ends_with('/') => folder,
+        _ => page,
+    };
+    let mut out = String::from("/");
+    for byte in page.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-._~/!$&'()*+,;=:@".contains(&byte) {
+            out.push(char::from(byte));
+        } else {
+            out.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    out
+}
+
+/// `text` with the characters HTML gives a meaning written as references.
+fn escape(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&#39;"),
+            _ => out.push(c),
+        }
     }
     out
 }
@@ -277,6 +433,7 @@ mod tests {
         std::fs::write(dir.path().join("index.html"), "top").unwrap();
         std::fs::write(dir.path().join("guide/index.html"), "guide").unwrap();
         std::fs::write(dir.path().join("guide/a b.html"), "spaced").unwrap();
+        std::fs::write(dir.path().join("change.html"), "change").unwrap();
         dir
     }
 
@@ -330,6 +487,73 @@ mod tests {
     }
 
     #[test]
+    fn a_page_is_served_at_its_address_without_html() {
+        let dir = folder();
+        let response = ask("GET /change HTTP/1.1", dir.path());
+        assert!(response.starts_with("HTTP/1.1 200 OK\r\n"), "{response}");
+        assert!(response.contains("Content-Type: text/html; charset=utf-8\r\n"));
+        assert!(response.ends_with("\r\n\r\nchange"), "{response}");
+        assert!(ask("GET /guide/a%20b?q=1 HTTP/1.1", dir.path()).ends_with("spaced"));
+        assert!(ask("GET /change.html HTTP/1.1", dir.path()).ends_with("change"));
+    }
+
+    #[test]
+    fn a_page_s_address_with_a_slash_is_sent_to_its_file() {
+        let dir = folder();
+        let response = ask("GET /change/ HTTP/1.1", dir.path());
+        assert!(response.starts_with("HTTP/1.1 301 "), "{response}");
+        assert!(
+            response.contains("Location: /change.html\r\n"),
+            "{response}"
+        );
+        let response = ask("GET //guide/a%20b/ HTTP/1.1", dir.path());
+        assert!(
+            response.contains("Location: /guide/a%20b.html\r\n"),
+            "{response}"
+        );
+    }
+
+    /// A folder is served as before, even with a page of its name beside it.
+    #[test]
+    fn a_folder_wins_over_a_page_of_its_name() {
+        let dir = folder();
+        std::fs::write(dir.path().join("guide.html"), "beside").unwrap();
+        assert!(ask("GET /guide HTTP/1.1", dir.path()).contains("Location: /guide/\r\n"));
+        assert!(ask("GET /guide/ HTTP/1.1", dir.path()).ends_with("guide"));
+        assert!(ask("GET /guide.html HTTP/1.1", dir.path()).ends_with("beside"));
+    }
+
+    #[test]
+    fn a_404_names_the_closest_page() {
+        let dir = folder();
+        for (target, closest) in [
+            ("/chnage", "/change.html"),
+            ("/Change.html", "/change.html"),
+            ("/guides/", "/guide/"),
+            ("/guide/a%20bb", "/guide/a%20b.html"),
+            ("/old/change", "/change.html"),
+        ] {
+            let response = ask(&format!("GET {target} HTTP/1.1"), dir.path());
+            assert!(
+                response.starts_with("HTTP/1.1 404 "),
+                "{target}: {response}"
+            );
+            assert!(response.contains("Content-Type: text/html; charset=utf-8\r\n"));
+            assert!(
+                response.contains(&format!("<a href=\"{closest}\">{closest}</a>")),
+                "{target}: {response}"
+            );
+        }
+        let response = ask("GET /<nothing-like-it> HTTP/1.1", dir.path());
+        assert!(response.starts_with("HTTP/1.1 404 "), "{response}");
+        assert!(!response.contains("<a "), "{response}");
+        assert!(
+            response.contains("<code>/&lt;nothing-like-it&gt;</code>"),
+            "{response}"
+        );
+    }
+
+    #[test]
     fn head_has_no_body() {
         let dir = folder();
         let response = ask("HEAD / HTTP/1.1", dir.path());
@@ -363,7 +587,8 @@ mod tests {
     fn nothing_through_a_link_is_answered() {
         let dir = folder();
         let outside = tempfile::tempdir().expect("a folder outside");
-        std::fs::write(outside.path().join("secret.txt"), "secret").expect("a file outside");
+        std::fs::write(outside.path().join("secret.txt"), "outside's text")
+            .expect("a file outside");
         std::os::unix::fs::symlink(
             outside.path().join("secret.txt"),
             dir.path().join("file-link"),
@@ -371,13 +596,24 @@ mod tests {
         .expect("a link to a file");
         std::os::unix::fs::symlink(outside.path(), dir.path().join("dir-link"))
             .expect("a link to a folder");
-        for target in ["/file-link", "/dir-link/secret.txt", "/dir-link/"] {
+        std::os::unix::fs::symlink(
+            outside.path().join("secret.txt"),
+            dir.path().join("page-link.html"),
+        )
+        .expect("a link to a file, named as a page");
+        for target in [
+            "/file-link",
+            "/dir-link/secret.txt",
+            "/dir-link/",
+            "/dir-link/secret",
+            "/page-link",
+        ] {
             let response = ask(&format!("GET {target} HTTP/1.1"), dir.path());
             assert!(
                 response.starts_with("HTTP/1.1 404 "),
                 "{target}: {response}"
             );
-            assert!(!response.contains("secret"), "{target}: {response}");
+            assert!(!response.contains("outside's text"), "{target}: {response}");
         }
     }
 }

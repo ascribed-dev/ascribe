@@ -216,6 +216,21 @@ When a page, a fragment, `ascribe.toml`, or a file a snippet takes code from cha
 
 @include: ../_generated/cli-preview-options.md
 
+### A page's addresses
+
+@available: ascribe planned
+
+Each page is the file of its path with `.html`, and the preview serves it at that address and at the address without `.html`, so a script that fetches each page by its route needs no extension:
+
+| Address | What it serves |
+|---|---|
+| `/guide/setup.html` | The page `guide/setup.html` |
+| `/guide/setup` | The same page, when there's no folder `guide/setup/` |
+| `/guide/setup/` | A redirect to `/guide/setup.html`, so the page's relative links lead where they should |
+| `/guide/` | The folder's `index.html`; `/guide` redirects to it |
+
+A folder comes first: when `guide/` and `guide.html` are both there, `/guide` is the folder. An address with nothing there answers `404 Not Found` with a page that links to the closest page the preview has, by its path or its file name, when one is close.
+
 ### One preview of a project at a time
 
 @available: ascribe planned
