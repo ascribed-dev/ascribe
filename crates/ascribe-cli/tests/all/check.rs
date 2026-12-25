@@ -1829,6 +1829,56 @@ fn fix_type_adds_the_type_to_every_page_that_names_none() {
 }
 
 #[test]
+fn fix_type_writes_valid_frontmatter_in_the_pages_own_line_endings() {
+    let dir = project(&[
+        ("empty.md", "---\n---\n\nText.\n"),
+        ("crlf.md", "---\r\ntitle: CRLF\r\n---\r\n\r\nText.\r\n"),
+        ("bare-crlf.md", "Text.\r\n"),
+        ("bom.md", "\u{feff}# Bom\n\nText.\n"),
+    ]);
+    let model = format!("{MODEL}\n[types.guide]\n\n[types.reference]\n");
+    fs::write(dir.path().join("ascribe.toml"), model).expect("write the model");
+    let out = ascribe(
+        dir.path(),
+        &[
+            "check",
+            "--code",
+            "content-type-missing",
+            "--fix",
+            "--type",
+            "guide",
+            "--force",
+        ],
+    );
+    assert_eq!(code(&out), 0, "{}{}", stdout(&out), stderr(&out));
+    assert_eq!(
+        page(&dir, "empty.md"),
+        "---\ntype: guide\n---\n\nText.\n",
+        "the type goes inside an empty block"
+    );
+    assert_eq!(
+        page(&dir, "crlf.md"),
+        "---\r\ntype: guide\r\ntitle: CRLF\r\n---\r\n\r\nText.\r\n"
+    );
+    assert_eq!(
+        page(&dir, "bare-crlf.md"),
+        "---\r\ntype: guide\r\n---\r\n\r\nText.\r\n"
+    );
+    assert_eq!(
+        page(&dir, "bom.md"),
+        "\u{feff}---\ntype: guide\n---\n\n# Bom\n\nText.\n",
+        "the frontmatter goes after the byte-order mark"
+    );
+    // The heading is still the page's first block, so its fix is offered.
+    let again = ascribe(dir.path(), &["check", "--fix", "--force"]);
+    assert!(
+        page(&dir, "bom.md").contains("title: Bom"),
+        "{}",
+        stdout(&again)
+    );
+}
+
+#[test]
 fn fix_type_with_paths_types_only_the_pages_under_them() {
     let dir = untyped_project();
     let out = ascribe(

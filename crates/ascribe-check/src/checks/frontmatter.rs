@@ -207,25 +207,40 @@ impl Ctx<'_> {
 
     /// A page that names no content type, in a project that declares types
     /// (SPEC §7.2), at its first line. A fix adds each declared type, as the
-    /// frontmatter's first key, where `ascribe fmt` keeps it.
+    /// frontmatter's first key, where `ascribe fmt` keeps it, in the page's
+    /// line endings: inside an empty block (`---` twice), which isn't
+    /// frontmatter until it has a key, and after a byte-order mark.
+    /// `ascribe check --fix --type` applies it to every page unseen.
     fn report_type_missing(&mut self, frontmatter: Option<&Frontmatter>, first_line: Span) {
         let names: Vec<&str> = self.model.types.iter().map(|t| t.name.as_str()).collect();
+        let text = self.source();
+        let nl = if text.contains("\r\n") { "\r\n" } else { "\n" };
+        let bom = if text.starts_with('\u{feff}') {
+            '\u{feff}'.len_utf8()
+        } else {
+            0
+        };
+        let inside = match frontmatter {
+            Some(fm) => Some(fm.content.start()),
+            None => empty_frontmatter(text, bom),
+        };
         let mut issue = Issue::new(
             diagnostics::CONTENT_TYPE_MISSING,
             Location::new(self.id, first_line),
         )
         .with_arg("values", names.join(", "));
         for name in &names {
-            let edit = match frontmatter {
-                Some(fm) => TextEdit::insert(fm.content.start(), format!("{TYPE_KEY}: {name}\n")),
-                None => TextEdit::insert(0, format!("---\n{TYPE_KEY}: {name}\n---\n\n")),
+            let line = format!("{TYPE_KEY}: {name}{nl}");
+            let edit = match inside {
+                Some(at) => TextEdit::insert(at, line),
+                None => TextEdit::insert(bom, format!("---{nl}{line}---{nl}{nl}")),
             };
             issue = issue.with_fix(Fix {
                 title: crate::fix::add_type_title(name),
                 file: self.id,
                 edits: vec![edit],
-                // Which type a page is is the author's to choose: `ascribe
-                // check --fix --type` is how they choose it for every page.
+                // A page's type is the writer's to choose: `ascribe check
+                // --fix --type` is how they choose it for every page.
                 applicability: Applicability::Unsafe,
             });
         }
@@ -844,4 +859,15 @@ fn keeps_plain(raw: &str, span: Span, text: &str) -> bool {
     let fixed = format!("{before}{text}{after}");
     let parsed = ascribe_core::yaml::from_str::<Value>(&format!("d: {fixed}"));
     matches!(parsed, Ok(v) if v.get("d").and_then(Value::as_str) == Some(fixed.as_str()))
+}
+
+/// Where a key goes in a page that opens, after `bom` bytes of byte-order
+/// mark, with an empty block, `---` on two lines with nothing between them:
+/// after the first line. `None` when it doesn't open with one.
+fn empty_frontmatter(text: &str, bom: usize) -> Option<usize> {
+    let rest = text.get(bom..)?;
+    let first_end = rest.find('\n')? + 1;
+    let (first, after) = rest.split_at(first_end);
+    let second = after.split('\n').next()?;
+    (first.trim_end() == "---" && second.trim_end() == "---").then_some(bom + first_end)
 }
