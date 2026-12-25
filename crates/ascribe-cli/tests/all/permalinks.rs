@@ -368,6 +368,80 @@ fn verify_needs_only_the_list_and_fails_on_a_name_it_doesnt_have() {
 }
 
 #[test]
+fn verify_in_finds_the_names_in_code_and_reports_each_at_its_line() {
+    let docs = project();
+    ascribe(docs.path(), &["permalinks", "sync"]);
+    // A product's repository, whose code names the docs' permalinks.
+    let product = tempfile::tempdir().unwrap();
+    let root = product.path();
+    write(root, "docs.permalinks", &list_text(docs.path()));
+    write(
+        root,
+        "src/keys.rs",
+        "// How to rotate them: go:rotate-keys.\nfn rotate() {}\n// See go:rotate-key\n",
+    );
+    write(root, "src/setup.go", "//go:build linux\n// go:install\n");
+    write(root, "src/blob.bin", "\0go:nope\n");
+    write(root, "build/out.txt", "go:nope\n");
+    write(root, ".gitignore", "build/\n");
+    let list = ["--against", "docs.permalinks"];
+    let run = |args: &[&str]| ascribe(root, &[&["permalinks", "verify"], args, &list[..]].concat());
+
+    // Outside a repository, every file is read, so the ignored one too.
+    let unignored = run(&["--in", "src", "--in", "build"]);
+    assert_eq!(code_of(&unignored), 1);
+    assert_eq!(
+        stderr(&unignored),
+        "error: src/keys.rs:3: go:rotate-key isn't a permalink in docs.permalinks\n\
+         error: build/out.txt:1: go:nope isn't a permalink in docs.permalinks\n"
+    );
+
+    let git = |args: &[&str]| {
+        let status = Command::new("git")
+            .current_dir(root)
+            .args(args)
+            .output()
+            .unwrap()
+            .status;
+        assert!(status.success(), "git {args:?}");
+    };
+    git(&["init", "-q"]);
+    // In a repository, .gitignore leaves build/ out, and untracked files
+    // are read; the binary file never is.
+    let fail = run(&["--in", "."]);
+    assert_eq!(code_of(&fail), 1);
+    assert_eq!(
+        stderr(&fail),
+        "error: src/keys.rs:3: go:rotate-key isn't a permalink in docs.permalinks\n"
+    );
+
+    let json = run(&["--in", "src", "--format", "json"]);
+    let json: Value = serde_json::from_slice(&json.stdout).unwrap();
+    assert_eq!(json["found"], serde_json::json!(["rotate-keys", "install"]));
+    assert_eq!(json["missing"], serde_json::json!(["rotate-key"]));
+    assert_eq!(
+        json["places"],
+        serde_json::json!([
+            {"name": "rotate-keys", "file": "src/keys.rs", "line": 1},
+            {"name": "rotate-key", "file": "src/keys.rs", "line": 3},
+            {"name": "install", "file": "src/setup.go", "line": 2},
+        ])
+    );
+
+    write(root, "src/keys.rs", "// go:rotate-keys\n");
+    let pass = run(&["--in", "src/keys.rs", "install"]);
+    assert_eq!(code_of(&pass), 0, "{}", stderr(&pass));
+    assert_eq!(
+        stdout(&pass),
+        "2 names are permalinks in docs.permalinks.\n"
+    );
+
+    let gone = run(&["--in", "nowhere"]);
+    assert_eq!(code_of(&gone), 2);
+    assert!(stderr(&gone).contains("can't read nowhere"), "{}", stderr(&gone));
+}
+
+#[test]
 fn verify_cant_run_without_a_list_or_with_one_it_cant_read() {
     let dir = project();
     let missing = ascribe(dir.path(), &["permalinks", "verify", "install"]);

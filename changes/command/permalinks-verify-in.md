@@ -1,0 +1,1 @@
+- **`ascribe permalinks verify --in` finds the permalink names in a product's code.** It checks each `go:<name>` in the files under a folder, skipping what `.gitignore` leaves out, and reports a missing one at its file and line. See [`ascribe permalinks verify`](docs/content/permalinks/command.md).

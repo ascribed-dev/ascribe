@@ -14,7 +14,9 @@ use ascribe_model::{
     ADDRESSES_FILE, AddressFile, PERMALINKS_FILE, is_retired_placeholder, permalink_key,
 };
 use ascribe_query::permalinks::{ListState, ListedAs};
-use ascribe_query::{PermalinksAnswer, Retire, RetireAnswer, SyncAnswer, VerifyAnswer};
+use ascribe_query::{
+    NamePlace, PermalinksAnswer, Retire, RetireAnswer, SyncAnswer, VerifyAnswer,
+};
 use clap::{Args as ClapArgs, Subcommand};
 
 use crate::answer::{self, Format};
@@ -83,13 +85,20 @@ pub struct ListArgs {
 #[derive(Debug, ClapArgs)]
 pub struct VerifyArgs {
     /// The names to check.
-    #[arg(value_name = "NAME", required_unless_present = "from")]
+    #[arg(value_name = "NAME", required_unless_present_any = ["from", "in"])]
     pub names: Vec<String>,
 
     /// Also check the names in this file, one on each line. Blank lines and
     /// lines that start with `#` are skipped.
     #[arg(long, value_name = "FILE")]
     pub from: Option<PathBuf>,
+
+    /// Also check each name written `go:<name>` in this file, or in the text
+    /// files under this folder, reporting each at its file and line. Files
+    /// .gitignore leaves out, and binary files, are skipped. Repeat it for
+    /// more.
+    #[arg(long = "in", id = "in", value_name = "PATH")]
+    pub within: Vec<PathBuf>,
 
     /// The list to check against. By default, the ascribe.permalinks beside
     /// the project's ascribe.toml.
@@ -471,8 +480,15 @@ fn run_verify(global: &Global, args: &VerifyArgs, out: &mut dyn Write, err: &mut
             Err((e, _)) => return answer::fail(err, &e),
         }
     }
+    let mut places = Vec::new();
+    for path in &args.within {
+        match names_under(path) {
+            Ok(found) => places.extend(found),
+            Err(e) => return answer::fail(err, &e),
+        }
+    }
     let shown = list.display().to_string();
-    let verified = match ascribe_query::permalinks::verify(&text, &shown, &names) {
+    let verified = match ascribe_query::permalinks::verify(&text, &shown, &names, places) {
         Ok(verified) => verified,
         Err(e) => return answer::fail(err, &e),
     };
@@ -491,15 +507,33 @@ fn run_verify(global: &Global, args: &VerifyArgs, out: &mut dyn Write, err: &mut
 }
 
 fn write_verify(out: &mut dyn Write, err: &mut dyn Write, v: &VerifyAnswer) -> io::Result<()> {
+    // A name found in a file is reported at each place it was found.
+    let at = |name: &str| -> Vec<String> {
+        let places: Vec<String> = v
+            .places
+            .iter()
+            .filter(|place| place.name == name)
+            .map(|place| format!("{}:{}: go:", place.file, place.line))
+            .collect();
+        if places.is_empty() {
+            vec![String::new()]
+        } else {
+            places
+        }
+    };
     for retired in &v.retired {
-        writeln!(
-            err,
-            "error: {} was retired from the docs: {}",
-            retired.name, retired.reason
-        )?;
+        for place in at(&retired.name) {
+            writeln!(
+                err,
+                "error: {place}{} was retired from the docs: {}",
+                retired.name, retired.reason
+            )?;
+        }
     }
     for name in &v.missing {
-        writeln!(err, "error: {name} isn't a permalink in {}", v.list)?;
+        for place in at(name) {
+            writeln!(err, "error: {place}{name} isn't a permalink in {}", v.list)?;
+        }
     }
     if v.missing.is_empty() && v.retired.is_empty() {
         let count = v.found.len();
@@ -719,6 +753,85 @@ fn write_permalinks(root: &Path, text: &str) -> Result<(), PermalinksError> {
         path: PathBuf::from(PERMALINKS_FILE),
         message,
     })
+}
+
+/// Each name written `go:<name>` in `path`, a file, or in the files under
+/// it, a folder: the ones git tracks or would add when it's in a
+/// repository, and otherwise every one. Binary files are skipped, and so
+/// are links, which could lead out of the folder.
+fn names_under(path: &Path) -> Result<Vec<NamePlace>, PermalinksError> {
+    let unreadable = |path: &Path, e: &dyn std::fmt::Display| PermalinksError::Unreadable {
+        path: path.to_path_buf(),
+        message: e.to_string(),
+    };
+    // Outside FileSystem: a file or folder of a product's code, named on
+    // the command line, which no project holds.
+    let metadata = std::fs::metadata(path).map_err(|e| unreadable(path, &e))?;
+    let files = if metadata.is_dir() {
+        match ascribe_diff::Repository::discover(path) {
+            Ok(repository) => repository
+                .files_here()
+                .map_err(|e| unreadable(path, &e))?
+                .iter()
+                .map(|file| path.join(file.as_str()))
+                .collect(),
+            Err(
+                ascribe_diff::DiffError::NotARepository { .. }
+                | ascribe_diff::DiffError::GitNotFound,
+            ) => {
+                let mut files = Vec::new();
+                every_file(path, &mut files).map_err(|e| unreadable(path, &e))?;
+                files
+            }
+            Err(e) => return Err(unreadable(path, &e)),
+        }
+    } else {
+        vec![path.to_path_buf()]
+    };
+    let mut places = Vec::new();
+    for file in files {
+        // Outside FileSystem: as above.
+        match std::fs::symlink_metadata(&file) {
+            Ok(m) if m.is_file() => {}
+            // A link, a folder git lists as a submodule, or a tracked file
+            // that's been deleted.
+            _ => continue,
+        }
+        // Outside FileSystem: as above.
+        let bytes = std::fs::read(&file).map_err(|e| unreadable(&file, &e))?;
+        // A NUL in the first 8000 bytes is how git tells a binary file.
+        if bytes.iter().take(8000).any(|b| *b == 0) {
+            continue;
+        }
+        let shown = answer::path_from_here(&file);
+        let text = String::from_utf8_lossy(&bytes);
+        for (line, name) in ascribe_query::permalinks::names_in(&text) {
+            places.push(NamePlace {
+                name,
+                file: shown.clone(),
+                line,
+            });
+        }
+    }
+    Ok(places)
+}
+
+/// Every file under `dir`, outside a repository, in name order: not `.git`,
+/// and not through a link.
+fn every_file(dir: &Path, files: &mut Vec<PathBuf>) -> io::Result<()> {
+    // Outside FileSystem: a folder of a product's code, named on the command
+    // line, which no project holds.
+    let mut entries: Vec<std::fs::DirEntry> = std::fs::read_dir(dir)?.collect::<Result<_, _>>()?;
+    entries.sort_by_key(std::fs::DirEntry::file_name);
+    for entry in entries {
+        let kind = entry.file_type()?;
+        if kind.is_dir() && entry.file_name() != ".git" {
+            every_file(&entry.path(), files)?;
+        } else if kind.is_file() {
+            files.push(entry.path());
+        }
+    }
+    Ok(())
 }
 
 /// A file named on the command line, or why it can't be read.
