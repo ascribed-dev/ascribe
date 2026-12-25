@@ -2,7 +2,7 @@
 // `pnpm --filter @ascribed/archive embed` writes from the sources.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { bundle, reload, scripts, search } from "../embed.js";
+import { bundle, images, reload, scripts, search } from "../embed.js";
 
 describe("the scripts the crate embeds", () => {
   it.each(scripts.map((s) => [s.target.split("/").pop(), s] as const))(
@@ -25,5 +25,11 @@ describe("the scripts the crate embeds", () => {
     expect(js.match(/\bfetch\(/g)).toHaveLength(1);
     expect(js).not.toMatch(/XMLHttpRequest|WebSocket|sendBeacon|EventSource/);
     expect(js).not.toMatch(/localStorage|indexedDB|document\.cookie/);
+  });
+
+  it("images makes no network request and stores nothing", async () => {
+    const js = await bundle(images);
+    expect(js).not.toMatch(/\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource/);
+    expect(js).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie/);
   });
 });

@@ -61,6 +61,18 @@ Images are CommonMark images. Attributes, such as a width, go in a block directl
 - Ascribe warns about an image without alt text.
 - The image is copied into each output, so outputs don't need the source files.
 
+### A picture shown smaller than its file
+
+@available: ascribe planned
+
+In the pages of [`ascribe preview`](../checks/check.md#cli-preview), [`ascribe export`](../checks/check.md#cli-export), and [`ascribe versions export`](../versions/release.md#cli-versions-export), a picture shown narrower than its file, such as a screenshot 1,600 pixels wide in a column of 700, is a link to the file: a click, or Enter, opens it at full size in the same tab. The page needs nothing written for it. A picture that's already inside a link keeps that link, and one shown at its own size isn't linked.
+
+The published site doesn't do this. There, put the picture in a link to its own file:
+
+```markdown
+[![The Quill settings page](settings.png)](settings.png)
+```
+
 ## Heading ids
 
 ([SPEC §5.5]({repo}/blob/main/SPEC.md#55-heading-ids))

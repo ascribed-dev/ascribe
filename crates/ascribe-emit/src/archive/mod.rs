@@ -6,14 +6,15 @@
 //! The archive is a fourth emitter, `archive`, that `ascribe build` never
 //! writes. Each page is one complete HTML file, `install.md` as
 //! `install.html`: the page rendered as [`render_site_html`] renders the
-//! site output, with no script, under a statement of what it is, with a
+//! site output, without its scripts, under a statement of what it is, with a
 //! sidebar of the line's navigation, the contents of the page from its
 //! headings, and links to the previous and next pages in reading order.
 //! Beside the pages are the assets they use, mirrored as the plain output
 //! places them, the stylesheet (the element library's, then the archive's
 //! own), a contents page, every page in one document for printing
-//! (`all.html`), a `robots.txt`, and the search: its script and its index
-//! ([`search`]).
+//! (`all.html`), a `robots.txt`, the search: its script and its index
+//! ([`search`]), and the script that links each picture shown narrower than
+//! its file to the file, [`IMAGES_SCRIPT`].
 //!
 //! Every link between pages is relative, so the folder works from a disk
 //! and at any address. A link out of the line, and a link to an address
@@ -71,6 +72,13 @@ pub const RELOAD_STAMP: &str = "reload-stamp.txt";
 /// The reload script, from `packages/archive`'s `src/reload.ts` by `pnpm
 /// --filter @ascribed/archive embed`.
 const RELOAD_JS: &str = include_str!("reload.js");
+
+/// The script that links each picture shown narrower than its file to the
+/// file, at the top of the folder: every archive, export, and preview has it.
+pub const IMAGES_SCRIPT: &str = "images.js";
+/// That script, from `packages/archive`'s `src/images.ts` by `pnpm --filter
+/// @ascribed/archive embed`.
+const IMAGES_JS: &str = include_str!("images.js");
 
 /// The id of each page's `<main>`, which the skip link leads to: prefixed,
 /// as no heading's id of a page is in practice.
@@ -714,8 +722,13 @@ impl ArchiveEmitter {
         out.push_str(
             "<meta http-equiv=\"Content-Security-Policy\" content=\"script-src 'self' file:\">\n",
         );
+        let file = |name: &str| RelPath::parse(name).unwrap_or_else(|_| RelPath::root());
+        // Each picture shown narrower than its file, linked to the file.
+        out.push_str(&format!(
+            "<script src=\"{}\" defer></script>\n",
+            encode(&relative(dir, &file(IMAGES_SCRIPT))),
+        ));
         if self.statement.reload {
-            let file = |name: &str| RelPath::parse(name).unwrap_or_else(|_| RelPath::root());
             out.push_str(&format!(
                 "<script src=\"{}\" data-stamp=\"{}\" defer></script>\n",
                 encode(&relative(dir, &file(RELOAD_SCRIPT))),
@@ -936,6 +949,7 @@ impl Emitter for ArchiveEmitter {
             generated(ARCHIVE_ALL, self.all_html(cx, build))?,
             generated(SEARCH_SCRIPT, search::SCRIPT.to_owned())?,
             generated(SEARCH_INDEX, self.search_index(build))?,
+            generated(IMAGES_SCRIPT, IMAGES_JS.to_owned())?,
         ];
         if self.statement.reload {
             files.push(generated(RELOAD_SCRIPT, RELOAD_JS.to_owned())?);

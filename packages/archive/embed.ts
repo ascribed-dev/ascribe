@@ -5,8 +5,10 @@
 //
 // `search.js` is `src/index.ts` bundled, and every archive an Ascribe version
 // writes carries it; `reload.js` is `src/reload.ts` bundled, and only
-// `ascribe preview`'s pages load it. Run it after changing `src/`:
-// `test/embedded.test.ts` fails while a crate's copy differs.
+// `ascribe preview`'s pages load it; `images.js` is `src/images.ts` bundled,
+// and every page of an archive, an export, and a preview loads it. Run it
+// after changing `src/`: `test/embedded.test.ts` fails while a crate's copy
+// differs.
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -37,8 +39,15 @@ export const reload: Script = {
   what: "The reload script of the pages `ascribe preview` writes",
 };
 
+/** The full-size links of pictures, which every archive, export, and preview has. */
+export const images: Script = {
+  entry: here("src/images.ts"),
+  target: here("../../crates/ascribe-emit/src/archive/images.js"),
+  what: "The full-size links of the pictures of an archive's pages",
+};
+
 /** Every script the crate embeds. */
-export const scripts: Script[] = [search, reload];
+export const scripts: Script[] = [search, reload, images];
 
 /** `script`, as the crate embeds it. */
 export async function bundle(script: Script): Promise<string> {

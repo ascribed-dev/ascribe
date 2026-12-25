@@ -1,0 +1,5 @@
+---
+section: The binary
+---
+
+**A picture shown narrower than its file opens it at full size in the archive renderer's pages: `ascribe preview`, `ascribe export`, and `ascribe versions export`.** Each page loads a second script, `images.js`, beside the search's, under the same `script-src 'self' file:`; once a picture has loaded, it puts the picture in a link to its file, which opens in the same tab, as a link written by hand would. A picture already in a link keeps it, one shown at its own size is left alone, and with scripts off nothing changes. The archive contract's §2 and §7 say so. The site output is left as it is, an overlay that closes with Escape is left for later, and a picture can't opt out yet. _Why:_ a screenshot of a program's window is often twice as wide as the column, so it's shown too small to read, and linking each one by hand is work every page repeats; the archive renderer can add a script of its own, where the site output's markup would have to change in both renderers. _From:_ Kyle, on [#1431](https://github.com/ascribed-dev/ascribe/issues/1431), 25 December 2026.
