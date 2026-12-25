@@ -1075,7 +1075,7 @@ fn read_outputs(v: &V<'_>, problems: &mut Vec<Problem>) -> BTreeMap<String, Save
     out
 }
 
-fn parse_toml<'i>(
+pub(crate) fn parse_toml<'i>(
     text: &'i str,
     problems: &mut Vec<Problem>,
 ) -> Option<toml::Spanned<DeTable<'i>>> {
@@ -1132,7 +1132,7 @@ pub fn changed_files(
         .collect()
 }
 
-fn is_example_hash(text: &str) -> bool {
+pub(crate) fn is_example_hash(text: &str) -> bool {
     text.strip_prefix("sha256-lf:").is_some_and(|hex| {
         hex.len() == 64
             && hex

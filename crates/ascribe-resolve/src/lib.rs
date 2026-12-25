@@ -92,6 +92,7 @@ mod named;
 pub mod navigation;
 pub mod openapi;
 pub mod pages;
+pub mod pictures;
 mod project;
 pub mod reading;
 pub mod references;

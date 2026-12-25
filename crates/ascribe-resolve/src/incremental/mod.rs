@@ -24,6 +24,7 @@
 //! | **A source file that can't be read** ([`Change::Unreadable`]) | The same as deleting it: it leaves the index. It is listed in [`Project::unreadable`] (and [`Affected::unreadable`]) until a later change to its path, as a file that can't be read at load is. |
 //! | **A non-source file created or deleted** ([`Change::AssetCreated`]) | The references to it (the resolution of each changes between an asset and a missing file), and so the pages that contain them. |
 //! | **A file a `@snippet` reads, created, changed, or deleted** ([`Change::AssetCreated`], [`Change::AssetDeleted`]) | The snippets of the files that show it, read again: the code file itself, or its source's `ascribe.examples.toml` or observations. Those files are checked again, and every page that is one or includes one is re-resolved. |
+//! | **An image, or its record, `<image>.taken.toml`, created, changed, or deleted, or a file of a source in this repository that the record's `[files]` names** ([`Change::AssetCreated`], [`Change::AssetDeleted`]) | The files that show the image, checked again: whether the picture is stale reads the image, its record, and those files ([`crate::pictures`]). Every page that is one or includes one is re-resolved. |
 //! | **A nested project's `ascribe.toml` created or deleted** | Nothing: it changes which files are sources (a nested project's files aren't), so the batch is refused ([`ApplyError::NestedProjectChanged`]) and the caller loads the project again. A file created, changed, or deleted inside a nested project's folder is a non-source file. |
 //! | **A side file the index reads** ([`Change::SideFiles`]: `ascribe.nav`, `ascribe.addresses`) | Nothing a file holds: the project's [`Project::navigation`] and [`Project::recorded_permalinks`] follow them. A new version when one reads differently. |
 //! | **The content model** | See [`ModelImpact`]: a new directive keyword or note type reparses every file, including ones no one has open; changed phrases, fragment patterns, slugger, or sources re-index every file (parses are reused); anything else re-checks every file and re-resolves every page. |
@@ -95,6 +96,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use ascribe_core::{RelPath, Slugger};
 use ascribe_model::ContentModel;
 use ascribe_model::examples::{EXAMPLES_FILE, OBSERVATIONS_FOLDER};
+use ascribe_model::pictures::{image_of_record, record_path};
 
 pub use cache::ResolvedCache;
 pub(crate) use ids::CodeFileIds;
@@ -106,9 +108,10 @@ use overlay::Overlay;
 use signature::{Fingerprints, glossary_signature, structure_signature};
 
 use crate::build::glossary_targets;
-use crate::fs::{FileSystem, MODEL_FILE, in_nested_project, is_source_path};
-use crate::index::{FileIndex, FileKind, Target, index_parsed, parse_source};
+use crate::fs::{FileSystem, MODEL_FILE, Probe, in_nested_project, is_source_path};
+use crate::index::{FileIndex, FileKind, RefKind, Target, index_parsed, parse_source};
 use crate::layout::Layout;
+use crate::pictures::recorded_files;
 use crate::project::{Project, Unreadable};
 use crate::side_file::Indexed;
 use crate::slug::{default_slugger, slugger_by_name};
@@ -490,6 +493,68 @@ fn showing(project: &Project, changed: &[&RelPath]) -> BTreeSet<RelPath> {
         })
         .map(|file| file.path.clone())
         .collect()
+}
+
+/// The files that show an image whose record may read differently after a
+/// change to these files (relative to the project root): the image itself,
+/// its record (`<image>.taken.toml`), or a file of a source in this
+/// repository that its record's `[files]` names. Records are read as they
+/// are now: one created, changed, or deleted in the same batch is reported
+/// itself.
+fn picturing(project: &Project, fs: &dyn FileSystem, changed: &[&RelPath]) -> BTreeSet<RelPath> {
+    if changed.is_empty() {
+        return BTreeSet::new();
+    }
+    let layout = project.layout();
+    let model = project.model();
+    // An image changed counts only when it has a record: without one,
+    // what it holds is nothing a check reads.
+    let mut images: BTreeSet<RelPath> = changed
+        .iter()
+        .filter_map(|path| match image_of_record(path.as_str()) {
+            Some(image) => RelPath::parse(image).ok(),
+            None => RelPath::parse(&record_path(path.as_str()))
+                .is_ok_and(|record| fs.probe(&record) == Probe::File)
+                .then(|| (*path).clone()),
+        })
+        .map(|image| content_path(layout, &image))
+        .collect();
+    let in_source = changed.iter().any(|path| {
+        model.sources.iter().any(|source| {
+            source.git.is_none()
+                && RelPath::parse(&source.path)
+                    .is_ok_and(|folder| path.starts_with(&folder) || folder.starts_with(path))
+        })
+    });
+    if in_source {
+        for (asset, _) in project.used_assets() {
+            let named = recorded_files(&layout.project_path(asset), model, fs);
+            // A folder reported is everything in it.
+            if named
+                .iter()
+                .any(|file| changed.iter().any(|path| file.starts_with(path)))
+            {
+                images.insert(asset.clone());
+            }
+        }
+    }
+    images
+        .iter()
+        .flat_map(|image| project.asset_users(image))
+        .filter(|site| site.kind == RefKind::Image)
+        .map(|site| site.file.clone())
+        .collect()
+}
+
+/// A path relative to the project root as a content path: from the content
+/// root, starting with `..` when it's outside it, as an asset's is.
+fn content_path(layout: &Layout, project_path: &RelPath) -> RelPath {
+    if let Some(rest) = project_path.relative_to(&layout.content_root) {
+        return rest;
+    }
+    let up = "../".repeat(layout.content_root.segments().count());
+    RelPath::parse(&format!("{up}{}", project_path.as_str()))
+        .unwrap_or_else(|_| project_path.clone())
 }
 
 /// The folder an `ascribe.toml` at this path (relative to the project root)
@@ -899,6 +964,7 @@ impl IncrementalProject {
         };
         let showing: BTreeSet<RelPath> = showing(&self.project, &reported)
             .into_iter()
+            .chain(picturing(&self.project, &self.fs, &reported))
             .filter(|p| !gone.contains(p))
             .collect();
         let file_changes: BTreeMap<RelPath, bool> = file_state

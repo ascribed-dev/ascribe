@@ -118,7 +118,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 
 For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 
-279 in all. By severity: 64 advice, 184 error, 31 warning. By level: 248 file, 31 page. By kind of next step: 58 choose, 23 fix, 12 outside, 13 review, 173 write.
+281 in all. By severity: 65 advice, 184 error, 32 warning. By level: 250 file, 31 page. By kind of next step: 58 choose, 23 fix, 14 outside, 13 review, 173 write.
 
 | Code | Name | Severity | Next step | Message |
 |---|---|---|---|---|
@@ -401,6 +401,8 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC289` | `addresses-build-unknown` | error | choose | `[moved.{build}]` names a build ascribe.toml doesn't declare, so no build writes its redirects; the builds are {builds} |
 | `ASC291` | `how-to-steps-missing` | advice | write | this how-to has no steps; write the task as a numbered list under `@steps`, so readers and agents can follow it a step at a time |
 | `ASC292` | `page-opening-missing` | advice | write | this page opens with {first}, not a paragraph; open the page with a sentence that says what it covers |
+| `ASC303` | `image-stale` | advice | outside | `{path}` isn't the picture its record was written for; take it again, or write its record again if it was replaced on purpose |
+| `ASC304` | `image-record-invalid` | warning | outside | `{record}`, the record of `{path}`, can't be read: {detail} |
 
 ## The VS Code extension
 
