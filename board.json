@@ -10971,7 +10971,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Rank ascribe search by relevance, and count a page's description with its title"
     },
     {
@@ -11012,7 +11012,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1493"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In review",
       "title": "nav-page-unplaced: name the root section, and report once a section"
     },
     {
@@ -11163,9 +11163,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe explain: say whether a check can be set in [checks]",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1475",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1475"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVGVKc",
       "labels": [
@@ -11175,7 +11173,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1484"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "ascribe explain: say whether a check can be set in [checks]"
     },
     {
@@ -11237,7 +11235,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1494"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In review",
       "title": "image-unused: one advice for a folder whose pictures are all unused"
     },
     {
@@ -11275,7 +11273,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Ascribe's docs: record screenshots with image records, and drop the old staleness test"
     },
     {
@@ -11294,7 +11292,7 @@
         "bug"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "ascribe preview: warn and carry on where the file system doesn't support locks"
     },
     {
