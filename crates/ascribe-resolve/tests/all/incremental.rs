@@ -1180,6 +1180,57 @@ fn code_project() -> (IncrementalProject, SharedFs) {
     (IncrementalProject::load(model, layout, fs.clone()), fs)
 }
 
+/// The first column's cells of the page's `@table`, as its expansion shows
+/// it.
+fn shown_rows(inc: &IncrementalProject, page: &str) -> Option<Vec<String>> {
+    let snapshot = inc.snapshot();
+    let expanded = snapshot.expansion(&path(page))?;
+    expanded.blocks.iter().find_map(|block| {
+        block
+            .table
+            .as_ref()
+            .map(|t| t.rows.iter().map(|r| r[0].text()).collect())
+    })
+}
+
+#[test]
+fn a_change_to_a_file_a_table_shows_reads_it_again() {
+    let model = Arc::new(ascribe_model::load_str(SNIPPET_MODEL, FileId::new(0)).expect("a model"));
+    let layout = Layout::from_model(&model);
+    let base = MemoryFs::new(&layout)
+        .with_source(
+            "index.md",
+            "---\ntitle: Home\n---\n\n@table {columns=\"name\"}: code:rows.json\n",
+        )
+        .with_file("code/rows.json", r#"[{"name": "a"}]"#);
+    let fs = SharedFs {
+        base: Arc::new(base),
+        changed: Arc::default(),
+    };
+    let mut inc = IncrementalProject::load(model, layout, fs.clone());
+    assert_eq!(shown_rows(&inc, "index.md"), Some(vec!["a".to_owned()]));
+
+    fs.put("code/rows.json", r#"[{"name": "a"}, {"name": "b"}]"#);
+    let affected = inc
+        .apply([Change::AssetCreated {
+            path: path("code/rows.json"),
+        }])
+        .unwrap();
+    assert_eq!(affected.re_resolve, set(&["index.md"]));
+    assert_eq!(
+        shown_rows(&inc, "index.md"),
+        Some(vec!["a".to_owned(), "b".to_owned()])
+    );
+
+    // Not JSON any more: the table shows nothing.
+    fs.put("code/rows.json", "[");
+    inc.apply([Change::AssetCreated {
+        path: path("code/rows.json"),
+    }])
+    .unwrap();
+    assert_eq!(shown_rows(&inc, "index.md"), None);
+}
+
 /// The code of the page's snippet, as its expansion shows it.
 fn shown_code(inc: &IncrementalProject, page: &str) -> Option<String> {
     let snapshot = inc.snapshot();

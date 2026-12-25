@@ -37,6 +37,9 @@ ascribe-resolve.workspace = true
 ascribe-sources.workspace = true
 ascribe-templates.workspace = true
 thiserror.workspace = true
+# `ascribe preview` removes .ascribe/preview.json when Ctrl-C, closing its
+# terminal, or a request to end stops it.
+ctrlc = { version = "3.5.4", features = ["termination"] }
 
 [dev-dependencies]
 # The JSON Schemas of what the commands and the language server write, and the

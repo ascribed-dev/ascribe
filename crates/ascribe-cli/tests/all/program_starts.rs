@@ -32,6 +32,10 @@ const STARTS: &[(&str, &str)] = &[
         "the hook's check server: this binary, started again",
     ),
     (
+        "crates/ascribe-cli/src/commands/preview/open.rs",
+        "the system's program that opens an address in the default browser (`xdg-open`, `open`, or `cmd /C start`), with the preview's address, for `ascribe preview --open`",
+    ),
+    (
         "crates/ascribe-cli/src/commands/observe.rs",
         "a line of shell: the `test` and `[environment]` commands of the ascribe.examples.toml in the folder `ascribe observe` is run in, and nothing else",
     ),

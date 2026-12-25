@@ -119,7 +119,7 @@ An image is a Markdown image with alt text. Put the image file in your content f
 ![The {product} settings page, with Watch set to docs](images/settings.png){width=600}
 ```
 
-The `{width=600}` block, directly after the image with no space, gives it attributes. Ascribe accepts only the attributes `ascribe.toml` declares, so declare `width` once:
+The `{width=600}` block, directly after the image with no space, gives it attributes. Ascribe accepts only the attributes `ascribe.toml` declares. The `ascribe.toml` that `ascribe init` writes declares `width`; in a project started before it did, declare it once:
 
 ```toml
 [images.attributes]

@@ -284,3 +284,117 @@
 **Fix:** A pattern is read as a Rust regular expression, which has no lookaround or backreferences: write one it can read, or leave it, and the rest of the schema is still checked. A spec split across files is declared by its bundled file, the one its renderer is given.
 
 **Read more:** [What isn't checked](../openapi/examples.md#what-isnt-checked) in the guide to checked examples.
+
+## `@table`
+
+### ASC293 `table-address`
+@id {permalink=true}: ASC293
+@summary: Address that isn't `<source>:<path>`, optionally with `#<pointer>`, or that names a source the content model doesn't declare.
+
+[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
+
+**When:** Address that isn't `<source>:<path>`, optionally with `#<pointer>`, or that names a source the content model doesn't declare.
+
+**Message:** `{address}` isn't a table's address: \{detail}; write `<source>:<path>`, optionally with `#` and a JSON Pointer, as `#/options`
+
+**Fix:** Write the address as `<source>:<path>`, with the path relative to the source's folder, then `#` and a JSON Pointer to the array of rows when it isn't the whole file. A file outside the project's folder can only be named through a source: declare one in `[sources.<name>]`.
+
+**Read more:** [`@table`](../writing/directives.md#table) in the directive reference.
+
+### ASC294 `table-file`
+@id {permalink=true}: ASC294
+@summary: File doesn't exist, its source doesn't include it, or it isn't JSON.
+
+[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
+
+**When:** File doesn't exist, its source doesn't include it, or it isn't JSON.
+
+**Message:** `{path}` doesn't exist in source `{source}`
+
+**Fix:** Fix the path, which is relative to the source's folder, or fix the file so it's valid JSON. A table reads a JSON file: one whose name ends in `.json`, which the source's `include` patterns make readable.
+
+**Read more:** [`@table`](../writing/directives.md#table) in the directive reference.
+
+### ASC295 `table-pointer-missing`
+@id {permalink=true}: ASC295
+@summary: Pointer that names nothing in the file.
+
+[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
+
+**When:** Pointer that names nothing in the file.
+
+**Message:** `{pointer}` names nothing in `{file}`: \{detail}
+
+**Fix:** Fix the JSON Pointer after `#`: each step after a `/` is a key of an object, or the position of an item of an array, from 0. Write `~1` for a `/` in a key, and `~0` for a `~`.
+
+**Read more:** [`@table`](../writing/directives.md#table) in the directive reference.
+
+### ASC296 `table-not-rows`
+@id {permalink=true}: ASC296
+@summary: What the address names isn't an array of objects.
+
+[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
+
+**When:** What the address names isn't an array of objects.
+
+**Message:** \{at} is \{found}, not an array of objects: a table has a row for each object
+
+**Fix:** Point the address at an array of objects, one for each row, with the pointer after `#`. A table's columns are the objects' keys that `columns` names.
+
+**Read more:** [`@table`](../writing/directives.md#table) in the directive reference.
+
+### ASC297 `table-column-missing`
+@id {permalink=true}: ASC297
+@summary: Column that no row has.
+
+[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
+
+**When:** Column that no row has.
+
+**Message:** no row of \{at} has the key `{column}`; the keys its rows have are: \{keys}
+
+**Fix:** Fix the key's name in `columns`, or remove it. A row that lacks a key has an empty cell, so a key only some rows have is fine.
+
+**Read more:** [`@table`](../writing/directives.md#table) in the directive reference.
+
+### ASC298 `table-cell`
+@id {permalink=true}: ASC298
+@summary: Cell whose value is an object, or a list holding an object or a list.
+
+[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
+
+**When:** Cell whose value is an object, or a list holding an object or a list.
+
+**Message:** the `{column}` of row \{row} in \{at} is an object, which a table can't show in a cell; show it in a table of its own, with `#{pointer}`
+
+**Fix:** Leave the column out of `columns`, or point a table of its own at the value. A cell shows a string, a number, `true` or `false`, or a list of those, joined with commas.
+
+**Read more:** [`@table`](../writing/directives.md#table) in the directive reference.
+
+### ASC299 `table-columns`
+@id {permalink=true}: ASC299
+@summary: `columns` with an empty entry or a key named twice, or `markdown` or `code` naming a column `columns` doesn't list.
+
+[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
+
+**When:** `columns` with an empty entry or a key named twice, or `markdown` or `code` naming a column `columns` doesn't list.
+
+**Message:** `{attribute}` names `{column}`, which `columns` doesn't list; the columns are: \{columns}
+
+**Fix:** List each key once in `columns`, separated by commas, as `name: Option, default`. `markdown` and `code` name columns by their keys, which `columns` lists.
+
+**Read more:** [`@table`](../writing/directives.md#table) in the directive reference.
+
+### ASC300 `table-pointer-position`
+@id {permalink=true}: ASC300
+@summary: Pointer that steps into an array by position.
+
+[Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
+
+**When:** Pointer that steps into an array by position.
+
+**Message:** `{pointer}` steps into an array by position, at `{step}`, so an item added before it changes which rows the table shows; key the data by name, and name it in the pointer
+
+**Fix:** Write the data with an object keyed by name where the array is, such as `"commands": {"build": {…}}`, and point at the name: `#/commands/build/options`. A pointer by position shows other rows, and passes every check, once an item is added above the one it means.
+
+**Read more:** [`@table`](../writing/directives.md#table) in the directive reference.

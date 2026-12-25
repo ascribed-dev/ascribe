@@ -15,7 +15,7 @@ For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `doc
 | `ascribe check` | Checks every source file for problems, without building anything: every file-level problem, then the page-level ones for **every build** in `ascribe.toml`. | `[PATHS]... [--stdin] [--path <PATH>] [--build <NAME>]... [--editor-build] [--code <CODE>]... [--summary] [--limit <N>] [--exit-code[=error\|warning]] [--deny-warnings] [--base <REV>] [--base-exact] [--fix] [--dry-run] [--force] [--vale] [--no-baseline]` | `text`, `concise`, `json`, `github`, `prompt` |
 | `ascribe fmt` | Rewrites Ascribe constructs into canonical form: the spacing of directive lines and attribute blocks, attribute order, quoting, and blank lines between directives and their blocks. | `[--check] [--dry-run] [--force] [PATHS]...` | `text`, `json`, `github` |
 | `ascribe build` | Checks the project, then writes each build's outputs. | `[--build <NAME>]... [--emit site,plain,json] [--anchors] [--no-baseline]` | `text`, `json` |
-| `ascribe preview` | Shows a build's pages as readers see them, with nothing but the `ascribe` command: no Node, no editor, and no Astro. | `[--build <NAME>] [--port <PORT>]` |  |
+| `ascribe preview` | Shows a build's pages as readers see them, with nothing but the `ascribe` command: no Node, no editor, and no Astro. | `[--build <NAME>] [--port <PORT>] [--open]` |  |
 | `ascribe diff` | Shows what changed between a git revision and the working tree, as readers will see it: which pages of each build changed, and which blocks on them were added, removed, changed, or moved. | `[PAGE] [--base <REV>] [--base-exact] [--build <NAME>]... [--exit-code] [--pages-only]` | `text`, `json`, `html`, `prompt` |
 | `ascribe drift` | Lists the pages whose code examples changed between a git revision and the working tree, and whether the words around them changed too, and the pages whose examples no longer resolve. | `[--base <REV>] [--build <NAME>]... [--exit-code]` | `text`, `json`, `markdown` |
 | `ascribe report` | Reports what state a project is in, section by section: what's too slow, needs the network, or is too broad for `ascribe check`. | `[SECTION]... [--build <NAME>]... [--not-listed] [--site <URL>] [--limit <N>] [--recheck] [--no-history] [--no-baseline] [--exit-code[=advice\|warning\|error]]` | `text`, `markdown`, `json`, `prompt` |
@@ -85,6 +85,7 @@ For authors. Read from `crates/ascribe-core/src/schema.rs`.
 | `@term` | SPEC §4.11 |
 | `@summary` | SPEC §4.12 |
 | `@operation` | SPEC §4.13 |
+| `@table` | SPEC §4.14 |
 
 ## `ascribe.toml`
 
@@ -118,7 +119,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 
 For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 
-281 in all. By severity: 65 advice, 184 error, 32 warning. By level: 250 file, 31 page. By kind of next step: 58 choose, 23 fix, 14 outside, 13 review, 173 write.
+289 in all. By severity: 66 advice, 191 error, 32 warning. By level: 258 file, 31 page. By kind of next step: 59 choose, 23 fix, 14 outside, 13 review, 180 write.
 
 | Code | Name | Severity | Next step | Message |
 |---|---|---|---|---|
@@ -401,6 +402,14 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC289` | `addresses-build-unknown` | error | choose | `[moved.{build}]` names a build ascribe.toml doesn't declare, so no build writes its redirects; the builds are {builds} |
 | `ASC291` | `how-to-steps-missing` | advice | write | this how-to has no steps; write the task as a numbered list under `@steps`, so readers and agents can follow it a step at a time |
 | `ASC292` | `page-opening-missing` | advice | write | this page opens with {first}, not a paragraph; open the page with a sentence that says what it covers |
+| `ASC293` | `table-address` | error | write | `{address}` isn't a table's address: {detail}; write `<source>:<path>`, optionally with `#` and a JSON Pointer, as `#/options` |
+| `ASC294` | `table-file` | error | write | `{path}` doesn't exist in source `{source}` |
+| `ASC295` | `table-pointer-missing` | error | write | `{pointer}` names nothing in `{file}`: {detail} |
+| `ASC296` | `table-not-rows` | error | write | {at} is {found}, not an array of objects: a table has a row for each object |
+| `ASC297` | `table-column-missing` | error | choose | no row of {at} has the key `{column}`; the keys its rows have are: {keys} |
+| `ASC298` | `table-cell` | error | write | the `{column}` of row {row} in {at} is an object, which a table can't show in a cell; show it in a table of its own, with `#{pointer}` |
+| `ASC299` | `table-columns` | error | write | `{attribute}` names `{column}`, which `columns` doesn't list; the columns are: {columns} |
+| `ASC300` | `table-pointer-position` | advice | write | `{pointer}` steps into an array by position, at `{step}`, so an item added before it changes which rows the table shows; key the data by name, and name it in the pointer |
 | `ASC303` | `image-stale` | advice | outside | `{path}` isn't the picture its record was written for; take it again, or write its record again if it was replaced on purpose |
 | `ASC304` | `image-record-invalid` | warning | outside | `{record}`, the record of `{path}`, can't be read: {detail} |
 
@@ -1086,6 +1095,7 @@ For people and agents. Read from `docs/content/command/project-files.md`.
 |---|---|---|
 | `.ascribe/build/` | `ascribe build`, and `@ascribed/astro` when it builds. It's the default output folder; `[project] output-dir` puts it elsewhere. | No |
 | `.ascribe/preview/` | `ascribe preview`: the build's pages rendered as HTML, which it serves on this computer and renders again as you edit. | No |
+| `.ascribe/preview.json` | `ascribe preview`, once it's serving: where, which build, and its process, for a script to read. It's removed when the preview stops. Beside it, `.ascribe/preview.lock` says a preview is running. | No |
 | `.ascribe/vale/` | `ascribe check` and the editor, when they run Vale: a preset's configuration, and the vocabulary of the project's own words. | No |
 | `.ascribe/cache/` | `ascribe report links`, which keeps the answers it reuses in `.ascribe/cache/links/`. | No |
 | `.ascribe/history/` | `ascribe report links`, which keeps in `.ascribe/history/links.json` the last day each address answered, the day it started failing, and whether it was reported, and `ascribe report`, which keeps in `.ascribe/history/report.json` what its `problems` and `delivery` sections found, to say what's new next time. | No |

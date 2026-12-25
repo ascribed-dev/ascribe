@@ -18,6 +18,7 @@ use crate::references::{SourceSet, include_issue, reference_issue, resolve_refer
 use crate::side_file::Indexed;
 use crate::slug::{default_slugger, slugger_by_name};
 use crate::snippet::{CodeFiles, Snippet, resolve_snippet};
+use crate::table::{DataTable, read_table};
 
 /// What a link or image names, once the project's files are known.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -286,6 +287,10 @@ pub struct Project {
     /// block each becomes, or `None` when it can't (the file-level checks
     /// report why).
     snippets: BTreeMap<RelPath, Arc<Vec<Option<Arc<Snippet>>>>>,
+    /// Each file's tables, in the order of [`FileIndex::tables`]: the table
+    /// each shows, or `None` when an error keeps it from showing one (the
+    /// file-level checks report why).
+    tables: BTreeMap<RelPath, Arc<Vec<Option<Arc<DataTable>>>>>,
     edges: ReverseEdges,
     unreadable: Vec<Unreadable>,
     nested: Vec<RelPath>,
@@ -311,6 +316,7 @@ impl Clone for Project {
             by_id: self.by_id.clone(),
             resolutions: self.resolutions.clone(),
             snippets: self.snippets.clone(),
+            tables: self.tables.clone(),
             edges: self.edges.clone(),
             unreadable: self.unreadable.clone(),
             nested: self.nested.clone(),
@@ -402,6 +408,7 @@ impl Project {
             by_id,
             resolutions: BTreeMap::new(),
             snippets: BTreeMap::new(),
+            tables: BTreeMap::new(),
             edges: ReverseEdges::default(),
             unreadable,
             nested: folders.nested,
@@ -429,6 +436,17 @@ impl Project {
                 (
                     index.path.clone(),
                     Arc::new(project.resolve_snippets(index, fs, code)),
+                )
+            })
+            .collect();
+        project.tables = project
+            .files
+            .values()
+            .filter(|index| !index.tables.is_empty())
+            .map(|index| {
+                (
+                    index.path.clone(),
+                    Arc::new(project.resolve_tables(index, fs, code)),
                 )
             })
             .collect();
@@ -602,6 +620,32 @@ impl Project {
         let file = self.files.get(path)?;
         let at = file.snippets.iter().position(|s| s.span == span)?;
         self.snippets.get(path)?.get(at)?.as_ref()
+    }
+
+    /// The table a file's `@table` at `span` shows, when it has no error
+    /// (SPEC §4.14).
+    pub fn table_at(&self, path: &RelPath, span: Span) -> Option<&Arc<DataTable>> {
+        let file = self.files.get(path)?;
+        let at = file.tables.iter().position(|t| t.span == span)?;
+        self.tables.get(path)?.get(at)?.as_ref()
+    }
+
+    /// The keys of the phrases the `@table`s' Markdown cells use (SPEC
+    /// §4.14), which are uses of those phrases though no page's source
+    /// holds them.
+    pub fn table_phrases(&self) -> BTreeSet<String> {
+        let mut keys = BTreeSet::new();
+        for table in self.tables.values().flat_map(|t| t.iter().flatten()) {
+            for cell in table.rows.iter().flatten() {
+                if let crate::table::Cell::Markdown(text) = cell {
+                    phrase_keys(
+                        &ascribe_syntax::cell_inlines(text, Span::new(0, 0)),
+                        &mut keys,
+                    );
+                }
+            }
+        }
+        keys
     }
 
     /// The files that include this one, and where.
@@ -887,6 +931,24 @@ impl Project {
         self.files.insert(index.path.clone(), index);
     }
 
+    /// What each of a file's tables shows, read through `fs`.
+    pub(crate) fn resolve_tables(
+        &self,
+        index: &FileIndex,
+        fs: &dyn FileSystem,
+        code: &CodeFiles,
+    ) -> Vec<Option<Arc<DataTable>>> {
+        index
+            .tables
+            .iter()
+            .map(|table| {
+                read_table(table, &self.model, fs, code, index.file)
+                    .table
+                    .map(Arc::new)
+            })
+            .collect()
+    }
+
     /// Removes a file: its index, its resolutions, and its id's entry.
     pub(crate) fn drop_index(&mut self, path: &RelPath) {
         if let Some(index) = self.files.remove(path) {
@@ -894,6 +956,7 @@ impl Project {
         }
         self.resolutions.remove(path);
         self.snippets.remove(path);
+        self.tables.remove(path);
     }
 
     pub(crate) fn put_resolutions(&mut self, path: &RelPath, resolutions: Vec<Resolution>) {
@@ -905,6 +968,14 @@ impl Project {
             self.snippets.remove(path);
         } else {
             self.snippets.insert(path.clone(), Arc::new(snippets));
+        }
+    }
+
+    pub(crate) fn put_tables(&mut self, path: &RelPath, tables: Vec<Option<Arc<DataTable>>>) {
+        if tables.is_empty() {
+            self.tables.remove(path);
+        } else {
+            self.tables.insert(path.clone(), Arc::new(tables));
         }
     }
 
@@ -1063,5 +1134,29 @@ impl SourceSet for Project {
         let mut pages: Vec<RelPath> = self.files.keys().cloned().collect();
         pages.sort();
         pages
+    }
+}
+
+/// The keys of the phrase candidates in inline content, however deep.
+fn phrase_keys(inlines: &[ascribe_syntax::Inline], keys: &mut BTreeSet<String>) {
+    use ascribe_syntax::InlineKind;
+    for inline in inlines {
+        match &inline.kind {
+            InlineKind::Phrase(p) => {
+                keys.insert(p.key.clone());
+            }
+            InlineKind::Emphasis(children) | InlineKind::Strong(children) => {
+                phrase_keys(children, keys);
+            }
+            InlineKind::Link(link) => {
+                keys.extend(link.destination_phrases.iter().map(|p| p.key.clone()));
+                phrase_keys(&link.children, keys);
+            }
+            InlineKind::Image(image) => {
+                keys.extend(image.destination_phrases.iter().map(|p| p.key.clone()));
+                phrase_keys(&image.children, keys);
+            }
+            _ => {}
+        }
     }
 }

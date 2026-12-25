@@ -15,12 +15,13 @@
 //! build, and the language server call, so a case that expects them
 //! tests what a user sees.
 
-use ascribe_conformance::outline::normalize_ws;
+use ascribe_conformance::outline::{Attributes, Row, normalize_ws};
 use ascribe_conformance::{
     AdapterError, AdapterResult, Arm, BuildResult, Case, ConformanceAdapter, Diagnostic, Directive,
-    Form, Group, Node, PageResult,
+    Form, Group, Node, OutputKind, PageResult,
 };
 use ascribe_core::Span;
+use ascribe_emit::{Contents, Output, WriteOptions, outputs_in_memory};
 use ascribe_resolve::{
     DefaultRouter, Project, ResolvedBlock, ResolvedBuild, ResolvedKind, Substitution,
 };
@@ -70,7 +71,46 @@ pub fn resolve_build(case: &Case, name: &str) -> Result<BuildResult, AdapterErro
     let resolved = project.resolve_build(build, &router);
     let mut out = result(&project, &resolved)?;
     out.diagnostics = page_diagnostics(case, name)?;
+    emitted(case, name, &project, &mut out)?;
     Ok(out)
+}
+
+/// The outputs a case expects of a build's pages, as `ascribe build` would
+/// write them, emitted only for a case that expects some.
+fn emitted(
+    case: &Case,
+    name: &str,
+    project: &Project,
+    out: &mut BuildResult,
+) -> Result<(), AdapterError> {
+    let expected = case.expect.builds.get(name).and_then(|b| b.pages.as_ref());
+    let wanted = expected.is_some_and(|pages| {
+        pages
+            .values()
+            .flatten()
+            .any(|page| !page.outputs.is_empty())
+    });
+    if !wanted {
+        return Ok(());
+    }
+    let options = WriteOptions {
+        outputs: vec![Output::Site, Output::Plain, Output::Json],
+        anchors: false,
+    };
+    let files = outputs_in_memory(project, &case.dir, &options).map_err(err)?;
+    for (path, page) in &mut out.pages {
+        let stem = path.strip_suffix(".md").unwrap_or(path);
+        for (kind, file) in [
+            (OutputKind::Site, format!("{name}/site/{path}")),
+            (OutputKind::Plain, format!("{name}/plain/{path}")),
+            (OutputKind::Json, format!("{name}/json/{stem}.json")),
+        ] {
+            if let Some(Contents::Text(text)) = files.get(&file) {
+                page.outputs.insert(kind, text.clone());
+            }
+        }
+    }
+    Ok(())
 }
 
 /// The page-level diagnostics of one build, in the harness's format.
@@ -145,6 +185,23 @@ fn outline(project: &Project, blocks: &[ResolvedBlock]) -> Result<Vec<Node>, Ada
                     text: Some(h.literal.trim_end().to_owned()),
                 }),
                 BlockKind::ThematicBreak => Some(Node::ThematicBreak),
+                // A `@table`'s cells aren't in the source: each row is its
+                // first cell's inline content, as Markdown would write it.
+                BlockKind::Table(t) if block.table.is_some() => Some(Node::Table {
+                    rows: Some(
+                        t.rows
+                            .iter()
+                            .map(|row| Row {
+                                text: row
+                                    .cells
+                                    .first()
+                                    .map(|c| inline_markdown(&c.inlines))
+                                    .unwrap_or_default(),
+                                attributes: Attributes::new(),
+                            })
+                            .collect(),
+                    ),
+                }),
                 BlockKind::Table(t) => Some(Node::Table {
                     rows: Some(super::inline::rows(t, &|span| text(source, span, subs))),
                 }),
@@ -266,4 +323,25 @@ fn paragraph(source: &str, block: &ResolvedBlock, p: &ascribe_syntax::Paragraph)
     Node::Paragraph {
         text: Some(text(source, block.span, &block.substitutions)),
     }
+}
+
+/// Inline content as Markdown writes it, for a `@table`'s cells, which have
+/// no source text of their own.
+fn inline_markdown(inlines: &[ascribe_syntax::Inline]) -> String {
+    inlines
+        .iter()
+        .map(|i| match &i.kind {
+            InlineKind::Text(t) => t.clone(),
+            InlineKind::Code(c) => format!("`{c}`"),
+            InlineKind::SoftBreak | InlineKind::HardBreak => " ".to_owned(),
+            InlineKind::Html(h) => h.clone(),
+            InlineKind::Emphasis(c) => format!("*{}*", inline_markdown(c)),
+            InlineKind::Strong(c) => format!("**{}**", inline_markdown(c)),
+            InlineKind::Link(l) => format!("[{}]({})", inline_markdown(&l.children), l.destination),
+            InlineKind::Image(m) => {
+                format!("![{}]({})", inline_markdown(&m.children), m.destination)
+            }
+            InlineKind::Phrase(p) => format!("{{{}}}", p.key),
+        })
+        .collect()
 }

@@ -28,7 +28,7 @@ When the pages are in another folder, name it, from the folder you run `init` in
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/init-existing.txt
 
-The `ascribe.toml` it writes for a folder of pages declares no page types. Every page is then of the one implicit type, `page`, and none of them has to say `type:` in its frontmatter. Each needs a `title`, and can have a `description`:
+The `ascribe.toml` it writes for a folder of pages declares no page types. Every page is then of the one implicit type, `page`, and none of them has to say `type:` in its frontmatter. Each needs a `title`, and can have a `description`. A picture can take a `width`, as `{width=600}`:
 
 @snippet: code:crates/ascribe-cli/tests/output/init-existing-ascribe.toml
 

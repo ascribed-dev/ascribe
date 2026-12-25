@@ -309,7 +309,7 @@ fn the_first_ascribe_toml_links_to_permalinks_of_the_docs() {
         .skip(1)
         .map(|rest| rest.split_once('/').unwrap().0)
         .collect();
-    assert_eq!(names.len(), 4, "{names:?}");
+    assert_eq!(names.len(), 5, "{names:?}");
     for name in &names {
         let place = &list
             .permalinks

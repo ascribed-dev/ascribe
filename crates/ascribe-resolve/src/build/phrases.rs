@@ -65,6 +65,11 @@ fn substitute_block(project: &Project, model: Values<'_>, block: &mut ResolvedBl
             &mut subs,
         );
     }
+    // A table's cells come from its data file, not this block's source, so
+    // their candidates are substituted but not listed, as a snippet's are.
+    if block.table.is_some() {
+        subs.clear();
+    }
     subs.sort_by_key(|s| s.span);
     block.substitutions = subs;
 }

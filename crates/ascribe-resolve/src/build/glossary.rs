@@ -17,7 +17,8 @@
 //!   **longest** match wins (`API key` over `API`).
 //! - Matching applies to **prose** only: paragraphs, table cells, and a
 //!   directive's text primary, never headings, titles, link text, alt text,
-//!   code, raw HTML, or a `@summary`'s own text, which the page doesn't show.
+//!   code, raw HTML, a `@summary`'s own text, which the page doesn't show, or
+//!   the cells of a `@table`, which show a data file's text as it's written.
 //! - `match = "first"` links the first occurrence of each term on the page
 //!   (the resolved page, after includes and build modes); `"every"` links all.
 //!   A term with `match = "marked"` is never linked here: authors link the
@@ -250,7 +251,13 @@ impl Linker<'_, '_> {
     fn blocks(&mut self, blocks: &mut [ResolvedBlock]) {
         for block in blocks {
             let mut used = self.written(block);
-            for list in prose_lists_mut(block) {
+            // A table's cells are its data file's text, shown as written.
+            let lists = if block.table.is_some() {
+                Vec::new()
+            } else {
+                prose_lists_mut(block)
+            };
+            for list in lists {
                 self.list(list, &mut used);
             }
             block.glossary = used;

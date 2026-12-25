@@ -1,0 +1,9 @@
+spec = "0.1"
+
+[project]
+content-root = "files"
+
+[sources.data]
+path = "data"
+include = ["**/*.json", "**/*.yaml"]
+

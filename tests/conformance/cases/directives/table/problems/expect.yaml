@@ -1,0 +1,29 @@
+description: >-
+  A `@table`'s problems, each reported at the directive: an address that
+  isn't `<source>:<path>#<pointer>` or names an undeclared source, a file
+  that's missing or isn't JSON, a pointer that names nothing or something
+  other than an array of objects, a column no row has, a cell that's an
+  object or a list holding one, `columns` with an empty entry or a key named
+  twice, `markdown` or `code` naming a column `columns` doesn't list or the
+  same column, and a step by position, which is advice.
+spec: ["4.14", "8.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: table-address, file: index.md, line: 7}
+  - {slug: table-address, file: index.md, line: 9}
+  - {slug: table-address, file: index.md, line: 11}
+  - {slug: table-file, file: index.md, line: 15}
+  - {slug: table-file, file: index.md, line: 17}
+  - {slug: table-file, file: index.md, line: 19}
+  - {slug: table-pointer-missing, file: index.md, line: 23}
+  - {slug: table-not-rows, file: index.md, line: 25}
+  - {slug: table-not-rows, file: index.md, line: 27}
+  - {slug: table-column-missing, file: index.md, line: 31}
+  - {slug: table-cell, file: index.md, line: 33}
+  - {slug: table-cell, file: index.md, line: 33}
+  - {slug: table-columns, file: index.md, line: 37}
+  - {slug: table-columns, file: index.md, line: 37}
+  - {slug: table-columns, file: index.md, line: 37}
+  - {slug: table-columns, file: index.md, line: 39}
+  - {slug: table-pointer-position, file: index.md, line: 43}

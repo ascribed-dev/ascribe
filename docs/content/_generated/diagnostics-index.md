@@ -280,5 +280,13 @@
 | [ASC289](../checks/diagnostics/project-files.md#ASC289) | `addresses-build-unknown` | Error | File | choose |
 | [ASC291](../checks/diagnostics/content-checks.md#ASC291) | `how-to-steps-missing` | Advice | Page | write |
 | [ASC292](../checks/diagnostics/content-checks.md#ASC292) | `page-opening-missing` | Advice | File | write |
+| [ASC293](../checks/diagnostics/project-files.md#ASC293) | `table-address` | Error | File | write |
+| [ASC294](../checks/diagnostics/project-files.md#ASC294) | `table-file` | Error | File | write |
+| [ASC295](../checks/diagnostics/project-files.md#ASC295) | `table-pointer-missing` | Error | File | write |
+| [ASC296](../checks/diagnostics/project-files.md#ASC296) | `table-not-rows` | Error | File | write |
+| [ASC297](../checks/diagnostics/project-files.md#ASC297) | `table-column-missing` | Error | File | choose |
+| [ASC298](../checks/diagnostics/project-files.md#ASC298) | `table-cell` | Error | File | write |
+| [ASC299](../checks/diagnostics/project-files.md#ASC299) | `table-columns` | Error | File | write |
+| [ASC300](../checks/diagnostics/project-files.md#ASC300) | `table-pointer-position` | Advice | File | write |
 | [ASC303](../checks/diagnostics/output-checks.md#ASC303) | `image-stale` | Advice | File | outside |
 | [ASC304](../checks/diagnostics/output-checks.md#ASC304) | `image-record-invalid` | Warning | File | outside |

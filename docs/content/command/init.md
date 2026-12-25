@@ -22,7 +22,7 @@ The file it writes is small, and says what each part is for:
 
 @snippet: code:crates/ascribe-cli/tests/output/init-ascribe.toml
 
-It sets the content root, `docs`, though that's the default, since it's the first thing a project changes; `--content-root` names another, a folder inside the project's. It declares one type, `page`, with a title and a description; since it declares a type, each page names it in its frontmatter, with `type: page`. Its comments name what most projects add next, each with its section of the [`ascribe.toml` reference](../content-model/index.md), and it adds none of them: no site address, no builds, and no dimensions.
+It sets the content root, `docs`, though that's the default, since it's the first thing a project changes; `--content-root` names another, a folder inside the project's. It declares one type, `page`, with a title and a description; since it declares a type, each page names it in its frontmatter, with `type: page`. It declares one image attribute, `width`, a number a picture can take as `{width=600}`; remove the line, or add another key, in [`[images]`](../content-model/content.md#images). Its comments name what most projects add next, each with its section of the [`ascribe.toml` reference](../content-model/index.md), and it adds none of them: no site address, no builds, and no dimensions.
 
 Beside `ascribe.toml`, it writes `ascribe.addresses`, with no entries yet, so the project [keeps the addresses it publishes](../publishing/redirects.md) from its first commit: once a page is published, moving it with `git mv` is [`address-lost`](../checks/diagnostics/project-files.md#ASC255) on the next check against the base, and its fix records the move. It does so in a folder that has pages already, too, and leaves an `ascribe.addresses` that's there as it is.
 
@@ -42,7 +42,7 @@ It lists, from the current folder:
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/init.txt
 
-**In a folder of pages.** When the content root holds pages already, `ascribe.toml` declares no page types, so the pages are of the implicit type `page` and none of them needs `type:`. In place of the type, it declares `description` as a field every page can have. `--templates`, whose types each page would have to name, is refused.
+**In a folder of pages.** When the content root holds pages already, `ascribe.toml` declares no page types, so the pages are of the implicit type `page` and none of them needs `type:`. In place of the type, it declares `description` as a field every page can have. It declares `width` for images there too. `--templates`, whose types each page would have to name, is refused.
 
 Then it checks the pages and says what it found: how many pages, how many have no `title` and how `ascribe check --fix` gives them one, and what [`ascribe check`](../checks/check.md#cli-check) finds, by code, most first. It ends with what to run next: `--fix`, then the most common code that's left, and [`ascribe baseline write`](../checks/baseline.md) when there's advice to record in a baseline. It exits with 0 whatever the check finds, since the project is there. [Bring existing docs to Ascribe](../existing-docs.md) goes through it, step by step:
 

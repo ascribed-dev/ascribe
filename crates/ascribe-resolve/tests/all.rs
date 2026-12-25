@@ -52,5 +52,7 @@ mod references;
 mod sections;
 #[path = "all/snippets.rs"]
 mod snippets;
+#[path = "all/tables.rs"]
+mod tables;
 #[path = "all/uses.rs"]
 mod uses;

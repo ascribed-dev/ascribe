@@ -1,0 +1,13 @@
+{
+  "commands": {
+    "build": {
+      "options": [
+        {"name": "--out", "nested": {"a": 1}, "lists": [[1]]}
+      ]
+    }
+  },
+  "list": [{"name": "a"}],
+  "mixed": [{"name": "a"}, 3],
+  "text": "not rows",
+  "groups": [[{"name": "a"}]]
+}

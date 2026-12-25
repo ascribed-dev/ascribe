@@ -16,7 +16,8 @@
 //!   and so each **asset reference** among them;
 //! - every **phrase candidate**, those in the frontmatter fields that take
 //!   phrases included, and every **`@available`** directive;
-//! - every **`@snippet`**, with its address read (SPEC §4.8).
+//! - every **`@snippet`**, with its address read (SPEC §4.8);
+//! - every **`@table`**, with its address read (SPEC §4.14).
 
 mod examples;
 mod frontmatter;
@@ -36,6 +37,7 @@ use ascribe_syntax::{
 };
 
 use crate::snippet::SnippetUse;
+use crate::table::TableUse;
 
 pub use examples::{ExampleMarker, ExampleOf};
 pub(crate) use frontmatter::key_line as frontmatter_key;
@@ -87,6 +89,8 @@ pub struct FileIndex {
     pub availability: Vec<AvailabilityMarker>,
     /// Every `@snippet` directive, in document order.
     pub snippets: Vec<SnippetUse>,
+    /// Every `@table` directive, in document order (SPEC §4.14).
+    pub tables: Vec<TableUse>,
     /// Every code block marked as an example of an operation's request or
     /// response, in document order. Each one's link is in `references`.
     pub examples: Vec<ExampleMarker>,
@@ -158,6 +162,11 @@ impl FileIndex {
     /// The `@snippet` whose directive has this span.
     pub fn snippet_at(&self, span: Span) -> Option<&SnippetUse> {
         at_span(&self.snippets, span, |s| s.span)
+    }
+
+    /// The `@table` whose directive has this span.
+    pub fn table_at(&self, span: Span) -> Option<&TableUse> {
+        at_span(&self.tables, span, |t| t.span)
     }
 }
 
@@ -319,6 +328,7 @@ pub(crate) fn index_parsed(
     let mut phrases = Vec::new();
     let mut availability = Vec::new();
     let mut snippets = Vec::new();
+    let mut tables = Vec::new();
     let mut examples = Vec::new();
 
     let mut visit = |block: &Block| {
@@ -356,6 +366,9 @@ pub(crate) fn index_parsed(
             }
             BlockKind::Directive(line) if line.name == "snippet" => {
                 snippets.push(SnippetUse::of(line));
+            }
+            BlockKind::Directive(line) if line.name == "table" => {
+                tables.push(TableUse::of(line));
             }
             BlockKind::Table(table) => {
                 availability.extend(table.rows.iter().filter_map(row_availability));
@@ -401,6 +414,7 @@ pub(crate) fn index_parsed(
         phrases,
         availability,
         snippets,
+        tables,
         examples,
     }
 }

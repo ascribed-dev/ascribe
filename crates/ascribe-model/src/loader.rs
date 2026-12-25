@@ -503,6 +503,7 @@ impl<'s> Loader<'s> {
             value: Project {
                 content_root: settings::default_text("project", "content-root").into(),
                 output_dir: settings::default_text("project", "output-dir").into(),
+                guide: Vec::new(),
             },
             content_span: None,
             output_span: None,
@@ -512,6 +513,9 @@ impl<'s> Loader<'s> {
             return info;
         };
         self.check_table("project", t, "project");
+        if let Some(g) = t.get("guide") {
+            info.value.guide = self.type_files("project.guide", g);
+        }
         for (key, slot) in [("content-root", 0), ("output-dir", 1)] {
             let Some(item) = t.get(key) else { continue };
             let path = format!("project.{key}");

@@ -182,3 +182,87 @@ fn a_link_out_of_the_project_or_into_the_content_root_is_followed() {
         ]
     );
 }
+
+/// `[project] guide`, which every type with no guide of its own reads
+/// (#1440).
+const PROJECT_GUIDE: &str = r#"spec = "0.1"
+
+[project]
+guide = ["writing/rules.md"]
+
+[types.how-to]
+template = "templates/how-to.md"
+guide = ["templates/how-to.guide.md", "templates/notes.md"]
+
+[types.concept]
+template = "templates/how-to.md"
+
+[types.index]
+"#;
+
+#[test]
+fn a_type_with_no_guide_of_its_own_reads_the_projects_and_one_with_its_own_reads_only_that() {
+    let model = ascribe_model::load_str(PROJECT_GUIDE, FileId::new(0)).expect("the model loads");
+    let guide = |name: &str| -> Vec<String> {
+        let t = model.types.iter().find(|t| t.name == name).unwrap();
+        model.guide(t).iter().map(|g| g.path.clone()).collect()
+    };
+    assert_eq!(
+        guide("how-to"),
+        ["templates/how-to.guide.md", "templates/notes.md"]
+    );
+    assert_eq!(guide("concept"), ["writing/rules.md"]);
+    assert_eq!(guide("index"), ["writing/rules.md"]);
+
+    // A project with no types: its implicit `page` reads it too.
+    let model = ascribe_model::load_str(
+        "spec = \"0.1\"\n\n[project]\nguide = [\"writing/rules.md\"]\n",
+        FileId::new(0),
+    )
+    .expect("the model loads");
+    let page = &model.types[0];
+    assert!(page.implicit);
+    assert_eq!(model.guide(page)[0].path, "writing/rules.md");
+}
+
+#[test]
+fn the_projects_guide_takes_the_place_of_the_locks_but_not_its_template() {
+    let lock = "version = 1\n\n[[template]]\nname = \"index\"\n\n[template.files]\n\"templates/index.md\" = \"sha256:00\"\n\"templates/index.guide.md\" = \"sha256:00\"\n";
+    let mut model =
+        ascribe_model::load_str(PROJECT_GUIDE, FileId::new(0)).expect("the model loads");
+    let fs = MemoryFs::new(&Layout::from_model(&model)).with_file("templates/templates.lock", lock);
+    ascribe_check::type_files::from_lock(&mut model, &fs);
+    let index = model.types.iter().find(|t| t.name == "index").unwrap();
+    assert_eq!(index.template.as_ref().unwrap().path, "templates/index.md");
+    // The lock's guide is still the type's, for `ascribe templates status`,
+    // but a page of the type reads the project's.
+    assert_eq!(index.guide[0].path, "templates/index.guide.md");
+    assert_eq!(model.guide(index)[0].path, "writing/rules.md");
+}
+
+#[test]
+fn a_problem_with_the_projects_guide_is_reported_once_at_its_path() {
+    let found = issues(PROJECT_GUIDE, &complete());
+    assert_eq!(variants(&found), [("model-type-file", Some("project"))]);
+    let span = found[0].location.span;
+    assert_eq!(&PROJECT_GUIDE[span.range()], "\"writing/rules.md\"");
+
+    let mut files = complete();
+    files.push(("writing/rules.md", "Our rules.\n"));
+    assert_eq!(issues(PROJECT_GUIDE, &files), []);
+
+    let model = PROJECT_GUIDE.replace(
+        "guide = [\"writing/rules.md\"]",
+        "guide = [\"../rules.md\", \"docs/rules.md\", \".ascribe/build/rules.md\", \"writing/Rules.md\"]",
+    );
+    files.extend([("docs/rules.md", "x\n"), (".ascribe/build/rules.md", "x\n")]);
+    assert_eq!(
+        variants(&issues(&model, &files)),
+        [
+            ("model-type-file", Some("project-outside")),
+            ("model-type-file", Some("project-inside-content")),
+            ("model-type-file", Some("project-output")),
+            ("model-type-file", Some("project-case")),
+        ]
+    );
+}
