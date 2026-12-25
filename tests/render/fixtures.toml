@@ -129,3 +129,8 @@ description = "An empty widget, after its heading, in a list item, and alone, is
 name = "operation"
 covers = ["operation"]
 description = "An operation, with an id and a summary, and one deprecated with neither, is an HTML block holding its link, which passes through as written, with no paragraph around it."
+
+[[fixture]]
+name = "escaped-dashes"
+covers = ["escaped-dash"]
+description = "An escaped - stays a hyphen, in a paragraph, a link's text, and a table cell, where typographic replacements would make a dash of --."

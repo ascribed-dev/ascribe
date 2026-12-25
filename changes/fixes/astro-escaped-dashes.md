@@ -1,0 +1,1 @@
+- **Fixed:** With Astro's `unified()` processor, an escaped `\--`, as the site output writes `--out` in a table, stays `--` instead of becoming an em dash. See [the site-render contract](docs/content/contracts/site-render.md).
