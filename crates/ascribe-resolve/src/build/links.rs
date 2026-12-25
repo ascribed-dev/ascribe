@@ -72,6 +72,10 @@ impl<'p> Links<'_, 'p> {
             block.operation = self.embedded(index, line).map(Arc::new);
             return;
         }
+        if block.table.is_some() {
+            self.table(index, block);
+            return;
+        }
         let ranges = own_ranges(block);
         if ranges.is_empty() {
             return;
@@ -98,6 +102,46 @@ impl<'p> Links<'_, 'p> {
                     break;
                 }
             }
+            resolved.push(ResolvedLink {
+                span: reference.span,
+                kind: reference.kind,
+                destination,
+                target,
+            });
+        }
+        block.links = resolved;
+    }
+
+    /// The links in a table a `@table` became (SPEC §4.14): each is
+    /// resolved from the file the directive is written in, as a link there
+    /// is. They come from the data file, so they're paired with the table's
+    /// link nodes in order ([`crate::table::links_mut`]), not by span.
+    fn table(&mut self, index: &FileIndex, block: &mut ResolvedBlock) {
+        let project = self.resolver.project();
+        let links: Vec<_> = project
+            .table_links(&index.path)
+            .iter()
+            .filter(|l| block.span.contains_span(l.reference.span))
+            .map(|l| {
+                let (target, title) = self.target(index, &l.reference, &l.resolution, block);
+                (&l.reference, target, title)
+            })
+            .collect();
+        let ResolvedKind::Leaf(leaf) = &mut block.kind else {
+            return;
+        };
+        let BlockKind::Table(table) = &mut leaf.kind else {
+            return;
+        };
+        let nodes = crate::table::links_mut(table);
+        // The table and its links are read from the same data, so they
+        // agree; a table that doesn't is left as it's written.
+        if nodes.len() != links.len() {
+            return;
+        }
+        let mut resolved = Vec::with_capacity(links.len());
+        for (node, (reference, target, title)) in nodes.into_iter().zip(links) {
+            let destination = patch(node, &target, title);
             resolved.push(ResolvedLink {
                 span: reference.span,
                 kind: reference.kind,

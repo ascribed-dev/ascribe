@@ -364,8 +364,9 @@ fn type_use(model: &ContentModel, file: &FileIndex) -> Option<(String, Span)> {
 /// The links and includes in `file` that name a source file, and a heading
 /// in it.
 fn file_uses(project: &Project, file: &FileIndex, f: &mut dyn FnMut(&Usable, Span, UseKind)) {
-    let resolutions = project.resolutions(&file.path);
-    for (reference, resolution) in file.references.iter().zip(resolutions) {
+    // A `@table`'s links in its Markdown cells are the file's too (SPEC
+    // §4.14), each at the directive.
+    for (reference, resolution) in project.all_references(file) {
         let Resolution::Source { target, id, .. } = resolution else {
             continue;
         };
@@ -473,8 +474,7 @@ fn availability_specs(file: &FileIndex) -> Vec<(AvailabilitySpec, Span, &str)> {
 /// The links in `file` to a term's heading, on a glossary page that shows
 /// it.
 fn term_links(project: &Project, terms: &[&Term], file: &FileIndex, f: &mut dyn FnMut(&str, Span)) {
-    let resolutions = project.resolutions(&file.path);
-    for (reference, resolution) in file.references.iter().zip(resolutions) {
+    for (reference, resolution) in project.all_references(file) {
         let Resolution::Source {
             target,
             id: Some(id),

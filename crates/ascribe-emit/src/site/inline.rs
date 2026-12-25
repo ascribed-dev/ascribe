@@ -120,10 +120,7 @@ fn resolved<'a>(
     node: &Inline,
     kind: RefKind,
 ) -> Option<&'a ResolvedLink> {
-    block
-        .links
-        .iter()
-        .find(|l| l.span == node.span && l.kind == kind)
+    block.link_of(node, kind)
 }
 
 fn link_inline(

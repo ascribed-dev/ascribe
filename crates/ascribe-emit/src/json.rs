@@ -1231,10 +1231,7 @@ impl Writer<'_, '_> {
                 children: self.inlines(block, c),
             },
             InlineKind::Link(link) => {
-                let resolved = block
-                    .links
-                    .iter()
-                    .find(|l| l.span == node.span && l.kind == RefKind::Link);
+                let resolved = block.link_of(node, RefKind::Link);
                 InlineBody::Link {
                     destination: link.destination.clone(),
                     title: link.title.clone(),
@@ -1243,10 +1240,7 @@ impl Writer<'_, '_> {
                 }
             }
             InlineKind::Image(image) => {
-                let resolved = block
-                    .links
-                    .iter()
-                    .find(|l| l.span == node.span && l.kind == RefKind::Image);
+                let resolved = block.link_of(node, RefKind::Image);
                 InlineBody::Image {
                     destination: image.destination.clone(),
                     title: image.title.clone(),

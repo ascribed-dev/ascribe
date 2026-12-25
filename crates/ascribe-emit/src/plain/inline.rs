@@ -2,7 +2,7 @@
 //! so that an unmodified parser reads back the same text.
 
 use ascribe_core::AssetUse;
-use ascribe_resolve::{LinkTarget, RefKind, ResolvedLink};
+use ascribe_resolve::{LinkTarget, RefKind, ResolvedBlock};
 use ascribe_syntax::{Image, Inline, InlineKind, Link, LinkForm};
 
 use super::Renderer;
@@ -43,11 +43,11 @@ enum Pending {
     LineBreak,
 }
 
-/// Writes `inlines`, using `links` (a block's resolved links, by span) to
+/// Writes `inlines`, one of `block`'s lists, using its resolved links to
 /// resolve each link and image.
 pub(crate) fn render(
     r: &Renderer<'_>,
-    links: &[ResolvedLink],
+    block: &ResolvedBlock,
     inlines: &[Inline],
     style: Style,
 ) -> String {
@@ -57,13 +57,13 @@ pub(crate) fn render(
         pending: Pending::Nothing,
         code_end: None,
     };
-    write(r, links, inlines, style, &mut st);
+    write(r, block, inlines, style, &mut st);
     st.out
 }
 
 fn write(
     r: &Renderer<'_>,
-    links: &[ResolvedLink],
+    block: &ResolvedBlock,
     inlines: &[Inline],
     style: Style,
     st: &mut State,
@@ -112,10 +112,10 @@ fn write(
                 st.out.push_str("\\\n");
                 st.line_start = true;
             }
-            InlineKind::Emphasis(children) => marked(r, links, children, "*", style, st),
-            InlineKind::Strong(children) => marked(r, links, children, "**", style, st),
-            InlineKind::Link(link) => link_inline(r, links, inline, link, style, st),
-            InlineKind::Image(image) => image_inline(r, links, inline, image, st),
+            InlineKind::Emphasis(children) => marked(r, block, children, "*", style, st),
+            InlineKind::Strong(children) => marked(r, block, children, "**", style, st),
+            InlineKind::Link(link) => link_inline(r, block, inline, link, style, st),
+            InlineKind::Image(image) => image_inline(r, block, inline, image, st),
         }
     }
 }
@@ -156,14 +156,14 @@ fn space(st: &mut State) {
 /// Emphasis or strong, unless the text is going inside bold already.
 fn marked(
     r: &Renderer<'_>,
-    links: &[ResolvedLink],
+    block: &ResolvedBlock,
     children: &[Inline],
     marker: &str,
     style: Style,
     st: &mut State,
 ) {
     if style.flat {
-        write(r, links, children, style, st);
+        write(r, block, children, style, st);
         return;
     }
     let mut inner = State {
@@ -172,7 +172,7 @@ fn marked(
         pending: Pending::Nothing,
         code_end: None,
     };
-    write(r, links, children, style, &mut inner);
+    write(r, block, children, style, &mut inner);
     st.line_start = st.line_start && inner.out.is_empty();
     if inner.out.trim().is_empty() {
         if st.pending == Pending::Nothing {
@@ -193,19 +193,17 @@ fn marked(
 
 fn link_inline(
     r: &Renderer<'_>,
-    links: &[ResolvedLink],
+    block: &ResolvedBlock,
     node: &Inline,
     link: &Link,
     style: Style,
     st: &mut State,
 ) {
-    let resolved = links
-        .iter()
-        .find(|l| l.span == node.span && l.kind == RefKind::Link);
+    let resolved = block.link_of(node, RefKind::Link);
     // A file through a source: its path, as code, and no link (SPEC §5.2).
     if let Some(LinkTarget::Sourced { path, .. }) = resolved.map(|l| &l.target) {
         let shown = sourced_inlines(&link.children, node.span, path);
-        write(r, links, &shown, style, st);
+        write(r, block, &shown, style, st);
         return;
     }
     let destination = match resolved.map(|l| &l.target) {
@@ -243,7 +241,7 @@ fn link_inline(
         )),
     };
     let Some(destination) = destination else {
-        write(r, links, &link.children, style, st);
+        write(r, block, &link.children, style, st);
         return;
     };
     separate(st);
@@ -258,7 +256,7 @@ fn link_inline(
     }
     let text = render(
         r,
-        links,
+        block,
         &link.children,
         Style {
             flat: style.flat,
@@ -282,14 +280,12 @@ fn link_inline(
 
 fn image_inline(
     r: &Renderer<'_>,
-    links: &[ResolvedLink],
+    block: &ResolvedBlock,
     node: &Inline,
     image: &Image,
     st: &mut State,
 ) {
-    let resolved = links
-        .iter()
-        .find(|l| l.span == node.span && l.kind == RefKind::Image);
+    let resolved = block.link_of(node, RefKind::Image);
     let alt = escape(&plain_text(&image.children), false);
     let destination = match resolved.map(|l| &l.target) {
         _ if r.alt_text => None,

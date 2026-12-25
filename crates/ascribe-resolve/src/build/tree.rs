@@ -24,7 +24,7 @@ use std::sync::Arc;
 use ascribe_core::availability::AvailabilitySpec;
 use ascribe_core::{FileId, Location, RelPath, Span};
 use ascribe_model::{Listing, ListingFrom, Segment};
-use ascribe_syntax::{Block, Bound, DirectiveLine, EndLine};
+use ascribe_syntax::{Block, BlockKind, Bound, DirectiveLine, EndLine, Inline};
 
 use crate::expand::{IncludeSite, PageProblem};
 use crate::index::RefKind;
@@ -277,6 +277,26 @@ pub struct ResolvedArm {
 }
 
 impl ResolvedBlock {
+    /// The resolved link or image of `node`, one of this block's own
+    /// inlines: the one at its span. The links of a table a `@table` became
+    /// all have the directive's span (SPEC §4.14), so there it's the one at
+    /// the node's place among the table's links, in the order
+    /// [`crate::table::links_mut`] gives them and the build resolved them.
+    pub fn link_of(&self, node: &Inline, kind: RefKind) -> Option<&ResolvedLink> {
+        if self.table.is_some()
+            && let ResolvedKind::Leaf(leaf) = &self.kind
+            && let BlockKind::Table(table) = &leaf.kind
+            && let Some(at) = crate::table::links(table)
+                .iter()
+                .position(|n| std::ptr::eq(*n, node))
+        {
+            return self.links.get(at).filter(|l| l.kind == kind);
+        }
+        self.links
+            .iter()
+            .find(|l| l.span == node.span && l.kind == kind)
+    }
+
     /// Calls `f` on this block and every block inside it, a block before the
     /// blocks inside it.
     pub fn visit<'a>(&'a self, f: &mut impl FnMut(&'a ResolvedBlock)) {

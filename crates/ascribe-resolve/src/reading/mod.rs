@@ -45,7 +45,7 @@ pub use find::{At, Closest, Found, Place, Shown, Through, closest, find, place_i
 pub use query::{BadQuery, Partial, Query, Word, is_stop_word};
 pub use scan::{Nothing, Written, scan};
 
-use crate::build::{LinkTarget, ResolvedBlock, ResolvedKind, ResolvedLink, Substitution};
+use crate::build::{LinkTarget, ResolvedBlock, ResolvedKind, Substitution};
 use crate::index::{FileIndex, PhrasePlace, RefKind, frontmatter_key};
 use crate::llms::description_field;
 use crate::snippet::Snippet;
@@ -327,7 +327,7 @@ impl<'a> Reader<'a> {
                 })
             })
             .collect();
-        let mut w = Writer::new(&index.source, &subs, &[]);
+        let mut w = Writer::new(&index.source, &subs, None);
         let scalar = index
             .source
             .get(value.range())
@@ -516,7 +516,7 @@ impl<'a> Reader<'a> {
         let exact = lines.len() == snippet.spans.len();
         let first = snippet.spans.first().copied().unwrap_or_default();
         let last = snippet.spans.last().copied().unwrap_or_default();
-        let mut w = Writer::new(&snippet.text, &[], &[]);
+        let mut w = Writer::new(&snippet.text, &[], None);
         let span = if exact {
             for (text, line) in lines.iter().zip(&snippet.spans) {
                 w.made(" ", Span::new(line.start(), line.start()));
@@ -543,7 +543,7 @@ impl<'a> Reader<'a> {
             .project
             .file_by_id(block.file)
             .map_or("", |f| &*f.source);
-        Writer::new(source, &block.substitutions, &block.links)
+        Writer::new(source, &block.substitutions, Some(block))
     }
 
     /// The arm of a group in `file` that holds `span`.
@@ -594,7 +594,7 @@ impl<'a> Reader<'a> {
 struct Writer<'a> {
     source: &'a str,
     subs: &'a [Substitution],
-    links: &'a [ResolvedLink],
+    block: Option<&'a ResolvedBlock>,
     text: String,
     pieces: Vec<Piece>,
     /// White space waiting to be written as one space, and the source it
@@ -603,11 +603,15 @@ struct Writer<'a> {
 }
 
 impl<'a> Writer<'a> {
-    fn new(source: &'a str, subs: &'a [Substitution], links: &'a [ResolvedLink]) -> Writer<'a> {
+    fn new(
+        source: &'a str,
+        subs: &'a [Substitution],
+        block: Option<&'a ResolvedBlock>,
+    ) -> Writer<'a> {
         Writer {
             source,
             subs,
-            links,
+            block,
             text: String::new(),
             pieces: Vec::new(),
             pending: None,
@@ -755,7 +759,7 @@ impl<'a> Writer<'a> {
                 InlineKind::Emphasis(children) | InlineKind::Strong(children) => {
                     self.inlines(children);
                 }
-                InlineKind::Link(link) => match (self.borrowed(span), self.sourced(span)) {
+                InlineKind::Link(link) => match (self.borrowed(inline), self.sourced(inline)) {
                     (Some(kind), _) => self.other(&plain(&link.children), span, kind),
                     // A file through a source reads as the outputs show it:
                     // its text, then its path (SPEC §5.2).
@@ -773,10 +777,9 @@ impl<'a> Writer<'a> {
     }
 
     /// For a link to a file through a source, the path the outputs show.
-    fn sourced(&self, span: Span) -> Option<String> {
-        self.links
-            .iter()
-            .find(|l| l.span == span && l.kind == RefKind::Link)
+    fn sourced(&self, node: &Inline) -> Option<String> {
+        self.block
+            .and_then(|b| b.link_of(node, RefKind::Link))
             .and_then(|l| match &l.target {
                 LinkTarget::Sourced { path, .. } => Some(path.clone()),
                 _ => None,
@@ -785,10 +788,9 @@ impl<'a> Writer<'a> {
 
     /// For a link that took its target's title or heading as its text,
     /// what it borrows from.
-    fn borrowed(&self, span: Span) -> Option<PieceKind> {
-        self.links
-            .iter()
-            .find(|l| l.span == span && l.kind == RefKind::Link)
+    fn borrowed(&self, node: &Inline) -> Option<PieceKind> {
+        self.block
+            .and_then(|b| b.link_of(node, RefKind::Link))
             .and_then(|l| match &l.target {
                 LinkTarget::Page {
                     page,

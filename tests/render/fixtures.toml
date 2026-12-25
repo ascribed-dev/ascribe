@@ -136,6 +136,11 @@ covers = ["table-from-data"]
 description = "A `@table` is an ordinary table. `input.md` is the four tables of the site output of conformance case `directives/table/becomes-a-table` (its `site` snapshot), copied: literal cells with `|`, `*`, and `.` escaped, a Markdown column, a code column with a code span for each item of a list, a list joined with commas, and empty cells."
 
 [[fixture]]
+name = "table-links"
+covers = ["table-from-data"]
+description = "A `@table` whose Markdown column holds links, beside a literal column. `input.md` is the table of the site output of conformance case `directives/table/links-resolved` (its `site` snapshot), copied: each link resolved as a link in prose is, to a page, a heading, the page itself, an asset, and an external URL, and a literal cell whose `<`, `&`, and `*` are text, never HTML or emphasis."
+
+[[fixture]]
 name = "escaped-dashes"
 covers = ["escaped-dash"]
 description = "An escaped - stays a hyphen, in a paragraph, a link's text, and a table cell, where typographic replacements would make a dash of --."

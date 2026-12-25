@@ -1,0 +1,24 @@
+---
+source: tests/conformance/src/runner.rs
+expression: output
+input_file: tests/conformance/cases/directives/table/links-resolved/expect.yaml
+---
+---
+source: index.md
+---
+
+# Options <ascribe-attributes id="options"></ascribe-attributes>
+
+| name | help |
+| --- | --- |
+| key | The key to sign with: see [Rotate keys](/guide/keys/#rotate-keys). |
+| keys | Every key, as [API keys](/guide/keys/) lists them. |
+| phrase | A path with a phrase: [keys](/guide/keys/). |
+| exit | Fails with one of the [exit codes](/#exit-codes), and [two](/#exit-codes) on *[error](/guide/keys/)*. |
+| sample | Reads [a sample](/_ascribe/files/files/sample.txt). |
+| web | Or [a URL](https://example.com/keys), unchanged. |
+| \<id> & \*more\* | Names a key by `<id>`, in [the guide](/guide/keys/). |
+
+## Exit codes <ascribe-attributes id="exit-codes"></ascribe-attributes>
+
+What `quill build` returns.

@@ -56,7 +56,7 @@ use ascribe_core::{AssetUse, RelPath, Router, SlugScope};
 use ascribe_model::{ContentModel, PlainContent, Segment};
 use ascribe_resolve::{
     AstroRouter, EmbeddedOperation, PageSection, ResolvedArm, ResolvedBlock, ResolvedBuild,
-    ResolvedKind, ResolvedLink, ResolvedPage, llms, pages, slug::GithubSlugger,
+    ResolvedKind, ResolvedPage, llms, pages, slug::GithubSlugger,
 };
 use ascribe_syntax::{Alignment, BlockKind, Bound, CodeBlock, DirectiveLine, PrimaryValue, Table};
 
@@ -646,7 +646,7 @@ impl Renderer<'_> {
         list: &[ascribe_syntax::Inline],
         style: Style,
     ) -> String {
-        inline::render(self, &block.links, list, style)
+        inline::render(self, block, list, style)
     }
 
     fn availability_line(&self, spec: &ascribe_core::availability::AvailabilitySpec) -> String {
@@ -1050,10 +1050,10 @@ impl Renderer<'_> {
     }
 
     fn table(&self, block: &ResolvedBlock, table: &Table) -> String {
-        let cell = |links: &[ResolvedLink], inlines: &[ascribe_syntax::Inline]| {
+        let cell = |inlines: &[ascribe_syntax::Inline]| {
             inline::render(
                 self,
-                links,
+                block,
                 inlines,
                 Style {
                     flat: false,
@@ -1069,7 +1069,7 @@ impl Renderer<'_> {
                 .cells
                 .iter()
                 .take(width)
-                .map(|c| cell(&block.links, &c.inlines))
+                .map(|c| cell(&c.inlines))
                 .collect();
             cells.resize(width, String::new());
             // A row's availability ends its first cell.

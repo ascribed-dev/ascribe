@@ -21,7 +21,7 @@ use ascribe_resolve::{
     include_fixes, include_issue, include_target, offer_closest, reference_issue, reference_target,
     resolve_reference, resolve_snippet, snippet_issues, sourced_link_issue,
 };
-use ascribe_syntax::{DirectiveLine, Image, Inline, Link, LinkForm, Phrase};
+use ascribe_syntax::{DirectiveLine, Image, Inline, InlineKind, Link, LinkForm, Phrase};
 
 use super::Ctx;
 use super::attrs::{Owner, required_missing};
@@ -182,7 +182,30 @@ impl Ctx<'_> {
             label: link.label,
             children: &link.children,
             alt: None,
+            in_table: false,
         });
+    }
+
+    /// The links in a `@table`'s Markdown cells (SPEC §4.14), checked as
+    /// links in prose are, from this file, at the directive line `span`:
+    /// they're written in the data file, not here.
+    pub(super) fn check_table_links(&mut self, span: Span, links: &[Inline]) {
+        for inline in links {
+            let InlineKind::Link(link) = &inline.kind else {
+                continue;
+            };
+            self.check_reference(Reference {
+                kind: RefKind::Link,
+                span,
+                form: link.form,
+                destination: &link.destination,
+                phrases: &link.destination_phrases,
+                label: None,
+                children: &link.children,
+                alt: None,
+                in_table: true,
+            });
+        }
     }
 
     /// An image: the source exists, it has alt text, and its attributes
@@ -212,6 +235,7 @@ impl Ctx<'_> {
             label: image.label,
             children: &image.children,
             alt: Some(image.alt),
+            in_table: false,
         });
     }
 
@@ -239,14 +263,19 @@ impl Ctx<'_> {
             self.project.layout(),
         );
         let at = Location::new(self.id, r.span);
-        let destination_at = destination_span(
-            self.source(),
-            r.span,
-            r.form,
-            r.children,
-            r.alt,
-            r.destination,
-        );
+        // A table's link is in its data file, so only its directive is here.
+        let destination_at = if r.in_table {
+            None
+        } else {
+            destination_span(
+                self.source(),
+                r.span,
+                r.form,
+                r.children,
+                r.alt,
+                r.destination,
+            )
+        };
         if let Some(mut issue) = reference_issue(
             r.kind,
             &target,
@@ -411,6 +440,8 @@ struct Reference<'a> {
     label: Option<Span>,
     children: &'a [Inline],
     alt: Option<Span>,
+    /// Whether it's in a `@table`'s Markdown cell, read from a data file.
+    in_table: bool,
 }
 
 /// A file a snippet names that has no copy, when `ascribe sources` found it

@@ -1,0 +1,10 @@
+{
+  "options": [
+    {"name": "ok", "help": "See [Rotate keys](guide/keys.md#rotate-keys)."},
+    {"name": "missing", "help": "See [the page](guide/gone.md)."},
+    {"name": "id", "help": "See [a heading](guide/keys.md#revoke-keys)."},
+    {"name": "fragment", "help": "See [the shared text](includes/shared.md)."},
+    {"name": "route", "help": "See [the keys](/guide/keys/)."},
+    {"name": "source", "help": "Read from [a file](data:gone.json)."}
+  ]
+}
