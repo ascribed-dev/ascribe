@@ -118,14 +118,14 @@ jobs:
           # break on it: the file system, path, link, and case handling in the
           # crates and files below (`ascribe-resolve`'s FileSystem and the code
           # that reads links, canonical paths, drive letters, or a `cfg` for a
-          # platform), the VS Code extension's project ownership and the suite
+          # platform, and the preview's server, which maps an address to a file), the VS Code extension's project ownership and the suite
           # that tests it, the workflows, and the toolchain pins. A file that
           # isn't on the list is Linux's to prove on the pull request, and
           # macOS's and Windows's after the merge (nightly). A push and the
           # nightly run don't use this: their platforms are set below.
           windows=false
           if [ "$files" = all ] ||
-            printf '%s\n' "$files" | grep -qE '^(crates/(ascribe-(core|resolve|emit|fmt|sources|lsp))/|crates/ascribe-model/src/loader\.rs$|crates/ascribe-check/src/scope\.rs$|crates/ascribe-report/src/(tool\.rs$|prose/)|crates/ascribe-cli/src/(agents/(checker|hook)|commands/observe)\.rs$|packages/vscode/(src/projects\.ts|test/integration/)|\.github/workflows/|rust-toolchain\.toml$|\.nvmrc$|Cargo\.lock$)'; then
+            printf '%s\n' "$files" | grep -qE '^(crates/(ascribe-(core|resolve|emit|fmt|sources|lsp))/|crates/ascribe-model/src/loader\.rs$|crates/ascribe-check/src/scope\.rs$|crates/ascribe-report/src/(tool\.rs$|prose/)|crates/ascribe-cli/src/(agents/(checker|hook)|commands/observe|commands/preview/serve)\.rs$|packages/vscode/(src/projects\.ts|test/integration/)|\.github/workflows/|rust-toolchain\.toml$|\.nvmrc$|Cargo\.lock$)'; then
             windows=true
           fi
 

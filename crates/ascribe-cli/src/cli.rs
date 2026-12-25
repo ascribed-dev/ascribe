@@ -334,6 +334,20 @@ pub enum Command {
 
 impl Command {
     fn run(self, global: &Global) -> ExitCode {
+        // The commands that check report the errors set aside in `[checks]`
+        // as errors, with the rest of what they find; the others warn of
+        // them as they load the project (decision #1473).
+        if matches!(
+            self,
+            Command::Check(_)
+                | Command::Build(_)
+                | Command::Baseline(_)
+                | Command::Init(_)
+                | Command::Preview(_)
+                | Command::Lsp(_)
+        ) {
+            crate::context::checks_report_set_aside();
+        }
         match self {
             Command::Agents(args) => commands::agents::run(global, args),
             Command::Addresses(args) => commands::addresses::run(global, args),

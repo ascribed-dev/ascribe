@@ -172,7 +172,9 @@ pub struct FromDisk;
 
 impl Projects for FromDisk {
     fn load(&self, config: &Path) -> Result<Rc<Loaded>, LoadError> {
-        ascribe_check::load(config).map(|workspace| Rc::new(Loaded::new(workspace.snapshot())))
+        let snapshot = ascribe_check::load(config)?.snapshot();
+        crate::context::warn_set_aside_in(&snapshot);
+        Ok(Rc::new(Loaded::new(snapshot)))
     }
 }
 
