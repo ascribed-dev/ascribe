@@ -504,7 +504,7 @@ fn images(
                 && !mentioned.contains(content)
         })
         .collect();
-    let folders = unused_folders(project.model(), &listed, &unused);
+    let folders = unused_folders(project.model(), listed, &unused);
     let at = |i: usize| Location::new(image_id(i), Span::new(0, 0));
     for (i, (path, content)) in listed.iter().enumerate() {
         let shown = path.to_string();
