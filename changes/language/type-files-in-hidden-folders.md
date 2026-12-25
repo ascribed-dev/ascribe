@@ -1,0 +1,1 @@
+- **A type's template or guide can be in a folder starting with `.` inside the content root.** Pages aren't read from there, so `model-type-file` no longer refuses it. See [page types](docs/content/content-model/index.md#41-page-types).
