@@ -352,8 +352,11 @@ fn project_names_itself_and_turns_the_preview_banner_off() {
         ("name = 3", "model-wrong-type"),
         ("preview-banner = \"no\"", "model-wrong-type"),
     ] {
-        let issues = load_str(&format!("spec = \"0.1\"\n[project]\n{toml}\n"), FileId::new(0))
-            .unwrap_err();
+        let issues = load_str(
+            &format!("spec = \"0.1\"\n[project]\n{toml}\n"),
+            FileId::new(0),
+        )
+        .unwrap_err();
         let slugs: Vec<_> = issues.iter().map(|i| i.slug.as_str()).collect();
         assert_eq!(slugs, [slug], "{toml}");
     }
