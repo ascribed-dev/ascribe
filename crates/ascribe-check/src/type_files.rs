@@ -147,12 +147,13 @@ impl ascribe_model::TakenFiles for Taking<'_> {
 /// the files `templates/templates.lock`, read through `fs`, records under
 /// the type's name: its template, and its guide, theirs and then Ascribe's
 /// notes on the type, in the order to read them. A type that names either
-/// keeps what it names. A lock that isn't there, or that can't be read as
+/// keeps what it names; one that writes `guide = []` takes the lock's
+/// template and no guide. A lock that isn't there, or that can't be read as
 /// one of the version eject writes, gives nothing: `ascribe templates
 /// status` says what's wrong with it. Whether each file is there is
 /// [`check`]'s.
 pub fn from_lock(model: &mut ContentModel, fs: &dyn FileSystem) {
-    let takes = |t: &ContentType| !t.implicit && t.template.is_none() && !t.guide_written;
+    let takes = |t: &ContentType| !t.implicit && t.template.is_none() && t.guide.is_empty();
     if !model.types.iter().any(takes) {
         return;
     }
@@ -170,7 +171,10 @@ pub fn from_lock(model: &mut ContentModel, fs: &dyn FileSystem) {
             lock: Some(lock.to_string()),
         };
         t.template = entry.template.as_ref().map(file);
-        t.guide = entry.guide.iter().map(file).collect();
+        // `guide = []` reads no guide, the lock's included.
+        if !t.guide_written {
+            t.guide = entry.guide.iter().map(file).collect();
+        }
     }
 }
 

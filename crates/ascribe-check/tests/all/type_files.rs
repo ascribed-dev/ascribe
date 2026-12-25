@@ -244,7 +244,8 @@ fn the_projects_guide_takes_the_place_of_the_locks_but_not_its_template() {
     assert_eq!(index.guide[0].path, "templates/index.guide.md");
     assert_eq!(model.guide(index)[0].path, "writing/rules.md");
 
-    // A type that writes `guide`, even `[]`, takes nothing from the lock.
+    // A type that writes `guide = []` still takes its template from the
+    // lock, and reads no guide, neither the lock's nor the project's.
     let lock = lock.replace("\"index\"", "\"faq\"");
     let mut model =
         ascribe_model::load_str(PROJECT_GUIDE, FileId::new(0)).expect("the model loads");
@@ -252,7 +253,8 @@ fn the_projects_guide_takes_the_place_of_the_locks_but_not_its_template() {
         MemoryFs::new(&Layout::from_model(&model)).with_file("templates/templates.lock", &lock);
     ascribe_check::type_files::from_lock(&mut model, &fs);
     let faq = model.types.iter().find(|t| t.name == "faq").unwrap();
-    assert!(faq.template.is_none());
+    assert_eq!(faq.template.as_ref().unwrap().path, "templates/index.md");
+    assert!(faq.guide.is_empty());
     assert!(model.guide(faq).is_empty());
 }
 

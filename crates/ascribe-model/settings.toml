@@ -145,7 +145,7 @@ key = "guide"
 kind = "list"
 type = "array of paths"
 default-text = "`[project] guide`, else the lock's (below)"
-description = '''What to read before writing a page of the type, in the order to read it, such as a guide and a project's own notes on it: files from the folder `ascribe.toml` is in, outside the content root (below). It replaces `[project] guide` for the type, and `[]` reads none. Without it, the type takes `[project] guide`; without that too, and without `template`, it takes its guide from `templates/templates.lock`, as `template` is.'''
+description = '''What to read before writing a page of the type, in the order to read it, such as a guide and a project's own notes on it: files from the folder `ascribe.toml` is in, outside the content root (below). It replaces `[project] guide` for the type, and `[]` reads none, though a type with no `template` still takes the lock's. Without it, the type takes `[project] guide`; without that too, and without `template`, it takes its guide from `templates/templates.lock`, as `template` is.'''
 
 [[setting]]
 table = ""

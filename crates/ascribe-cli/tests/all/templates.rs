@@ -837,3 +837,45 @@ fn eject_names_the_projects_guide_for_a_type_the_lock_gives_its_files() {
         stdout(&output)
     );
 }
+
+/// A type that writes `guide = []` reads no guide, but still takes its
+/// template from the lock eject writes, and eject says so (#1440).
+#[test]
+fn eject_keeps_a_type_that_writes_no_guide_and_gives_it_the_template() {
+    let dir = project();
+    let config = dir.path().join("ascribe.toml");
+    let text = fs::read_to_string(&config).unwrap().replacen(
+        "content-root = \"docs\"\n",
+        "content-root = \"docs\"\nguide = [\"writing/rules.md\"]\n\n[types.concept]\nguide = []\n\n[types.concept.frontmatter]\ndescription = \"string\"\n",
+        1,
+    );
+    fs::write(&config, text).unwrap();
+    fs::create_dir_all(dir.path().join("writing")).unwrap();
+    fs::write(dir.path().join("writing/rules.md"), "Our rules.\n").unwrap();
+    let output = ascribe(
+        dir.path(),
+        &["templates", "eject", "concept", "--keep-type"],
+    );
+    assert_eq!(code_of(&output), 0, "{}", stderr(&output));
+    let text = stdout(&output);
+    assert!(
+        text.contains(
+            "[types.concept] in ascribe.toml takes its template from templates/templates.lock, and is left as it was\n"
+        ),
+        "{text}"
+    );
+    assert!(
+        text.ends_with(
+            "To start a page, run `ascribe new concept <PATH>`, which writes the template there as a draft.\n"
+        ),
+        "{text}"
+    );
+    let output = ascribe(dir.path(), &["new", "concept", "docs/a.md", "--title", "A"]);
+    assert_eq!(code_of(&output), 0, "{}", stderr(&output));
+    let text = stdout(&output);
+    assert!(
+        text.starts_with("wrote docs/a.md, a page of type `concept`, from templates/concept.md\n"),
+        "{text}"
+    );
+    assert!(!text.contains("Read its guide"), "{text}");
+}
