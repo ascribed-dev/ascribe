@@ -203,7 +203,7 @@ Each tool's result is what its command writes, as its text and as `structuredCon
 | `ascribe_link` | `ascribe link`, which answers a link to an API's operation with the operation |
 | `ascribe_refs` | `ascribe refs`, with `response_format` as for `ascribe_check` |
 | `ascribe_search` | `ascribe search`, with `response_format` as for `ascribe_check`, and `project` to find the project when no `paths` are given |
-| `ascribe_resolve` | `ascribe resolve`, and its `go:<name>` with `project` to find the project. A page's path finds its own project: with `project`, it's an error that gives the call to make without it. `emit` is its `--emit`, `plain` (the default) or `site`, to read the page [as the site output gives it](../command/site-output.md), and isn't for `go:<name>` |
+| `ascribe_resolve` | `ascribe resolve`, and its `go:<name>` with `project` to find the project. A page's path finds its own project: with `project`, it's an error that gives the call to make without it. A page's path with `#<id>` after it reads that heading's section alone. `emit` is its `--emit`, `plain` (the default) or `site`, to read the page [as the site output gives it](../command/site-output.md), and isn't for `go:<name>`, nor `site` for a section |
 | `ascribe_fmt` | `ascribe fmt --check --format json`: the edits, and nothing written |
 | `ascribe_diff` | `ascribe diff --format json --pages-only`, or with `blocks` each changed block too |
 | `ascribe_rename` | `ascribe rename --format json`, with `target` and `new`, and `project` to find the project for a target that isn't a path: each changed file's whole `text`, the page that `moved`, and the entries `recorded` in `ascribe.addresses`, with `written` false and nothing written or moved |

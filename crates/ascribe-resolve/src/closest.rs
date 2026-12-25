@@ -281,6 +281,17 @@ fn closest_headings(project: &Project, from: &RelPath, path: &RelPath, id: &str)
     }
 }
 
+/// The ids of `page`'s headings a link's `#id` most likely meant when the
+/// page has no heading `id`, best first, as [`closest_targets`] ranks them
+/// for a link to the page: what `ascribe resolve <page>#<id>` names.
+pub fn closest_heading_ids(project: &Project, page: &RelPath, id: &str) -> Vec<String> {
+    closest_headings(project, page, page, id)
+        .targets
+        .into_iter()
+        .filter_map(|closest| closest.id)
+        .collect()
+}
+
 /// Whether a target `distance` edits from `written` is near enough to name
 /// as the one meant: a third of its length at most, so `keys.md` is for
 /// `key.md`, and `index.md` isn't for `new.md`.

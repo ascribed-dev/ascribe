@@ -115,6 +115,20 @@ A variant group the build keeps more than one arm of, which the site shows as ta
 
 When the build doesn't publish the page, it writes nothing to standard output, says why on standard error, and exits with `1`. A fragment isn't resolved on its own; resolve a page that includes it.
 
+### One section
+@available: ascribe planned
+
+`#` and a heading's id after the page, as a link writes it, writes that heading's section alone: the heading and everything under it, to the next heading at its level or above, in the plain form. It's how to read part of a long page without reading all of it, with phrases, includes, and the build's variants filled in as they are in the page. `ascribe outline <page>` lists the ids, and a heading's anchor on the published page names it too, such as the `-1` id a heading an include brings in can have.
+
+```text
+$ ascribe resolve guides/install.md#configure --build cloud
+## Configure
+
+Set the API key, then start Quill.
+```
+
+An id the page has no heading for writes nothing, names the closest ids the page has on standard error, and exits with `1`, as does a heading the page has but the build leaves out, such as one available only to another build, which standard error says. A section has one form: `--emit site` with it is an error, exit `2`, and `--frontmatter` adds nothing. Its JSON has `id`, the id asked for, and `text` is the section.
+
 A line of a [versioned build](../versions/index.md), such as `--build site@3.4`, resolves the page as that line publishes it, its route and links under the line's folder.
 
 `--emit site` writes the page as the site output writes it, as `ascribe build --emit site` writes its file and `@ascribed/astro` receives it: Markdown with Ascribe's elements, such as `<ascribe-tabs>`, `<ascribe-note>`, and availability badges, from the code the build and the editor's preview use. It's what a site's integration is given, which the plain form can't show: what a switcher, a badge, or a glossary link becomes before a site draws it. `--emit plain`, the default, is the plain form above. `--emit` takes one output, not a list as `ascribe build --emit` does; a list is an error, exit `2`. From `examples/quill`, `ascribe resolve install-agent.md --build site --emit site` writes its Connect section as tabs, where the plain form writes a section for each arm:
@@ -134,14 +148,14 @@ A name the build doesn't publish exits with `1`, and standard error names the cl
 | Code | Meaning |
 |---|---|
 | `0` | It wrote the page, or the permalink's help |
-| `1` | The build doesn't publish the page, or the permalink; or the permalink is retired |
-| `2` | It couldn't run: no `ascribe.toml`, one with errors, a path that isn't a page, more than one build and no `--build`, an unknown build, an `--emit` that isn't one output or is given with `go:<name>`, or a page that can't be written |
+| `1` | The build doesn't publish the page, the section, or the permalink; the page has no heading with the id; or the permalink is retired |
+| `2` | It couldn't run: no `ascribe.toml`, one with errors, a path that isn't a page, more than one build and no `--build`, an unknown build, an `--emit` that isn't one output or is given with `go:<name>`, `--emit site` with a section, or a page that can't be written |
 
 With `--format json`, the document is as follows, and its [schema](../contracts/json-reports/questions.md#ascribe-resolve) has every field:
 
 @snippet {lang=json, phrases=true}: code:crates/ascribe-cli/tests/output/resolve.json
 
-`emit` says which output `text` is written as: `plain`, or `site` under `--emit site`, where `text` is the site output's file, with its frontmatter under `--frontmatter`.
+`emit` says which output `text` is written as: `plain`, or `site` under `--emit site`, where `text` is the site output's file, with its frontmatter under `--frontmatter`. For one section, `id` is the heading's id as asked for, and `text` is the section; `id` is absent for the whole page.
 
 For `go:<name>`, the document is the entry as `help.json` writes it, with the file's `version`, `build`, and `line`, and the `name` asked for, after `schema_version` and `ascribe_version`. `version` is `help.json`'s format version, which a reader checks as it checks the file's. Its [schema](../contracts/json-reports/questions.md#ascribe-resolve-go) has every field:
 

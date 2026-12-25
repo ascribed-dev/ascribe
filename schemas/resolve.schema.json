@@ -32,6 +32,13 @@
       "$ref": "#/$defs/Emit",
       "description": "Which output `text` is written as: `plain`, the build's plain\nMarkdown output, or `site`, its site output."
     },
+    "id": {
+      "description": "For one section of the page (`<page>#<id>`), the id of its heading\nas asked for; `text` is then the section, in the plain form. Absent\nfor the whole page.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "not_published": {
       "description": "Why the build doesn't publish the page, when it doesn't; `text` is\nempty then.",
       "type": [
@@ -56,7 +63,7 @@
       "type": "integer"
     },
     "text": {
-      "description": "The page as the output `emit` names writes it: with its frontmatter\nfirst when asked for.",
+      "description": "The page as the output `emit` names writes it: with its frontmatter\nfirst when asked for. For one section, the section alone.",
       "type": "string"
     }
   },
