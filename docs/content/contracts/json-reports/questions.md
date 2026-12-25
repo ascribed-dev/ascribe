@@ -19,6 +19,10 @@ With `--list`:
 
 @include: ../../_generated/json-outline.md
 
+## `ascribe outline` with no page
+
+@include: ../../_generated/json-outline-project.md
+
 ## `ascribe link`
 
 @include: ../../_generated/json-link.md

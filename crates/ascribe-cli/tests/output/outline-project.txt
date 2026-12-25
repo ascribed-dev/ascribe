@@ -1,0 +1,33 @@
+API keys
+docs/keys.md, type page
+  ## Create a key  #create-key
+  ## Rotate keys  #rotate-keys
+  ## Sign webhook events  #sign-webhooks
+
+Configure the agent
+docs/configure.md, type page
+  ## Set the API key  #set-the-api-key
+
+Configure the agent (3.4)
+docs/configure-legacy.md, type page
+  ## Set the API key  #set-the-api-key
+
+Install the Quill agent
+docs/install-agent.md, type page
+  ## Prerequisites  #prerequisites
+  ## Install the agent  #install-agent
+  ## Connect to Quill  #connect
+  ## Streaming sync  #streaming-sync
+  ## Troubleshooting  #troubleshooting
+
+Try Quill in the browser
+docs/quickstart.md, type page
+  ## Try in the browser  #try-in-browser
+
+Upgrade the agent
+docs/upgrade.md, type page
+
+Webhooks
+docs/webhooks.md, type page
+
+7 pages in the navigation's order. `ascribe outline <page>` shows one with each heading's line.

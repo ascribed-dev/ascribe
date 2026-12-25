@@ -735,6 +735,77 @@ fn outline_with_a_build_shows_what_it_publishes() {
 }
 
 #[test]
+fn outline_with_no_page_lists_every_page_in_the_navigations_order() {
+    let dir = project();
+    let value = json(dir.path(), &["outline", "--config", "site"], 0);
+    assert_eq!(value["build"], Value::Null);
+    let pages = value["pages"].as_array().unwrap();
+    let paths: Vec<&str> = pages.iter().map(|p| p["page"].as_str().unwrap()).collect();
+    // By title, the default order; the fragment isn't listed.
+    assert_eq!(paths, ["keys.md", "install.md", "server.md"]);
+    // Each is the page's own outline.
+    let install = json(dir.path(), &["outline", "site/docs/install.md"], 0);
+    assert_eq!(pages[1], install);
+
+    // `ascribe.nav` orders them.
+    write(
+        &dir.path().join("site/ascribe.nav"),
+        "version = 1\n[[sections]]\nfolder = \"\"\npages = [\"server.md\", \"install.md\"]\n",
+    );
+    let value = json(dir.path(), &["outline", "--config", "site"], 0);
+    let paths: Vec<&str> = value["pages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p["page"].as_str().unwrap())
+        .collect();
+    assert_eq!(paths, ["server.md", "install.md", "keys.md"]);
+
+    let text = stdout(&run(dir.path(), &["outline", "--config", "site"], 0));
+    assert!(
+        text.starts_with("Run the server\ndocs/server.md, type page\n\nInstall Quill\n"),
+        "{text}"
+    );
+    assert!(text.contains("\n  ## Configure  #configure\n"), "{text}");
+    assert!(
+        text.contains("\n3 pages in the navigation's order."),
+        "{text}"
+    );
+}
+
+#[test]
+fn outline_with_no_page_and_a_build_lists_what_it_publishes() {
+    let dir = project();
+    let value = json(
+        dir.path(),
+        &["outline", "--config", "site", "--build", "cloud"],
+        0,
+    );
+    assert_eq!(value["build"], "cloud");
+    let pages = value["pages"].as_array().unwrap();
+    let paths: Vec<&str> = pages.iter().map(|p| p["page"].as_str().unwrap()).collect();
+    assert_eq!(
+        paths,
+        ["keys.md", "install.md"],
+        "server.md isn't published"
+    );
+    let ids: Vec<&str> = pages[1]["headings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|h| h["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(ids, ["before-you-start", "configure"]);
+
+    let out = run(
+        dir.path(),
+        &["outline", "--config", "site", "--build", "nope"],
+        2,
+    );
+    assert!(stderr(&out).contains("nope"), "{}", stderr(&out));
+}
+
+#[test]
 fn outline_of_a_file_that_isnt_a_source_fails() {
     let dir = project();
     let out = run(dir.path(), &["outline", "site/docs/missing.md"], 2);

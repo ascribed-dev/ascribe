@@ -15,8 +15,9 @@ use std::time::Duration;
 use ascribe_check::prompt::{self, Builds as PromptBuilds};
 use ascribe_check::{Diagnostic, Project, Reported, Severity};
 use ascribe_core::Coded;
-use ascribe_query::report::{Options, Ran, Report, Section, Tools};
+use ascribe_query::report::{More, Options, Ran, Report, Section, Tools};
 use ascribe_report::links::{Cache, History};
+use ascribe_report::prose;
 use ascribe_report::report_history::ReportHistory;
 use ascribe_report::store::Store;
 use clap::{Args as ClapArgs, ValueEnum};
@@ -308,9 +309,32 @@ pub(crate) fn report(
     let base = (sections.contains(&Section::Problems)
         && crate::commands::check::compares_addresses(&project, None))
     .then(|| crate::commands::check::read_base(&project, None, false));
-    let compared = |builds: &[String]| match &base {
-        Some(base) => crate::commands::check::compared_addresses(&project, builds, base),
-        None => Vec::new(),
+    // Vale, run as `ascribe check` runs it when `[checks.vale] in-check`
+    // asks for it.
+    let vale = sections.contains(&Section::Problems)
+        && project
+            .model()
+            .checks
+            .vale
+            .as_ref()
+            .is_some_and(|v| v.in_check);
+    let more = |builds: &[String]| {
+        let mut more = More::default();
+        if let Some(base) = &base {
+            more.diagnostics = crate::commands::check::compared_addresses(&project, builds, base);
+        }
+        if vale {
+            let (found, about_vale) = crate::commands::check::lint_prose(
+                &project,
+                None,
+                &prose::Program,
+                prose::PROJECT_TIMEOUT,
+            );
+            more.diagnostics.extend(found);
+            more.vale_ran = about_vale.is_empty();
+            more.apart = about_vale;
+        }
+        more
     };
     let options = Options {
         sections: &sections,
@@ -318,7 +342,7 @@ pub(crate) fn report(
         baseline: !args.no_baseline,
         not_listed: args.not_listed,
         site: args.site.as_deref(),
-        more_problems: Some(&compared),
+        more_problems: Some(&more),
         tools,
         link_cache: link_cache.as_ref(),
         link_history: link_history.as_ref(),

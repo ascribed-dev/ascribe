@@ -1,0 +1,1 @@
+- **Fixed:** `ascribe report` counts Vale's findings when `in-check` is set, as `ascribe check` does. Its problems then match the check's. See [Act on the project report](docs/content/checks/report.md#problems).
