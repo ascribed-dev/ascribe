@@ -154,7 +154,11 @@ pub fn start(
         path,
         text,
         template: page_type.template.as_ref().map(|t| t.path.clone()),
-        guide: page_type.guide.iter().map(|g| g.path.clone()).collect(),
+        guide: model
+            .guide(page_type)
+            .iter()
+            .map(|g| g.path.clone())
+            .collect(),
     })
 }
 

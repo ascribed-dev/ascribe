@@ -1012,7 +1012,7 @@ impl Core {
                 .iter()
                 .find(|t| !t.implicit && t.span.start() <= offset && offset <= t.span.end())
         {
-            return markdown(t.span, crate::hover::type_markdown(t));
+            return markdown(t.span, crate::hover::type_markdown(loaded.model(), t));
         }
         if let Some(taken) = Core::taken_at(loaded, text, offset) {
             return markdown(taken.span, crate::hover::taken_markdown(taken));

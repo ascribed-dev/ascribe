@@ -90,3 +90,42 @@ fn the_hover_on_a_type_says_where_its_template_comes_from() {
     let how_to = hover(&mut client, &config, &text, "how-to").expect("a hover");
     assert!(how_to.contains("It has no template or guide."), "{how_to}");
 }
+
+#[test]
+fn the_hover_on_a_type_with_no_guide_of_its_own_names_the_projects() {
+    let text = model().replace(
+        "[project]\ncontent-root = \"docs\"\n",
+        "[project]\ncontent-root = \"docs\"\nguide = [\"writing/rules.md\"]\n",
+    ) + "\n[types.faq]\nguide = [\"writing/faq.md\"]\n";
+    let f = project();
+    f.write("ascribe.toml", &text);
+    f.write("writing/rules.md", "Our rules.\n");
+    f.write("writing/faq.md", "How to write an FAQ.\n");
+    let config = f.path("ascribe.toml");
+    let mut client = Client::start(&f.root());
+    client.open(&config, 1, &text);
+    client.settle();
+
+    // The lock's template stays; the project's guide replaces the lock's.
+    let how_to = hover(&mut client, &config, &text, "how-to").expect("a hover");
+    assert!(
+        how_to.contains("Its template is `templates/how-to.md`, from `templates/templates.lock`"),
+        "{how_to}"
+    );
+    assert!(
+        how_to
+            .contains("Having no `guide` of its own, it reads `[project]`'s: `writing/rules.md`."),
+        "{how_to}"
+    );
+    let index = hover(&mut client, &config, &text, "index").expect("a hover");
+    assert!(
+        index.contains("It has no template. Having no `guide` of its own, it reads `[project]`'s"),
+        "{index}"
+    );
+    let faq = hover(&mut client, &config, &text, "faq").expect("a hover");
+    assert!(
+        faq.contains("Its guide `writing/faq.md`, named in this table."),
+        "{faq}"
+    );
+    assert!(!faq.contains("[project]"), "{faq}");
+}
