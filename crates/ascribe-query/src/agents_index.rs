@@ -7,7 +7,8 @@ use std::path::Path;
 
 use ascribe_emit::{EmitContext, PlainEmitter, emit_page};
 use ascribe_model::Build;
-use ascribe_resolve::{AstroRouter, Project, llms, pages};
+use ascribe_resolve::llms::{self, Addresses};
+use ascribe_resolve::{AstroRouter, Project, pages};
 use serde::Serialize;
 
 use crate::{ASCRIBE_VERSION, QueryError, SCHEMA_VERSION};
@@ -70,11 +71,10 @@ pub struct IndexPage {
     pub text: String,
 }
 
-/// The compact index of the pages `build` offers, at most `limit` bytes;
-/// with `folder`, its addresses are paths in that folder, as the index
-/// reads it (`docs` for an index beside a folder `docs/`), and the answer
-/// carries each offered page's Markdown version, to write there.
-/// `project_root` is the directory of `ascribe.toml`. Writes nothing.
+/// The compact index of the pages `build` offers, at most `limit` bytes,
+/// with `addresses` ([`Addresses`]). With [`Addresses::Copies`], the answer
+/// also carries each offered page's Markdown version, to write in that
+/// folder. `project_root` is the directory of `ascribe.toml`. Writes nothing.
 ///
 /// # Errors
 ///
@@ -83,7 +83,7 @@ pub fn agents_index(
     project: &Project,
     project_root: &Path,
     build: &Build,
-    folder: Option<&str>,
+    addresses: Addresses<'_>,
     limit: usize,
 ) -> Result<AgentsIndex, QueryError> {
     // An older line's pages are routed under its folder.
@@ -94,9 +94,9 @@ pub fn agents_index(
     let records = pages::records(model, &resolved.pages);
     let navigation = project.navigation();
     let share = navigation.share(project, &resolved);
-    let index = llms::compact_index(model, build, &records, &share, folder, limit);
+    let index = llms::compact_index(model, build, &records, &share, addresses, limit);
     let mut copied = Vec::new();
-    if folder.is_some() {
+    if matches!(addresses, Addresses::Copies(_)) {
         let cx = EmitContext::new(project, project_root, build);
         let emitter = PlainEmitter::new(model);
         emitter.learn_pages(&cx, &resolved);

@@ -1,0 +1,1 @@
+- **`ascribe agents index --paths` links each page's source file.** It's for the agents of the repository the docs are in, where a published address leads nowhere; without a page at the base path or a `site`, the heading is "Documentation". See [Index your docs for your product's agents](docs/content/agents/product-index.md).

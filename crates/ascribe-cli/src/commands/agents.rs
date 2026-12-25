@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use ascribe_check::MODEL_FILE;
+use ascribe_resolve::llms::Addresses;
 use ascribe_workspace::LocateError;
 use clap::{Args as ClapArgs, Subcommand, ValueEnum};
 use serde::Serialize;
@@ -128,8 +129,16 @@ pub struct IndexArgs {
     ///
     /// The addresses are from the folder of the file the index is written
     /// into, or from the current folder when it's printed.
-    #[arg(long, value_name = "DIR")]
+    #[arg(long, value_name = "DIR", conflicts_with = "paths")]
     pub pages: Option<PathBuf>,
+
+    /// Point the index's addresses at the pages' source files instead: for
+    /// the agents of the repository the docs are in.
+    ///
+    /// The paths are from the folder of the file the index is written into,
+    /// or from the current folder when it's printed.
+    #[arg(long)]
+    pub paths: bool,
 
     /// `--dry-run` and `--force`, for what `--into` and `--pages` write.
     #[command(flatten)]
@@ -649,14 +658,22 @@ fn index(global: &Global, args: &IndexArgs, out: &mut dyn Write, err: &mut dyn W
         .as_deref()
         .and_then(Path::parent)
         .map_or_else(|| absolute(Path::new(".")), Path::to_owned);
-    let address = folder
-        .as_deref()
-        .map(|folder| index_file::folder_address(&reader, folder));
+    let content = absolute(&project.root().join(project.content_root().as_str()));
+    let address = match (&folder, args.paths) {
+        (Some(folder), _) => Some(index_file::folder_address(&reader, folder)),
+        (None, true) => Some(index_file::folder_address(&reader, &content)),
+        (None, false) => None,
+    };
+    let addresses = match (&address, args.paths) {
+        (Some(address), true) => Addresses::Sources(address),
+        (Some(address), false) => Addresses::Copies(address),
+        (None, _) => Addresses::Published,
+    };
     let mut answer = match ascribe_query::agents_index(
         loaded.index(),
         project.root(),
         build,
-        address.as_deref(),
+        addresses,
         ascribe_resolve::llms::COMPACT_INDEX_LIMIT,
     ) {
         Ok(answer) => answer,
@@ -664,7 +681,6 @@ fn index(global: &Global, args: &IndexArgs, out: &mut dyn Write, err: &mut dyn W
     };
     let mut written = index_file::Written::default();
     if file.is_some() || folder.is_some() {
-        let content = absolute(&project.root().join(project.content_root().as_str()));
         written = match index_file::write(
             &answer,
             file.as_deref(),
