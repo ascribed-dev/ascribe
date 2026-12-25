@@ -1,0 +1,14 @@
+spec = "0.1"
+
+[project]
+content-root = "files"
+
+[types.page.frontmatter]
+title = "string"
+
+# The limit is wrong, so the whole entry is left out, its level too:
+# `summary-long` stays off, as it is by default, and the long summary
+# isn't reported.
+[checks]
+page-orphan = "off"
+summary-long = { level = "warning", limit = 0 }

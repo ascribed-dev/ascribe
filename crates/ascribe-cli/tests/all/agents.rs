@@ -2013,3 +2013,33 @@ fn quill_s_llms_txt_follows_its_navigation_and_keeps_each_title() {
         "{llms}"
     );
 }
+
+#[test]
+fn a_mistake_in_checks_is_a_warning_and_sync_writes_as_without_it() {
+    let clean = repository("quill");
+    let wrong = repository("quill");
+    let config = wrong.path().join("ascribe.toml");
+    // Quill has a `[checks]` table already.
+    let model = read(&config).replacen("[checks]\n", "[checks]\nheadng-duplicate = \"off\"\n", 1);
+    assert!(model.contains("headng-duplicate"));
+    write(&config, &model);
+    let expected = sync(clean.path(), ".", &[]);
+    let out = sync(wrong.path(), ".", &[]);
+    assert_eq!(stdout(&out), stdout(&expected));
+    let err = stderr(&out);
+    assert!(
+        err.starts_with("warning: ascribe.toml:")
+            && err.contains("unknown key `headng-duplicate`")
+            && err
+                .trim_end()
+                .ends_with("the entry is ignored, and `ascribe check` reports it as an error")
+            && err.lines().count() == 1,
+        "{err}"
+    );
+    for file in files(clean.path()) {
+        if file != "ascribe.toml" {
+            let got = fs::read(wrong.path().join(&file)).unwrap();
+            assert_eq!(got, fs::read(clean.path().join(&file)).unwrap(), "{file}");
+        }
+    }
+}

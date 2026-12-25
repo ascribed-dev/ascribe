@@ -1,0 +1,1 @@
+- **Fixed:** A wrong `limit` in a `[checks]` entry sets aside the whole entry, its `level` too, as the docs say. A wrong `level` no longer turns on a check that's off by default. See [`[checks]`](docs/content/content-model/checks.md).

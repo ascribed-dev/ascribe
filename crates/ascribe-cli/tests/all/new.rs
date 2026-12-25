@@ -333,3 +333,31 @@ fn a_type_with_no_guide_of_its_own_reads_the_projects() {
         stdout(&out)
     );
 }
+
+#[test]
+fn a_mistake_in_checks_is_a_warning_and_the_page_is_written_as_without_it() {
+    let clean = project();
+    let wrong = project();
+    let config = wrong.path().join("ascribe.toml");
+    let model = fs::read_to_string(&config).unwrap();
+    fs::write(
+        &config,
+        format!("{model}\n[checks]\npage-size = {{ level = \"warning\", limit = 0 }}\n"),
+    )
+    .unwrap();
+    let args = ["new", "how-to", "docs", "--title", "Rotate keys"];
+    let expected = ascribe(clean.path(), &args);
+    let out = ascribe(wrong.path(), &args);
+    assert_eq!(code_of(&out), code_of(&expected), "{}", stderr(&out));
+    assert_eq!(stdout(&out), stdout(&expected));
+    let err = stderr(&out);
+    assert!(
+        err.starts_with("warning: ascribe.toml:")
+            && err.contains("checks.page-size.limit")
+            && err
+                .trim_end()
+                .ends_with("the entry is ignored, and `ascribe check` reports it as an error")
+            && err.lines().count() == 1,
+        "{err}"
+    );
+}

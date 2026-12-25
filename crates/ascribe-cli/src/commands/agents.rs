@@ -460,7 +460,11 @@ fn sync(global: &Global, args: &SyncArgs, out: &mut dyn Write, err: &mut dyn Wri
     let mut projects = Vec::new();
     for config in &configs {
         match ascribe_check::load(config) {
-            Ok(workspace) => projects.push(crate::context::checked(&workspace)),
+            Ok(workspace) => {
+                let snapshot = workspace.snapshot();
+                crate::context::warn_set_aside_in(&snapshot);
+                projects.push(crate::context::checked_snapshot(snapshot));
+            }
             Err(e) => return answer::report_failure(err, &Failure::Load(e)),
         }
     }

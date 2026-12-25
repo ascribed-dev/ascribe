@@ -1,0 +1,1 @@
+- **Fixed:** `ascribe new` and `ascribe agents` warn of a mistake in `[checks]`, as the other commands do. See [`[checks]`](docs/content/content-model/checks.md).
