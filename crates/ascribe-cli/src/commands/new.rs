@@ -164,7 +164,9 @@ fn run_new(global: &Global, args: &Args, out: &mut dyn Write, err: &mut dyn Writ
     };
     let project = match ascribe_check::load(&config) {
         Ok(workspace) => {
-            Project::new(workspace.snapshot()).with_plain_markdown(ascribe_emit::plain_markdown)
+            let snapshot = workspace.snapshot();
+            crate::context::warn_set_aside_in(&snapshot);
+            Project::new(snapshot).with_plain_markdown(ascribe_emit::plain_markdown)
         }
         Err(e) => return answer::report_failure(err, &Failure::Load(e)),
     };

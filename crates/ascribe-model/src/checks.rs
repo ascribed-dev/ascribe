@@ -69,6 +69,10 @@ impl Loader<'_> {
                 continue;
             }
             let path = join("checks", key);
+            // An error anywhere in the entry, its level or a setting of its
+            // own, leaves out the whole entry, as the docs say: a bad `limit`
+            // doesn't keep its `level` (#1510).
+            let before = self.issues.len();
             let mut setting = CheckSetting {
                 slug,
                 level: None,
@@ -98,7 +102,9 @@ impl Loader<'_> {
                 }
                 _ => self.wrong_type(&path, value, "a level or a table"),
             }
-            settings.push(setting);
+            if self.issues.len() == before {
+                settings.push(setting);
+            }
         }
         Checks {
             settings,
@@ -403,6 +409,25 @@ mod tests {
             Some(CheckLevel::Warning)
         );
         assert_eq!(checks.level(diagnostics::CONTAINER_NESTING_DEEP), None);
+        assert!(!checks.names(diagnostics::CONTAINER_NESTING_DEEP));
+    }
+
+    #[test]
+    fn a_bad_limit_leaves_out_its_whole_entry() {
+        let (checks, set_aside) = load_keeping(
+            "[checks]\npage-size = { level = \"warning\", limit = 0 }\n\
+             image-large = { level = \"error\", limit = \"1 MB\" }\n",
+        )
+        .unwrap();
+        assert_eq!(set_aside, [(diagnostics::MODEL_WRONG_TYPE, "0".to_owned())]);
+        // Its level goes with it, so the check speaks as if never named.
+        assert!(!checks.names(diagnostics::PAGE_SIZE));
+        assert_eq!(checks.level(diagnostics::PAGE_SIZE), None);
+        assert_eq!(checks.limit(diagnostics::PAGE_SIZE), None);
+        assert_eq!(
+            checks.level(diagnostics::IMAGE_LARGE),
+            Some(CheckLevel::Error)
+        );
     }
 
     #[test]

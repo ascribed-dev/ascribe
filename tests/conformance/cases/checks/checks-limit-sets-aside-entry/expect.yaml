@@ -1,0 +1,13 @@
+description: >-
+  A wrong `limit` in a `[checks]` table is an error, and leaves out the
+  whole entry, its `level` too: `summary-long`, off by default, stays off,
+  so the long summary isn't reported.
+spec: ["8.2"]
+tags: [model, page-check, resolve]
+
+diagnostics:
+  - {slug: model-wrong-type, file: ascribe.toml, line: 14}
+
+builds:
+  site:
+    diagnostics: []
