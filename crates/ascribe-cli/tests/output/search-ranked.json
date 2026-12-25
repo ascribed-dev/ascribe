@@ -1,0 +1,123 @@
+{
+  "schema_version": 2,
+  "ascribe_version": "{version}",
+  "query": "sign webhooks",
+  "builds": [
+    "site",
+    "site@3.4",
+    "cloud"
+  ],
+  "order": "relevance",
+  "sections": [
+    {
+      "file": "docs/keys.md",
+      "line": 25,
+      "page": "keys.md",
+      "id": "sign-webhooks",
+      "address": "docs/keys.md#sign-webhooks",
+      "title": "API keys",
+      "heading": "Sign webhook events",
+      "description": "Create and rotate the API keys the Quill agent uses.",
+      "score": 22.22,
+      "has": [
+        "sign",
+        "webhooks"
+      ],
+      "lacks": [],
+      "places": [
+        {
+          "file": "docs/keys.md",
+          "line": 29,
+          "column": 12,
+          "end_line": null,
+          "in": "text",
+          "text": "A key also signs the events the agent sends to your webhooks.",
+          "match": [
+            11,
+            60
+          ],
+          "through": [],
+          "arm": null,
+          "pages": [
+            {
+              "page": "keys.md",
+              "title": "API keys",
+              "heading": "Sign webhook events",
+              "id": "sign-webhooks",
+              "builds": [
+                "site"
+              ]
+            }
+          ],
+          "pages_total": 1,
+          "refs_command": null
+        }
+      ],
+      "places_total": 1,
+      "builds": [
+        "site"
+      ]
+    },
+    {
+      "file": "docs/webhooks.md",
+      "line": 3,
+      "page": "webhooks.md",
+      "id": null,
+      "address": "docs/webhooks.md",
+      "title": "Webhooks",
+      "heading": null,
+      "description": "Send an event to your own service when a page changes.",
+      "score": 9.24,
+      "has": [
+        "webhooks"
+      ],
+      "lacks": [
+        "sign"
+      ],
+      "places": [
+        {
+          "file": "docs/webhooks.md",
+          "line": 8,
+          "column": 34,
+          "end_line": null,
+          "in": "text",
+          "text": "The agent posts an event to each webhook in quill.yaml. See API keys.",
+          "match": [
+            33,
+            40
+          ],
+          "through": [],
+          "arm": null,
+          "pages": [
+            {
+              "page": "webhooks.md",
+              "title": "Webhooks",
+              "heading": null,
+              "id": null,
+              "builds": [
+                "site"
+              ]
+            }
+          ],
+          "pages_total": 1,
+          "refs_command": null
+        }
+      ],
+      "places_total": 1,
+      "builds": [
+        "site"
+      ]
+    }
+  ],
+  "places": [],
+  "pages": null,
+  "pages_matched": 4,
+  "total": 6,
+  "shown": 2,
+  "truncated": true,
+  "next_command": "ascribe search 'sign webhooks' --limit 6 --config examples/quill --format json",
+  "source_places": [],
+  "not_searched_builds": [],
+  "stop_words": [],
+  "partial_places": []
+}

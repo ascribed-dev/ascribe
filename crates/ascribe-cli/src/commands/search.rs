@@ -7,9 +7,10 @@ use std::process::ExitCode;
 
 use ascribe_check::{Scope, ScopeError};
 use ascribe_query::{
-    Nothing, QueryError, Search, SearchPage, SearchPlace, SearchThrough, Searched,
+    Nothing, Order, QueryError, Search, SearchPage, SearchPlace, SearchSection, SearchThrough,
+    Searched,
 };
-use clap::Args as ClapArgs;
+use clap::{Args as ClapArgs, ValueEnum};
 
 use crate::answer::{self, Format, FromDisk, Projects, Stop};
 use crate::cli::Global;
@@ -18,24 +19,57 @@ use crate::exit;
 use crate::report::text::TALLY_FILES;
 use crate::shell::quote;
 
-/// How many places the text lists, unless `--limit` says otherwise.
+/// How many places the text lists in path order, unless `--limit` says
+/// otherwise.
 const TEXT_LIMIT: usize = 50;
-/// How many places JSON lists, unless `--limit` says otherwise.
+/// How many places JSON lists in path order, unless `--limit` says
+/// otherwise.
 const JSON_LIMIT: usize = 500;
+/// How many sections the text lists, best first, unless `--limit` says
+/// otherwise.
+const TEXT_SECTIONS: usize = 10;
+/// How many sections JSON lists, best first, unless `--limit` says
+/// otherwise.
+const JSON_SECTIONS: usize = 100;
+
+/// The order `ascribe search` lists what it finds in.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, ValueEnum)]
+pub enum OrderArg {
+    /// Sections, best first: a page's text under one heading, read with
+    /// its title and description, ranked by how well it matches.
+    #[default]
+    Relevance,
+    /// Every place, in a fixed order: titles, then headings, then the
+    /// rest, each in path order. A place needs every word in one block.
+    Path,
+}
+
+impl From<OrderArg> for Order {
+    fn from(order: OrderArg) -> Order {
+        match order {
+            OrderArg::Relevance => Order::Relevance,
+            OrderArg::Path => Order::Path,
+        }
+    }
+}
 /// How many characters of a block a place shows, around the match.
 const WIDTH: usize = 80;
 
 /// Arguments of `ascribe search`.
 #[derive(Debug, ClapArgs)]
 pub struct Args {
-    /// What to find: words, which must all be in one block in any order,
-    /// apart from common words such as `how` and `the`, or a phrase in
-    /// double quotes, matched as written. Quote several words together:
-    /// `ascribe search "rate limit"`, and a phrase inside them:
-    /// `ascribe search '"rate limit"'`.
+    /// What to find: words, or a phrase in double quotes. Quote several
+    /// words together: `ascribe search "rate limit"`, and a phrase inside
+    /// them: `ascribe search '"rate limit"'`.
     ///
-    /// Case is ignored unless `--case`, and a word matches inside a longer
-    /// one unless `--word`.
+    /// By default, the sections that have any of the words are listed best
+    /// first, and a word scores for itself with a simple English ending
+    /// (`sign` for "signs" and "signed"); sections that have the words only
+    /// inside longer ones, as `--order path` finds them, come after. With
+    /// `--order path`, the words
+    /// must all be in one block, apart from common words such as `how` and
+    /// `the`, and a word matches inside a longer one unless `--word`. Case
+    /// is ignored unless `--case`.
     #[arg(value_name = "QUERY")]
     pub query: String,
 
@@ -60,10 +94,16 @@ pub struct Args {
     #[arg(long)]
     pub word: bool,
 
-    /// Show the pages and how many places each has, most first, instead of
-    /// the places.
+    /// Show the pages and how many places each has instead of the sections
+    /// or places: in the order of their best section, or with `--order
+    /// path`, most first.
     #[arg(long)]
     pub summary: bool,
+
+    /// List sections best first (`relevance`), or every place in path
+    /// order (`path`).
+    #[arg(long, value_enum, default_value_t = OrderArg::Relevance, value_name = "ORDER")]
+    pub order: OrderArg,
 
     /// Search the pages of this build; repeat it for several.
     ///
@@ -71,9 +111,11 @@ pub struct Args {
     #[arg(long = "build", value_name = "NAME")]
     pub builds: Vec<String>,
 
-    /// List at most this many places, or with `--summary`, pages.
+    /// List at most this many sections, or with `--order path` places, or
+    /// with `--summary` pages.
     ///
-    /// By default, 50 places in text and 500 in JSON, or 20 pages.
+    /// By default, 10 sections in text and 100 in JSON; with `--order
+    /// path`, 50 places in text and 500 in JSON; or 20 pages.
     #[arg(long, value_name = "N")]
     pub limit: Option<usize>,
 
@@ -146,6 +188,7 @@ pub fn answer(projects: &dyn Projects, global: &Global, args: &Args) -> Result<S
             word: args.word,
             summary: args.summary,
             limit: limit(args),
+            order: args.order.into(),
         },
     )?;
     let all = if args.summary {
@@ -176,6 +219,9 @@ pub fn answer(projects: &dyn Projects, global: &Global, args: &Args) -> Result<S
             if on {
                 words.push(flag.to_owned());
             }
+        }
+        if args.order == OrderArg::Path {
+            words.extend(["--order".to_owned(), "path".to_owned()]);
         }
         words.extend(["--limit".to_owned(), all.to_string()]);
         if let Some(config) = &global.config {
@@ -228,8 +274,10 @@ fn scope(project: &ascribe_check::Project, config: &Path, args: &Args) -> Result
 fn limit(args: &Args) -> usize {
     args.limit.unwrap_or(match args.format {
         _ if args.summary => TALLY_FILES,
-        Format::Text => TEXT_LIMIT,
-        Format::Json => JSON_LIMIT,
+        Format::Text if args.order == OrderArg::Path => TEXT_LIMIT,
+        Format::Json if args.order == OrderArg::Path => JSON_LIMIT,
+        Format::Text => TEXT_SECTIONS,
+        Format::Json => JSON_SECTIONS,
     })
 }
 
@@ -242,15 +290,26 @@ fn is_plain_word(arg: &str) -> bool {
             .all(|c| c.is_alphanumeric() || c == '-' || c == '\'')
 }
 
-/// Writes the places as text: each `file:line:` and its block as a reader
-/// reads it, cut around the match, then where a reader meets it.
+/// Writes the sections as text, best first: each `file:line:` with the
+/// page's title, the heading and its id, then its places. In path order,
+/// the places: each `file:line:` and its block as a reader reads it, cut
+/// around the match, then where a reader meets it.
 pub fn write_text(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
     if let Some(nothing) = &s.nothing {
         return write_nothing(out, nothing, s);
     }
+    if s.order == Order::Relevance {
+        return write_sections(out, s);
+    }
+    if s.unranked {
+        writeln!(
+            out,
+            "No section has these words as words of its own. In path order, these places have them:"
+        )?;
+    }
     for place in &s.places {
         writeln!(out, "{}:{}: {}", place.file, place.line, excerpt(place))?;
-        let about = about(place, &s.builds);
+        let about = about(place, &s.builds, true);
         if !about.is_empty() {
             writeln!(out, "    {}", about.join(" · "))?;
         }
@@ -271,8 +330,16 @@ pub fn write_summary(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
         return write_nothing(out, nothing, s);
     }
     let pages = s.pages.as_deref().unwrap_or_default();
-    let width = pages.first().map_or(1, |p| p.places.to_string().len());
-    writeln!(out, "By page:")?;
+    let width = pages
+        .iter()
+        .map(|p| p.places.to_string().len())
+        .max()
+        .unwrap_or(1);
+    if s.order == Order::Relevance {
+        writeln!(out, "By page, best first, with the places in its sections:")?;
+    } else {
+        writeln!(out, "By page:")?;
+    }
     for page in pages {
         writeln!(out, "  {:>width$}  {}", page.places, page.page)?;
     }
@@ -285,8 +352,92 @@ pub fn write_summary(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
     write_total(out, s)
 }
 
-/// `79 places match, on 28 pages.`
+/// Writes the sections, best first, each `file:line:` with the page's
+/// title, its heading and id, and its builds when it isn't in all of them;
+/// for the first of a page, its description; then the places in it that
+/// have a word, at most three, each with where a reader meets it.
+fn write_sections(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
+    let mut described: Vec<&str> = Vec::new();
+    for section in &s.sections {
+        writeln!(out, "{}", section_line(section, &s.builds))?;
+        if !described.contains(&section.page.as_str()) {
+            described.push(&section.page);
+            if let Some(description) = &section.description {
+                let (cut, _) = ascribe_query::excerpt(description, [0, 0], WIDTH);
+                writeln!(out, "    > {cut}")?;
+            }
+        }
+        for place in &section.places {
+            writeln!(out, "    {}:{}: {}", place.file, place.line, excerpt(place))?;
+            let about = about(place, &s.builds, false);
+            if !about.is_empty() {
+                writeln!(out, "        {}", about.join(" · "))?;
+            }
+        }
+        let more = section.places_total - section.places.len();
+        if more > 0 {
+            let places = if more == 1 { "place" } else { "places" };
+            writeln!(out, "    and {more} more {places}")?;
+        }
+    }
+    writeln!(out)?;
+    write_total(out, s)?;
+    if let Some(next) = &s.next_command {
+        writeln!(
+            out,
+            "Showing {} of them; for all: `{next}`",
+            s.sections.len()
+        )?;
+    }
+    Ok(())
+}
+
+/// `docs/keys.md:10: API keys › Create a key #create-key`: where a section
+/// starts, the page's title, and its heading and id.
+fn section_line(section: &SearchSection, searched: &[String]) -> String {
+    let mut line = format!("{}:{}:", section.file, section.line);
+    let mut names: Vec<&str> = Vec::new();
+    names.extend(section.title.as_deref());
+    names.extend(section.heading.as_deref());
+    if !names.is_empty() {
+        line.push(' ');
+        line.push_str(&names.join(" › "));
+    }
+    if let Some(id) = &section.id {
+        line.push_str(&format!(" #{id}"));
+    }
+    if section.builds != searched {
+        let builds = if section.builds.len() == 1 {
+            "build"
+        } else {
+            "builds"
+        };
+        line.push_str(&format!(" · in {builds} {}", section.builds.join(", ")));
+    }
+    line
+}
+
+/// `12 sections match, on 5 pages, best first.` or `79 places match, on
+/// 28 pages.`
 fn write_total(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
+    if s.order == Order::Relevance {
+        let sections = if s.total == 1 {
+            "section matches"
+        } else {
+            "sections match"
+        };
+        let pages = if s.pages_matched == 1 {
+            "page"
+        } else {
+            "pages"
+        };
+        writeln!(
+            out,
+            "{} {sections}, on {} {pages}, best first; `--order path` lists every place.",
+            s.total, s.pages_matched
+        )?;
+        return write_stop_words(out, s);
+    }
     let places = if s.total == 1 {
         "place matches"
     } else {
@@ -307,11 +458,12 @@ fn write_stop_words(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
     if s.stop_words.is_empty() {
         return Ok(());
     }
-    writeln!(
-        out,
-        "A place needn't have the common words {}.",
-        s.stop_words.join(", ")
-    )
+    let what = if s.order == Order::Relevance {
+        "A section needn't have the common words"
+    } else {
+        "A place needn't have the common words"
+    };
+    writeln!(out, "{what} {}.", s.stop_words.join(", "))
 }
 
 /// Writes that no place matches, what the source says about the words,
@@ -345,23 +497,23 @@ fn write_nothing(out: &mut dyn Write, nothing: &Nothing, s: &Searched) -> io::Re
     for partial in &s.partial_places {
         let place = &partial.place;
         writeln!(out, "{}:{}: {}", place.file, place.line, excerpt(place))?;
-        let mut about = about(place, &s.builds);
+        let mut about = about(place, &s.builds, true);
         about.push(format!("lacks {}", partial.lacks.join(", ")));
         writeln!(out, "    {}", about.join(" · "))?;
     }
     write_stop_words(out, s)
 }
 
-/// Where a reader meets a place: the heading it's under, its arm, what it
-/// reads through, and its builds when it isn't in all of them; for a
-/// phrase, how many places use it; for a fragment's or a snippet's, the
-/// pages that show it.
-fn about(place: &SearchPlace, searched: &[String]) -> Vec<String> {
+/// Where a reader meets a place: the heading it's under, unless not
+/// `heading`, its arm, what it reads through, and its builds when it isn't
+/// in all of them; for a phrase, how many places use it; for a fragment's
+/// or a snippet's, the pages that show it.
+fn about(place: &SearchPlace, searched: &[String], heading: bool) -> Vec<String> {
     let mut parts = Vec::new();
     let page = place
         .pages
         .first()
-        .filter(|_| !place.shared && place.kind != "phrase");
+        .filter(|_| heading && !place.shared && place.kind != "phrase");
     if let Some((text, id)) = page.and_then(|p| p.heading.as_ref().zip(p.id.as_ref())) {
         parts.push(if place.kind == "heading" {
             format!("#{id}")

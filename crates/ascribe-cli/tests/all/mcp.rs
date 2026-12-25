@@ -1163,7 +1163,7 @@ fn search_answers_what_the_command_writes() {
         json!({ "query": query, "project": "examples/quill" }),
     );
     assert_eq!(text, stdout(&root, &command));
-    assert!(text.starts_with("docs/install-agent.md:62: "), "{text}");
+    assert!(text.starts_with("docs/keys.md:9: "), "{text}");
     assert_eq!(structured, json!({ "concise": text }));
     let (text, structured) = server.call_ok(
         "ascribe_search",
@@ -1175,7 +1175,22 @@ fn search_answers_what_the_command_writes() {
         structured,
         serde_json::from_str::<Value>(&expected).unwrap()
     );
-    assert_eq!(structured["places"][0]["line"], 62);
+    assert_eq!(structured["sections"][0]["places"][0]["line"], 12);
+    // Path order, as `--order path` lists it.
+    let (text, _) = server.call_ok(
+        "ascribe_search",
+        json!({ "query": query, "project": "examples/quill", "order": "path" }),
+    );
+    assert_eq!(
+        text,
+        stdout(&root, &[&command[..], &["--order", "path"]].concat())
+    );
+    assert!(text.starts_with("docs/install-agent.md:62: "), "{text}");
+    let message = server.call_error(
+        "ascribe_search",
+        json!({ "query": query, "project": "examples/quill", "order": "best" }),
+    );
+    assert!(message.contains("`relevance` or `path`"), "{message}");
     let message = server.call_error(
         "ascribe_search",
         json!({ "query": query, "project": "examples/quill", "paths": ["examples/quill/docs"] }),

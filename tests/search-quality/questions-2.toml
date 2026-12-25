@@ -1,0 +1,195 @@
+# A second set of questions for comparing search engines, written the way
+# someone who hasn't read Ascribe's docs would ask, avoiding the pages' own
+# titles where a natural phrasing allows. Pages are paths under docs/content/;
+# any listed page counts. Fixed 2026-12-25 before any engine ran on them.
+# Kept apart from #1464's 33 questions, whose baseline stays as it is.
+
+[[question]]
+query = "set up on a mac"
+pages = ["install.md"]
+[[question]]
+query = "brew"
+pages = ["install.md"]
+[[question]]
+query = "command not found after installing"
+pages = ["troubleshooting.md", "install.md"]
+[[question]]
+query = "glibc error on linux"
+pages = ["troubleshooting.md", "install.md"]
+[[question]]
+query = "my first doc page"
+pages = ["getting-started.md", "writing/write-a-page.md"]
+[[question]]
+query = "migrate markdown folder"
+pages = ["existing-docs.md"]
+[[question]]
+query = "too many old warnings"
+pages = ["checks/baseline.md"]
+[[question]]
+query = "dead links to other websites"
+pages = ["checks/external-links.md"]
+[[question]]
+query = "lint the writing style"
+pages = ["checks/vale.md", "checks/vale-command.md"]
+[[question]]
+query = "fail the build on warnings"
+pages = ["checks/check.md", "checks/ci.md"]
+[[question]]
+query = "what does ASC036 mean"
+pages = ["checks/diagnostics/pages.md", "checks/diagnostics.md", "command/questions.md"]
+[[question]]
+query = "turn off a check"
+pages = ["content-model/checks.md", "checks/diagnostics/content-checks.md"]
+[[question]]
+query = "pages nobody links to"
+pages = ["checks/diagnostics/project-checks.md"]
+[[question]]
+query = "health of the docs"
+pages = ["checks/report.md", "checks/report-command.md"]
+[[question]]
+query = "reusable snippet of text across pages"
+pages = ["writing/write-it-once.md"]
+[[question]]
+query = "variable for the product name"
+pages = ["writing/write-it-once.md", "writing/inline.md", "content-model/content.md"]
+[[question]]
+query = "warning callout box"
+pages = ["writing/directives.md", "writing/write-a-page.md"]
+[[question]]
+query = "tabs for npm and yarn"
+pages = ["writing/variants.md", "writing/directives.md"]
+[[question]]
+query = "show different text per operating system"
+pages = ["writing/variants.md"]
+[[question]]
+query = "collapsible section"
+pages = ["writing/directives.md", "writing/write-a-page.md"]
+[[question]]
+query = "numbered steps"
+pages = ["writing/directives.md", "writing/write-a-page.md"]
+[[question]]
+query = "custom anchor for a heading"
+pages = ["writing/inline.md"]
+[[question]]
+query = "yaml header fields"
+pages = ["writing/frontmatter.md", "content-model/page-types.md"]
+[[question]]
+query = "mandatory metadata"
+pages = ["content-model/page-types.md"]
+[[question]]
+query = "comment for the next editor"
+pages = ["writing/memos.md", "writing/memo-files.md"]
+[[question]]
+query = "define terms"
+pages = ["content-model/glossary.md", "glossary.md"]
+[[question]]
+query = "stale pages review date"
+pages = ["content-model/keep-current.md"]
+[[question]]
+query = "sidebar order"
+pages = ["navigation/order.md", "navigation/index.md"]
+[[question]]
+query = "page template for a tutorial"
+pages = ["templates/index.md", "templates/command.md"]
+[[question]]
+query = "code sample from the repo"
+pages = ["examples/snippets.md"]
+[[question]]
+query = "examples out of date with code"
+pages = ["examples/drift.md", "examples/index.md"]
+[[question]]
+query = "code lives in a separate repo"
+pages = ["examples/docs-repository.md"]
+[[question]]
+query = "deploy to netlify"
+pages = ["astro/deploy.md"]
+[[question]]
+query = "github pages hosting"
+pages = ["astro/deploy.md"]
+[[question]]
+query = "docs under /docs path of marketing site"
+pages = ["astro/more-than-docs.md"]
+[[question]]
+query = "llms.txt"
+pages = ["astro/agents.md", "publishing/index.md"]
+[[question]]
+query = "theme colors css variables"
+pages = ["astro/elements.md"]
+[[question]]
+query = "sitemap and robots"
+pages = ["publishing/site.md"]
+[[question]]
+query = "page moved old url 404"
+pages = ["publishing/redirects.md", "publishing/addresses.md"]
+[[question]]
+query = "docs for v2 and v3 side by side"
+pages = ["versions/index.md", "versions/lines.md"]
+[[question]]
+query = "freeze docs for an old release"
+pages = ["versions/archive.md"]
+[[question]]
+query = "cut a release"
+pages = ["versions/release.md"]
+[[question]]
+query = "stable links from error messages in the app"
+pages = ["permalinks/index.md", "permalinks/in-your-product.md"]
+[[question]]
+query = "tooltip help in the ui"
+pages = ["permalinks/in-your-product.md"]
+[[question]]
+query = "swagger"
+pages = ["openapi/index.md"]
+[[question]]
+query = "endpoints without docs"
+pages = ["openapi/coverage.md"]
+[[question]]
+query = "validate request body example"
+pages = ["openapi/examples.md"]
+[[question]]
+query = "vscode plugin"
+pages = ["editor/index.md"]
+[[question]]
+query = "neovim"
+pages = ["editor/language-server.md"]
+[[question]]
+query = "autocomplete"
+pages = ["editor/writing.md"]
+[[question]]
+query = "live preview while typing"
+pages = ["editor/preview.md", "checks/check.md"]
+[[question]]
+query = "see what a reviewer sees in a PR"
+pages = ["review/index.md", "editor/review.md", "review/site-preview.md"]
+[[question]]
+query = "html preview artifact in ci"
+pages = ["review/ci-report.md"]
+[[question]]
+query = "what changed since last tag"
+pages = ["review/diff.md"]
+[[question]]
+query = "claude code setup"
+pages = ["agents/claude-code.md"]
+[[question]]
+query = "copilot"
+pages = ["agents/copilot.md"]
+[[question]]
+query = "cursor ai"
+pages = ["agents/index.md", "agents/mcp.md"]
+[[question]]
+query = "mcp tools"
+pages = ["agents/mcp.md", "agents/commands.md"]
+[[question]]
+query = "AGENTS.md file"
+pages = ["agents/instructions.md", "agents/product-index.md"]
+[[question]]
+query = "privacy does it send my data"
+pages = ["agents/whats-sent.md"]
+[[question]]
+query = "json schema of command output"
+pages = ["contracts/json-reports.md", "contracts/json-reports/questions.md"]
+[[question]]
+query = "what files to gitignore"
+pages = ["command/project-files.md"]
+[[question]]
+query = "change a phrase name everywhere"
+pages = ["command/references.md"]

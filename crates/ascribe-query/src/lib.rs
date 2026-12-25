@@ -34,6 +34,7 @@ pub mod link;
 pub mod model;
 pub mod outline;
 pub mod permalinks;
+mod rank;
 pub mod refs;
 pub mod report;
 pub mod resolve;
@@ -64,8 +65,8 @@ pub use resolve::{
 };
 pub use rules::{pointer, rules};
 pub use search::{
-    PageCount, PartialPlace, Readings, Search, SearchPage, SearchPlace, SearchThrough, Searched,
-    SourcePlace, excerpt, search,
+    Order, PageCount, PartialPlace, Readings, SEARCH_SCHEMA_VERSION, Search, SearchPage,
+    SearchPlace, SearchSection, SearchThrough, Searched, SourcePlace, excerpt, search,
 };
 pub use versions::{VersionChanges, VersionsList};
 

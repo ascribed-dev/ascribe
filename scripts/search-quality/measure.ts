@@ -5,8 +5,10 @@
 //
 //   node scripts/search-quality/measure.ts                  build the debug binary, then measure
 //   node scripts/search-quality/measure.ts --binary <path>  measure that binary instead
+//   node scripts/search-quality/measure.ts --order path     measure path order, the baseline
 //
-// It prints a Markdown table, one row a question, and the totals.
+// It prints, for each set of questions, a Markdown table, one row a
+// question, and the totals.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -16,27 +18,51 @@ import { parseArgs } from "node:util";
 import { parse } from "smol-toml";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
-export const QUESTIONS = "tests/search-quality/questions.toml";
+/** The question sets, each measured on its own: #1464's, and the held-out set fixed before #1465's ranking ran. */
+export const QUESTIONS = [
+  "tests/search-quality/questions.toml",
+  "tests/search-quality/questions-2.toml",
+];
 
 // The command run and how its order is read are here alone, so a new order
 // (a ranked one, or another command) changes these two and nothing else.
 
 /** The arguments that ask the binary one question. */
-function command(query: string): string[] {
-  // Every place, not the first 500, so a page listed late still counts as listed.
-  return ["search", query, "--config", "docs", "--format", "json", "--limit", "1000000"];
+function command(query: string, sort: string): string[] {
+  // Everything, not the first 100 or 500, so a page listed late still counts as listed.
+  return [
+    "search",
+    query,
+    "--config",
+    "docs",
+    "--format",
+    "json",
+    "--limit",
+    "1000000",
+    "--order",
+    sort,
+  ];
 }
 
 interface SearchReport {
+  order: "relevance" | "path";
+  sections: { page: string }[];
   places: { pages: { page: string }[] }[];
 }
 
-/** The pages an answer lists, in the order a reader meets them. */
+/** The pages an answer lists, in the order a reader meets them: its sections' pages, best first, or in path order, its places'. */
 export function order(stdout: string): string[] {
   const report = JSON.parse(stdout) as SearchReport;
   const pages: string[] = [];
+  const add = (page: string) => {
+    if (!pages.includes(page)) pages.push(page);
+  };
+  if (report.order === "relevance") {
+    for (const { page } of report.sections) add(page);
+    return pages;
+  }
   for (const place of report.places) {
-    for (const { page } of place.pages) if (!pages.includes(page)) pages.push(page);
+    for (const { page } of place.pages) add(page);
   }
   return pages;
 }
@@ -66,9 +92,9 @@ interface Question {
   pages: string[];
 }
 
-/** The questions, from questions.toml. */
-export function questions(): Question[] {
-  const { question } = parse(readFileSync(path.join(root, QUESTIONS), "utf8")) as unknown as {
+/** The questions of one set, from its file. */
+export function questions(file: string): Question[] {
+  const { question } = parse(readFileSync(path.join(root, file), "utf8")) as unknown as {
     question: Question[];
   };
   return question;
@@ -93,30 +119,32 @@ function build(): string {
   return path.join(target, "debug", process.platform === "win32" ? "ascribe.exe" : "ascribe");
 }
 
-function ask(binary: string, query: string): string[] {
-  const result = spawnSync(binary, command(query), {
+function ask(binary: string, query: string, sort: string): string[] {
+  const result = spawnSync(binary, command(query, sort), {
     cwd: root,
     encoding: "utf8",
     maxBuffer: 256 * 1024 * 1024,
   });
   // Search exits non-zero when nothing matches, and still writes its report.
   if (result.stdout.trim() === "") {
-    throw new Error(`\`ascribe ${command(query).join(" ")}\` wrote nothing:\n${result.stderr}`);
+    throw new Error(
+      `\`ascribe ${command(query, sort).join(" ")}\` wrote nothing:\n${result.stderr}`,
+    );
   }
   return order(result.stdout);
 }
 
-function main(): void {
-  const { values } = parseArgs({ options: { binary: { type: "string" } } });
-  const binary = values.binary ?? build();
-
+/** The table and totals of one set of questions. */
+function measure(binary: string, file: string, sort: string): string[] {
   const lines = [
+    `### \`${file}\``,
+    "",
     "| Question | Right page | Pages listed | Its place | First | In the first five |",
     "|---|---|---|---|---|---|",
   ];
   const scores: Score[] = [];
-  for (const question of questions()) {
-    const pages = ask(binary, question.query);
+  for (const question of questions(file)) {
+    const pages = ask(binary, question.query, sort);
     const s = score(pages, question.pages);
     scores.push(s);
     const found = s.position === null ? "" : pages[s.position - 1];
@@ -129,8 +157,18 @@ function main(): void {
   lines.push(
     "",
     `Right page listed: ${t.listed} of ${n}. First: ${t.first} of ${n}. In the first five: ${t.firstFive} of ${n}.`,
+    "",
   );
-  process.stdout.write(`${lines.join("\n")}\n`);
+  return lines;
+}
+
+function main(): void {
+  const { values } = parseArgs({
+    options: { binary: { type: "string" }, order: { type: "string", default: "relevance" } },
+  });
+  const binary = values.binary ?? build();
+  const lines = QUESTIONS.flatMap((file) => measure(binary, file, values.order));
+  process.stdout.write(`${lines.join("\n")}`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();

@@ -1,6 +1,20 @@
-docs/install-agent.md:62: Sign in to Quill Cloud and copy an API key from Settings → Keys, then add it to…
-    Connect to Quill #connect · deployment=cloud arm · through phrase cloud
-docs/keys.md:12: Sign in to Quill Cloud and open Settings → Keys.
-    Create a key #create-key · through phrase cloud
+docs/keys.md:25: API keys › Sign webhook events #sign-webhooks · in build site
+    > Create and rotate the API keys the Quill agent uses.
+    docs/keys.md:29: A key also signs the events the agent sends to your webhooks.
+docs/webhooks.md:3: Webhooks · in build site
+    > Send an event to your own service when a page changes.
+    docs/webhooks.md:8: The agent posts an event to each webhook in quill.yaml. See API keys.
+docs/upgrade.md:3: Upgrade the agent · in builds site, site@3.4
+    > What each release of self-managed Quill changes, and what to do when you…
+    docs/upgrade.md:8: …the agent. 3.5 adds webhooks, and reads its settings from a new place: see Set…
+docs/keys.md:9: API keys › Create a key #create-key
+    docs/keys.md:12: Sign in to Quill Cloud and open Settings → Keys.
+docs/keys.md:3: API keys
+    docs/keys.md:7: The Quill agent signs in with an API key. Create one for each machine that runs…
+docs/install-agent.md:58: Install the Quill agent › Connect to Quill #connect
+    > Install and configure the Quill agent to sync your docs to Quill Cloud or a…
+    docs/install-agent.md:62: Sign in to Quill Cloud and copy an API key from Settings → Keys, then add it to…
+        deployment=cloud arm
 
-2 places match, on 2 pages.
+6 sections match, on 4 pages, best first; `--order path` lists every place.
+A section needn't have the common words how, do, I.

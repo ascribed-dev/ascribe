@@ -162,6 +162,25 @@ pub fn find<'a>(
     }
 }
 
+/// The place a match at `matched`, a range of a block's text, is, as
+/// [`find`] would give it, shown on `reading`'s page in its build: for
+/// ranking, which finds its own matches.
+pub fn place_in(
+    project: &Project,
+    reading: &Reading,
+    block: &ReadBlock,
+    matched: Range<usize>,
+) -> Place {
+    let (mut place, _) = locate(project, &mut HashMap::new(), block, matched);
+    place.builds.push(reading.build.clone());
+    place.shown.push(Shown {
+        page: reading.page.clone(),
+        under: block.under.clone(),
+        builds: vec![reading.build.clone()],
+    });
+    place
+}
+
 /// The places in `readings` that have some of the words and phrases
 /// `query` needs, not all, as [`find`] finds places: those that have the
 /// most of them first, then those that have the most of its stop words,

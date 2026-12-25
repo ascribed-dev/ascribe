@@ -1350,12 +1350,45 @@ fn resolve_site() {
 fn search() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let quill = "examples/quill";
+    let path = |args: &[&'static str]| -> Vec<&'static str> {
+        let mut all = vec!["search"];
+        all.extend_from_slice(args);
+        all.extend(["--order", "path"]);
+        all
+    };
 
+    // Sections, best first.
     expect(
         "search.txt",
         &stdout(&run(
             &root,
-            &["search", "\"sign in to quill cloud\"", "--config", quill],
+            &["search", "how do I sign webhooks", "--config", quill],
+            0,
+        )),
+    );
+    expect(
+        "search-ranked.json",
+        &json(&run(
+            &root,
+            &[
+                "search",
+                "sign webhooks",
+                "--config",
+                quill,
+                "--format",
+                "json",
+                "--limit",
+                "2",
+            ],
+            0,
+        )),
+    );
+    // Every place, in path order.
+    expect(
+        "search-path.txt",
+        &stdout(&run(
+            &root,
+            &path(&["\"sign in to quill cloud\"", "--config", quill]),
             0,
         )),
     );
@@ -1364,7 +1397,7 @@ fn search() {
         "search-fragment.txt",
         &stdout(&run(
             &root,
-            &["search", "docs repository", "--config", quill],
+            &path(&["docs repository", "--config", quill]),
             0,
         )),
     );
@@ -1373,7 +1406,7 @@ fn search() {
         "search-snippet.txt",
         &stdout(&run(
             &root,
-            &["search", "hello", "--config", "examples/tested"],
+            &path(&["hello", "--config", "examples/tested"]),
             0,
         )),
     );
@@ -1382,7 +1415,7 @@ fn search() {
         "search-title.txt",
         &stdout(&run(
             &root,
-            &["search", "\"upgrade the agent\"", "--config", quill],
+            &path(&["\"upgrade the agent\"", "--config", quill]),
             0,
         )),
     );
@@ -1396,7 +1429,7 @@ fn search() {
         "search-partial.txt",
         &stdout(&run(
             &root,
-            &["search", "webhook signature", "--config", quill],
+            &path(&["webhook signature", "--config", quill]),
             1,
         )),
     );
@@ -1405,7 +1438,7 @@ fn search() {
         "search-scope.txt",
         &stdout(&run(
             &root,
-            &["search", "key", "examples/quill/docs/keys.md", "--word"],
+            &path(&["key", "examples/quill/docs/keys.md", "--word"]),
             0,
         )),
     );
@@ -1436,24 +1469,19 @@ fn search() {
     );
     expect(
         "search-written.txt",
-        &stdout(&run(
-            &root,
-            &["search", "\"{cloud}\"", "--config", quill],
-            1,
-        )),
+        &stdout(&run(&root, &path(&["\"{cloud}\"", "--config", quill]), 1)),
     );
     expect(
         "search.json",
         &json(&run(
             &root,
-            &[
-                "search",
+            &path(&[
                 "\"sign in to quill cloud\"",
                 "--config",
                 quill,
                 "--format",
                 "json",
-            ],
+            ]),
             0,
         )),
     );

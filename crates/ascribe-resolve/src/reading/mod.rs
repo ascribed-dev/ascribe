@@ -41,8 +41,8 @@ use ascribe_syntax::{
     Block, BlockKind, Bound, CodeBlock, DirectiveLine, Inline, InlineKind, PrimaryValue, Table,
 };
 
-pub use find::{At, Closest, Found, Place, Shown, Through, closest, find};
-pub use query::{BadQuery, Partial, Query};
+pub use find::{At, Closest, Found, Place, Shown, Through, closest, find, place_in};
+pub use query::{BadQuery, Partial, Query, Word, is_stop_word};
 pub use scan::{Nothing, Written, scan};
 
 use crate::build::{LinkTarget, ResolvedBlock, ResolvedKind, ResolvedLink, Substitution};

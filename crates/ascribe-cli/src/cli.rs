@@ -253,10 +253,11 @@ pub enum Command {
     /// content model entry.
     #[command(after_help = docs_link!("cli-refs"))]
     Refs(commands::refs::Args),
-    /// Show where the pages say something, as their readers read it.
+    /// Show the sections about a subject, best first, as readers read them.
     ///
     /// Searches the words as each build publishes them, through phrases,
-    /// each found at the line to edit.
+    /// each found at the line to edit. `--order path` lists every place
+    /// that has them all instead.
     #[command(after_help = docs_link!("cli-search"))]
     Search(commands::search::Args),
     /// Write a page as one build's plain Markdown output.

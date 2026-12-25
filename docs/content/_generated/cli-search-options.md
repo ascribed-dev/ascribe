@@ -1,12 +1,15 @@
 @memo: Generated from the help text in crates/ascribe-cli/src/ by crates/ascribe-cli/src/docs.rs; edit the help text, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli docs` to rewrite it.
-- `QUERY`: What to find: words, which must all be in one block in any order, apart from common words such as `how` and `the`, or a phrase in double quotes, matched as written. Quote several words together: `ascribe search "rate limit"`, and a phrase inside them: `ascribe search '"rate limit"'`. Case is ignored unless `--case`, and a word matches inside a longer one unless `--word`.
+- `QUERY`: What to find: words, or a phrase in double quotes. Quote several words together: `ascribe search "rate limit"`, and a phrase inside them: `ascribe search '"rate limit"'`. By default, the sections that have any of the words are listed best first, and a word scores for itself with a simple English ending (`sign` for "signs" and "signed"); sections that have the words only inside longer ones, as `--order path` finds them, come after. With `--order path`, the words must all be in one block, apart from common words such as `how` and `the`, and a word matches inside a longer one unless `--word`. Case is ignored unless `--case`.
 - `[PATHS]...`: Search only the pages in these folders, or these pages, from the current folder. A fragment's text counts for the pages here that show it. By default, every page.
 - `--type <NAME>`: Search only the pages of this page type.
 - `--case`: Match case as written.
 - `--word`: Match a word or a phrase only where it isn't inside a longer word: where the characters on either side aren't letters, digits, or `_`.
-- `--summary`: Show the pages and how many places each has, most first, instead of the places.
+- `--summary`: Show the pages and how many places each has instead of the sections or places: in the order of their best section, or with `--order path`, most first.
+- `--order <ORDER>`: List sections best first (`relevance`), or every place in path order (`path`).
+  - `relevance` (the default): Sections, best first: a page's text under one heading, read with its title and description, ranked by how well it matches.
+  - `path`: Every place, in a fixed order: titles, then headings, then the rest, each in path order. A place needs every word in one block.
 - `--build <NAME>`: Search the pages of this build; repeat it for several. By default, every build.
-- `--limit <N>`: List at most this many places, or with `--summary`, pages. By default, 50 places in text and 500 in JSON, or 20 pages.
+- `--limit <N>`: List at most this many sections, or with `--order path` places, or with `--summary` pages. By default, 10 sections in text and 100 in JSON; with `--order path`, 50 places in text and 500 in JSON; or 20 pages.
 - `--format <FORMAT>`: How to show the answer.
   - `text` (the default): Short text, for people and agents to read.
   - `json`: One JSON document, for tools.

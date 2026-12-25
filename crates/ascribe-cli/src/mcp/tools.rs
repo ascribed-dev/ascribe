@@ -251,27 +251,32 @@ pub const TOOLS: &[Spec] = &[
         name: "ascribe_search",
         title: "Search pages",
         command: "ascribe search",
-        description: "Find where the pages say something, as their readers read it, with the \
-            line to edit for each place, before writing a page about a subject: phrases, \
-            fragments, and snippets resolved, which a text search of the source can't. Words \
-            must all be in one block, apart from common words such as `how` and `the`; a phrase \
-            in double quotes is matched as written. When nothing matches, it lists the blocks with \
-            the most of the words as partial matches, with the words each lacks: read them, and \
-            try other words for the subject. Example: {\"query\": \"\\\"sign \
-            in to quill cloud\\\"\", \"project\": \"docs\"} returns lines such as \
-            `docs/install-agent.md:62: Sign in to Quill Cloud and copy an API key…` and \
-            `Connect to Quill #connect · deployment=cloud arm · through phrase cloud`.",
+        description: "Find the pages and sections about a subject, as their readers read them, \
+            best first, before writing a page about it, with the line to edit for each place: \
+            phrases, fragments, and snippets resolved, which a text search of the source can't. \
+            Ask in plain words: a section that has any of them is listed, those with more of \
+            them, in the title or a heading, ranked higher. A word scores for itself with `-s`, \
+            `-es`, `-ed`, or `-ing` (`sign`: \"signs\", \"signed\"), though not always a word \
+            ending in `e` for its plural (`page`, \"pages\"); sections that have the words only \
+            inside longer ones, as path order finds them, are listed after, with a score of 0. \
+            Read the first sections with `ascribe_resolve`, giving `page.md#id`. A phrase \
+            in double quotes is matched as written. With `order` of `path`, every place that has \
+            all the words in one block is listed, in path order, for finding each place a \
+            wording is used. Example: {\"query\": \"install windows\", \"project\": \
+            \"docs\"} returns sections such as `content/install.md:20: Install › On Windows \
+            #windows`, each with its places.",
         input: || {
             json!({
                 "type": "object",
                 "properties": {
                     "query": {
                         "type": "string",
-                        "description": "Words, which must all be in one block in any order, \
-                            apart from common words such as `how` and `the`, or a phrase in \
-                            double quotes, matched as written. Case is ignored \
-                            unless `case`, and a word matches inside a longer one unless \
-                            `word`.",
+                        "description": "Words, or a phrase in double quotes, matched as \
+                            written. By default a section needs any of the words, and ranks \
+                            higher with more; with `order` of `path`, a place needs every \
+                            word in one block, apart from common words such as `how` and \
+                            `the`, and a word matches inside a longer one unless `word`. Case \
+                            is ignored unless `case`.",
                     },
                     "paths": {
                         "type": "array",
@@ -296,15 +301,22 @@ pub const TOOLS: &[Spec] = &[
                     },
                     "summary": {
                         "type": "boolean",
-                        "description": "List the pages and how many places each has, most \
-                            first, instead of the places.",
+                        "description": "List the pages and how many places each has instead \
+                            of the sections or places.",
+                    },
+                    "order": {
+                        "type": "string",
+                        "enum": ["relevance", "path"],
+                        "description": "`relevance`, the default: sections best first. \
+                            `path`: every place with all the words in one block, in path \
+                            order.",
                     },
                     "limit": {
                         "type": "integer",
                         "minimum": 0,
-                        "description": "List at most this many places, or with `summary`, \
-                            pages. By default, 50 places concise and 500 detailed, or 20 \
-                            pages.",
+                        "description": "List at most this many sections, or in `path` order \
+                            places, or with `summary` pages. By default, 10 sections concise \
+                            and 100 detailed, 50 or 500 places, or 20 pages.",
                     },
                     "project": {
                         "type": "string",
@@ -963,6 +975,13 @@ fn call_search(server: &Server, a: &Arguments<'_>) -> Result<ToolResult, String>
         summary: a.boolean("summary")?,
         builds: a.strings("build")?,
         limit: a.count("limit")?,
+        order: match a.string("order")?.as_deref() {
+            None | Some("relevance") => search::OrderArg::Relevance,
+            Some("path") => search::OrderArg::Path,
+            Some(other) => {
+                return Err(format!("`order` is `relevance` or `path`, not `{other}`"));
+            }
+        },
         format: if detailed { Format::Json } else { Format::Text },
     };
     let searched = search::answer(&server.cache, &global, &args).map_err(|s| s.message())?;
