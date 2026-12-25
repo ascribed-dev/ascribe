@@ -236,6 +236,27 @@ mod tests {
     }
 
     #[test]
+    fn a_file_in_an_ignored_folder_is_refused_and_named_as_written() {
+        // git names the ignored folder, not the file the command was given,
+        // so the message names the folder from the repository's canonical
+        // root: on Windows, a `\\?\` path, which mustn't be shown.
+        let dir = tempfile::tempdir().unwrap();
+        git(dir.path(), &["init", "-q"]);
+        fs::write(dir.path().join(".gitignore"), "scratch/\n").unwrap();
+        git(dir.path(), &["add", "."]);
+        git(dir.path(), &["commit", "-qm", "a"]);
+        fs::create_dir_all(dir.path().join("scratch")).unwrap();
+        fs::write(dir.path().join("scratch/a.md"), "a\n").unwrap();
+        let e = guard()
+            .allow(&[dir.path().join("scratch/a.md")])
+            .unwrap_err();
+        assert_eq!(e.code(), "guard_unrestorable", "{e}");
+        let message = e.to_string();
+        assert!(message.contains("scratch"), "{message}");
+        assert!(!message.contains('?'), "{message}");
+    }
+
+    #[test]
     fn a_file_not_there_yet_is_allowed_anywhere() {
         let dir = tempfile::tempdir().unwrap();
         guard().allow(&[dir.path().join("new.md")]).unwrap();
