@@ -184,6 +184,17 @@ build = "site"
 # observe` in the repository's root and commit what it writes.
 example-stale = "error"
 
+# The screenshots each have a record, which scripts/docs-site/screenshots.ts
+# writes when it takes them: a picture replaced without its record, or more
+# than six of `[releases.ascribe]`'s lines behind the current one, is a
+# warning, so CI fails until it's retaken. Six lines is about one minor
+# release at the pace 0.4's patches have come. The records name no files: a
+# changed file seldom changes what a picture shows, and as a warning each
+# change would need a retake.
+[checks.image-stale]
+level = "warning"
+limit = 6
+
 # Prose checks through Vale, in the editor, for whoever has Vale 3.16 or
 # later installed; `ascribe check --vale` runs them too. Vale isn't needed
 # to work on the docs, so without `in-check` a machine without it isn't told

@@ -1,18 +1,24 @@
 // The screenshots: the pictures of the editor and of review on the landing
 // page and Why Ascribe, and the docs' scenes of the editor, the site, and the
-// report, each in light and dark, and beside them the release each was taken at. This retakes them, one
+// report, each in light and dark, and beside each its record. This retakes them, one
 // name or every one:
 //
 //   node scripts/docs-site/screenshots.ts [review | editor | build-lens | ...]
 //
-// Each picture's own script takes it (the steps below), and this writes its
-// record, `<name>.json`, with the current line of `[releases.ascribe]` in
-// docs/ascribe.toml: the release the docs describe now. screenshots.test.ts fails when a record is
-// more than one minor release behind it. The review picture needs the site
+// Each picture's own script takes it (the steps below), and this writes the
+// record of each of its images, `<name>-<scheme>.png.taken.toml`, in the
+// format docs/content/examples/pictures.md gives: the image's hash, the
+// command that retakes it, and the current line of `[releases.ascribe]` in
+// docs/ascribe.toml, the release the docs describe now. `ascribe check`
+// reports `image-stale` when the picture changed since, or when that line is
+// more lines behind the current one than `[checks.image-stale] limit` in
+// docs/ascribe.toml allows; the docs and the site make it a warning, so CI
+// fails until the picture is retaken. The review picture needs the site
 // installed with the Ascribe to show (`npm run build:checkout` in site/); the
 // editor's and the scenes need ASCRIBE_BIN, the status bar's scene a POSIX
 // shell, and the site's and the report's scenes examples/astro-site installed. site/README.md has the rest.
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -90,10 +96,40 @@ export const SCHEMES = ["light", "dark"] as const;
 /** The command that retakes the picture `name`. */
 export const retake = (name: string): string => `node scripts/docs-site/screenshots.ts ${name}`;
 
-/** What a picture's record says. */
-export interface Taken {
-  /** The release the picture was taken at: the current line then. */
-  release: string;
+/** The release target a record's `[release]` names. */
+export const TARGET = "ascribe";
+
+/** What a record's file name adds to its image's. */
+export const RECORD_SUFFIX = ".taken.toml";
+
+/** The images of the picture `name`, one per scheme, as file names. */
+export const images = (name: string): string[] =>
+  SCHEMES.map((scheme) => `${name}-${scheme}.png`);
+
+/**
+ * An image's hash, as a record's `image` is written: `sha256-lf:` and the
+ * SHA-256 of the file's bytes, each CR LF read as LF.
+ */
+export function hash(bytes: Buffer): string {
+  const text = bytes.toString("latin1").replaceAll("\r\n", "\n");
+  return `sha256-lf:${createHash("sha256").update(text, "latin1").digest("hex")}`;
+}
+
+/**
+ * The record of an image of the picture `name` whose bytes are `bytes`,
+ * taken at `release`, as `ascribe_model::pictures::PictureRecord::to_toml`
+ * writes it.
+ */
+export function record(name: string, bytes: Buffer, release: string): string {
+  return [
+    "version = 1",
+    `image = ${JSON.stringify(hash(bytes))}`,
+    `command = ${JSON.stringify(retake(name))}`,
+    "",
+    "[release]",
+    `${TARGET} = ${JSON.stringify(release)}`,
+    "",
+  ].join("\n");
 }
 
 /**
@@ -138,33 +174,6 @@ function newer(a: string, b: string): boolean {
   return false;
 }
 
-/** How many minor releases a picture may be behind the current one. */
-export const ALLOWED = 1;
-
-function minors(version: string): [major: number, minor: number] {
-  const found = /^(\d+)\.(\d+)\.\d+/.exec(version);
-  if (found === null) throw new Error(`not a release: ${version}`);
-  return [Number(found[1]), Number(found[2])];
-}
-
-/**
- * Why the picture `name` in `folder`, taken at `release`, is out of date for
- * `current`, or undefined when it isn't: when it's more than ALLOWED minor
- * releases behind, or from an earlier major.
- */
-export function stale(
-  name: string,
-  release: string,
-  current: string,
-  folder = FOLDER,
-): string | undefined {
-  const [major, minor] = minors(release);
-  const [currentMajor, currentMinor] = minors(current);
-  const behind = currentMajor > major || currentMinor - minor > ALLOWED;
-  if (!behind) return undefined;
-  return `${folder}/${name}-*.png show ${release}, more than ${ALLOWED} minor release behind ${current}: run \`${retake(name)}\``;
-}
-
 if (import.meta.main) {
   const names = process.argv.slice(2);
   const unknown = names.filter((name) => !PICTURES.some((p) => p.name === name));
@@ -181,9 +190,11 @@ if (import.meta.main) {
       const [program = "node", ...args] = command;
       execFileSync(program, args, { cwd: path.join(ROOT, cwd), stdio: "inherit" });
     }
-    const record: Taken = { release };
-    const file = path.join(picture.folder, `${picture.name}.json`);
-    writeFileSync(path.join(ROOT, file), `${JSON.stringify(record, null, 2)}\n`);
-    console.log(`Wrote ${file}`);
+    for (const image of images(picture.name)) {
+      const file = path.join(picture.folder, `${image}${RECORD_SUFFIX}`);
+      const bytes = readFileSync(path.join(ROOT, picture.folder, image));
+      writeFileSync(path.join(ROOT, file), record(picture.name, bytes, release));
+      console.log(`Wrote ${file}`);
+    }
   }
 }
