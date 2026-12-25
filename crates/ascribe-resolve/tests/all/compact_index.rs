@@ -163,7 +163,7 @@ fn with_sources_each_address_is_a_page_s_file() {
 }
 
 #[test]
-fn without_a_page_at_the_base_path_or_a_site_the_heading_is_documentation() {
+fn without_a_page_at_the_base_path_or_a_site_the_heading_is_the_project_s_name_or_documentation() {
     let model = MODEL.replace(
         "[consumer]\nsite = \"https://docs.example.com\"\nbase-path = \"/docs/\"\n",
         "",
@@ -172,6 +172,20 @@ fn without_a_page_at_the_base_path_or_a_site_the_heading_is_documentation() {
         let index = long_index(&model, addresses, COMPACT_INDEX_LIMIT);
         assert!(
             index.text.starts_with("## Documentation\n\n> Every page"),
+            "{addresses:?}:\n{}",
+            index.text
+        );
+    }
+    // With `[project] name`, the project's name.
+    let named = model.replacen(
+        "spec = \"0.1\"\n",
+        "spec = \"0.1\"\n[project]\nname = \"Field handbook\"\n",
+        1,
+    );
+    for addresses in [Addresses::Published, Addresses::Sources("docs")] {
+        let index = long_index(&named, addresses, COMPACT_INDEX_LIMIT);
+        assert!(
+            index.text.starts_with("## Field handbook\n\n> Every page"),
             "{addresses:?}:\n{}",
             index.text
         );

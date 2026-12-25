@@ -107,7 +107,7 @@ pub struct Archive {
     pub pages: usize,
     /// What the folder is, as each page's title ends with it: an archive's
     /// line, `self-managed 3.4`; an export's documentation name, its root
-    /// page's title; a preview's build.
+    /// page's title; a preview's project name, `[project] name`, or its build.
     pub name: String,
     /// The contents page: `index.html`, or `contents.html` when the line's
     /// root page is `index.html`.
@@ -188,6 +188,11 @@ pub fn archive(
 /// preview`: every file, in memory, under a statement that it's a preview.
 /// [`crate::OutputDir::replace_archive`] writes them.
 ///
+/// Each page's title ends with the project's name, `[project] name`, and
+/// the search box is labeled with it; without one, with the build's name.
+/// `[project] preview-banner = false` leaves the statement out (decision
+/// #1430).
+///
 /// A page with errors is rendered as far as it resolves, as the editor's
 /// preview renders it; a link to an address no page has is written as its
 /// text, as in an archive.
@@ -198,15 +203,28 @@ pub fn archive(
 pub fn preview(project: &Project, root: &Path, build: &Build) -> Result<Archive, EmitError> {
     let index = project.for_build(build);
     let index = index.as_ref();
-    let router = AstroRouter::from_consumer(&index.model().consumer);
+    let model = index.model();
+    let router = AstroRouter::from_consumer(&model.consumer);
     let resolved = index.resolve_build(build, &router);
-    let statement = Statement {
-        what: format!("{} preview", build.name),
-        html: format!(
+    let (what, search) = match &model.project.name {
+        Some(name) => (name.clone(), format!("Search {name}")),
+        None => (
+            format!("{} preview", build.name),
+            format!("Search build {}", build.name),
+        ),
+    };
+    let html = if model.project.preview_banner {
+        format!(
             "<header class=\"archive-statement\">\n<p>A preview of build <code>{}</code>, written by <code>ascribe preview</code>. The published site has its own look.</p>\n</header>\n",
             encode(&build.name)
-        ),
-        search: Some(format!("Search build {}", build.name)),
+        )
+    } else {
+        String::new()
+    };
+    let statement = Statement {
+        what,
+        html,
+        search: Some(search),
         reload: true,
     };
     render(index, root, build, &resolved, statement)

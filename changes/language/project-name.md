@@ -1,0 +1,1 @@
+- **`[project] name` names the project, and `preview-banner = false` turns off the preview's statement.** `ascribe preview` ends its page titles and labels its search box with the name. See [`ascribe preview`](docs/content/checks/check.md#cli-preview).

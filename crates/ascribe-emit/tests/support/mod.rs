@@ -21,8 +21,15 @@ pub fn quill() -> PathBuf {
 
 /// Loads the project whose `ascribe.toml` is in `root`.
 pub fn load(root: &Path) -> Project {
-    let model = ascribe_model::load_with_file(root.join("ascribe.toml"), FileId::new(0))
+    load_changed(root, |_| {})
+}
+
+/// Loads the project whose `ascribe.toml` is in `root`, with its model as
+/// `change` leaves it.
+pub fn load_changed(root: &Path, change: impl FnOnce(&mut ascribe_model::ContentModel)) -> Project {
+    let mut model = ascribe_model::load_with_file(root.join("ascribe.toml"), FileId::new(0))
         .unwrap_or_else(|issues| panic!("the model has errors: {issues:?}"));
+    change(&mut model);
     let layout = Layout::from_model(&model);
     let fs = DiskFs::new(root, &layout);
     Project::load(Arc::new(model), layout, &fs)

@@ -13,7 +13,7 @@ use ascribe_emit::{
     Archive, ArchiveOptions, Contents, FileKind, IMAGES_SCRIPT, RELOAD_SCRIPT, RELOAD_STAMP,
     archive, export, preview,
 };
-use support::{load, quill};
+use support::{load, load_changed, quill};
 
 fn archived(current: Option<&str>) -> Archive {
     let root = quill();
@@ -122,6 +122,52 @@ fn a_preview_is_the_archive_with_its_own_statement() {
                 ),
             );
         assert_eq!(text, expected, "{path}");
+    }
+}
+
+/// With `[project] name`, a preview's titles and search box name the
+/// project, not the build, and `preview-banner = false` leaves its statement
+/// out; everything else is the same (decision #1430).
+#[test]
+fn a_named_preview_names_the_project_and_can_drop_its_statement() {
+    let root = quill();
+    let (plain, build) = previewed();
+    let line = ascribe_model::named_line("self-managed 3.4")
+        .expect("a line")
+        .1;
+    for banner in [true, false] {
+        let project = load_changed(&root, |model| {
+            model.project.name = Some("Field handbook".to_owned());
+            model.project.preview_banner = banner;
+        });
+        let line_build = project
+            .model()
+            .line_build("site", &line)
+            .expect("the line's build");
+        let named = preview(&project, &root, &line_build).expect("previewed");
+        assert_eq!(named.name, "Field handbook");
+        let statement = format!(
+            "<header class=\"archive-statement\">\n<p>A preview of build <code>{build}</code>, written by <code>ascribe preview</code>. The published site has its own look.</p>\n</header>\n",
+        );
+        let plain = texts(&plain);
+        for (path, text) in texts(&named) {
+            if path == RELOAD_STAMP {
+                continue;
+            }
+            let mut expected = plain[&path]
+                .replace(
+                    &format!(" · {build} preview</title>"),
+                    " · Field handbook</title>",
+                )
+                .replace(
+                    &format!("data-label=\"Search build {build}\""),
+                    "data-label=\"Search Field handbook\"",
+                );
+            if !banner {
+                expected = expected.replace(&statement, "");
+            }
+            assert_eq!(text, expected, "{path}, banner {banner}");
+        }
     }
 }
 

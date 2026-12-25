@@ -519,6 +519,8 @@ impl<'s> Loader<'s> {
                 content_root: settings::default_text("project", "content-root").into(),
                 output_dir: settings::default_text("project", "output-dir").into(),
                 guide: Vec::new(),
+                name: None,
+                preview_banner: settings::default_switch("project", "preview-banner"),
             },
             content_span: None,
             output_span: None,
@@ -530,6 +532,14 @@ impl<'s> Loader<'s> {
         self.check_table("project", t, "project");
         if let Some(g) = t.get("guide") {
             info.value.guide = self.type_files("project.guide", g);
+        }
+        if let Some(v) = t.get("name") {
+            info.value.name = self.string("project.name", v, true);
+        }
+        if let Some(v) = t.get("preview-banner")
+            && let Some(b) = self.boolean("project.preview-banner", v)
+        {
+            info.value.preview_banner = b;
         }
         for (key, slot) in [("content-root", 0), ("output-dir", 1)] {
             let Some(item) = t.get(key) else { continue };

@@ -95,7 +95,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 | Section | What it's for | In the reference |
 |---|---|---|
 | Top level: `spec` | The only other top-level keys are `[from]` (§2.1) and the tables in §3–§23, `[releases]` (§12.1) and `[[intended]]` (§22.1) among them. | §2 |
-| `[project]` | Where the source lives and where builds write. | §3 |
+| `[project]` | The project's name, where the source lives, and where builds write. | §3 |
 | `[types.<name>]` and `[fragments]` | A **page type** is a frontmatter schema for a kind of page. | §4 |
 | `[notes.<type>]` | Note types (SPEC §4.5), the values of `@note`'s `type` attribute. | §6 |
 | `[phrases]` | The phrases registry (SPEC §5.1). | §7 |

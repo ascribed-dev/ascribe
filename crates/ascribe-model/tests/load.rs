@@ -36,6 +36,8 @@ fn minimal_gets_every_default() {
     let m = example("minimal.toml");
     assert_eq!(m.project.content_root, "docs");
     assert_eq!(m.project.output_dir, ".ascribe/build");
+    assert_eq!(m.project.name, None);
+    assert!(m.project.preview_banner);
     assert_eq!(m.types.len(), 1);
     assert_eq!(m.types[0].name, "page");
     assert!(m.types[0].implicit && !m.declares_types());
@@ -334,6 +336,30 @@ fn warnings_do_not_stop_loading() {
     let m = load_str(toml, FileId::new(0)).unwrap();
     assert_eq!(m.warnings.len(), 1);
     assert_eq!(m.warnings[0].slug.as_str(), "model-name-case");
+}
+
+#[test]
+fn project_names_itself_and_turns_the_preview_banner_off() {
+    let m = load_str(
+        "spec = \"0.1\"\n[project]\nname = \"Field handbook\"\npreview-banner = false\n",
+        FileId::new(0),
+    )
+    .unwrap();
+    assert_eq!(m.project.name.as_deref(), Some("Field handbook"));
+    assert!(!m.project.preview_banner);
+    for (toml, slug) in [
+        ("name = \" \"", "model-empty-text"),
+        ("name = 3", "model-wrong-type"),
+        ("preview-banner = \"no\"", "model-wrong-type"),
+    ] {
+        let issues = load_str(
+            &format!("spec = \"0.1\"\n[project]\n{toml}\n"),
+            FileId::new(0),
+        )
+        .unwrap_err();
+        let slugs: Vec<_> = issues.iter().map(|i| i.slug.as_str()).collect();
+        assert_eq!(slugs, [slug], "{toml}");
+    }
 }
 
 #[test]
