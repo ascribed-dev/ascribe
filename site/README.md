@@ -133,7 +133,7 @@ The integration writes one `sitemap.xml` and one `robots.txt` at the site's root
 
 ## Screenshots
 
-What the built pages can't show, the editor and review, is shown in pictures: the site's own, `review` and `editor`, in `home/content/screenshots/`, and the docs' scenes of the editor, the site, and the report in `../docs/content/images/`, each a PNG for light and for dark, and beside each image its record, `<image>.taken.toml`, with the image's hash, the command that retakes it, and the release it was taken at ([Keep pictures current](../docs/content/examples/pictures.md)). `PICTURES` in `../scripts/docs-site/screenshots.ts` names them all. A page shows them as two images marked `{scheme=light}` and `{scheme=dark}`, and `src/styles/site.css` shows the reader's.
+What the built pages can't show, the editor and review, is shown in pictures: the site's own, `review` and `editor`, in `home/content/screenshots/`, and the docs' scenes of the editor, the site, and the report in `../docs/content/images/`, each a PNG for light and for dark, and beside each image its record, `<image>.taken.toml`, with the image's hash, the command that retakes it, and the release it was taken at ([Keep pictures current](https://ascribed-dev.com/docs/examples/pictures/)). `PICTURES` in `../scripts/docs-site/screenshots.ts` names them all. A page shows them as two images marked `{scheme=light}` and `{scheme=dark}`, and `src/styles/site.css` shows the reader's.
 
 Each is taken by a script, and retaken with one command at the repository's root, which also writes its records, with the current line of `[releases.ascribe]` in `docs/ascribe.toml`:
 
