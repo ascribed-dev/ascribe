@@ -38,6 +38,7 @@ pub mod refs;
 pub mod report;
 pub mod resolve;
 pub mod rules;
+mod rank;
 pub mod search;
 pub mod versions;
 
@@ -62,8 +63,8 @@ pub use report::{Report, report};
 pub use resolve::{Emit, PermalinkHelp, Resolved, ResolvedPermalink, resolve};
 pub use rules::{pointer, rules};
 pub use search::{
-    PageCount, PartialPlace, Readings, Search, SearchPage, SearchPlace, SearchThrough, Searched,
-    SourcePlace, excerpt, search,
+    Order, PageCount, PartialPlace, Readings, SEARCH_SCHEMA_VERSION, Search, SearchPage,
+    SearchPlace, SearchSection, SearchThrough, Searched, SourcePlace, excerpt, search,
 };
 pub use versions::{VersionChanges, VersionsList};
 

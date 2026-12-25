@@ -62,6 +62,13 @@ const STOP_WORDS: &[&str] = &[
     "why", "will", "with", "would", "you", "your",
 ];
 
+/// Whether `word`, with its case ignored, is one of the common English
+/// words a query doesn't need a block to have.
+pub fn is_stop_word(word: &str) -> bool {
+    let folded: String = word.chars().map(fold_char).collect();
+    STOP_WORDS.contains(&folded.as_str())
+}
+
 /// A query, read.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Query {
@@ -87,11 +94,10 @@ struct Term {
 
 impl Term {
     fn word(word: &str) -> Term {
-        let folded: String = word.chars().map(fold_char).collect();
         Term {
             chars: word.chars().collect(),
             phrase: false,
-            stop: STOP_WORDS.contains(&folded.as_str()),
+            stop: is_stop_word(word),
         }
     }
 
@@ -126,6 +132,19 @@ pub struct Partial {
     pub has: Vec<bool>,
     /// How many of the query's stop words the block has.
     pub stop_words: usize,
+}
+
+/// A word or a phrase of a query, as ranking reads it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Word {
+    /// Its text, as written, with a phrase's white space collapsed and no
+    /// quotes.
+    pub text: String,
+    /// Whether it's a phrase, written in quotes.
+    pub phrase: bool,
+    /// Whether a match needs it: every word but the stop words, or every
+    /// one when they're all stop words.
+    pub needed: bool,
 }
 
 impl Partial {
@@ -263,6 +282,24 @@ impl Query {
             .filter(|t| t.stop)
             .map(Term::written)
             .collect()
+    }
+
+    /// The query's words and phrases, in the order written.
+    pub fn words(&self) -> Vec<Word> {
+        let all = self.all_stop();
+        self.terms
+            .iter()
+            .map(|t| Word {
+                text: t.chars.iter().collect(),
+                phrase: t.phrase,
+                needed: all || !t.stop,
+            })
+            .collect()
+    }
+
+    /// Whether case is matched as written.
+    pub fn case(&self) -> bool {
+        self.case
     }
 
     fn all_stop(&self) -> bool {

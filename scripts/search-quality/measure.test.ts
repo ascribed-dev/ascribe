@@ -2,10 +2,21 @@
 // the docs. The measurement itself is run by hand: tests/search-quality/README.md.
 import { existsSync } from "node:fs";
 import { expect, test } from "vitest";
-import { order, questions, score, totals } from "./measure.ts";
+import { QUESTIONS, order, questions, score, totals } from "./measure.ts";
 
-test("an answer's pages are in the order a reader meets them, each once", () => {
+test("a ranked answer's pages are its sections' pages, best first, each once", () => {
   const report = {
+    order: "relevance",
+    sections: [{ page: "b.md" }, { page: "a.md" }, { page: "b.md" }],
+    places: [],
+  };
+  expect(order(JSON.stringify(report))).toEqual(["b.md", "a.md"]);
+});
+
+test("an answer's pages in path order are in the order a reader meets them, each once", () => {
+  const report = {
+    order: "path",
+    sections: [],
     places: [
       { pages: [{ page: "b.md" }] },
       { pages: [{ page: "a.md" }, { page: "b.md" }] },
@@ -25,8 +36,8 @@ test("the totals count listed, first, and in the first five", () => {
   expect(totals(scores)).toEqual({ listed: 4, first: 1, firstFive: 3 });
 });
 
-test("each question's right pages are pages of the docs", () => {
-  const all = questions();
+test.each(QUESTIONS)("each question's right pages in %s are pages of the docs", (file) => {
+  const all = questions(file);
   expect(all.length).toBeGreaterThanOrEqual(30);
   for (const { query, pages } of all) {
     expect(pages.length, query).toBeGreaterThan(0);

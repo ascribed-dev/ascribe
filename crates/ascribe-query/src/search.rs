@@ -4,6 +4,7 @@
 //! builds show it.
 
 use std::collections::{HashMap, HashSet};
+use std::ops::Range;
 use std::sync::{Arc, Mutex};
 
 use ascribe_check::prompt::shell_word;
@@ -11,12 +12,31 @@ use ascribe_check::{Project, Scope, select_builds};
 use ascribe_core::RelPath;
 use ascribe_core::{LineIndex, WideEncoding};
 use ascribe_model::Build;
-use ascribe_resolve::reading::{self, At, In, Nothing, Query, Reading, Through};
+use ascribe_resolve::reading::{self, At, In, Nothing, Query, ReadBlock, Reading, Through};
 use ascribe_resolve::{AstroRouter, Usable};
 use serde::Serialize;
 
 use crate::lines::project_path;
-use crate::{ASCRIBE_VERSION, QueryError, SCHEMA_VERSION};
+use crate::rank::{self, Term, Token};
+use crate::{ASCRIBE_VERSION, QueryError};
+
+/// The version of `ascribe search`'s JSON schema. 2 since it ranks by
+/// relevance by default, and `places` is empty unless the order is `path`
+/// (decision #1465).
+pub const SEARCH_SCHEMA_VERSION: u32 = 2;
+
+/// The order `ascribe search` lists what it finds in.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum Order {
+    /// Sections, best first: any of the query's words is a match.
+    #[default]
+    Relevance,
+    /// Places, in a fixed order: titles, then headings, then the rest,
+    /// each in path order; a place needs every word in one block.
+    Path,
+}
 
 /// What `ascribe search` is asked.
 #[derive(Clone, Copy, Debug)]
@@ -38,8 +58,11 @@ pub struct Search<'a> {
     /// Whether to list the pages and how many places each shows, instead
     /// of the places.
     pub summary: bool,
-    /// The most places, or with `summary`, pages, to give.
+    /// The most sections, or in path order places, or with `summary`,
+    /// pages, to give.
     pub limit: usize,
+    /// The order to list them in.
+    pub order: Order,
 }
 
 /// What `ascribe search <QUERY>` answers: what `--format json` writes.
@@ -55,20 +78,32 @@ pub struct Searched {
     pub query: String,
     /// The builds searched, in the content model's order.
     pub builds: Vec<String>,
-    /// The places, at most `shown` of them: titles, then headings, then the
-    /// rest; in each, the places written in pages, then those in fragments
-    /// and code files, each in path order and in order within a file.
-    /// Empty with `--summary`.
+    /// The order of what's listed: `relevance`, `sections` best first, or
+    /// `path`, `places` in a fixed order. A search asked for relevance
+    /// whose words no section has is in `path` order, which matches inside
+    /// longer words.
+    pub order: Order,
+    /// In `relevance` order, the sections that have any of the words a
+    /// match needs, best first, at most `shown` of them. Empty in `path`
+    /// order, and with `--summary`.
+    pub sections: Vec<SearchSection>,
+    /// In `path` order, the places, at most `shown` of them: titles, then
+    /// headings, then the rest; in each, the places written in pages, then
+    /// those in fragments and code files, each in path order and in order
+    /// within a file. Empty in `relevance` order, and with `--summary`.
     pub places: Vec<SearchPlace>,
-    /// With `--summary`, in place of the places: each page that shows a
-    /// place and how many it shows, most first, then in path order; at
-    /// most `shown` of them. `null` without it.
+    /// With `--summary`, in place of the sections or places: each page that
+    /// shows a place and how many it shows; in `relevance` order, the pages
+    /// in the order of their best section, and in `path` order most places
+    /// first, then in path order; at most `shown` of them. `null` without
+    /// it.
     pub pages: Option<Vec<PageCount>>,
-    /// How many pages show a place.
+    /// How many pages show a section, or in `path` order, a place.
     pub pages_matched: usize,
-    /// How many places match.
+    /// How many sections match, or in `path` order, places.
     pub total: usize,
-    /// How many places are listed, or with `--summary`, pages.
+    /// How many sections are listed, or in `path` order, places, or with
+    /// `--summary`, pages.
     pub shown: usize,
     /// Whether the list was cut: `shown` is less than `total`, or with
     /// `--summary`, than `pages_matched`.
@@ -84,8 +119,9 @@ pub struct Searched {
     /// the words, in the content model's order; empty otherwise.
     pub not_searched_builds: Vec<String>,
     /// The query's stop words, as written: common English words, such as
-    /// `how`, `do`, and `the`, that a place doesn't need to have. Empty
-    /// when every word is one, since then a place needs them all.
+    /// `how`, `do`, and `the`, that a place or a section doesn't need to
+    /// have, though a section that has them ranks higher. Empty when every
+    /// word is one, since then a match needs them all.
     pub stop_words: Vec<String>,
     /// When nothing matched and a place needs two or more words or
     /// phrases, the places that have some of them, at most 10: those that
@@ -98,6 +134,58 @@ pub struct Searched {
     /// did.
     #[serde(skip)]
     pub nothing: Option<Nothing>,
+    /// Whether relevance was asked for and no section had a word, so the
+    /// answer is in path order.
+    #[serde(skip)]
+    pub unranked: bool,
+}
+
+/// A section that matches: a page's text under one heading, or before its
+/// first heading.
+#[derive(Debug, Serialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
+pub struct SearchSection {
+    /// The page's file, from the project root, as `ascribe check` reports
+    /// it.
+    pub file: String,
+    /// The line of the section's heading, from 1, in the file it's written
+    /// in, which is `file` unless a fragment writes it; for the text before
+    /// the first heading, the title's line.
+    pub line: u32,
+    /// The page's content path.
+    pub page: String,
+    /// The heading's id on the page, or `null` for the text before the
+    /// first heading.
+    pub id: Option<String>,
+    /// The section as `ascribe resolve` reads it: `file#id`, or `file` for
+    /// the text before the first heading.
+    pub address: String,
+    /// The page's title, as a reader reads it.
+    pub title: Option<String>,
+    /// The section's heading, as a reader reads it; `null` for the text
+    /// before the first heading.
+    pub heading: Option<String>,
+    /// The page's description: the field its type marks `role =
+    /// "description"`.
+    pub description: Option<String>,
+    /// How well it matches: higher is better. It orders the sections of
+    /// one search, and means nothing beside another's.
+    pub score: f64,
+    /// The query's words and phrases it has, as the query writes them, a
+    /// phrase in its quotes, its stop words included, in the query's order.
+    pub has: Vec<String>,
+    /// The words and phrases a match needs that it lacks, in the query's
+    /// order.
+    pub lacks: Vec<String>,
+    /// The places in its text that have a word a match needs, in the
+    /// order of the page, at most three, each a place as in `places`: not
+    /// its title, description, or heading, which the section names. A
+    /// section that matches through those alone has none.
+    pub places: Vec<SearchPlace>,
+    /// How many places in its text have a word a match needs.
+    pub places_total: usize,
+    /// The builds that publish it, in the content model's order.
+    pub builds: Vec<String>,
 }
 
 /// How many places that have some of the words it lists.
@@ -108,6 +196,9 @@ const WRITTEN: usize = 3;
 
 /// How many of the pages that show a place it names.
 const PAGES: usize = 3;
+
+/// How many places a section names.
+const SECTION_PLACES: usize = 3;
 
 /// How many characters of a block's text a place gives, around the match:
 /// a code block or a table row is one block, and can be thousands.
@@ -314,12 +405,17 @@ pub fn search(
         known_type(project, name)?;
     }
     let read: Vec<Arc<[Read]>> = builds.iter().map(|b| readings.of(index, b)).collect();
+    let names: Vec<String> = builds.iter().map(|b| b.name.clone()).collect();
+    if asked.order == Order::Relevance
+        && let Some(ranked) = ranked(project, index, &read, &names, &parsed, asked)
+    {
+        return Ok(ranked);
+    }
     let found = reading::find(index, kept(index, &read, asked), &parsed);
     let nothing = found
         .places
         .is_empty()
         .then(|| nothing(project, index, readings, &builds, &parsed, asked));
-    let names: Vec<String> = builds.iter().map(|b| b.name.clone()).collect();
     // Each page's title, as the first build that publishes it reads it.
     let mut titles: HashMap<&RelPath, &str> = HashMap::new();
     for page in read.iter().flat_map(|r| r.iter()).map(|r| &r.reading) {
@@ -379,10 +475,12 @@ pub fn search(
         Some(Nothing::Unwritten) | None => (Vec::new(), Vec::new()),
     };
     Ok(Searched {
-        schema_version: SCHEMA_VERSION,
+        schema_version: SEARCH_SCHEMA_VERSION,
         ascribe_version: ASCRIBE_VERSION,
         query: asked.query.to_owned(),
         builds: names,
+        order: Order::Path,
+        sections: Vec::new(),
         places,
         pages,
         pages_matched: found.pages,
@@ -395,6 +493,251 @@ pub fn search(
         stop_words: parsed.stop_words(),
         partial_places,
         nothing,
+        unranked: asked.order == Order::Relevance,
+    })
+}
+
+/// A section of a page, as ranking reads it.
+struct Section<'r> {
+    /// The reading it was first read in.
+    reading: &'r Reading,
+    /// The heading's id, or `None` before the first heading.
+    id: Option<&'r str>,
+    /// The heading's block.
+    heading: Option<&'r ReadBlock>,
+    /// The blocks whose places it names: the page's title and description
+    /// for the text before the first heading, then its heading and the
+    /// rest, each with its words.
+    blocks: Vec<(&'r ReadBlock, Vec<Token>)>,
+    /// The builds that publish it, in the order searched.
+    builds: Vec<String>,
+}
+
+/// The sections of the pages `asked` keeps to, each read once however
+/// many builds publish it, and the index that ranks them.
+fn sections<'r>(
+    index: &'r ascribe_resolve::Project,
+    read: &'r [Arc<[Read]>],
+    asked: &'r Search<'_>,
+    case: bool,
+) -> (Vec<Section<'r>>, rank::Index) {
+    let mut sections: Vec<Section<'r>> = Vec::new();
+    let mut fields: Vec<[Vec<String>; 4]> = Vec::new();
+    let mut known: HashMap<(&RelPath, Option<&str>), usize> = HashMap::new();
+    let words = |text: &str| -> Vec<String> {
+        rank::tokens(text, case).into_iter().map(|t| t.word).collect()
+    };
+    for reading in kept(index, read, asked) {
+        let of = |kind: In| reading.blocks.iter().find(|b| b.kind == kind);
+        let (title, description) = (of(In::Title), of(In::Description));
+        let title_words = title.map(|b| words(&b.text)).unwrap_or_default();
+        let description_words = description.map(|b| words(&b.text)).unwrap_or_default();
+        let mut here: Vec<Section<'r>> = Vec::new();
+        let mut text: Vec<Vec<String>> = Vec::new();
+        for block in reading.blocks.iter().filter(|b| {
+            b.kind.searched() && !matches!(b.kind, In::Title | In::Description)
+        }) {
+            let id = block.under.as_ref().map(|u| u.id.as_str());
+            if here.last().is_none_or(|s| s.id != id) {
+                let opening = id.is_none();
+                here.push(Section {
+                    reading,
+                    id,
+                    heading: None,
+                    blocks: [title, description]
+                        .into_iter()
+                        .flatten()
+                        .filter(|_| opening)
+                        .map(|b| (b, rank::tokens(&b.text, case)))
+                        .collect(),
+                    builds: vec![reading.build.clone()],
+                });
+                text.push(Vec::new());
+            }
+            let (Some(section), Some(words)) = (here.last_mut(), text.last_mut()) else {
+                continue;
+            };
+            let tokens = rank::tokens(&block.text, case);
+            if block.kind == In::Heading && section.heading.is_none() {
+                section.heading = Some(block);
+            } else {
+                words.extend(tokens.iter().map(|t| t.word.clone()));
+            }
+            section.blocks.push((block, tokens));
+        }
+        for (section, text) in here.into_iter().zip(text) {
+            let key = (&reading.page, section.id);
+            if let Some(&i) = known.get(&key) {
+                if let Some(first) = sections.get_mut(i)
+                    && !first.builds.contains(&reading.build)
+                {
+                    first.builds.push(reading.build.clone());
+                }
+                continue;
+            }
+            // Nothing under no heading: no section.
+            if section.heading.is_none() && text.is_empty() {
+                continue;
+            }
+            let heading = section.heading.map(|b| words(&b.text)).unwrap_or_default();
+            fields.push([
+                title_words.clone(),
+                description_words.clone(),
+                heading,
+                text,
+            ]);
+            known.insert(key, sections.len());
+            sections.push(section);
+        }
+    }
+    let mut ranking = rank::Index::new();
+    for f in fields {
+        ranking.add(f);
+    }
+    (sections, ranking)
+}
+
+/// The sections `parsed` matches, best first, as the command gives them;
+/// `None` when no section has a word a match needs.
+fn ranked(
+    project: &Project,
+    index: &ascribe_resolve::Project,
+    read: &[Arc<[Read]>],
+    names: &[String],
+    parsed: &Query,
+    asked: &Search<'_>,
+) -> Option<Searched> {
+    let case = parsed.case();
+    let terms = rank::terms(&parsed.words(), case);
+    let (sections, mut ranking) = sections(index, read, asked, case);
+    let scored = ranking.score(&terms);
+    if scored.is_empty() {
+        return None;
+    }
+    let mut titles: HashMap<&RelPath, &str> = HashMap::new();
+    for section in &sections {
+        if let Some(title) = section.reading.blocks.iter().find(|b| b.kind == In::Title) {
+            titles.entry(&section.reading.page).or_insert(&title.text);
+        }
+    }
+    let model_lines = LineIndex::new(project.model_text());
+    let mut pages: Vec<PageCount> = Vec::new();
+    let mut listed = Vec::new();
+    let limit = if asked.summary { 0 } else { asked.limit };
+    for (n, scored) in scored.iter().enumerate() {
+        let Some(section) = sections.get(scored.section) else {
+            continue;
+        };
+        // The section's line names its title and heading, and the text
+        // its description: a place is in the rest.
+        let matched: Vec<(&ReadBlock, Range<usize>)> = section
+            .blocks
+            .iter()
+            .filter(|(block, _)| !matches!(block.kind, In::Title | In::Description | In::Heading))
+            .filter_map(|(block, tokens)| {
+                let at = rank::found(tokens, &terms);
+                let ranges = at
+                    .iter()
+                    .filter(|(t, _)| terms.get(**t).is_some_and(|t| t.needed))
+                    .flat_map(|(_, r)| r);
+                let start = ranges.clone().map(|r| r.start).min()?;
+                let end = ranges.map(|r| r.end).max()?;
+                Some((*block, start..end))
+            })
+            .collect();
+        let page = project_path(index, &section.reading.page);
+        match pages.iter_mut().find(|p| p.page == page) {
+            Some(count) => count.places += matched.len(),
+            None => pages.push(PageCount {
+                page: page.clone(),
+                places: matched.len(),
+            }),
+        }
+        if n >= limit {
+            continue;
+        }
+        let place = |block: &ReadBlock, range: Range<usize>| {
+            let mut place = reading::place_in(index, section.reading, block, range);
+            place.builds.clone_from(&section.builds);
+            if let Some(shown) = place.shown.first_mut() {
+                shown.builds.clone_from(&section.builds);
+            }
+            let mut place = place_of(index, &model_lines, &titles, names.len(), &place);
+            // The section names its builds.
+            place.builds.clear();
+            place
+        };
+        let anchor = section
+            .heading
+            .or_else(|| section.blocks.first().map(|(b, _)| *b));
+        let line = anchor.map_or(1, |b| place(b, 0..0).line);
+        let written = |t: &Term| t.written.clone();
+        listed.push(SearchSection {
+            address: match section.id {
+                Some(id) => format!("{page}#{id}"),
+                None => page.clone(),
+            },
+            file: page,
+            line,
+            page: section.reading.page.to_string(),
+            id: section.id.map(str::to_owned),
+            title: titles.get(&section.reading.page).map(|t| (*t).to_owned()),
+            heading: section.heading.map(|b| b.text.clone()),
+            description: section
+                .reading
+                .blocks
+                .iter()
+                .find(|b| b.kind == In::Description)
+                .map(|b| b.text.clone()),
+            score: (scored.score * 100.0).round() / 100.0,
+            has: terms
+                .iter()
+                .zip(&scored.has)
+                .filter(|(_, has)| **has)
+                .map(|(t, _)| written(t))
+                .collect(),
+            lacks: terms
+                .iter()
+                .zip(&scored.has)
+                .filter(|(t, has)| t.needed && !**has)
+                .map(|(t, _)| written(t))
+                .collect(),
+            places_total: matched.len(),
+            places: matched
+                .into_iter()
+                .take(SECTION_PLACES)
+                .map(|(block, range)| place(block, range))
+                .collect(),
+            builds: section.builds.clone(),
+        });
+    }
+    let pages_matched = pages.len();
+    let (shown, all, pages) = if asked.summary {
+        pages.truncate(asked.limit);
+        (pages.len(), pages_matched, Some(pages))
+    } else {
+        (listed.len(), scored.len(), None)
+    };
+    Some(Searched {
+        schema_version: SEARCH_SCHEMA_VERSION,
+        ascribe_version: ASCRIBE_VERSION,
+        query: asked.query.to_owned(),
+        builds: names.to_vec(),
+        order: Order::Relevance,
+        sections: listed,
+        places: Vec::new(),
+        pages,
+        pages_matched,
+        total: scored.len(),
+        shown,
+        truncated: shown < all,
+        next_command: None,
+        source_places: Vec::new(),
+        not_searched_builds: Vec::new(),
+        stop_words: parsed.stop_words(),
+        partial_places: Vec::new(),
+        nothing: None,
+        unranked: false,
     })
 }
 
