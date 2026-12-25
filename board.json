@@ -10593,9 +10593,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Link to a repository file outside the project, checked through a source",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1428",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1428"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVFBuM",
       "labels": [
@@ -10605,7 +10603,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1491"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "Link to a repository file outside the project, checked through a source"
     },
     {
@@ -10635,9 +10633,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe preview: name the project, not the build, and let the banner be turned off",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1430",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1430"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVFBw8",
       "labels": [
@@ -10647,7 +10643,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1502"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "ascribe preview: name the project, not the build, and let the banner be turned off"
     },
     {
@@ -10915,8 +10911,11 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVF-e0",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1513"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Resolve and check links in @table markdown cells"
     },
     {
@@ -11103,9 +11102,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Type many untyped pages at once when a project starts declaring types",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1472",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1472"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVGVIk",
       "labels": [
@@ -11115,7 +11112,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1508"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Type many untyped pages at once when a project starts declaring types"
     },
     {
@@ -11145,9 +11142,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Allow a type's guide in a dot folder inside the content root",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1474",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1474"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVGVJo",
       "labels": [
@@ -11157,7 +11152,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1499"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Allow a type's guide in a dot folder inside the content root"
     },
     {
@@ -11286,9 +11281,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe preview: warn and carry on where the file system doesn't support locks",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1496",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1496"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVHHRM",
       "labels": [
@@ -11298,7 +11291,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1501"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "ascribe preview: warn and carry on where the file system doesn't support locks"
     },
     {
@@ -11343,16 +11336,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Archive pages: open a full-size picture in an overlay that closes with Escape, in the reader’s current color scheme",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1506",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1506"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVH0GU",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1509"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Archive pages: open a full-size picture in an overlay that closes with Escape, in the reader’s current color scheme"
     },
     {
@@ -11378,14 +11369,31 @@
         "repository": "ascribed-dev/ascribe",
         "title": "[checks] mistakes: ascribe new and ascribe agents warn too, and a bad limit sets aside its entry",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1510",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1510"
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVIIz8",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1511"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Done",
+      "title": "[checks] mistakes: ascribe new and ascribe agents warn too, and a bad limit sets aside its entry"
+    },
+    {
+      "content": {
+        "body": "The VS Code integration test \"underlines @term off the glossary pages, and lists the page to fix it\" (`packages/vscode/test/integration/suite/glossary.it.ts:125`) fails now and then, and passes when the job is run again. On 25 December 2026 it failed on PR 1499 (job 160309859096) and PR 1502 (job 160322649149), neither of which touches it.\n\nBoth times the failing assertion is at line 150: the ASC242 diagnostic had arrived, but the code actions asked for at its range held only VS Code's own (`Fix, Explain, Modify`, and once `Prompt agent: fix this problem`). The language server's \"List `guides/terms.md` in `[glossary] pages`\" wasn't among them. The other three tests in the suite passed.\n\nSo the editor showed the problem, but the server's quick fix for it wasn't offered at that moment. A likely cause is a race: the test asks for code actions as soon as the diagnostic appears, and the server builds its fixes from state that isn't up to date yet, such as the cross-page checks that run on save, or a diagnostic from an earlier publish whose range or data doesn't match. A reader who opens the light bulb straight after saving could see the same thing.\n\n**Done looks like:**\n\n- The cause is found and named in the pull request, for example from the language server's log (`crates/ascribe-lsp/src/log.rs`) in a failing run, or by reproducing it locally with the suite in a loop.\n- If the server can answer a code action request without the fix for a diagnostic it has already published, that's fixed in `crates/ascribe-lsp/src/`, with a test there. A reader asking right after a save gets the fix.\n- If the gap is only in the test, the test waits for what it depends on, such as polling for the action the way `diagnosticsOf` polls, instead of a fixed delay. It doesn't retry the whole test or skip it.\n- The VS Code integration job passes many times in a row from the branch (Actions → CI → Run workflow).\n\nTouches: packages/vscode/test/integration/suite/glossary.it.ts, and crates/ascribe-lsp/src/ (code actions) if the server is the cause\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1512,
+        "repository": "ascribed-dev/ascribe",
+        "title": "VS Code: the glossary test fails now and then, the language server’s quick fix missing from the code actions",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1512",
         "author": "KyleBlankRollins",
         "approved": true
       },
-      "id": "PVTI_lADOFAMH984BmgbCzhVIIz8",
+      "id": "PVTI_lADOFAMH984BmgbCzhVIkoU",
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "Ready",
-      "title": "[checks] mistakes: ascribe new and ascribe agents warn too, and a bad limit sets aside its entry"
+      "title": "VS Code: the glossary test fails now and then, the language server’s quick fix missing from the code actions"
     }
   ]
 }
