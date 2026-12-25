@@ -2278,6 +2278,17 @@ ascribe-steps > ol > li {
   min-height: var(--ascribe-steps-marker-size);
 }
 
+/* In a loose list each step's text is a paragraph, whose margins would add
+   to the step's padding. The padding alone separates steps, as in a tight
+   list; paragraphs and pictures inside one step keep their spacing. */
+ascribe-steps > ol > li > :first-child {
+  margin-block-start: 0;
+}
+
+ascribe-steps > ol > li > :last-child {
+  margin-block-end: 0;
+}
+
 ascribe-steps > ol > li::before {
   /* `list-item` follows the list's own numbering, including `start`. */
   content: counter(list-item);
