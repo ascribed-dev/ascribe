@@ -103,8 +103,7 @@ export const TARGET = "ascribe";
 export const RECORD_SUFFIX = ".taken.toml";
 
 /** The images of the picture `name`, one per scheme, as file names. */
-export const images = (name: string): string[] =>
-  SCHEMES.map((scheme) => `${name}-${scheme}.png`);
+export const images = (name: string): string[] => SCHEMES.map((scheme) => `${name}-${scheme}.png`);
 
 /**
  * An image's hash, as a record's `image` is written: `sha256-lf:` and the
