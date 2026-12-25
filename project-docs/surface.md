@@ -85,6 +85,7 @@ For authors. Read from `crates/ascribe-core/src/schema.rs`.
 | `@term` | SPEC §4.11 |
 | `@summary` | SPEC §4.12 |
 | `@operation` | SPEC §4.13 |
+| `@table` | SPEC §4.14 |
 
 ## `ascribe.toml`
 
@@ -118,7 +119,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 
 For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 
-279 in all. By severity: 64 advice, 184 error, 31 warning. By level: 248 file, 31 page. By kind of next step: 58 choose, 23 fix, 12 outside, 13 review, 173 write.
+287 in all. By severity: 65 advice, 191 error, 31 warning. By level: 256 file, 31 page. By kind of next step: 59 choose, 23 fix, 12 outside, 13 review, 180 write.
 
 | Code | Name | Severity | Next step | Message |
 |---|---|---|---|---|
@@ -401,6 +402,14 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC289` | `addresses-build-unknown` | error | choose | `[moved.{build}]` names a build ascribe.toml doesn't declare, so no build writes its redirects; the builds are {builds} |
 | `ASC291` | `how-to-steps-missing` | advice | write | this how-to has no steps; write the task as a numbered list under `@steps`, so readers and agents can follow it a step at a time |
 | `ASC292` | `page-opening-missing` | advice | write | this page opens with {first}, not a paragraph; open the page with a sentence that says what it covers |
+| `ASC293` | `table-address` | error | write | `{address}` isn't a table's address: {detail}; write `<source>:<path>`, optionally with `#` and a JSON Pointer, as `#/options` |
+| `ASC294` | `table-file` | error | write | `{path}` doesn't exist in source `{source}` |
+| `ASC295` | `table-pointer-missing` | error | write | `{pointer}` names nothing in `{file}`: {detail} |
+| `ASC296` | `table-not-rows` | error | write | {at} is {found}, not an array of objects: a table has a row for each object |
+| `ASC297` | `table-column-missing` | error | choose | no row of {at} has the key `{column}`; the keys its rows have are: {keys} |
+| `ASC298` | `table-cell` | error | write | the `{column}` of row {row} in {at} is an object, which a table can't show in a cell; show it in a table of its own, with `#{pointer}` |
+| `ASC299` | `table-columns` | error | write | `{attribute}` names `{column}`, which `columns` doesn't list; the columns are: {columns} |
+| `ASC300` | `table-pointer-position` | advice | write | `{pointer}` steps into an array by position, at `{step}`, so an item added before it changes which rows the table shows; key the data by name, and name it in the pointer |
 
 ## The VS Code extension
 
