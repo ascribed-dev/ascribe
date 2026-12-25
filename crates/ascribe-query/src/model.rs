@@ -1034,10 +1034,15 @@ fn examples(source: &Source, fs: &dyn FileSystem) -> Option<ModelExamples> {
                 listed: listed.len(),
                 current: listed
                     .iter()
-                    .filter(|(path, bytes)| {
-                        bytes
-                            .as_ref()
-                            .is_some_and(|b| observation.status(path, b) == Status::Current)
+                    .filter(|(path, read)| {
+                        // A saved output is current too only while the
+                        // files it's made from are as recorded; a copy
+                        // hasn't those files.
+                        read.as_ref().is_some_and(|b| {
+                            observation.status(path, b) == Status::Current
+                                && (source.git.is_some()
+                                    || observation.changed_from(path, bytes).is_empty())
+                        })
                     })
                     .count(),
             }

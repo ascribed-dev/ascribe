@@ -286,6 +286,9 @@ pub struct Example {
     /// What the page says it was tested with, merged from the current
     /// observations ([`tested_line`]); `None` unless it's current.
     pub tested: Option<String>,
+    /// For a saved output that's stale only because files it was made from
+    /// changed, those files, by path from its folder, in path order.
+    pub changed_from: Vec<String>,
 }
 
 /// The file at `path` (relative to `source`'s folder), with text `text`, as
@@ -304,9 +307,34 @@ pub fn example(
     if !config.is_example(path) {
         return None;
     }
+    // A saved output is current only while the files it was made from are
+    // as the observation recorded them. A copy of another repository has
+    // only the files snippets use, so there they aren't compared: that
+    // repository's `ascribe observe --check` does.
+    let remote = source.git.is_some();
+    let bytes = |file: &str| {
+        folder
+            .join(file)
+            .ok()
+            .filter(|p| fs.probe(p) == Probe::File)
+            .and_then(|p| fs.read_file(&p).ok())
+    };
+    let mut changed_from: Vec<String> = Vec::new();
     let statuses: Vec<(&str, &Observation, Status)> = examples
         .readable()
-        .map(|(name, o)| (name, o, o.status(path, text.as_bytes())))
+        .map(|(name, o)| {
+            let status = o.status(path, text.as_bytes());
+            if status != Status::Current || remote {
+                return (name, o, status);
+            }
+            let changed = o.changed_from(path, bytes);
+            if changed.is_empty() {
+                (name, o, status)
+            } else {
+                changed_from.extend(changed);
+                (name, o, Status::Stale)
+            }
+        })
         .collect();
     let status = match Status::across(statuses.iter().map(|(_, _, s)| *s)) {
         Status::Current => ExampleStatus::Current,
@@ -322,10 +350,12 @@ pub fn example(
         let observations: Vec<&Observation> = current.iter().map(|(_, o)| *o).collect();
         tested_line(config, &observations)
     });
+    changed_from.sort();
+    changed_from.dedup();
     Some(Example {
         status,
         folder,
-        remote: source.git.is_some(),
+        remote,
         current: current
             .into_iter()
             .map(|(name, o)| CurrentObservation {
@@ -334,6 +364,11 @@ pub fn example(
             })
             .collect(),
         tested,
+        changed_from: if status == ExampleStatus::Stale {
+            changed_from
+        } else {
+            Vec::new()
+        },
     })
 }
 

@@ -13,10 +13,16 @@ The fields of [`schemas/observe.schema.json`]({repo}/blob/v{version}/schemas/obs
 | `environment[].key` | `string` | yes | no | The entry's key. |
 | `environment[].command` | `string` | yes | no | The line of shell. |
 | `environment[].kept` | `string` | yes | no | The first line it printed, as the observation records it. |
-| `test` | `object` | yes | yes | The test command, and how it ended. Absent with `--check`. |
+| `test` | `object` | yes | yes | The test command, and how it ended. Absent with `--check`, or when the config has no `test`. |
 | `test.command` | `string` | yes | no | The line of shell. |
 | `test.passed` | `boolean` | yes | no | Whether it exited with 0. |
 | `test.exit_code` | `integer` | yes | yes | Its exit code; absent when a signal stopped it. |
+| `outputs` | `object[]` | yes | no | The `[[output]]` commands that ran, in the config's order, each with how it ended. A run stops at the first that doesn't end as expected. Empty with `--check`. |
+| `outputs[].command` | `string` | yes | no | The line of shell. |
+| `outputs[].to` | `string` | yes | no | The file its standard output is saved to, from the current folder. |
+| `outputs[].status` | `integer` | yes | no | The exit status the config expects. |
+| `outputs[].passed` | `boolean` | yes | no | Whether it ended with that status and printed something. |
+| `outputs[].exit_code` | `integer` | yes | yes | Its exit code; absent when a signal stopped it. |
 | `observation` | `string` | yes | yes | The observation it wrote, from the current folder: none when the test failed. With `--check`, the one it compared; with `--dry-run`, the one it would write. |
 | `written` | `boolean` | yes | no | Whether it wrote the observation: false with `--check` or `--dry-run`, or when the test failed. |
 | `current` | `boolean` | yes | yes | With `--check`, whether the observation is current: it lists every example in the folder, with the hash it has now, and nothing else. Absent without `--check`. |
@@ -28,6 +34,19 @@ The fields of [`schemas/observe.schema.json`]({repo}/blob/v{version}/schemas/obs
 | `changes.environment[].key` | `string` | yes | no | The entry's key: `os`, `arch`, or the config's. |
 | `changes.environment[].was` | `string` | yes | yes | What the earlier observation had; absent when it had none. |
 | `changes.environment[].now` | `string` | yes | yes | What the newer one has; absent when it has none. |
+| `changes.outputs` | `object[]` | yes | no | With `--check`, the saved outputs that differ from what the observation records of them, in the config's order. |
+| `changes.outputs[].to` | `string` | yes | no | The file it's saved to, from the current folder. |
+| `changes.outputs[].change` | `OutputChangeKind` | yes | no | What differs. |
+| `changes.outputs[].files` | `string[]` | yes | no | With `from`, the files that changed, were added, or are gone, by path from the current folder. Empty otherwise. |
 | `recorded` | `{ [name]: string }` | yes | no | The environment the observation records, by name: `os`, `arch`, and each entry's kept line. Empty when the test failed. |
 | `files` | `{ [name]: string }` | yes | no | The hash of each example, by path from the current folder. Empty when the test failed. |
 | `tested` | `string` | yes | yes | What a page says it was tested with: `Node 24.9.0 on Linux`. Absent when the test failed. |
+
+**`OutputChangeKind`**: What differs about a saved output. One of:
+
+| Value | Description |
+| --- | --- |
+| `"missing"` | The config names it, and its file isn't there. |
+| `"unrecorded"` | The observation doesn't record it. |
+| `"command"` | Its command or expected status isn't the one recorded. |
+| `"from"` | A file its `from` names changed, was added, or is gone. |

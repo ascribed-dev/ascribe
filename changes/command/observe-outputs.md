@@ -1,0 +1,1 @@
+- **`ascribe observe` saves what a command printed, so a page can show it and know when it's stale.** Name the command in `[[output]]`, with the files it's made from. See [Show what a command printed](docs/content/examples/tested.md).

@@ -73,7 +73,9 @@ pub use ascribe_core::Issue;
 pub use crawlers::{
     KNOWN_CRAWLERS_FILE, KnownCrawler, crawler_tokens, known_crawlers, parse_known, user_agent,
 };
-pub use examples::{EXAMPLES_FILE, ExamplesConfig, Observation, example_hash};
+pub use examples::{
+    EXAMPLES_FILE, ExamplesConfig, Observation, OutputEntry, SavedOutput, example_hash,
+};
 pub use fields::{FieldPlace, field_default_span, own_field_place};
 pub use from::{TakenFiles, TakenName, from_files, taken_from, taken_inside};
 pub use inline::{InlineMarkup, Segment};

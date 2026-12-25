@@ -1,7 +1,7 @@
 ---
 type: how-to
 title: Show what an example was tested with
-description: "Run a folder's tests with `ascribe observe`, commit what it records, and have each page say what its examples were tested with, and warn when one changed after its last test run."
+description: "Run a folder's tests with `ascribe observe`, commit what it records, and have each page say what its examples were tested with, show what a command printed, and warn when one changed after its last run."
 ---
 
 A snippet keeps an [example](../glossary.md#example) on the page the same as the file, but the page can't say whether the file still works. With a test for the examples and `ascribe observe`, a code block says what it was tested with, "Tested with Node 24.9.0 on Linux", and `ascribe check` says when an example changed after its last test run.
@@ -63,6 +63,61 @@ Nothing changes in the page. A `@snippet` of an example the observation lists, a
 ```
 
 On the site, "Tested with" comes from the element library's stylesheet, so a site can translate it.
+
+## Show what a command printed
+
+A page that shows what a command prints usually has a pasted transcript, which is wrong from the next change to the tool. Name the command in `ascribe.examples.toml` instead, and `ascribe observe` saves what it prints, so a page can show the file with a `@snippet`:
+
+```toml
+[[output]]
+command = "mytool --help"
+to = "docs/output/mytool-help.txt"
+from = ["src/cli/**"]
+
+[[output]]
+command = "mytool set width=-5 2>&1"
+to = "docs/output/set-refused.txt"
+status = 1
+```
+
+- **`command`** is a line of shell, run in this folder as `test` is. Only what it prints to standard output is saved. To save what it prints to standard error too, as a tool refusing something usually does, add `2>&1`, which works in `sh` and `cmd`. What it prints to standard error without that goes to the terminal.
+- **`to`** is the file it's saved to, from this folder. It's an example whatever `include` says, so the observation lists it, and a page that shows it says what it was tested with.
+- **`status`** is the exit status the command should end with, `0` when it's left out. Write `status = 1` for a command a page shows failing on purpose.
+- **`from`** lists the files the output depends on, by the same patterns as `include`: the part of a `@snippet` address after `<source>:`. The observation records their hashes, so when one changes, the saved output is stale without anything being run.
+
+A config that only saves outputs needs neither `include` nor `test`.
+
+`ascribe observe` lists the output commands with the others, and asks before running any of them. It runs each after the test, and saves what it printed only once every command has ended as expected: a command that ends with another status, or prints nothing, fails the run, and no output or observation is written. Then it says what it saved:
+
+```console
+$ ascribe observe --yes
+Running the commands in ascribe.examples.toml:
+  output       mytool --help
+  output       mytool set width=-5 2>&1
+Saved what mytool --help printed to docs/output/mytool-help.txt.
+Saved what mytool set width=-5 2>&1 printed to docs/output/set-refused.txt.
+Wrote examples.observations/default.toml: 2 files, Linux.
+```
+
+Commit the saved outputs with the observation. The page shows one as it shows any file of the source, so the source's `include` in `ascribe.toml` has to match it:
+
+```markdown
+@snippet {lang=text}: code:docs/output/mytool-help.txt
+```
+
+### Keep the output current
+
+Output that changes from run to run, such as a time, a temporary path, or a number counting earlier runs, makes every run a change. Ascribe doesn't rewrite what a command prints: run the tool against a fresh copy of what it reads, or make `command` a script that sets one up and runs the tool. Avoid cleaning the output with a pipe, such as `mytool list | sed …`: `cmd` has no `sed`, and in `sh` a pipe ends with the last command's status, so a failure of `mytool` goes unseen.
+
+A saved output goes stale two ways, and each is caught a different way:
+
+- **A file it's made from changes.** `ascribe check` reports [`example-stale`](../checks/diagnostics/output-checks.md#ASC199) at each `@snippet` of the output, naming the file, and `ascribe observe --check` says so too. Neither runs anything, so a pre-commit hook can run them. Only the files `from` names are compared.
+- **The tool prints something else,** from a change `from` doesn't name. Only running the command again sees that. Run `ascribe observe --yes` in CI and fail when it changes a file:
+
+```yaml
+- run: ascribe observe --yes
+- run: git diff --exit-code
+```
 
 ## Test under more than one environment
 
