@@ -10662,8 +10662,11 @@
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1498"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Open a picture at full size when it's shown smaller than its file"
     },
     {
@@ -10922,16 +10925,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Astro's unified renderer turns an escaped \\-- into an em dash",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1462",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1462"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVF-eY",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1483"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "Astro's unified renderer turns an escaped \\-- into an em dash"
     },
     {
@@ -11086,9 +11087,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe agents index --paths: list files, not published addresses",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1471",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1471"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVGVIY",
       "labels": [
@@ -11098,7 +11097,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1487"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "ascribe agents index --paths: list files, not published addresses"
     },
     {
@@ -11190,9 +11189,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Windows: the guard names files with a //?/ prefix",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1476",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1476"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVGVK8",
       "labels": [
@@ -11212,9 +11209,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe permalinks verify --in: find the go: names in code",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1477",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1477"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVGVLE",
       "labels": [
@@ -11224,7 +11219,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1485"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "ascribe permalinks verify --in: find the go: names in code"
     },
     {
@@ -11254,7 +11249,7 @@
         "body": "**The problem you're trying to solve:**\n\nAfter #1465, `ascribe search` ranks places by relevance, but a place still has to hold every word of the query in one block (decision #992). A plain question whose words are spread over a section's heading and its paragraphs finds nothing. On `main` (a56e54b), `ascribe search \"install windows\" --config docs` doesn't list `install.md`, because no one block there has both words. The feedback's script, which scored sections, put the right page in its first five for 16 of 16 questions.\n\n**What you'd like Ascribe to do:**\n\nMake the section the unit that's matched and ranked: a page's text under one heading, with the page's title and description. A section that has every word, in any of its blocks, is a full match, ranked by #1465's scoring. Each result line names the file, line, title, heading and description, and the places inside the section that matched.\n\n**Done looks like:**\n\n- A decision in `project-docs/decisions/`, amending #992 on what a full match is, and #1465's on the unit that's ranked.\n- The change in `crates/ascribe-query/src/search.rs` (and `ascribe_resolve::reading` if sections come from there); the CLI and `ascribe_search` use it; the JSON schema regenerated, with `schema_version` moved if a field's meaning changes. `--order path` stays as #1465 leaves it.\n- #1464's measurement run again, with the numbers recorded beside #1465's, and \"install windows\" lists `install.md`.\n- `command/questions.md`, the agents' pages on searching, and a changelog entry.\n\n**After:** #1465. Both change `search.rs` and the schema.\n\n**Touches:** `crates/ascribe-query/src/search.rs`, `crates/ascribe-resolve/src/reading/`, `crates/ascribe-cli/src/commands/search.rs`, `schemas/search.schema.json`.\n\nSplit from #1465, as its plan says.\n\nThe maintainer approved filing this split (25 December 2026).\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
         "number": 1479,
         "repository": "ascribed-dev/ascribe",
-        "title": "ascribe search: rank sections, and match every word across a section's blocks",
+        "title": "ascribe search: a typo fallback, and excerpts that show the best match",
         "type": "Issue",
         "url": "https://github.com/ascribed-dev/ascribe/issues/1479",
         "author": "KyleBlankRollins",
@@ -11266,7 +11261,64 @@
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "Backlog",
-      "title": "ascribe search: rank sections, and match every word across a section's blocks"
+      "title": "ascribe search: a typo fallback, and excerpts that show the best match"
+    },
+    {
+      "content": {
+        "body": "**The problem you're trying to solve:**\n\nAscribe's own docs guard their screenshots with a private script: `scripts/docs-site/screenshots.ts` writes `docs/content/images/pages.json` (`{\"release\": \"…\"}`), and `scripts/docs-site/screenshots.test.ts` fails when it's more than one minor release behind `[releases.ascribe]`. #1423 (PR #1481) added image records (`<image>.taken.toml`) and the `image-stale` check, which do the same job for any project. The docs should use them, so there's one mechanism, and so they show it working.\n\n**What you'd like Ascribe to do:**\n\n- `scripts/docs-site/screenshots.ts` writes a `.taken.toml` beside each picture it takes, in the documented format: the picture's hash, the command that retakes it, `[release]` with the line it was taken on, and `[files]` for the source files it shows where that's useful.\n- The staleness test in `screenshots.test.ts` and `pages.json` go.\n\n**Done looks like:**\n\n- Every screenshot under `docs/content/images/` that the script takes has a record, and `cargo run -q -p ascribe-cli -- check --config docs` reports no stale image and no unreadable record.\n- The old test and `pages.json` are removed. Nothing else reads them; check with a search.\n- No change to the pictures themselves unless they're retaken, and a changelog entry only if a user would notice.\n\n**Touches:** `scripts/docs-site/screenshots.ts`, `scripts/docs-site/screenshots.test.ts`, `docs/content/images/`.\n\nFollow-up to #1423, approved by the maintainer (25 December 2026).\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1495,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Ascribe's docs: record screenshots with image records, and drop the old staleness test",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1495",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVHHRg",
+      "labels": [
+        "enhancement"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "Ascribe's docs: record screenshots with image records, and drop the old staleness test"
+    },
+    {
+      "content": {
+        "body": "**The problem you're trying to solve:**\n\n`ascribe preview` takes a file lock, `.ascribe/preview.lock`, so that only one preview of a project runs at a time (#1429). It also locks the folder it renders into. On a file system that doesn't support file locks, such as some network drives and mounted folders, taking the lock fails, and the preview stops with `preview_lock_unavailable` (\"can't take the lock of the project's preview\") without serving anything. The lock only guards against a second preview, so that failure costs the user the whole command.\n\n**What you'd like Ascribe to do:**\n\nWhen a lock can't be taken because the file system doesn't support locking, `ascribe preview` warns once that it can't tell whether another preview of the project is running, and carries on: it renders, serves, and writes `.ascribe/preview.json` as usual. Other lock failures, such as permissions, still stop it as today.\n\n**Done looks like:**\n\n- In `crates/ascribe-cli/src/commands/preview/` (`record.rs` and `mod.rs`), and the output folder's lock if it fails the same way, \"locking isn't supported\" is told apart from other errors (`ErrorKind::Unsupported` and the platform codes for it), and only that case warns and goes on.\n- A test that simulates the unsupported case, since CI's file systems support locks, and a test that other lock errors still stop the preview.\n- The warning's wording on \"`ascribe preview`\" in `checks/check.md`, and a changelog entry.\n\n**Touches:** `crates/ascribe-cli/src/commands/preview/`, the output folder's lock if it's elsewhere.\n\nApproved by the maintainer (25 December 2026).\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1496,
+        "repository": "ascribed-dev/ascribe",
+        "title": "ascribe preview: warn and carry on where the file system doesn't support locks",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1496",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVHHRM",
+      "labels": [
+        "bug"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "ascribe preview: warn and carry on where the file system doesn't support locks"
+    },
+    {
+      "content": {
+        "body": "**The problem you're trying to solve:**\n\nAfter ranking (#1465, #1479), most of the questions `ascribe search` still misses use a reader's word the docs don't: \"swagger\" for the OpenAPI page, for example. A project can't tell search that its readers say \"swagger\" for \"OpenAPI\".\n\n**What you'd like Ascribe to do:**\n\nLet a project list readers' words for its own, so a query word in the list also searches for the project's word.\n\n**What was measured:** a synonym list written for Ascribe's docs (`synonyms-ascribe.toml` in the comparison, `/mnt/project-files/search-library/`) gave a large gain only on the questions it was written for, and nothing on the held-out set for Ascribe's docs. It helps with the words an author thinks of. Treat it as a tool for known gaps, such as names a product used to have, not as a general fix.\n\n**Open question for the maintainer: where the list lives.**\n\n- **A `[search] synonyms` table in `ascribe.toml`** (recommended): `swagger = [\"openapi\"]`. It works for every project, glossary or not, and it says plainly that it's for search. It's one more key in a contract.\n- **A list on a glossary `@term`**, such as `readers-say = [\"swagger\"]`. It keeps the words with the term, but only helps projects with a glossary, and it ties search to the glossary. A term's `aliases` can't hold them, because aliases also decide which words are linked to the term.\n\n**Done looks like:**\n\n- A decision on the format, in `project-docs/decisions/`.\n- The list read by the model and applied to query words in `crates/ascribe-query/src/search.rs`, scored below the word itself.\n- #1464's measurement on both question sets, recorded beside #1479's, showing no loss on the held-out set.\n- The reference page for the format, `command/questions.md`, and a changelog entry.\n\n**After:** #1465 and #1479.\n\n**Touches:** `crates/ascribe-query/src/search.rs`, `crates/ascribe-model/` (the format).\n\nApproved by the maintainer (25 December 2026).\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1497,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Search synonyms: readers' words a project maps to its own",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1497",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVHHSQ",
+      "labels": [
+        "enhancement"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "Search synonyms: readers' words a project maps to its own"
     }
   ]
 }
