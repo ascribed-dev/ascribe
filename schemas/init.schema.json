@@ -234,8 +234,12 @@
       "description": "Whether it ran with `--dry-run`, and wrote and made nothing.",
       "type": "boolean"
     },
+    "local": {
+      "description": "Whether it started a local project, for docs that are never\npublished: one with no `ascribe.addresses`, whose text output doesn't\npoint to the Astro guide.",
+      "type": "boolean"
+    },
     "next": {
-      "description": "The page to read next: the Astro guide, by its permalink.",
+      "description": "The page to read to publish the pages as a site: the Astro guide, by\nits permalink. The text output leaves it out of a local project's.",
       "type": "string"
     },
     "pages": {
@@ -260,7 +264,7 @@
       "description": "What eject did, when the templates were asked for; otherwise null.\nWhen its `refused` isn't empty, nothing was written."
     },
     "written": {
-      "description": "The files written, from the new project's folder, `/`-separated, in\nthe order they were written: with the templates, eject's files, then\n`ascribe.toml`, then `ascribe.addresses`, unless one was there\nalready. Empty when the templates were refused. With `--dry-run`,\nthe files it would write.",
+      "description": "The files written, from the new project's folder, `/`-separated, in\nthe order they were written: with the templates, eject's files, then\n`ascribe.toml`, then `ascribe.addresses`, unless one was there\nalready or the project is local. Empty when the templates were refused. With `--dry-run`,\nthe files it would write.",
       "items": {
         "type": "string"
       },
@@ -274,6 +278,7 @@
     "dry_run",
     "content_root",
     "content_root_made",
+    "local",
     "pages",
     "templates",
     "next"
