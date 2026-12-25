@@ -384,7 +384,12 @@ fn write_diagnostic(
             .with_message(&related.message),
         );
     }
-    if let Some(more) = d.related.len().checked_sub(RELATED_SHOWN).filter(|n| *n > 0) {
+    if let Some(more) = d
+        .related
+        .len()
+        .checked_sub(RELATED_SHOWN)
+        .filter(|n| *n > 0)
+    {
         report = report.with_note(format!(
             "{more} more related {}, which `--format json` lists",
             if more == 1 { "place" } else { "places" }
