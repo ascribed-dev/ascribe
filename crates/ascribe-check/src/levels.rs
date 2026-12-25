@@ -8,13 +8,15 @@ use crate::{Diagnostic, Severity};
 
 /// The `limit` a check takes when `[checks]` sets none, for each check that
 /// has one (`ascribe_model::checks::SETTINGS`): characters for `page-size`,
-/// `memo-long`, and `summary-long`, bytes for `image-large`.
+/// `memo-long`, and `summary-long`, bytes for `image-large`, and release
+/// lines a picture may be behind for `image-stale`.
 pub fn default_limit(slug: DiagnosticSlug) -> Option<u64> {
     match slug {
         diagnostics::PAGE_SIZE => Some(crate::page::DEFAULT_SIZE_LIMIT),
         diagnostics::IMAGE_LARGE => Some(crate::IMAGE_LIMIT),
         diagnostics::MEMO_LONG => Some(crate::memos::MEMO_LIMIT),
         diagnostics::SUMMARY_LONG => Some(crate::page::SUMMARY_LIMIT),
+        diagnostics::IMAGE_STALE => Some(0),
         _ => None,
     }
 }

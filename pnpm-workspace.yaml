@@ -11,6 +11,11 @@ allowBuilds:
   "@scarf/scarf": false
   "@vscode/vsce-sign": false
   esbuild: false
+# pnpm offers to install the agent skills a package ships. The CLI's skills are
+# for the projects that install it, not for this repository, which has its own.
+permissions:
+  "@ascribed/cli":
+    skills: false
 # Security fixes for transitive dependencies whose parents pin a vulnerable
 # version, so neither Dependabot nor `pnpm update` can raise them. Each is
 # scoped to the parent that pins it; remove an entry once that parent allows
@@ -19,3 +24,22 @@ overrides:
   # postman-collection 4.5.0 (from Stoplight Elements' http-spec) pins
   # lodash 4.17.21 exactly: GHSA-r5fr-rjxr-66jc, GHSA-xxjr-mmjv-4gpg.
   "postman-collection>lodash": "^4.18.1"
+  # It also pins semver 7.6.3 exactly: GHSA-rfgr-cjwv-66j6.
+  "postman-collection>semver": "^7.8.6"
+  # And uuid 8.3.2 exactly: GHSA-w5hq-g745-h8pq. It only calls `v4()`, which
+  # uuid 11 still exports.
+  "postman-collection>uuid": "^11.1.1"
+  # svgo 4.1 (from Astro) and node-html-parser 7 (from afdocs) take css-select
+  # 5 or 6, whose css-what and domutils have no fixed release in those majors:
+  # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff for css-what,
+  # GHSA-42h4-gpjh-8xhf, GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762,
+  # GHSA-5pwf-qwq7-cwxj, GHSA-pvqx-4ghw-x6gp, GHSA-67qx-9g9r-35qr for domutils.
+  # css-select 7 takes the fixed ones.
+  "svgo>css-select": "^7.0.0"
+  "svgo>css-what": "^8.1.0"
+  "node-html-parser>css-select": "^7.0.0"
+  # mocha 12 (VS Code's tests) and vsce 4 (its packaging) take minimatch 10 and
+  # glob 13: GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4, GHSA-qxr8-q827-836c.
+  "mocha>minimatch": "^11.0.8"
+  "mocha>glob": "^14.0.6"
+  "@vscode/vsce>minimatch": "^11.0.8"

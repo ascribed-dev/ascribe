@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createOverlay, type Overlay } from "../src/overlay/index.js";
 import type {
   CommentTarget,
@@ -861,6 +861,10 @@ describe("a block's text, for quoting", () => {
       <table><tr><td></td><td>x</td></tr></table>
       <p hidden>Hidden</p><p style="display: none">None</p>
       <p><img alt="A diagram"></p>`;
+    // A detached element has no computed style, as in a browser, so the
+    // `display: none` paragraph is only hidden once the block is in the page.
+    document.body.append(el);
+    onTestFinished(() => el.remove());
     expect(blockText(el)).toBe("Install\n3. One\n4. Two\n| x\nA diagram");
   });
 });

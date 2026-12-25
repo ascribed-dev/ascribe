@@ -56,6 +56,7 @@ pub mod nav_text;
 pub mod pattern;
 pub mod permalinks;
 mod permalinks_out;
+pub mod pictures;
 mod sections;
 pub mod settings;
 mod toml_util;

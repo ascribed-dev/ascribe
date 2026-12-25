@@ -42,7 +42,7 @@ All in `packages/`, a pnpm workspace with `examples/astro-site` and `tests/zod`.
 | [`@ascribed/elements`](packages/elements) | The custom elements the site output uses, to the letter of [CONTRACT.md](packages/elements/CONTRACT.md). |
 | [`@ascribed/review`](packages/review) | Reviewing pages as readers see them: marking changed blocks, and placing a pull request's review threads beside them. |
 | [Ascribe for VS Code](packages/vscode) (`ascribe-vscode`) | The editor extension: a client of the language server, the page preview, and review in the editor. |
-| [`@ascribed/archive`](packages/archive) | An archive's search script, which `ascribe versions export` and `ascribe preview` write from the binary's copy. Private: it isn't published. |
+| [`@ascribed/archive`](packages/archive) | An archive's search script, which `ascribe versions export`, `ascribe export`, and `ascribe preview` write from the binary's copy. Private: it isn't published. |
 
 ### Everything else
 
@@ -104,7 +104,7 @@ Every surface reaches the same core.
 | Review | `packages/review` | Reads `ascribe diff --format json`'s data, and GitHub through `gh` (`packages/review/src/github/`). |
 | Elements | `packages/elements` | The site output's markup. |
 | HTML preview | `ascribe-diff`, `crates/ascribe-diff/src/html/` | In the binary. Its script and stylesheet are built from `review` and `elements` by `pnpm --filter @ascribed/review embed`. |
-| Archive | `ascribe-emit`, `crates/ascribe-emit/src/archive/` | In the binary, for `ascribe versions export` and `ascribe preview`. Its search script, and the preview's reload script, are built from `archive` by `pnpm --filter @ascribed/archive embed`. |
+| Archive | `ascribe-emit`, `crates/ascribe-emit/src/archive/` | In the binary, for `ascribe versions export`, `ascribe export`, and `ascribe preview`. Its search script, and the preview's reload script, are built from `archive` by `pnpm --filter @ascribed/archive embed`. |
 
 ## From a source file to an output
 
@@ -144,6 +144,7 @@ Each command is one call into a library, after the project is loaded, once, as a
 |---|---|---|
 | `check` | `ascribe_check::Request`: `find`, then `settle` | A `Request` names the builds (or the editor's build), the scope, whether the baseline applies, and whether Vale ran. `find` checks them (`diagnose`, or `diagnose_editor_build`); the CLI adds Vale's findings and the addresses compared with the base; `settle` sets every finding at the levels `[checks]` sets, holds back the advice `ascribe.baseline` lists (`Project::baseline`) unless `--no-baseline`, and keeps what counts for the paths (`Scope::of_paths`, `Scope::report`). With `--stdin`, `Project::with_source` lays the text over the project first. `build`, `report`, the agents' hook and MCP tool, and the language server go through the same `Request`, so no surface applies the baseline or the scope on its own. With `--format prompt`, `ascribe_check::prompt` writes what's reported as a prompt for an agent, as the language server's `ascribe/agentPrompt` does. |
 | `build` | `ascribe_check::diagnose_with`, then `ascribe_emit::write_outputs` | The report is printed between the two, and a build with errors stops there. `write_outputs` reports each output as it's written through a callback. |
+| `export` | `ascribe_check::diagnose_with`, then `ascribe_emit::export` | Checks the build as `build --build` does and stops on an error, then renders it with the archive's renderer, with no statement, and writes it into the folder `--to` names with `OutputDir::replace_export`, which refuses a folder `versions export` wrote (decision #1426). |
 | `preview` | `check::run_check`, then `ascribe_emit::preview` | Prints `check`'s report for the build, then renders it with the archive's renderer, errors or not, and writes it into `.ascribe/preview/` with `OutputDir::replace_archive`. Serves that folder at `127.0.0.1` from `crates/ascribe-cli/src/commands/preview/serve.rs`, the binary's one socket (decision #981), and renders again when the MCP server's listing of the project's files (`mcp::cache::watched`) changes. |
 | `baseline` | `ascribe_check::baseline::write`, `prune` | Run `check`'s own call first, without the baseline, for every build, and take its diagnostics, with `Project::baseline`. Each returns the file's text, from `baseline::text`, and the CLI writes it. |
 | `diff` | `ascribe_diff::diff_loading` | Reads the base beside the `Workspace`'s load. Returns the report, with the working tree's error count; `ProjectDiff::html` renders it for `--format html`, and `ProjectDiff::pages_prompt` and `prompt_about` write `--format prompt` (`ascribe_diff::prompt`), as the language server's `ascribe/agentPrompt` does for `pageChanges` and `fragmentReach`. |

@@ -22,6 +22,9 @@ const SHARED_DIR: &str = "_ascribe";
 const SHARED_MANIFEST: &str = "manifest.json";
 /// The manifest's `emitter` for an archive, and its staging folder.
 const ARCHIVE: &str = "archive";
+/// The manifest's `emitter` for a build exported as a folder, which is
+/// written as an archive is (decision #1426).
+const EXPORT: &str = "export";
 /// An archive's manifest, at the top of the archive's directory.
 const ARCHIVE_MANIFEST: &str = "archive.manifest.json";
 
@@ -123,11 +126,24 @@ pub enum StoreError {
     /// An archive was to be written in a directory that has files and no
     /// archive manifest, so isn't an archive Ascribe wrote.
     #[error(
-        "{dir} isn't empty, and isn't an archive Ascribe wrote; name an empty folder, or one an archive was written in"
+        "{dir} isn't empty, and isn't a folder Ascribe wrote; name an empty folder, or one this command wrote before"
     )]
     NotEmpty {
         /// The directory.
         dir: String,
+    },
+    /// An archive was to be written where an export was, or an export
+    /// where an archive was: neither replaces the other (decision #1426).
+    #[error(
+        "{dir} holds what `{command}` wrote, which `{this}` doesn't replace; name another folder"
+    )]
+    OtherFolder {
+        /// The directory.
+        dir: String,
+        /// The command that wrote what's there.
+        command: &'static str,
+        /// The command that was to write there.
+        this: &'static str,
     },
     /// Files that would be overwritten or can't be created, or paths that
     /// collide.
@@ -154,6 +170,7 @@ impl ascribe_core::Coded for StoreError {
             StoreError::BadEntry { .. } => "bad_manifest_entry",
             StoreError::Link { .. } => "output_link",
             StoreError::NotEmpty { .. } => "archive_folder_not_empty",
+            StoreError::OtherFolder { .. } => "archive_folder_other_command",
             StoreError::Conflicts(_) => "output_conflicts",
             StoreError::Io { .. } => "output_io",
         }
@@ -425,10 +442,10 @@ impl OutputDir {
         self.root.join(ARCHIVE_MANIFEST)
     }
 
-    fn archive_place(&self, build: &str) -> Place {
+    fn archive_place(&self, build: &str, emitter: &str) -> Place {
         Place {
             build: build.to_owned(),
-            emitter: ARCHIVE.to_owned(),
+            emitter: emitter.to_owned(),
             parent: self.root.clone(),
             files: self.root.clone(),
             manifest: self.archive_manifest_path(),
@@ -455,11 +472,49 @@ impl OutputDir {
         build: &str,
         files: &[EmittedFile],
     ) -> Result<Replaced, StoreError> {
-        let place = self.archive_place(build);
+        self.replace_folder(build, ARCHIVE, files)
+    }
+
+    /// Replaces the export in this directory with `files`, the export of
+    /// `build`, as [`OutputDir::replace_archive`] replaces an archive, with
+    /// `export` for the manifest's `emitter`. A folder an archive was
+    /// written in is refused, and [`OutputDir::replace_archive`] refuses
+    /// one an export was written in, so neither replaces the other.
+    ///
+    /// # Errors
+    ///
+    /// As [`OutputDir::replace_archive`].
+    pub fn replace_export(
+        &self,
+        build: &str,
+        files: &[EmittedFile],
+    ) -> Result<Replaced, StoreError> {
+        self.replace_folder(build, EXPORT, files)
+    }
+
+    /// Replaces an archive or an export, as `emitter` says, in this
+    /// directory.
+    fn replace_folder(
+        &self,
+        build: &str,
+        emitter: &str,
+        files: &[EmittedFile],
+    ) -> Result<Replaced, StoreError> {
+        let place = self.archive_place(build, emitter);
         refuse_links_below(&self.root, &format!("{STAGING_DIR}/{ARCHIVE}"))?;
         refuse_link(&place.temp)?;
         refuse_link(&place.manifest)?;
         refuse_unowned_archive(&self.root)?;
+        if let Some(wrote) = manifest_emitter(&place.manifest)
+            && wrote != emitter
+            && [ARCHIVE, EXPORT].contains(&wrote.as_str())
+        {
+            return Err(StoreError::OtherFolder {
+                dir: self.root.display().to_string(),
+                command: command_of(&wrote),
+                this: command_of(emitter),
+            });
+        }
         let reserved = [ARCHIVE_MANIFEST, LOCK_FILE, STAGING_DIR];
         let taken: Vec<String> = files
             .iter()
@@ -871,6 +926,24 @@ fn read_manifest(path: &Path) -> Result<Vec<ManifestFile>, StoreError> {
         }
     }
     Ok(manifest.files)
+}
+
+/// The `emitter` of the manifest at `path`, when there's one that reads as
+/// a manifest. [`read_manifest`] reports one that doesn't.
+fn manifest_emitter(path: &Path) -> Option<String> {
+    let bytes = fs::read(path).ok()?;
+    let manifest: Manifest = serde_json::from_slice(&bytes).ok()?;
+    (manifest.format == MANIFEST_FORMAT).then_some(manifest.emitter)
+}
+
+/// The command that writes a folder whose manifest's `emitter` is
+/// `emitter`.
+fn command_of(emitter: &str) -> &'static str {
+    if emitter == EXPORT {
+        "ascribe export"
+    } else {
+        "ascribe versions export"
+    }
 }
 
 /// Refuses `dir` for an archive when something besides the lock and the

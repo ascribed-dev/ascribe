@@ -1,0 +1,7 @@
+version = 1
+image = "sha256-lf:e5faee7b6ea790e28d3d7e538bc70e2d7a49339c624b974ded358e8a86785ea2"
+command = "node scripts/pictures.ts panel"
+
+[files]
+"code:src/list.ts" = "sha256-lf:7c41e715644d876bd71e72c62138068e0972a3ca58f4714e1532605e44742d0d"
+"code:src/panel.ts" = "sha256-lf:72ee84e2bdbb0337347740953d49d0b3ca0e699afb322469e11a0d2b505a116c"
