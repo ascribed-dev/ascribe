@@ -26,6 +26,8 @@ It sets the content root, `docs`, though that's the default, since it's the firs
 
 Beside `ascribe.toml`, it writes `ascribe.addresses`, with no entries yet, so the project [keeps the addresses it publishes](../publishing/redirects.md) from its first commit: once a page is published, moving it with `git mv` is [`address-lost`](../checks/diagnostics/project-files.md#ASC255) on the next check against the base, and its fix records the move. It does so in a folder that has pages already, too, and leaves an `ascribe.addresses` that's there as it is.
 
+**Docs that are never published.** With `--local`, for docs that are read where they're written, it writes no `ascribe.addresses`, and its output doesn't point to the Astro guide. With no addresses to keep, `ascribe check` compares none with [the base](../publishing/redirects.md#addresses-base), so a project started on a branch whose default branch has no project yet checks clean, where without `--local` it gives [`addresses-base-unreadable`](../checks/diagnostics/project-checks.md#ASC257) as advice until the project reaches the default branch. It combines with `--templates`, `--content-root`, and `--dry-run`. If the docs are published later, [`ascribe addresses init`](../publishing/addresses.md#cli-addresses-init) writes the file then.
+
 With `--templates`, the six types are added after `page`, and the templates, their guides, Ascribe's notes, and `templates.lock` are written into `templates/`, as `eject` writes them. When a file is where one would be written, it's named, as `eject` names it, and nothing is written.
 
 Like every [command that writes](index.md#commands-that-write), `init` won't change a file git couldn't put back: it names the file and writes nothing, unless you pass `--force`. It adds files, and changes one that's there only to add the templates to it, so it has little for git to refuse. With `--dry-run`, it says what it would write and make, and writes nothing.
@@ -36,7 +38,7 @@ It lists, from the current folder:
 - The content root, when it made it.
 - With `--templates`, each type it added, as `eject` says it.
 - The next step: a first page in the content root, and [`ascribe check`](../checks/check.md#cli-check).
-- Last, the [Astro guide](../astro/index.md), to publish the pages as a site.
+- Last, the [Astro guide](../astro/index.md), to publish the pages as a site, unless the project is `--local`.
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/init.txt
 
@@ -46,7 +48,7 @@ Then it checks the pages and says what it found: how many pages, how many have n
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/init-existing.txt
 
-With `--format json`, it writes the document its [schema](../contracts/json-reports/model.md#ascribe-init) describes. When `templates.refused` isn't empty, `written` is empty.
+With `--format json`, it writes the document its [schema](../contracts/json-reports/model.md#ascribe-init) describes. When `templates.refused` isn't empty, `written` is empty. `local` is true for a project started with `--local`, whose `written` has no `ascribe.addresses`.
 
 .The JSON for this example
 @details:
@@ -55,7 +57,7 @@ With `--format json`, it writes the document its [schema](../contracts/json-repo
 
 | Code | Meaning |
 |---|---|
-| `0` | The project is there: `ascribe.toml` and `ascribe.addresses` are written, the content root is there, and with `--templates`, every template and its type |
+| `0` | The project is there: `ascribe.toml` and, unless it's `--local`, `ascribe.addresses` are written, the content root is there, and with `--templates`, every template and its type |
 | `2` | It wrote nothing: there's an `ascribe.toml` in the folder or above it, the folder is a file, `--content-root` isn't a folder inside the project's, `--templates` was given in a folder of pages, a template was refused, it was given `--config`, or, without `--force`, a file git couldn't put back. Or a file couldn't be written; the files it wrote before that stay. |
 
 ## See also

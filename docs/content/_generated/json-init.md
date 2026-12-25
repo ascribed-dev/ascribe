@@ -7,10 +7,11 @@ The fields of [`schemas/init.schema.json`]({repo}/blob/v{version}/schemas/init.s
 | --- | --- | --- | --- | --- |
 | `schema_version` | `integer` | yes | no | The version of this schema. It changes only when a field is removed or changes meaning. |
 | `ascribe_version` | `string` | yes | no | The release of Ascribe that wrote it, as `0.4.5`. |
-| `written` | `string[]` | yes | no | The files written, from the new project's folder, `/`-separated, in the order they were written: with the templates, eject's files, then `ascribe.toml`, then `ascribe.addresses`, unless one was there already. Empty when the templates were refused. With `--dry-run`, the files it would write. |
+| `written` | `string[]` | yes | no | The files written, from the new project's folder, `/`-separated, in the order they were written: with the templates, eject's files, then `ascribe.toml`, then `ascribe.addresses`, unless one was there already or the project is local. Empty when the templates were refused. With `--dry-run`, the files it would write. |
 | `dry_run` | `boolean` | yes | no | Whether it ran with `--dry-run`, and wrote and made nothing. |
 | `content_root` | `string` | yes | no | The content root, from the new project's folder. |
 | `content_root_made` | `boolean` | yes | no | Whether the content root was made, or with `--dry-run` would be: false when the folder was there already, or nothing was written. |
+| `local` | `boolean` | yes | no | Whether it started a local project, for docs that are never published: one with no `ascribe.addresses`, whose text output doesn't point to the Astro guide. |
 | `pages` | `integer` | yes | no | How many pages the content root held already. When it held any, `ascribe.toml` declares no page types, so none of them needs `type:`. |
 | `templates` | `object` | yes | yes | What eject did, when the templates were asked for; otherwise null. When its `refused` isn't empty, nothing was written. |
 | `templates.schema_version` | `integer` | yes | no | The version of this schema. It changes only when a field is removed or changes meaning. |
@@ -36,7 +37,7 @@ The fields of [`schemas/init.schema.json`]({repo}/blob/v{version}/schemas/init.s
 | `templates.refused[].message` | `string` | yes | no | Why, in a sentence. |
 | `templates.page_declared` | `boolean` | yes | no | Whether `ascribe.toml` declared no types, so that every page was of the implicit type `page`, and `[types.page]` was written out first, as it was, so the pages that aren't of a type added can name it. |
 | `templates.untyped` | `string[]` | yes | no | The project's pages that name no type, from the folder `ascribe.toml` is in, in order. With the types added the project declares types, so each needs `type:` in its frontmatter, naming its type. |
-| `next` | `string` | yes | no | The page to read next: the Astro guide, by its permalink. |
+| `next` | `string` | yes | no | The page to read to publish the pages as a site: the Astro guide, by its permalink. The text output leaves it out of a local project's. |
 
 **`RefusalReason`**: Why a template was refused. One of:
 

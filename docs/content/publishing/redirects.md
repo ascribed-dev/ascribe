@@ -17,7 +17,7 @@ To keep the addresses you've published:
 
 ## Turn it on
 
-A project [`ascribe init`](../command/init.md#cli-init) started has it already: init writes `ascribe.addresses` beside `ascribe.toml`, so commit it with the docs, and its addresses are kept from the first commit.
+A project [`ascribe init`](../command/init.md#cli-init) started has it already, unless it was started with `--local` for docs that are never published: init writes `ascribe.addresses` beside `ascribe.toml`, so commit it with the docs, and its addresses are kept from the first commit.
 
 A project started before that, or without `init`, makes the file beside `ascribe.toml`, and commits it with the docs:
 
@@ -185,7 +185,9 @@ Set the routing settings in `[consumer]` before the pages' first commit, and the
 
 The base is what the docs published before: the merge base of the repository's default branch and `HEAD`, as a pull request shows its changes, or the revision `--base` names. `--base-exact` compares with that revision itself. It's read as [`ascribe diff`](../review/diff.md) reads it, so the checkout needs the history: in CI, `fetch-depth: 0`, as [Check pull requests in CI](../checks/ci.md#keep-the-addresses-youve-published) sets up.
 
-The base can't be read when the revision isn't there, as in a shallow clone, when there's history but no default branch to compare with, or when `--base` names a base outside a repository. Then the rest of the check runs, and [`addresses-base-unreadable`](../checks/diagnostics/project-checks.md#ASC257), a warning, says why, so a check that compared nothing never passes silently. A base with no project, as a project's first pull request has, published nothing to keep, and that's advice. Before the first commit, with no `--base`, nothing can have been published: a project outside a git repository, or in one with no commit yet, compares nothing, and the check doesn't say so, so a project `ascribe init` just started checks clean.
+The base can't be read when the revision isn't there, as in a shallow clone, when there's history but no default branch to compare with, or when `--base` names a base outside a repository. Then the rest of the check runs, and [`addresses-base-unreadable`](../checks/diagnostics/project-checks.md#ASC257), a warning, says why, so a check that compared nothing never passes silently. A base with no project, as a project's first pull request has, published nothing to keep, and that's advice. Before the first commit, with no `--base`, nothing can have been published: a project outside a git repository, or in one with no commit yet, compares nothing, and the check doesn't say so, so a project `ascribe init` just started there checks clean.
+
+A project started on a branch of a repository that already has commits is different: the base is the default branch, which has no project yet, so the check gives that advice until the project reaches the default branch. Docs that are read where they're written and never published have no addresses to keep: start them with [`ascribe init --local`](../command/init.md#cli-init), which writes no `ascribe.addresses`, and with no file, the check compares nothing and has nothing to advise. A project that's published later runs `ascribe addresses init` then.
 
 ## What the build writes
 

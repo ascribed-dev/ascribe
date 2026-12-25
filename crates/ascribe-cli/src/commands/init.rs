@@ -1,5 +1,5 @@
 //! `ascribe init`: starts a project, writing its first `ascribe.toml` and
-//! `ascribe.addresses`, and with `--templates`, the page templates too
+//! `ascribe.addresses` (none with `--local`), and with `--templates`, the page templates too
 //! (`ascribe_templates::init`). In a folder of pages already there, it
 //! checks them, and says what to run next.
 
@@ -42,6 +42,13 @@ pub struct Args {
     /// run next. `--templates` declares types, so it's refused there.
     #[arg(long, value_name = "DIR")]
     pub content_root: Option<String>,
+
+    /// Start a project for docs that are read where they're written and
+    /// never published: it gets no `ascribe.addresses`, so a check has no
+    /// published addresses to compare with a base. To publish it later,
+    /// run `ascribe addresses init`.
+    #[arg(long)]
+    pub local: bool,
 
     /// `--dry-run` and `--force`. `init` adds files, and changes one that's
     /// there only to add the templates to it, so the git guard has little
@@ -95,6 +102,7 @@ fn run_init(global: &Global, args: &Args, out: &mut dyn Write, err: &mut dyn Wri
         templates: args.templates,
         content_root: content_root.as_deref(),
         ascribe_version: env!("CARGO_PKG_VERSION"),
+        local: args.local,
         dry_run: true,
     };
     // A dry run first: what it would write, which the guard is asked about.
@@ -190,6 +198,9 @@ fn write_init(
             "Next, write a first page, {}, and run `ascribe check`",
             from_here(root, &format!("{}/index.md", started.content_root))
         )?;
+    }
+    if started.local {
+        return Ok(());
     }
     writeln!(
         out,

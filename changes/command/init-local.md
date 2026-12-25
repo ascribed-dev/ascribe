@@ -1,0 +1,1 @@
+- **`ascribe init --local` starts a project for docs that are never published.** It writes no `ascribe.addresses`, so a check on a branch has no base to compare and comes clean. See [`ascribe init`](docs/content/command/init.md).
