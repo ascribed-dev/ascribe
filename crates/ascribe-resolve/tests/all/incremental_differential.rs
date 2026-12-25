@@ -254,7 +254,7 @@ impl Run {
                 ),
                 (
                     "_shared.md",
-                    "## Shared setup\n\n![l](logo.png)\n\n@snippet: code:app.py#main\n",
+                    "## Shared setup\n\n![l](logo.png) ![s](shot.png)\n\n@snippet: code:app.py#main\n",
                 ),
                 (
                     "glossary.md",

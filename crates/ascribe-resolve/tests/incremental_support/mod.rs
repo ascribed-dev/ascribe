@@ -217,6 +217,7 @@ pub fn render(front: usize, body: &[usize]) -> String {
 /// its spec, and version marks. The comparison's test doesn't write them.
 pub const USES: &[&str] = &[
     "@snippet: code:app.py#main\n",
+    "![s](shot.png)\n",
     "@snippet: code:app.py\n",
     "@snippet: code:lib.py\n",
     "@snippet: code:gone.py\n",
@@ -320,12 +321,12 @@ pub static TEXTS: LazyLock<Vec<(&'static str, Vec<String>)>> = LazyLock::new(|| 
                 "paths: [\n",
             ]),
         ),
-        // The logo's picture, and its record, `<image>.taken.toml`: current,
+        // A screenshot, and its record, `<image>.taken.toml`: current,
         // naming a file of the code source as it was, naming a release
         // line, and one that can't be read.
-        ("docs/logo.png", owned(&["", "a new logo\n"])),
+        ("docs/shot.png", owned(&["", "a new shot\n"])),
         (
-            "docs/logo.png.taken.toml",
+            "docs/shot.png.taken.toml",
             vec![
                 taken("", "[files]\n\"code:lib.py\" = \"{}\"\n", "pass\n"),
                 taken(
@@ -333,7 +334,7 @@ pub static TEXTS: LazyLock<Vec<(&'static str, Vec<String>)>> = LazyLock::new(|| 
                     "command = \"shoot\"\n[files]\n\"code:lib.py\" = \"{}\"\n",
                     "x = 1\n",
                 ),
-                taken("a new logo\n", "[release]\nself-managed = \"3.4\"\n{}", ""),
+                taken("a new shot\n", "[release]\nself-managed = \"3.4\"\n{}", ""),
                 "version = 1\n".to_owned(),
             ],
         ),
