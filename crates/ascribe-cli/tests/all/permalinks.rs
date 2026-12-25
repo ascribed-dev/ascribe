@@ -438,7 +438,11 @@ fn verify_in_finds_the_names_in_code_and_reports_each_at_its_line() {
 
     let gone = run(&["--in", "nowhere"]);
     assert_eq!(code_of(&gone), 2);
-    assert!(stderr(&gone).contains("can't read nowhere"), "{}", stderr(&gone));
+    assert!(
+        stderr(&gone).contains("can't read nowhere"),
+        "{}",
+        stderr(&gone)
+    );
 }
 
 #[test]

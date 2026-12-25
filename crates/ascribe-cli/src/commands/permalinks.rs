@@ -14,9 +14,7 @@ use ascribe_model::{
     ADDRESSES_FILE, AddressFile, PERMALINKS_FILE, is_retired_placeholder, permalink_key,
 };
 use ascribe_query::permalinks::{ListState, ListedAs};
-use ascribe_query::{
-    NamePlace, PermalinksAnswer, Retire, RetireAnswer, SyncAnswer, VerifyAnswer,
-};
+use ascribe_query::{NamePlace, PermalinksAnswer, Retire, RetireAnswer, SyncAnswer, VerifyAnswer};
 use clap::{Args as ClapArgs, Subcommand};
 
 use crate::answer::{self, Format};
