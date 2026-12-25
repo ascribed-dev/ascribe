@@ -3602,7 +3602,7 @@ evidence = []
 spec = "7.2"
 reference = "content-model/index.md#41-page-types"
 group = "content-types"
-when = "A page type's `template` or `guide`, or `[project] guide`, doesn't exist, or is inside the content root or the output folder, or outside the project's folder"
+when = "A page type's `template` or `guide`, or `[project] guide`, doesn't exist, or is inside the content root where it would be read as a page, or in the output folder, or outside the project's folder"
 message = "`{path}`, the {key} of content type `{type}`, doesn't exist"
 messages.case = "`{path}`, the {key} of content type `{type}`, doesn't exist; `{actual}` differs from it only in case"
 messages.inside-content = "`{path}`, the {key} of content type `{type}`, is inside the content root `{content}`, where it would be read as a page"
@@ -3615,7 +3615,7 @@ messages.project-inside-content = "`{path}`, in `[project]`'s guide, is inside t
 messages.project-output = "`{path}`, in `[project]`'s guide, is inside the output directory `{output}`, which a build writes and removes"
 messages.project-outside = "`{path}`, in `[project]`'s guide, is outside the folder ascribe.toml is in"
 messages.project-link = "`{path}`, in `[project]`'s guide, leads through a symbolic link to a file outside the folder ascribe.toml is in"
-fix = "Name a file by its path from the folder ascribe.toml is in, with its name's case as it is on disk, outside the content root and the output folder: `template = \"templates/how-to.md\"`. A type's template and guide, and `[project]`'s guide, are read by people and tools starting a page, and aren't pages themselves."
+fix = "Name a file by its path from the folder ascribe.toml is in, with its name's case as it is on disk, outside the content root and the output folder: `template = \"templates/how-to.md\"`. A type's template and guide, and `[project]`'s guide, are read by people and tools starting a page, and aren't pages themselves. In the content root, a file in a folder whose name starts with `.`, such as `docs/.guides/`, isn't read as a page, so a type can name it."
 
 [[diagnostic]]
 code = "ASC194"

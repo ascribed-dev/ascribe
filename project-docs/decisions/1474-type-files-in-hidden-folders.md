@@ -1,0 +1,5 @@
+---
+section: The language
+---
+
+**A type's `template` and `guide`, and `[project] guide`, may name a file in the content root that the content root's listing doesn't read as a page.** `model-type-file` asks the question the listing asks (`ascribe_resolve::FileSystem::sources`): a file under a name starting with `.`, such as one in a `.guides` folder of the content root, a file whose name doesn't end in `.md`, and a file in another project's folder nested in the content root are allowed; any other file in the content root is still refused with `inside-content`. A symbolic link is still followed, and where it leads is asked the same. The folder `ascribe templates eject --to` writes into is held to the same rule. The diagnostic's code, slug, and messages don't change. _Why:_ the old rule's reason, that the file would be read as a page, didn't hold for a hidden folder, and a project's writing notes beside its pages, out of the sidebar, is a natural place for them. _From:_ the maintainer, in [issue #1474](https://github.com/ascribed-dev/ascribe/issues/1474), with triage's answer there, 25 December 2026.

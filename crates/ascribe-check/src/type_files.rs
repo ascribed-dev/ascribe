@@ -4,8 +4,11 @@
 //! The content model's loader checks what's written (a path from the folder
 //! `ascribe.toml` is in); this checks where each path leads, through the
 //! project's [`FileSystem`]: the file is there, with that exact name, inside
-//! the project's folder and outside its content root and its output
-//! directory, symbolic links followed. A template is read and parsed too, so
+//! the project's folder, outside its output directory, and not where the
+//! content root's listing would read it as a page, symbolic links followed.
+//! The listing skips a file or folder whose name starts with `.`, a file
+//! not ending in `.md`, and another project's folder, so a file there is
+//! one a type can name, though it's in the content root. A template is read and parsed too, so
 //! one that isn't a page is the content model's problem, at the type, once,
 //! and not a problem on every page made from it.
 //!
@@ -27,7 +30,7 @@ use std::path::Path;
 
 use ascribe_core::{FileId, Issue, LineIndex, Location, RelPath, diagnostics};
 use ascribe_model::{ContentModel, ContentType, GlossaryPage, SourceBound, TypeFile};
-use ascribe_resolve::{DiskFs, FileSystem, Layout, Probe};
+use ascribe_resolve::{DiskFs, FileSystem, Layout, Probe, in_nested_project, is_source_path};
 use ascribe_syntax::{ParseOptions, parse};
 
 use crate::diagnostic::Severity;
@@ -309,7 +312,7 @@ fn lead(file: &TypeFile, layout: &Layout, fs: &dyn FileSystem) -> Result<RelPath
     let Ok(path) = RelPath::parse(&file.path) else {
         return Err(Problem::Place(Place::Outside));
     };
-    if let Some(place) = where_it_is(&path, layout) {
+    if let Some(place) = where_it_is(&path, layout, fs, true) {
         return Err(Problem::Place(place));
     }
     match fs.probe(&path) {
@@ -329,7 +332,7 @@ fn lead(file: &TypeFile, layout: &Layout, fs: &dyn FileSystem) -> Result<RelPath
             .real_path(&layout.output_dir)
             .unwrap_or_else(|| layout.output_dir.clone()),
     };
-    if let Some(place) = where_it_is(&real, &real_layout) {
+    if let Some(place) = where_it_is(&real, &real_layout, fs, true) {
         return Err(Problem::Place(match place {
             Place::Outside => Place::Link,
             other => other,
@@ -420,7 +423,7 @@ enum Place {
     Outside,
     /// A link on the way leads above the project's folder.
     Link,
-    /// It's in the content root, where it would be read as a page.
+    /// It's in the content root, where its listing would read it as a page.
     Content,
     /// It's in the output directory, which a build writes and removes.
     Output,
@@ -462,12 +465,12 @@ impl Place {
 
 /// Why no type can name a file in `folder`, a path from the project's
 /// folder, in words, when none can: it's above the project's folder, a link
-/// on the way leads there, or it's in the content root or the output
-/// directory. The rule [`check`] holds each file to, for a folder that
+/// on the way leads there, it's where the content root's listing would read
+/// its files as pages, or it's in the output directory. The rule [`check`] holds each file to, for a folder that
 /// needn't exist yet: `ascribe templates eject` asks it before writing one.
 pub fn folder_problem(folder: &RelPath, layout: &Layout, fs: &dyn FileSystem) -> Option<String> {
     let words = |place: Place| place.words(layout);
-    if let Some(place) = where_it_is(folder, layout) {
+    if let Some(place) = where_it_is(folder, layout, fs, false) {
         return Some(words(place));
     }
     let real = fs.real_path(folder)?;
@@ -479,27 +482,70 @@ pub fn folder_problem(folder: &RelPath, layout: &Layout, fs: &dyn FileSystem) ->
             .real_path(&layout.output_dir)
             .unwrap_or_else(|| layout.output_dir.clone()),
     };
-    where_it_is(&real, &real_layout).map(|place| match place {
+    where_it_is(&real, &real_layout, fs, false).map(|place| match place {
         Place::Outside => words(Place::Link),
         other => words(other),
     })
 }
 
-fn where_it_is(path: &RelPath, layout: &Layout) -> Option<Place> {
+/// Where `path`, from the project's folder, is, when no type can name a file
+/// there: above the project's folder, where the content root's listing
+/// would read it as a page, or in the output directory. `file` is whether
+/// it names a file, rather than a folder files would be written in.
+fn where_it_is(path: &RelPath, layout: &Layout, fs: &dyn FileSystem, file: bool) -> Option<Place> {
     if path.up_count() > 0 {
         return Some(Place::Outside);
     }
-    // A content root of only `..`s holds the project's folder, and so every
-    // path in it.
-    if path.relative_to(&layout.content_root).is_some()
-        || layout.content_root.segments().all(|s| s == "..")
-    {
+    if read_as_page(path, layout, fs, file) {
         return Some(Place::Content);
     }
     if path.relative_to(&layout.output_dir).is_some() {
         return Some(Place::Output);
     }
     None
+}
+
+/// Whether the listing of the content root ([`FileSystem::sources`]) would
+/// read the file at `path`, from the project's folder, as a page, or, for a
+/// folder, the `.md` files written in it: it's in the content root, and
+/// neither it nor a folder on the way has a name starting with `.`, nor is a
+/// folder on the way another project's, with an `ascribe.toml` of its own.
+/// A file must also end in `.md` ([`is_source_path`]).
+fn read_as_page(path: &RelPath, layout: &Layout, fs: &dyn FileSystem, file: bool) -> bool {
+    // A content root of only `..`s holds the project's folder, and so every
+    // path in it; the listing never skips the project's own folder, so the
+    // question is asked of the path from there.
+    let above = layout.content_root.segments().all(|s| s == "..");
+    let within = if above {
+        path.clone()
+    } else {
+        match path.relative_to(&layout.content_root) {
+            Some(within) => within,
+            None => return false,
+        }
+    };
+    let listed = if file {
+        is_source_path(&within)
+    } else {
+        !within.segments().any(|s| s.starts_with('.'))
+    };
+    if !listed {
+        return false;
+    }
+    // A folder below the content root that holds an `ascribe.toml` is
+    // another project's, and the listing skips it: asked of the listing
+    // itself, which knows which folders those are.
+    let sources = fs.sources();
+    let content_path = match (&sources.own_folder, above) {
+        // A content root of `..`s: the path from the content root goes
+        // through the project's own folder.
+        (Some(own), true) => match own.join(within.as_str()) {
+            Ok(path) => path,
+            Err(_) => return true,
+        },
+        _ => within,
+    };
+    !in_nested_project(&content_path, &sources.nested)
 }
 
 /// Reads and parses the template at `path`: it's a page, with what a page

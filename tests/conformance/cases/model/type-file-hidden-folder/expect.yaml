@@ -1,0 +1,10 @@
+description: >-
+  A file in the content root under a folder whose name starts with `.` isn't
+  read as a page, so a type's guide and `[project] guide` can name it; a
+  guide in an ordinary folder of the content root is still an error at its
+  path.
+spec: ["7.2"]
+tags: [model]
+
+diagnostics:
+  - {slug: model-type-file, file: ascribe.toml, line: 9}

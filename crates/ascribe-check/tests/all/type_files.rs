@@ -100,6 +100,53 @@ fn a_path_above_the_project_or_into_the_content_root_or_output_is_refused() {
 }
 
 #[test]
+fn a_file_the_content_roots_listing_skips_can_be_named() {
+    let model = MODEL.replace(
+        "guide = [\"templates/how-to.guide.md\", \"templates/notes.md\"]",
+        "guide = [\"docs/.guides/notes.md\", \"docs/.notes.md\", \"docs/notes.txt\", \"docs/other/notes.md\"]",
+    );
+    let mut files = complete();
+    files.extend([
+        ("docs/.guides/notes.md", "x\n"),
+        ("docs/.notes.md", "x\n"),
+        ("docs/notes.txt", "x\n"),
+        ("docs/other/ascribe.toml", "spec = \"0.1\"\n"),
+        ("docs/other/notes.md", "x\n"),
+    ]);
+    assert_eq!(issues(&model, &files), []);
+}
+
+#[test]
+fn a_file_in_a_hidden_folder_above_the_content_root_is_still_in_it() {
+    let model = MODEL
+        .replace(
+            "spec = \"0.1\"\n",
+            "spec = \"0.1\"\n\n[project]\ncontent-root = \".site/docs\"\n",
+        )
+        .replace(
+            "guide = [\"templates/how-to.guide.md\", \"templates/notes.md\"]",
+            "guide = [\".site/docs/notes.md\", \".site/docs/.guides/notes.md\"]",
+        );
+    let mut files = complete();
+    files.extend([
+        (".site/docs/notes.md", "x\n"),
+        (".site/docs/.guides/notes.md", "x\n"),
+    ]);
+    assert_eq!(
+        variants(&issues(&model, &files)),
+        [("model-type-file", Some("inside-content"))]
+    );
+}
+
+#[test]
+fn the_projects_guide_can_be_in_a_hidden_folder_in_the_content_root() {
+    let model = PROJECT_GUIDE.replace("writing/rules.md", "docs/.writing/rules.md");
+    let mut files = complete();
+    files.push(("docs/.writing/rules.md", "Our rules.\n"));
+    assert_eq!(issues(&model, &files), []);
+}
+
+#[test]
 fn a_content_root_above_the_project_holds_every_file_in_it() {
     let model = MODEL.replace(
         "spec = \"0.1\"\n",
@@ -108,6 +155,16 @@ fn a_content_root_above_the_project_holds_every_file_in_it() {
     let found = issues(&model, &complete());
     assert_eq!(found.len(), 3);
     assert!(found.iter().all(|i| i.variant == Some("inside-content")));
+
+    // The listing never skips the project's own folder, but skips a hidden
+    // one inside it.
+    let model = model.replace("templates/", ".templates/");
+    let files: Vec<_> = complete()
+        .into_iter()
+        .map(|(p, t)| (p.replace("templates/", ".templates/"), t))
+        .collect();
+    let files: Vec<(&str, &str)> = files.iter().map(|(p, t)| (p.as_str(), *t)).collect();
+    assert_eq!(issues(&model, &files), []);
 }
 
 #[test]
