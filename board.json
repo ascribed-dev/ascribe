@@ -10643,8 +10643,11 @@
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1502"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "ascribe preview: name the project, not the build, and let the banner be turned off"
     },
     {
@@ -10654,9 +10657,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Open a picture at full size when it's shown smaller than its file",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1431",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1431"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVFByA",
       "labels": [
@@ -10666,7 +10667,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1498"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Open a picture at full size when it's shown smaller than its file"
     },
     {
@@ -10970,6 +10971,9 @@
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1503"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "In progress",
       "title": "Rank ascribe search by relevance, and count a page's description with its title"
@@ -11000,9 +11004,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "nav-page-unplaced: name the root section, and report once a section",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1467",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1467"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVGVGE",
       "labels": [
@@ -11012,7 +11014,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1493"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "nav-page-unplaced: name the root section, and report once a section"
     },
     {
@@ -11110,7 +11112,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Type many untyped pages at once when a project starts declaring types"
     },
     {
@@ -11120,9 +11122,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "A mistake in [checks] shouldn't stop search, outline, and the other reading commands",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1473",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1473"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVGVJI",
       "labels": [
@@ -11132,7 +11132,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1486"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "A mistake in [checks] shouldn't stop search, outline, and the other reading commands"
     },
     {
@@ -11149,6 +11149,9 @@
       "id": "PVTI_lADOFAMH984BmgbCzhVGVJo",
       "labels": [
         "enhancement"
+      ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1499"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "In progress",
@@ -11221,9 +11224,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "image-unused: one advice for a folder whose pictures are all unused",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1478",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1478"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVGVLs",
       "labels": [
@@ -11233,7 +11234,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1494"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "image-unused: one advice for a folder whose pictures are all unused"
     },
     {
@@ -11262,16 +11263,17 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Ascribe's docs: record screenshots with image records, and drop the old staleness test",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1495",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1495"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVHHRg",
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1500"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Ascribe's docs: record screenshots with image records, and drop the old staleness test"
     },
     {
@@ -11288,6 +11290,9 @@
       "id": "PVTI_lADOFAMH984BmgbCzhVHHRM",
       "labels": [
         "bug"
+      ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1501"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "In progress",
@@ -11311,6 +11316,22 @@
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "Ready",
       "title": "Search synonyms: readers' words a project maps to its own"
+    },
+    {
+      "content": {
+        "body": "`output::help_in_a_product` (`crates/ascribe-cli/tests/all/output.rs`) fails now and then on `windows-latest`, and passes when the job is run again. On 25 December 2026 it failed on two pull requests that don't touch it, PR 1486 (job 160291098067) and PR 1489 (job 160286893109), and each held up a merge until the re-run.\n\nBoth times the assertion that failed is the one after `answer(\"200 OK\", &entry)`: the test serves a retitled \"Before you start\" entry from `serve_once`, and `examples/quill/product/help.ts` printed the bundled one instead:\n\n```\nPrerequisites\nRead more: https://docs.quill.dev/go/prerequisites/\n```\n\nSo the fetch from the local server gave up, and the script fell back to the bundled file as it's meant to on any error. `fetched()` catches every error and says nothing, so the log doesn't say why. Two causes fit:\n\n- **The 2-second timeout.** `AbortSignal.timeout(2000)` covers Node's first `fetch`, which loads its HTTP client, on a runner busy with the rest of the suite.\n- **The server closing early.** `serve_once` writes the response and drops the socket at once. On Windows a close can reset the connection before the client has read the response.\n\n**Done looks like:**\n\n- The cause is found and named in the pull request. For example, a run with the script printing the caught error to standard error, or a timing of the first fetch on Windows.\n- The test no longer depends on the runner's load or the platform's socket close. If it's the timeout, the test gives the script more time without making the docs' example worse for readers. If it's the close, `serve_once` shuts the socket down cleanly.\n- The test passes on `windows-latest` many times in a row, for example by running it in a loop from the branch (Actions → CI → Run workflow).\n- If it's the timeout, the PR says whether a product's reader could hit the same thing. Falling back to the bundled entry is the designed behavior offline. The question is whether 2 seconds is too short for a first fetch on a slow machine, and if so, what the example should use. `help.ts` is a snippet the docs show, so a change to it is observed again (`cargo run -p ascribe-cli -- observe --yes`).\n\nTouches: crates/ascribe-cli/tests/all/output.rs, and examples/quill/product/help.ts if the timeout is the cause.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1505,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Windows: output::help_in_a_product fails now and then, printing the bundled entry instead of the served one",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1505",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVHyLQ",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Ready",
+      "title": "Windows: output::help_in_a_product fails now and then, printing the bundled entry instead of the served one"
     }
   ]
 }
