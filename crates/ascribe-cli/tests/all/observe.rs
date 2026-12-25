@@ -612,7 +612,8 @@ fn an_output_that_ends_otherwise_or_prints_nothing_writes_nothing() {
     let output = ascribe(dir.path(), &["observe", "--yes"]);
     assert_eq!(code_of(&output), 2, "{}", stderr(&output));
     assert!(
-        stderr(&output).contains("`lib/**` in the `from` of the output saved to out/a.txt matches no file"),
+        stderr(&output)
+            .contains("`lib/**` in the `from` of the output saved to out/a.txt matches no file"),
         "{}",
         stderr(&output)
     );

@@ -324,10 +324,9 @@ impl Changes {
                 OutputChangeKind::Missing => format!("{to} isn't there"),
                 OutputChangeKind::Unrecorded => format!("{to} isn't recorded"),
                 OutputChangeKind::Command => format!("{to}'s command or status changed"),
-                OutputChangeKind::From => format!(
-                    "{} changed, which {to} is made from",
-                    paths(&change.files)
-                ),
+                OutputChangeKind::From => {
+                    format!("{} changed, which {to} is made from", paths(&change.files))
+                }
             });
         }
         for change in &self.environment {
@@ -570,7 +569,10 @@ fn observe(
     let made_from = match made_from(folder, &config) {
         Ok(made_from) => made_from,
         Err(e) => {
-            let _ = writeln!(err, "error: can't read the files outputs are made from: {e}");
+            let _ = writeln!(
+                err,
+                "error: can't read the files outputs are made from: {e}"
+            );
             return exit::FAILURE;
         }
     };
@@ -773,12 +775,7 @@ fn unread_warning(folder: &Path) -> Option<String> {
 
 /// The config's commands, under `heading` and the config's name: the test,
 /// then each `[environment]` command, then each `[[output]]` command.
-fn list_commands(
-    out: &mut dyn Write,
-    heading: &str,
-    config: &ExamplesConfig,
-    test: Option<&str>,
-) {
+fn list_commands(out: &mut dyn Write, heading: &str, config: &ExamplesConfig, test: Option<&str>) {
     let _ = writeln!(out, "{heading} {EXAMPLES_FILE}:");
     if let Some(test) = test {
         let _ = writeln!(out, "  test         {}", terminal(test));
@@ -832,7 +829,10 @@ fn check(folder: &Path, args: &Args, out: &mut dyn Write, err: &mut dyn Write) -
     let made_from = match made_from(folder, &config) {
         Ok(made_from) => made_from,
         Err(e) => {
-            let _ = writeln!(err, "error: can't read the files outputs are made from: {e}");
+            let _ = writeln!(
+                err,
+                "error: can't read the files outputs are made from: {e}"
+            );
             return exit::FAILURE;
         }
     };

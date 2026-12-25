@@ -443,7 +443,9 @@ fn output_path_problem(to: &str) -> Option<&'static str> {
         return Some("has a pattern's character, and names one file");
     }
     if is_examples_file(to) {
-        return Some("is the config, or in `examples.observations/`, which `ascribe observe` writes");
+        return Some(
+            "is the config, or in `examples.observations/`, which `ascribe observe` writes",
+        );
     }
     None
 }
@@ -1330,12 +1332,20 @@ typescript = { label = "TypeScript", command = "npx tsc --version" }
             ["an `[[output]]`'s `status` is a string, not an exit status"]
         );
         assert_eq!(
-            bad(&output("command = \"x\"\nto = \"a.txt\"\nfrom = [\"../src/**\"]\n")),
+            bad(&output(
+                "command = \"x\"\nto = \"a.txt\"\nfrom = [\"../src/**\"]\n"
+            )),
             ["`../src/**` in `from` isn't a pattern: it has a `..` segment"]
         );
         for (to, why) in [
-            ("/a.txt", "isn't a path from the config's folder, with `/` between segments"),
-            ("a\\\\b.txt", "isn't a path from the config's folder, with `/` between segments"),
+            (
+                "/a.txt",
+                "isn't a path from the config's folder, with `/` between segments",
+            ),
+            (
+                "a\\\\b.txt",
+                "isn't a path from the config's folder, with `/` between segments",
+            ),
             ("../a.txt", "has an empty, `.`, or `..` segment"),
             ("out/*.txt", "has a pattern's character, and names one file"),
             (
@@ -1352,7 +1362,9 @@ typescript = { label = "TypeScript", command = "npx tsc --version" }
             assert_eq!(bad(&text), [format!("`to = \"{shown}\"` {why}")], "{to}");
         }
         assert_eq!(
-            bad("[[output]]\ncommand = \"x\"\nto = \"a\"\n[[output]]\ncommand = \"y\"\nto = \"a\"\n"),
+            bad(
+                "[[output]]\ncommand = \"x\"\nto = \"a\"\n[[output]]\ncommand = \"y\"\nto = \"a\"\n"
+            ),
             ["two `[[output]]` entries save to `a`; each saves to a file of its own"]
         );
         assert_eq!(
@@ -1395,7 +1407,11 @@ typescript = { label = "TypeScript", command = "npx tsc --version" }
 
         // Without outputs, and with a test, it's the first version, as an
         // older Ascribe reads it.
-        assert!(super::tests::observation().to_toml().contains("\nversion = 1\n"));
+        assert!(
+            super::tests::observation()
+                .to_toml()
+                .contains("\nversion = 1\n")
+        );
         // The first version has neither outputs nor a missing command.
         let first = text.replace("version = 2", "version = 1");
         assert!(Observation::parse(&first).is_err());

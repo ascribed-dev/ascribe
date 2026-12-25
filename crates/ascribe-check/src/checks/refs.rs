@@ -106,7 +106,9 @@ impl Ctx<'_> {
         } else if let Some(from) = found.changed_from.first() {
             // A saved output whose own text is as recorded, made from a
             // file that changed since.
-            issue.with_variant("made-from").with_arg("from", from.clone())
+            issue
+                .with_variant("made-from")
+                .with_arg("from", from.clone())
         } else {
             issue
         };
