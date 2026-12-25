@@ -408,7 +408,8 @@ fn verify_in_finds_the_names_in_code_and_reports_each_at_its_line() {
     git(&["init", "-q"]);
     // In a repository, .gitignore leaves build/ out, and untracked files
     // are read; the binary file never is.
-    let fail = run(&["--in", "."]);
+    // Paths that overlap read each file once.
+    let fail = run(&["--in", ".", "--in", "src", "--in", "src/keys.rs"]);
     assert_eq!(code_of(&fail), 1);
     assert_eq!(
         stderr(&fail),

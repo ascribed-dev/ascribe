@@ -479,8 +479,10 @@ fn run_verify(global: &Global, args: &VerifyArgs, out: &mut dyn Write, err: &mut
         }
     }
     let mut places = Vec::new();
+    // Each file once, however many of the paths reach it.
+    let mut read = std::collections::HashSet::new();
     for path in &args.within {
-        match names_under(path) {
+        match names_under(path, &mut read) {
             Ok(found) => places.extend(found),
             Err(e) => return answer::fail(err, &e),
         }
@@ -756,8 +758,12 @@ fn write_permalinks(root: &Path, text: &str) -> Result<(), PermalinksError> {
 /// Each name written `go:<name>` in `path`, a file, or in the files under
 /// it, a folder: the ones git tracks or would add when it's in a
 /// repository, and otherwise every one. Binary files are skipped, and so
-/// are links, which could lead out of the folder.
-fn names_under(path: &Path) -> Result<Vec<NamePlace>, PermalinksError> {
+/// are links, which could lead out of the folder, and so is a file in
+/// `read`, by its canonical path, which this adds each file it reads to.
+fn names_under(
+    path: &Path,
+    read: &mut std::collections::HashSet<PathBuf>,
+) -> Result<Vec<NamePlace>, PermalinksError> {
     let unreadable = |path: &Path, e: &dyn std::fmt::Display| PermalinksError::Unreadable {
         path: path.to_path_buf(),
         message: e.to_string(),
@@ -794,6 +800,11 @@ fn names_under(path: &Path) -> Result<Vec<NamePlace>, PermalinksError> {
             // A link, a folder git lists as a submodule, or a tracked file
             // that's been deleted.
             _ => continue,
+        }
+        // Outside FileSystem: as above.
+        let canonical = std::fs::canonicalize(&file).map_err(|e| unreadable(&file, &e))?;
+        if !read.insert(canonical) {
+            continue;
         }
         // Outside FileSystem: as above.
         let bytes = std::fs::read(&file).map_err(|e| unreadable(&file, &e))?;

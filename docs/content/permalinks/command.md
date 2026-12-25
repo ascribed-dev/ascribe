@@ -77,7 +77,7 @@ ascribe permalinks verify cli-check ASC036
 ascribe permalinks verify --against docs/ascribe.permalinks --in src
 ```
 
-With `--in`, it reads each name written `go:<name>` in a file, or in the text files under a folder, such as a comment that says `// See go:rotate-keys.` or a message that names the docs' section. A name is the characters a permalink's name can hold, up to the first it can't, so `go:rotate-keys.` at the end of a sentence is `rotate-keys`. In a git repository it reads the files git tracks or would add, so not the ones `.gitignore` leaves out; outside one, every file. It skips binary files, and Go's compiler directives, such as `//go:build`. Each name that fails is named at its file and line, once for each place it's written:
+With `--in`, it reads each name written `go:<name>` in a file, or in the text files under a folder, such as a comment that says `// See go:rotate-keys.` or a message that names the docs' section. A name is the characters a permalink's name can hold, up to the first it can't, so `go:rotate-keys.` at the end of a sentence is `rotate-keys`. In a git repository it reads the files git tracks or would add, so not the ones `.gitignore` leaves out; outside one, every file. It skips binary files, and Go's compiler directives, such as `//go:build`, and reads a file two of the paths reach once. Each name that fails is named at its file and line, once for each place it's written:
 
 ```text
 error: src/keys.rs:3: go:rotate-key isn't a permalink in docs.permalinks
