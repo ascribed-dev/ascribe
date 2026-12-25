@@ -9,10 +9,18 @@
 //! renders the build again. Each render writes the folder's stamp, which
 //! the pages' reload script watches, so an open page reloads after it
 //! ([`ascribe_emit::RELOAD_STAMP`]). It runs until it's stopped.
+//!
+//! One preview of a project runs at a time: it takes a lock before it
+//! renders, and once it's serving it records where in
+//! `.ascribe/preview.json` ([`record`]), which it removes when it's
+//! stopped. A second `ascribe preview` of the project reads that, says
+//! where, and serves nothing. With `--open`, either opens the address in
+//! the default browser ([`open`]).
 
 use std::io::{self, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
+use std::sync::OnceLock;
 use std::thread;
 use std::time::Duration;
 
@@ -23,11 +31,15 @@ use clap::Args as ClapArgs;
 use crate::answer::{self, FromDisk};
 use crate::cli::Global;
 use crate::commands::check;
-use crate::context::{stdout_is_terminal, use_color};
+use crate::context::{self, stdout_is_terminal, use_color};
 use crate::exit;
 use crate::mcp::cache::{self, Stamp};
 
+mod open;
+mod record;
 mod serve;
+
+use record::{Claim, Held, Record};
 
 /// The folder the preview is written in, from the project's root.
 pub const FOLDER: &str = ".ascribe/preview";
@@ -54,6 +66,12 @@ pub struct Args {
     /// By default 4880, or a free port the system picks when 4880 is taken.
     #[arg(long, value_name = "PORT")]
     pub port: Option<u16>,
+
+    /// Open the preview in the default browser once it's serving.
+    ///
+    /// When the project is already being previewed, opens that preview.
+    #[arg(long)]
+    pub open: bool,
 }
 
 /// Why the preview can't be served.
@@ -67,20 +85,53 @@ pub enum PreviewError {
         /// Why.
         message: String,
     },
+    /// The lock that says a preview of the project is running can't be
+    /// made or taken.
+    #[error("can't take the lock of the project's preview, {path}: {message}")]
+    Lock {
+        /// The lock's file.
+        path: String,
+        /// Why.
+        message: String,
+    },
+    /// A preview of the project took the lock and didn't say where it
+    /// serves.
+    #[error(
+        "another `ascribe preview` of this project started, and hasn't said where it serves; stop it, or try again once it has"
+    )]
+    Starting,
+    /// The project is already being previewed, with another build than the
+    /// one asked for.
+    #[error(
+        "build `{running}` of this project is already being previewed at {url}; stop that preview to preview build `{asked}`"
+    )]
+    OtherBuild {
+        /// The build being previewed.
+        running: String,
+        /// Its address.
+        url: String,
+        /// The build asked for.
+        asked: String,
+    },
 }
 
 impl Coded for PreviewError {
     fn code(&self) -> &'static str {
         match self {
             PreviewError::Listen { .. } => "preview_port_unavailable",
+            PreviewError::Lock { .. } => "preview_lock_unavailable",
+            PreviewError::Starting => "preview_still_starting",
+            PreviewError::OtherBuild { .. } => "preview_other_build",
         }
     }
 }
 
-/// Runs the command, until it's stopped. Exit codes: 2 when it can't start:
-/// no project, a content model with errors, a build that isn't the model's
-/// or none named where one is needed, a preview that can't be written, or a
-/// port that can't be listened on. Problems in the pages don't stop it.
+/// Runs the command, until it's stopped. Exit codes: 0 when the project is
+/// already being previewed, which it says; 2 when it can't start: no
+/// project, a content model with errors, a build that isn't the model's or
+/// none named where one is needed, another build of the project being
+/// previewed, a preview that can't be written, or a port that can't be
+/// listened on; 130 once it's stopped. Problems in the pages don't stop it.
 pub fn run(global: &Global, args: Args) -> ExitCode {
     let stdout = io::stdout();
     let mut out = stdout.lock();
@@ -91,6 +142,25 @@ pub fn run(global: &Global, args: Args) -> ExitCode {
 
 fn preview(global: &Global, args: &Args, out: &mut dyn Write, err: &mut dyn Write) -> u8 {
     let color = use_color(global, stdout_is_terminal());
+    // Without a project, the render below says so.
+    let held = match context::locate(global) {
+        Ok(config) => {
+            let root = ascribe_workspace::root_of(&config);
+            let mut waiting = || {
+                let _ = writeln!(
+                    out,
+                    "another `ascribe preview` of this project is starting; waiting for it to say where it serves"
+                );
+                let _ = out.flush();
+            };
+            match record::claim(&root, &mut waiting) {
+                Ok(Claim::Ours(held)) => Some(held),
+                Ok(Claim::Running(running)) => return already(&running, args, out, err),
+                Err(e) => return exit::fail(err, &e),
+            }
+        }
+        Err(_) => None,
+    };
     let mut rendered = match render(global, args, color, out, err) {
         Ok(rendered) => rendered,
         Err(code) => return code,
@@ -99,14 +169,20 @@ fn preview(global: &Global, args: &Args, out: &mut dyn Write, err: &mut dyn Writ
         Ok(server) => server,
         Err(e) => return exit::fail(err, &e),
     };
+    let url = server.address();
+    if let Some(held) = held {
+        recorded(held, &url, &rendered.build, err);
+    }
     let _ = writeln!(
         out,
-        "previewing build `{}` at {}\nit renders again as the project's files change; Ctrl-C stops it",
+        "previewing build `{}` at {url}\nit renders again as the project's files change; Ctrl-C stops it",
         rendered.build,
-        server.address()
     );
     let _ = out.flush();
     server.spawn();
+    if args.open {
+        open_browser(&url, err);
+    }
     loop {
         thread::sleep(POLL);
         let mut listing = cache::watched(rendered.outcome.project());
@@ -130,6 +206,77 @@ fn preview(global: &Global, args: &Args, out: &mut dyn Write, err: &mut dyn Writ
             Err(_) => rendered.listing = listing,
         }
         let _ = out.flush();
+    }
+}
+
+/// Says where the project's running preview serves, and opens it with
+/// `--open`; or, when `--build` names another build, the error that says so.
+fn already(running: &Record, args: &Args, out: &mut dyn Write, err: &mut dyn Write) -> u8 {
+    if let Some(asked) = &args.build
+        && *asked != running.build
+    {
+        return exit::fail(
+            err,
+            &PreviewError::OtherBuild {
+                running: running.build.clone(),
+                url: running.url.clone(),
+                asked: asked.clone(),
+            },
+        );
+    }
+    let _ = writeln!(
+        out,
+        "build `{}` of this project is already being previewed at {}",
+        running.build, running.url
+    );
+    let _ = out.flush();
+    if args.open {
+        open_browser(&running.url, err);
+    }
+    exit::OK
+}
+
+/// Writes the record of this preview, and removes it when the preview is
+/// stopped: by Ctrl-C, closing its terminal, or a request to end. A preview
+/// that can't write it still serves, and says so.
+fn recorded(held: Held, url: &str, build: &str, err: &mut dyn Write) {
+    let record = Record {
+        url: url.to_owned(),
+        build: build.to_owned(),
+        pid: std::process::id(),
+    };
+    if let Err(e) = held.write(&record) {
+        let _ = writeln!(
+            err,
+            "warning: can't write {}, which says where the preview serves: {e}",
+            record::RECORD
+        );
+    }
+    // Held until the process ends. Without the handler, the record stays
+    // when the process is stopped, and the next preview replaces it.
+    let _ = HELD.set(held);
+    let _ = ctrlc::set_handler(|| {
+        if let Some(held) = HELD.get() {
+            held.remove();
+        }
+        std::process::exit(i32::from(STOPPED));
+    });
+}
+
+/// This process's lock on the project's preview, once it's serving.
+static HELD: OnceLock<Held> = OnceLock::new();
+
+/// The exit code once it's stopped: 128 and the number of `SIGINT`, as a
+/// shell reports a program Ctrl-C stopped.
+const STOPPED: u8 = 130;
+
+/// Opens `url` in the default browser; when it can't, says so, and goes on.
+fn open_browser(url: &str, err: &mut dyn Write) {
+    if let Err(e) = open::open(url) {
+        let _ = writeln!(
+            err,
+            "warning: can't open the browser: {e}; open {url} in a browser instead"
+        );
     }
 }
 
