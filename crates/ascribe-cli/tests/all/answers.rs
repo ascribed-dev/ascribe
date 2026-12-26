@@ -551,7 +551,7 @@ fn model_shows_each_section_of_settings_with_its_values_and_defaults() {
 
     let whole = json(&root, &["--config", "docs", "model"], 0);
     for section in [
-        "project", "consumer", "editor", "checks", "crawlers", "listing",
+        "project", "consumer", "editor", "checks", "crawlers", "search", "listing",
     ] {
         let keys: Vec<String> = whole[section]
             .as_array()
