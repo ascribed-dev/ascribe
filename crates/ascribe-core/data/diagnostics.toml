@@ -5631,3 +5631,18 @@ reference = "writing/directives.md#table"
 row = "`@table` | Markdown cell of a data file from a source in another repository that holds raw HTML, or a link or an image with a scheme other than `http`, `https`, or `mailto` that isn't a link to a file through a source"
 message = "the `{column}` of row {row} in `{file}` comes from another repository, so it shows {shown} as text"
 fix = "The cell shows that HTML, link, or image as text, so nothing another repository wrote can run a script on the page. To show it as written, change the data in its repository and update the source's copy; to show the whole column as literal text, leave it out of `markdown`."
+
+[[diagnostic]]
+code = "ASC315"
+slug = "project-exclude-unmatched"
+severity = "advice"
+level = "file"
+next = "write"
+evidence = []
+configurable = true
+area = "project"
+spec = "2.1"
+reference = "content-model/index.md#leaving-files-out"
+when = "A pattern in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out"
+message = "`{pattern}` in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out"
+fix = "Fix the pattern so it matches the files to leave out, written from the content root, such as `archive/**` for everything in the folder `archive`. Remove it once nothing it named is left in the content root."

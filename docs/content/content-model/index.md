@@ -105,6 +105,21 @@ Two projects beside each other, such as a product's docs and its landing site, o
 
 @include: ../_fragments/content-model/project-defaults.md
 
+### Leaving files out
+@available: ascribe planned
+
+`exclude` keeps files in the content root that aren't part of the project yet, such as pages moved in from old docs that nobody has decided on. Each pattern is written from the content root, as `[fragments] patterns` are ([SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)):
+
+```toml
+[project]
+content-root = "docs"
+exclude = ["archive/**", "drafts/*.md"]
+```
+
+A file a pattern matches isn't a source file, as one in a folder whose name starts with `.` isn't. `ascribe check` doesn't check it, a build doesn't publish it, search doesn't find it, and a link or an include that names it is to a file that doesn't exist (`link-target-missing`, `include-target-missing`). The editor shows no problems in it, open or not. An image a pattern matches is still a file a page can show, and isn't reported as unused or large. To bring a page in, take its pattern out, or narrow it.
+
+A pattern that matches no `.md` file is advice at the pattern (`project-exclude-unmatched`): it's misspelled, or what it named has gone.
+
 ---
 
 ## 4. `[types.<name>]` and `[fragments]`

@@ -324,3 +324,17 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 **Fix:** Say in one place which lines the project publishes. To keep a build for an old line, declare the line in `[releases.<target>]` as archived, with no address when nothing else publishes it, as `"3.3" = {}`. To publish every live line instead, give one build `versions = "<target>"` and remove the filtered build. A version between two declared lines is `available-line-undeclared`.
 
 **Read more:** [`[builds.<name>]`](../content-model/output.md#16-buildsname) in the `ascribe.toml` reference.
+
+### ASC315 `project-exclude-unmatched`
+@id {permalink=true}: ASC315
+@summary: A pattern in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out.
+
+[Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)
+
+**When:** A pattern in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out.
+
+**Message:** `{pattern}` in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out
+
+**Fix:** Fix the pattern so it matches the files to leave out, written from the content root, such as `archive/**` for everything in the folder `archive`. Remove it once nothing it named is left in the content root.
+
+**Read more:** [Leaving files out](../content-model/index.md#leaving-files-out) in the `ascribe.toml` reference.

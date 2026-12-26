@@ -665,6 +665,19 @@ pub struct Project {
     /// Whether `ascribe preview`'s pages start with the statement that
     /// they're a preview, `preview-banner`.
     pub preview_banner: bool,
+    /// The files left out of the project, `exclude`: patterns from the
+    /// content root, each with where `ascribe.toml` writes it. A source file
+    /// one matches isn't a source file (SPEC §2.1).
+    pub exclude: Vec<Excluded>,
+}
+
+/// A pattern in `[project] exclude`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Excluded {
+    /// The pattern, matched as `[fragments] patterns` are.
+    pub pattern: Pattern,
+    /// Where `ascribe.toml` writes it.
+    pub span: Span,
 }
 
 /// A source (SPEC §7.3): a named set of files outside the content that
@@ -1935,6 +1948,13 @@ impl ContentModel {
     pub fn is_fragment(&self, path: &str) -> bool {
         path.split('/').any(|s| s.starts_with('_'))
             || self.fragments.patterns.iter().any(|p| p.matches(path))
+    }
+
+    /// Whether `[project] exclude` leaves a file (path relative to the
+    /// content root, `/`-separated) out of the project: a source file one
+    /// of its patterns matches isn't a source file (SPEC §2.1).
+    pub fn is_excluded(&self, path: &str) -> bool {
+        self.project.exclude.iter().any(|e| e.pattern.matches(path))
     }
 
     /// Whether the project declares its own content types, rather than

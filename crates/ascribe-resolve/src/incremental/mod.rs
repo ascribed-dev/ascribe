@@ -185,7 +185,8 @@ pub enum Change {
         path: RelPath,
     },
     /// `ascribe.toml` changed and loaded: this is the new model. One that moves
-    /// the content root or the output directory can't be applied in place
+    /// the content root or the output directory, or changes `[project]
+    /// exclude`, can't be applied in place
     /// ([`ApplyError::LayoutChanged`]).
     Model(Arc<ContentModel>),
     /// A side file the index reads changed: this is what they say now, each
@@ -203,7 +204,8 @@ pub enum Change {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ApplyError {
     /// The new model has a different content root or output directory, which
-    /// changes what every path means. Load a new project instead (the
+    /// changes what every path means, or a different `[project] exclude`,
+    /// which changes which files are sources. Load a new project instead (the
     /// language server does).
     LayoutChanged,
     /// An `ascribe.toml` appeared in, or disappeared from, a directory below
@@ -219,7 +221,7 @@ impl fmt::Display for ApplyError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             ApplyError::LayoutChanged => f.write_str(
-                "the content root or the output directory changed; load the project again",
+                "the content root, the output directory, or `[project] exclude` changed; load the project again",
             ),
             ApplyError::NestedProjectChanged => f.write_str(
                 "a project nested in the content root appeared or went away; load the project again",
@@ -845,7 +847,14 @@ impl IncrementalProject {
         // load, since a batch that would change them is refused below.
         let nested = self.project.nested_projects().to_vec();
         let own_folder = self.project.own_folder().cloned();
-        let is_source = |path: &RelPath| is_source_path(path) && !in_nested_project(path, &nested);
+        // `[project] exclude` is the same too: a batch that changes it is
+        // refused as well.
+        let model = self.project.model().clone();
+        let is_source = |path: &RelPath| {
+            is_source_path(path)
+                && !in_nested_project(path, &nested)
+                && !model.is_excluded(path.as_str())
+        };
 
         // The net effect of the batch, per path.
         let mut source_state: BTreeMap<RelPath, Option<Arc<str>>> = BTreeMap::new();
@@ -915,7 +924,11 @@ impl IncrementalProject {
                 Change::Model(model) => {
                     // A new content root or output
                     // directory isn't applied in place.
-                    if Layout::from_model(&model) != layout {
+                    // Nor is a new `[project] exclude`, which changes
+                    // which files are sources.
+                    if Layout::from_model(&model) != layout
+                        || model.project.exclude != self.project.model().project.exclude
+                    {
                         return Err(ApplyError::LayoutChanged);
                     }
                     new_model = Some(model);

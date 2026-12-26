@@ -411,6 +411,8 @@ impl Project {
         let mut paths = found.paths;
         paths.sort();
         paths.dedup();
+        // `[project] exclude` leaves its files out (SPEC §2.1).
+        paths.retain(|path| !model.is_excluded(path.as_str()));
 
         let mut files = BTreeMap::new();
         let mut by_id = HashMap::new();
@@ -647,10 +649,13 @@ impl Project {
     }
 
     /// Whether a content path names a source file of this project, whether or
-    /// not a file is there: [`is_source_path`](crate::is_source_path), and
-    /// not inside a nested project's folder ([`Project::nested_projects`]).
+    /// not a file is there: [`is_source_path`](crate::is_source_path), not
+    /// inside a nested project's folder ([`Project::nested_projects`]), and
+    /// not left out by `[project] exclude`.
     pub fn is_source(&self, path: &RelPath) -> bool {
-        crate::is_source_path(path) && !crate::in_nested_project(path, &self.nested)
+        crate::is_source_path(path)
+            && !crate::in_nested_project(path, &self.nested)
+            && !self.model.is_excluded(path.as_str())
     }
 
     /// The title of a file (its frontmatter `title`), or, with an id, of the

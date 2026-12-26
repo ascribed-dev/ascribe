@@ -864,6 +864,65 @@ fn a_batch_is_taken_by_its_net_effect() {
     assert_eq!(inc.version(), version);
 }
 
+// -- Files `[project] exclude` leaves out ------------------------------------------
+
+/// A model that leaves out `archive/**`, with or without the pattern.
+fn excluding(exclude: &str) -> Arc<ascribe_model::ContentModel> {
+    let text = format!("spec = \"0.1\"\n[project]\ncontent-root = \"docs\"\nexclude = [{exclude}]\n");
+    Arc::new(ascribe_model::load_str(&text, FileId::new(0)).expect("a model"))
+}
+
+#[test]
+fn an_excluded_file_is_not_a_source_and_a_new_exclude_is_refused() {
+    let model = excluding("\"archive/**\"");
+    let layout = Layout::from_model(&model);
+    let fs = MemoryFs::new(&layout)
+        .with_source("index.md", "---\ntitle: H\n---\n\n[o](archive/old.md)\n")
+        .with_source("archive/old.md", "---\ntitle: O\n---\n");
+    let mut inc = IncrementalProject::load(model, layout, fs);
+    let files = |inc: &IncrementalProject| -> Vec<RelPath> {
+        inc.snapshot().files().map(|f| f.path.clone()).collect()
+    };
+    let snapshot = inc.snapshot();
+    assert!(!snapshot.is_source(&path("archive/old.md")));
+    assert!(snapshot.is_source(&path("archive.md")));
+    assert_eq!(files(&inc), [path("index.md")]);
+    // The link names a file that isn't a source.
+    let problems = |inc: &IncrementalProject| inc.snapshot().problems(&path("index.md")).len();
+    assert_eq!(problems(&inc), 1);
+
+    // Nothing names these, so they change nothing anyone can see.
+    let version = inc.version();
+    for change in [
+        created("archive/new.md", "---\ntitle: N\n---\n"),
+        edited("archive/old.md", "---\ntitle: Changed\n---\n"),
+        Change::Unreadable {
+            path: path("archive/bad.md"),
+            reason: "refused".to_owned(),
+        },
+    ] {
+        let affected = inc.apply([change]).unwrap();
+        assert!(affected.is_empty(), "{affected:?}");
+    }
+    assert_eq!(inc.version(), version);
+    assert!(inc.snapshot().unreadable().is_empty());
+    assert_eq!(files(&inc), [path("index.md")]);
+
+    // A new `exclude` changes which files are sources, so it isn't applied in
+    // place, and nothing before it is either; the same patterns are.
+    for other in ["", "\"archive/**\", \"old/**\""] {
+        assert_eq!(
+            inc.apply([edited("index.md", "y\n"), Change::Model(excluding(other))])
+                .unwrap_err(),
+            ApplyError::LayoutChanged
+        );
+    }
+    assert_eq!(inc.version(), version);
+    inc.apply([Change::Model(excluding("\"archive/**\""))])
+        .unwrap();
+    assert_eq!(files(&inc), [path("index.md")]);
+}
+
 // -- Nested projects ---------------------------------------------------------------
 
 /// A project with another nested in its content root, at `docs/nested`, whose

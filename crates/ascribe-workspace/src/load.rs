@@ -151,9 +151,17 @@ pub(crate) type Read = (RelPath, Result<String, ReadFailure>);
 
 /// Reads every source file `fs` lists, once each, and the listing: the
 /// files that could be read in path order, with their texts, then those
-/// that couldn't, each with its [`ReadFailure`].
-pub(crate) fn read_sources(fs: &dyn FileSystem) -> (Vec<Read>, Sources) {
-    let listing = fs.sources();
+/// that couldn't, each with its [`ReadFailure`]. A file `model`'s `[project]
+/// exclude` leaves out isn't a source, so it's neither listed nor read
+/// (SPEC §2.1).
+pub(crate) fn read_sources(fs: &dyn FileSystem, model: &ContentModel) -> (Vec<Read>, Sources) {
+    let mut listing = fs.sources();
+    listing
+        .paths
+        .retain(|path| !model.is_excluded(path.as_str()));
+    listing
+        .unreadable
+        .retain(|u| !model.is_excluded(u.path.as_str()));
     let mut paths = listing.paths.clone();
     paths.sort();
     paths.dedup();

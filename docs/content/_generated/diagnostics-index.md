@@ -296,3 +296,4 @@
 | [ASC310](../checks/diagnostics/content-model.md#ASC310) | `model-source-scheme` | Error | File | write |
 | [ASC311](../checks/diagnostics/content-model-builds.md#ASC311) | `model-search-synonym` | Error | File | write |
 | [ASC313](../checks/diagnostics/project-files.md#ASC313) | `table-cell-shown-as-text` | Warning | File | outside |
+| [ASC315](../checks/diagnostics/project-checks.md#ASC315) | `project-exclude-unmatched` | Advice | File | write |

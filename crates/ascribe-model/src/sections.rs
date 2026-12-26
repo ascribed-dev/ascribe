@@ -32,13 +32,22 @@ const HTML_RESERVED_ELEMENTS: &[&str] = &[
 
 impl Loader<'_> {
     pub fn patterns(&mut self, path: &str, v: &V<'_>) -> Vec<Pattern> {
+        self.spanned_patterns(path, v)
+            .into_iter()
+            .map(|(pattern, _)| pattern)
+            .collect()
+    }
+
+    /// The patterns of a list, each with where it's written. One that
+    /// doesn't compile is reported and left out.
+    pub fn spanned_patterns(&mut self, path: &str, v: &V<'_>) -> Vec<(Pattern, Span)> {
         let mut out = Vec::new();
         let Some(items) = self.strings(path, v) else {
             return out;
         };
         for (text, span) in items {
             match Pattern::new(&text) {
-                Ok(p) => out.push(p),
+                Ok(p) => out.push((p, span)),
                 Err(e) => {
                     let issue = self.issue(diagnostics::MODEL_PATTERN_SYNTAX, span);
                     let issue = match e {

@@ -524,6 +524,7 @@ impl<'s> Loader<'s> {
                 guide: Vec::new(),
                 name: None,
                 preview_banner: settings::default_switch("project", "preview-banner"),
+                exclude: Vec::new(),
             },
             content_span: None,
             output_span: None,
@@ -543,6 +544,13 @@ impl<'s> Loader<'s> {
             && let Some(b) = self.boolean("project.preview-banner", v)
         {
             info.value.preview_banner = b;
+        }
+        if let Some(v) = t.get("exclude") {
+            info.value.exclude = self
+                .spanned_patterns("project.exclude", v)
+                .into_iter()
+                .map(|(pattern, span)| Excluded { pattern, span })
+                .collect();
         }
         for (key, slot) in [("content-root", 0), ("output-dir", 1)] {
             let Some(item) = t.get(key) else { continue };

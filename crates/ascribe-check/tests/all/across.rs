@@ -377,6 +377,45 @@ fn images_no_file_shows_and_images_over_the_limit_are_reported() {
 }
 
 #[test]
+fn excluded_files_are_not_checked_and_a_pattern_matching_none_is_advice() {
+    let model = MODEL.replace(
+        "content-root = \"docs\"",
+        "content-root = \"docs\"\nexclude = [\"archive/**\", \"archve/**\"]",
+    );
+    let files = [
+        ("index.md", "---\ntitle: Home\n---\n\nText.\n"),
+        ("archive/old.md", "---\ntitle: Old\n---\n\n[Gone](gone.md)\n"),
+    ];
+    let images = [("docs/archive/old.png", 600_000)];
+    let p = project_with(&model, &files, &images);
+    let all = check_all_builds(&p);
+    // Nothing is reported of the excluded page, or of the image beside it,
+    // which nothing that's checked shows.
+    let paths: Vec<String> = all
+        .iter()
+        .filter_map(|d| p.display_path(d.location.file))
+        .collect();
+    assert!(paths.iter().all(|path| !path.contains("archive")), "{paths:?}");
+    // The misspelled pattern matches nothing, and is reported at itself.
+    let unmatched: Vec<&Diagnostic> = all
+        .iter()
+        .filter(|d| d.slug.as_str() == "project-exclude-unmatched")
+        .collect();
+    assert_eq!(unmatched.len(), 1, "{all:?}");
+    assert_eq!(unmatched[0].severity, Severity::Advice);
+    assert_eq!(
+        found(&p, &all, "project-exclude-unmatched"),
+        [("ascribe.toml: \"archve/**\"".to_owned(), vec![])]
+    );
+
+    // A project can turn it off.
+    let model = format!("{model}\n[checks]\nproject-exclude-unmatched = \"off\"\n");
+    let p = project_with(&model, &files, &images);
+    let all = check_all_builds(&p);
+    assert!(all.iter().all(|d| d.slug.as_str() != "project-exclude-unmatched"));
+}
+
+#[test]
 fn a_folder_whose_images_are_all_unused_is_reported_once() {
     let files = [("index.md", "---\ntitle: Home\n---\n\n![Map](img/map.png)\n")];
     let images = [
