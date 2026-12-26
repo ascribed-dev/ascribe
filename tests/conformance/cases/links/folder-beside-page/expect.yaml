@@ -1,0 +1,10 @@
+description: >-
+  A page beside a folder with its name publishes at the folder's route, but
+  a link from it to the folder names the folder, which is there: it draws
+  the warning for a link to a folder, not the route warning, whose fix
+  would make the page link to itself.
+spec: ["5.2", "8.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: link-route, file: notes/diagrams.md, line: 5}
