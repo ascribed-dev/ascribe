@@ -134,7 +134,7 @@ function gh(...args: string[]): string {
   return execFileSync("gh", args, { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
 }
 
-interface ApiRun {
+export interface ApiRun {
   conclusion: string | null;
   run_attempt: number;
   html_url: string;
@@ -148,7 +148,7 @@ interface ApiJob {
 }
 
 /** The run, and its latest attempt's jobs with their annotations, from GitHub. */
-function fetchRun(id: string): { run: ApiRun; jobs: Job[] } {
+export function fetchRun(id: string): { run: ApiRun; jobs: Job[] } {
   const run = JSON.parse(gh("api", `repos/${repository()}/actions/runs/${id}`)) as ApiRun;
   const jobs: Job[] = [];
   for (let page = 1; ; page++) {
@@ -195,10 +195,10 @@ function decideCommand(id: string) {
   });
 }
 
-function issueCommand(id: string) {
-  const { run, jobs } = fetchRun(id);
-  const body = path.join(tmpdir(), `canary-${id}.md`);
-  writeFileSync(body, issueBody(run.html_url, run.head_sha, run.run_attempt, jobs));
+/** Opens the issue with this title, or updates the one that's open. */
+export function openIssue(title: string, text: string) {
+  const body = path.join(tmpdir(), `issue-${process.pid}.md`);
+  writeFileSync(body, text);
   const number = gh(
     "issue",
     "list",
@@ -213,6 +213,11 @@ function issueCommand(id: string) {
   ).trim();
   if (number !== "") gh("issue", "edit", number, "--body-file", body);
   else gh("issue", "create", "--title", title, "--body-file", body);
+}
+
+function issueCommand(id: string) {
+  const { run, jobs } = fetchRun(id);
+  openIssue(title, issueBody(run.html_url, run.head_sha, run.run_attempt, jobs));
 }
 
 if (import.meta.main) {

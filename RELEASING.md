@@ -255,7 +255,12 @@ git tag -d v0.2.0 && git push --delete origin v0.2.0
 git tag -a v0.2.0 -m "Ascribe 0.2.0" && git push origin v0.2.0
 ```
 
-**A publishing job failed partway:** the failed run opens an issue titled "Release failed: <tag>", or updates the one that's open, with a link to it. Run the workflow again from the same tag with **publish** checked. Each step skips what's already published: npm packages at this version, Marketplace targets already there (`--skip-duplicate`), and a release that exists (its files are replaced, and a draft an earlier run left is published).
+**A publishing release failed:** the run's **open an issue for the failure** job opens an issue titled "Release failed: <tag>", or updates the one that's open, with a link to the run and the jobs that didn't finish: each failed, timed out, cancelled, or one GitHub found no runner for. A release that passed, or that a person cancelled, opens nothing, and a release never re-runs itself: a re-run that passes publishes straight away, so whoever is watching decides. `scripts/release/release-run.ts` writes the issue, and its test holds it to saved runs.
+
+- **GitHub found no runner for a job:** GitHub cancels a job no runner picked up after about 15 minutes, most often a macOS one, with the annotation "The job was not acquired by Runner of type hosted even after multiple attempts". Once runners are free, use **Re-run failed jobs** on the run: it re-runs only the jobs that didn't finish and those that depend on them, as on Release #41 for `v0.5.0`.
+- **A publishing job failed partway:** run the workflow again from the same tag with **publish** checked. Each step skips what's already published: npm packages at this version, Marketplace targets already there (`--skip-duplicate`), and a release that exists (its files are replaced, and a draft an earlier run left is published).
+
+Either way, some packages may already be published: check npm, the Marketplace, and the GitHub release before running again.
 
 **A published npm version is bad:** npm never lets a version number be reused, even after unpublishing, so fix forward with a new patch version. Meanwhile:
 
