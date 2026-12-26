@@ -4,7 +4,8 @@ description: >-
   page type's `title` reads them (`inline = "code"`), so `command.md` has no
   note. Read as plain text, `title` can't hold them, and in `plain.md` the
   problem says why at the heading; no title holds the emphasis in
-  `emphasis.md`. Fixes aren't compared, so the notes show which pages have
+  `emphasis.md`, nor in `both.md`, where the emphasis is the reason ahead of
+  the code marks. Fixes aren't compared, so the notes show which pages have
   none.
 spec: ["7.2"]
 tags: [check]
@@ -23,5 +24,12 @@ diagnostics:
     line: 1
     related:
       - file: emphasis.md
+        line: 5
+        label: "not taken as the title: it has emphasis, which a title can't hold; write the title by hand"
+  - slug: frontmatter-missing-field
+    file: both.md
+    line: 1
+    related:
+      - file: both.md
         line: 5
         label: "not taken as the title: it has emphasis, which a title can't hold; write the title by hand"

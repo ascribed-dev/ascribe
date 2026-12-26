@@ -1084,6 +1084,10 @@ title = { type = "string", inline = "code" }
         ("# Install *Quill*", "emphasis"),
         ("# Install **Quill**", "emphasis"),
         ("# Install [Quill](https://quill.dev)", "a link"),
+        // With code marks as well, the emphasis is what's in the way:
+        // `inline = "code"` wouldn't give it the fix.
+        ("# The `quill` and *run* commands", "emphasis"),
+        ("# *Run* `quill`", "emphasis"),
     ] {
         for ty in ["guide", "reference"] {
             let (fix, note) = missing(ty, heading);
@@ -1093,6 +1097,7 @@ title = { type = "string", inline = "code" }
                 label.contains(&format!("it has {markup}, which a title can't hold")),
                 "{label}"
             );
+            assert!(!label.contains("inline"), "{label}");
         }
     }
 }

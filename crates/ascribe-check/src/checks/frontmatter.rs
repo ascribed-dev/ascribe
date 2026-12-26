@@ -145,8 +145,16 @@ impl Ctx<'_> {
                     title.push_str(&code_span(content));
                     expected.push(Segment::Code(content.clone()));
                 }
-                kind => {
-                    if let Some(why) = unheld(kind) {
+                _ => {
+                    // Markup no title holds is the reason ahead of code
+                    // spans, which `inline = "code"` would let in.
+                    let why = heading
+                        .inlines
+                        .iter()
+                        .filter_map(|i| unheld(&i.kind))
+                        .max_by_key(|(blocks, _)| *blocks)
+                        .map(|(_, why)| why);
+                    if let Some(why) = why {
                         let issue = self.issues.remove(at).with_related(
                             Location::new(self.id, *span),
                             format!("not taken as the title: {why}"),
@@ -907,13 +915,17 @@ fn empty_frontmatter(text: &str, bom: usize) -> Option<usize> {
 }
 
 /// Why a heading with `kind` in it can't be taken as the title, as the end
-/// of a clause, or `None` for what needs no word (a line break in a setext
-/// heading).
-fn unheld(kind: &InlineKind) -> Option<String> {
+/// of a clause, or `None` for what needs no word: text, and a line break in
+/// a setext heading. With it, whether no title could hold it (`true`), or
+/// one read with code spans could (`false`, for a code span).
+fn unheld(kind: &InlineKind) -> Option<(bool, String)> {
     let markup = match kind {
         InlineKind::Code(_) => {
-            return Some(format!(
-                "it has code marks, which `{TITLE}` doesn't read; set `inline = \"code\"` on the field, or write the title by hand"
+            return Some((
+                false,
+                format!(
+                    "it has code marks, which `{TITLE}` doesn't read; set `inline = \"code\"` on the field, or write the title by hand"
+                ),
             ));
         }
         InlineKind::Emphasis(_) | InlineKind::Strong(_) => "emphasis",
@@ -923,8 +935,9 @@ fn unheld(kind: &InlineKind) -> Option<String> {
         InlineKind::Phrase(_) => "a phrase",
         InlineKind::Text(_) | InlineKind::SoftBreak | InlineKind::HardBreak => return None,
     };
-    Some(format!(
-        "it has {markup}, which a title can't hold; write the title by hand"
+    Some((
+        true,
+        format!("it has {markup}, which a title can't hold; write the title by hand"),
     ))
 }
 
