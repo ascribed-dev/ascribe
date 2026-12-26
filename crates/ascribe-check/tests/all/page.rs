@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use ascribe_check::{
     Diagnostic, Project, check_all_builds, check_builds, check_files, check_project,
 };
-use ascribe_core::{FileId, RelPath};
+use ascribe_core::{Applicability, FileId, RelPath, apply_edits};
 
 /// Three builds: `site` keeps everything, `cloud` and `self-managed` each
 /// select one deployment. `edge` is a value that no build selects.
@@ -308,6 +308,138 @@ fn a_duplicate_is_reported_once_at_the_later_occurrence() {
             row("heading-duplicate-without-id", "index.md", 13),
         ]
     );
+}
+
+/// The fix each `heading-duplicate-without-id` carries, as `(title,
+/// applicability, the page with it applied)`, in the order reported, or
+/// `None` for one with none.
+fn duplicate_fixes(p: &Project) -> Vec<Option<(String, Applicability, String)>> {
+    page_level(p)
+        .into_iter()
+        .filter(|d| d.slug.as_str() == "heading-duplicate-without-id")
+        .map(|d| {
+            d.fixes.first().map(|f| {
+                let file = p.file(f.file).expect("a known file");
+                (
+                    f.title.clone(),
+                    f.applicability,
+                    apply_edits(file.text, &f.edits).expect("edits apply"),
+                )
+            })
+        })
+        .collect()
+}
+
+/// A repeated heading is offered an `@id` of its parent heading's slug and
+/// its own, safely, while the first heading with the slug keeps its id.
+#[test]
+fn a_repeated_heading_is_given_its_parents_slug_as_its_id() {
+    let body = "## Alpha\n\n### Notes\n\nOne.\n\n## Beta\n\n### Notes\n\nTwo.";
+    let p = project(&[("index.md", &page(body))]);
+    let fixes = duplicate_fixes(&p);
+    assert_eq!(
+        fixes,
+        [Some((
+            "Give it the id `beta-notes`".to_owned(),
+            Applicability::Safe,
+            page("## Alpha\n\n### Notes\n\nOne.\n\n## Beta\n\n### Notes\n@id: beta-notes\n\nTwo."),
+        ))]
+    );
+    // Applied, the warning is gone.
+    let fixed = fixes[0].as_ref().expect("a fix").2.clone();
+    let p = project(&[("index.md", &fixed)]);
+    assert_eq!(at(&p, &page_level(&p)), []);
+}
+
+/// When the parent's slug and its own make an id that's taken, the next
+/// ancestor's is added; a heading with an `@id` gives that id; and with no
+/// ancestor left, there's no fix.
+#[test]
+fn a_taken_id_adds_the_next_ancestors_slug() {
+    let body = "## Setup\n@id: setup\n\n### Notes\n\n## Beta\n\n### Beta notes\n\n\
+                ### Notes\n\n## Gamma\n\n### Notes\n\n## Delta\n\n### Gamma\n\n#### Notes";
+    let p = project(&[("index.md", &page(body))]);
+    let titles: Vec<Option<String>> = duplicate_fixes(&p)
+        .into_iter()
+        .map(|f| f.map(|(title, _, _)| title))
+        .collect();
+    assert_eq!(
+        titles,
+        [
+            // "Beta notes" has `beta-notes`, and there's no ancestor above
+            // `## Beta`.
+            None,
+            Some("Give it the id `gamma-notes`".to_owned()),
+            // `### Gamma` repeats `## Gamma`.
+            Some("Give it the id `delta-gamma`".to_owned()),
+            // `gamma-notes` is taken by an earlier fix.
+            Some("Give it the id `delta-gamma-notes`".to_owned()),
+        ]
+    );
+    // A heading under a parent with an `@id`, and a heading inside a block
+    // quote, which keeps its `>`.
+    let body = "## Notes\n\n## Install\n@id: setup\n\n> ### Notes\n>\n> Text.";
+    let p = project(&[("index.md", &page(body))]);
+    let fixes = duplicate_fixes(&p);
+    let (title, applicability, text) = fixes[0].clone().expect("a fix");
+    assert_eq!(title, "Give it the id `setup-notes`");
+    assert_eq!(applicability, Applicability::Safe);
+    assert!(
+        text.contains("> ### Notes\n> @id: setup-notes\n>"),
+        "{text}"
+    );
+}
+
+/// The fix is unsafe while a link names the numbered id it replaces, or one
+/// after it whose number would move, and its title names it.
+#[test]
+fn a_linked_numbered_id_makes_the_fix_unsafe() {
+    let body = "## Alpha\n\n### Notes\n\n## Beta\n\n### Notes\n\n## Gamma\n\n### Notes";
+    let p = project(&[
+        ("index.md", &page(body)),
+        ("other.md", &page("See [the notes](index.md#notes-2).")),
+    ]);
+    let fixes: Vec<(String, Applicability)> = duplicate_fixes(&p)
+        .into_iter()
+        .map(|f| {
+            let (title, applicability, _) = f.expect("a fix");
+            (title, applicability)
+        })
+        .collect();
+    let unsafe_ = |id: &str| {
+        (
+            format!("Give it the id `{id}`; links to `#notes-2` would lose their target"),
+            Applicability::Unsafe,
+        )
+    };
+    // `#notes-2` would become `#notes-1` once `## Beta`'s has an id.
+    assert_eq!(fixes, [unsafe_("beta-notes"), unsafe_("gamma-notes")]);
+    // A link to the first, which keeps its id, leaves both safe.
+    let p = project(&[
+        ("index.md", &page(body)),
+        ("other.md", &page("See [the notes](index.md#notes).")),
+    ]);
+    assert!(
+        duplicate_fixes(&p)
+            .iter()
+            .all(|f| f.as_ref().is_some_and(|f| f.1 == Applicability::Safe)),
+        "{:?}",
+        duplicate_fixes(&p)
+    );
+}
+
+/// A heading that comes from a fragment has no fix: its numbers are the
+/// page's, not the fragment's.
+#[test]
+fn an_included_repeated_heading_has_no_fix() {
+    let p = project(&[
+        ("_f.md", "## Notes\n\nShared.\n"),
+        (
+            "index.md",
+            &page("## Alpha\n\n### Notes\n\n@include: _f.md"),
+        ),
+    ]);
+    assert_eq!(duplicate_fixes(&p), [None]);
 }
 
 #[test]

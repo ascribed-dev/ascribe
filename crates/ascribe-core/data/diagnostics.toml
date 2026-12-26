@@ -1296,7 +1296,7 @@ spec = "5.5"
 reference = "writing/inline.md#heading-ids"
 row = "Headings | No `@id`, and the heading's slug is the same as another heading's on the page, so its id is numbered (page level)"
 message = "this heading's text gives the same slug as another heading on the page, so its id is numbered and can change when headings move; give it a stable id with `@id`"
-fix = "Give the heading a stable id: an `@id` line directly under it."
+fix = "Give the heading a stable id: an `@id` line directly under it. `ascribe check --fix` writes one of its parent heading's slug and its own, such as `beta-notes`, unless a link names the numbered id."
 
 [[diagnostic]]
 code = "ASC047"

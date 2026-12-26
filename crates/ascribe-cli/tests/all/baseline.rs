@@ -177,6 +177,44 @@ fn write_keeps_what_it_had_adds_only_advice_and_says_what_it_skipped() {
     assert_eq!(report["summary"]["baselined"], 3);
 }
 
+/// A warning whose check `[checks]` can't set isn't told to be lowered
+/// there: it needs fixing, and `ascribe check --fix` is named when it has a
+/// safe fix. Beside one whose check can be set, each is told its own way.
+#[test]
+fn write_says_a_check_that_cant_be_set_needs_fixing() {
+    let dir = project(MODEL);
+    // `heading-duplicate-without-id` can't be set, and has a safe fix here.
+    write(
+        dir.path(),
+        "docs/sync.md",
+        "---\ntitle: Sync\n---\n\n## Push\n\n### Notes\n\n## Pull\n\n### Notes\n",
+    );
+    let out = ascribe(dir.path(), &["baseline", "write", "--force"]);
+    assert_eq!(code_of(&out), 0, "{}", stderr(&out));
+    assert!(
+        stdout(&out).contains(
+            "skipped 1 warning, since a baseline holds advice only; its check can't be set in [checks], so it needs fixing: `ascribe check --fix` fixes it\n"
+        ),
+        "{}",
+        stdout(&out)
+    );
+    // One that can be set, beside it.
+    write(
+        dir.path(),
+        "ascribe.toml",
+        &format!("{MODEL}\n[checks]\nnav-label-long = \"warning\"\n"),
+    );
+    let out = ascribe(dir.path(), &["baseline", "write", "--force"]);
+    assert_eq!(code_of(&out), 0, "{}", stderr(&out));
+    assert!(
+        stdout(&out).contains(
+            "skipped 2 warnings, since a baseline holds advice only; to put off the 1 whose check can be set, lower it to \"advice\" in [checks] in ascribe.toml, then run `ascribe baseline write` again; the other 1 needs fixing, since its check can't be set in [checks]: `ascribe check --fix` fixes it\n"
+        ),
+        "{}",
+        stdout(&out)
+    );
+}
+
 #[test]
 fn prune_removes_the_entries_that_match_nothing() {
     let dir = project(MODEL);

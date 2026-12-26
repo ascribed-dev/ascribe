@@ -256,12 +256,104 @@ fn run_write(global: &Global, args: &WriteArgs, out: &mut dyn Write, err: &mut d
                 },
             },
         ),
-        Format::Text => write_written(out, &written, changed, args.guard.dry_run),
+        Format::Text => write_written(
+            out,
+            &written,
+            &Skips::of(&diagnostics),
+            changed,
+            args.guard.dry_run,
+        ),
     };
     answer::written(result, err).unwrap_or(exit::OK)
 }
 
-fn write_written(out: &mut dyn Write, w: &Written, changed: bool, dry_run: bool) -> io::Result<()> {
+/// The warnings and errors `baseline write` skips, by what can be done
+/// about them: a check `[checks]` can set can be lowered to advice and
+/// baselined; any other must be fixed, and `ascribe check --fix` fixes those
+/// with a safe fix.
+#[derive(Debug, Default)]
+struct Skips {
+    /// Of checks `[checks]` can set.
+    settable: usize,
+    /// Of checks it can't.
+    fixed_only: usize,
+    /// Of those, the ones with a safe fix.
+    safe_fix: usize,
+}
+
+impl Skips {
+    fn of(diagnostics: &[Diagnostic]) -> Skips {
+        let registry = ascribe_check::Registry::global();
+        let mut skips = Skips::default();
+        for d in diagnostics
+            .iter()
+            .filter(|d| d.severity != ascribe_check::Severity::Advice)
+        {
+            if registry.get(d.slug).is_some_and(|e| e.configurable) {
+                skips.settable += 1;
+            } else {
+                skips.fixed_only += 1;
+                if d.fixes
+                    .iter()
+                    .any(|f| f.applicability == ascribe_core::Applicability::Safe)
+                {
+                    skips.safe_fix += 1;
+                }
+            }
+        }
+        skips
+    }
+
+    /// What to do about them, after "skipped N warnings, since a baseline
+    /// holds advice only".
+    fn advice(&self) -> String {
+        let mut said = String::new();
+        let lower = |whose: &str| {
+            format!(
+                "lower {whose} to \"advice\" in [checks] in ascribe.toml, then run `ascribe baseline write` again"
+            )
+        };
+        match (self.settable, self.fixed_only) {
+            (0, _) => {}
+            (_, 0) => said.push_str(&format!("; to put one off, {}", lower("its check"))),
+            (1, _) => said.push_str(&format!(
+                "; to put off the 1 whose check can be set, {}",
+                lower("it")
+            )),
+            (n, _) => said.push_str(&format!(
+                "; to put off the {n} whose checks can be set, {}",
+                lower("them")
+            )),
+        }
+        match (self.fixed_only, self.settable) {
+            (0, _) => {}
+            (1, 0) => said.push_str("; its check can't be set in [checks], so it needs fixing"),
+            (_, 0) => said.push_str("; their checks can't be set in [checks], so they need fixing"),
+            (1, _) => said
+                .push_str("; the other 1 needs fixing, since its check can't be set in [checks]"),
+            (n, _) => said.push_str(&format!(
+                "; the other {n} need fixing, since their checks can't be set in [checks]"
+            )),
+        }
+        match self.safe_fix {
+            0 => {}
+            n if n == self.fixed_only && n > 1 => {
+                said.push_str(": `ascribe check --fix` fixes them all");
+            }
+            n if n == self.fixed_only => said.push_str(": `ascribe check --fix` fixes it"),
+            n => said.push_str(&format!(": `ascribe check --fix` fixes {n} of them")),
+        }
+        said
+    }
+}
+
+fn write_written(
+    out: &mut dyn Write,
+    w: &Written,
+    skips: &Skips,
+    changed: bool,
+    dry_run: bool,
+) -> io::Result<()> {
     let held = format!(
         "{} in {}",
         plural(w.entries, "problem"),
@@ -294,7 +386,8 @@ fn write_written(out: &mut dyn Write, w: &Written, changed: bool, dry_run: bool)
     };
     writeln!(
         out,
-        "skipped {skipped}, since a baseline holds advice only; to put one off, lower its check to \"advice\" in [checks] in ascribe.toml, then run `ascribe baseline write` again"
+        "skipped {skipped}, since a baseline holds advice only{}",
+        skips.advice()
     )
 }
 

@@ -311,7 +311,7 @@
 
 **Message:** this heading's text gives the same slug as another heading on the page, so its id is numbered and can change when headings move; give it a stable id with `@id`
 
-**Fix:** Give the heading a stable id: an `@id` line directly under it.
+**Fix:** Give the heading a stable id: an `@id` line directly under it. `ascribe check --fix` writes one of its parent heading's slug and its own, such as `beta-notes`, unless a link names the numbered id.
 
 **Read more:** [Heading ids](../writing/inline.md#heading-ids) in the phrases and links reference.
 
