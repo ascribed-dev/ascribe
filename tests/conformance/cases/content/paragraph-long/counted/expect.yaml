@@ -1,0 +1,15 @@
+description: >-
+  `paragraph-long` counts a paragraph's words as a reader sees them, here
+  against `[checks.paragraph-long] limit = 10`. A phrase counts as its value,
+  so the first paragraph is 12 words; a link counts by its text, and a
+  picture not at all. A list item's second paragraph and a paragraph in a
+  container are counted, while a list item's first paragraph, a quote, a
+  table, and code aren't, however long.
+spec: ["5.1"]
+tags: [check]
+
+diagnostics:
+  - {slug: paragraph-long, file: install.md, line: 5}
+  - {slug: paragraph-long, file: install.md, line: 9}
+  - {slug: paragraph-long, file: install.md, line: 13}
+  - {slug: paragraph-long, file: install.md, line: 26}

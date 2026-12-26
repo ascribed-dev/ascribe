@@ -34,6 +34,8 @@ mod navigation;
 mod openings;
 #[path = "all/page.rs"]
 mod page;
+#[path = "all/paragraphs.rs"]
+mod paragraphs;
 #[path = "all/page_index.rs"]
 mod page_index;
 #[path = "all/parity.rs"]

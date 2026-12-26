@@ -16,6 +16,7 @@
 //! | `comment` | HTML comments, which a memo would keep out of the published page |
 //! | `memo` | Container memos that say nothing |
 //! | `opening` | A page that doesn't open with a paragraph |
+//! | `paragraphs` | A paragraph longer than `paragraph-long`'s limit |
 //! | `phrase_text` | A phrase's value written out where the phrase could be |
 //! | `refs` | `@include` targets, `@snippet` addresses, link destinations, image sources and alt text |
 //! | `sources` | `ascribe.lock`, and the copies of sources in other repositories |
@@ -30,6 +31,7 @@ mod content;
 mod frontmatter;
 mod memo;
 mod opening;
+pub(crate) mod paragraphs;
 mod phrase_text;
 mod refs;
 mod sources;
@@ -149,6 +151,7 @@ pub fn check_file(project: &Project, file: &SourceFile) -> Vec<Diagnostic> {
     cx.check_opening(&doc.blocks);
     cx.collect_mark_scopes(&doc.blocks);
     cx.blocks(&doc.blocks);
+    cx.check_paragraphs(&doc.blocks);
     if cx.marked_examples {
         cx.check_marked_examples();
     }

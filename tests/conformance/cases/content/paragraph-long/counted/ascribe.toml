@@ -1,0 +1,14 @@
+spec = "0.1"
+
+[project]
+content-root = "files"
+
+[phrases]
+product = "Quill Cloud Server"
+
+[checks.paragraph-long]
+limit = 10
+
+# This case isn't about whether a page is linked to.
+[checks]
+page-orphan = "off"
