@@ -428,6 +428,87 @@ fn a_linked_numbered_id_makes_the_fix_unsafe() {
     );
 }
 
+/// A heading given an `@id` leaves the slugger's numbering, so an id with
+/// other text can move too: `## Notes 1` is `notes-1-1` only while the
+/// second `Notes` is `notes-1`.
+#[test]
+fn a_moved_id_with_other_text_makes_the_fix_unsafe() {
+    let body = "## Alpha\n\n### Notes\n\n## Beta\n\n### Notes\n\n## Notes 1";
+    let p = project(&[
+        ("index.md", &page(body)),
+        ("other.md", &page("See [x](index.md#notes-1-1).")),
+    ]);
+    let fixes = duplicate_fixes(&p);
+    let (title, applicability, _) = fixes[0].clone().expect("a fix");
+    assert_eq!(
+        title,
+        "Give it the id `beta-notes`; links to `#notes-1-1` would lose their target"
+    );
+    assert_eq!(applicability, Applicability::Unsafe);
+
+    // Each of these two is safe alone, but together they move `notes-1-1`
+    // to `notes-1`, and `ascribe check --fix` applies every safe fix at
+    // once: the first stays safe, and the second is unsafe.
+    let body =
+        "## Alpha\n\n### Notes\n\n## Beta\n\n### Notes\n\n## Gamma\n\n### Notes\n\n## Notes 1";
+    let p = project(&[
+        ("index.md", &page(body)),
+        ("other.md", &page("See [x](index.md#notes-1-1).")),
+    ]);
+    let fixes: Vec<(String, Applicability)> = duplicate_fixes(&p)
+        .into_iter()
+        .map(|f| {
+            let (title, applicability, _) = f.expect("a fix");
+            (title, applicability)
+        })
+        .collect();
+    assert_eq!(
+        fixes,
+        [
+            ("Give it the id `beta-notes`".to_owned(), Applicability::Safe),
+            (
+                "Give it the id `gamma-notes`; with the page's earlier fixes, links to `#notes-1-1` would lose their target".to_owned(),
+                Applicability::Unsafe
+            ),
+        ]
+    );
+}
+
+/// Every safe fix of a page, applied in one go as `ascribe check --fix`
+/// applies them, leaves every link with its target.
+#[test]
+fn the_safe_fixes_applied_together_break_no_link() {
+    let body = "## Alpha\n\n### Notes\n\n#### Steps\n\n## Beta\n\n### Notes\n\n#### Steps\n\n\
+                ## Gamma\n\n### Notes\n\n## Notes 1\n\n## Steps 1";
+    let links = "See [a](index.md#notes), [b](index.md#steps), [c](index.md#alpha), \
+                 and [d](index.md#notes-1-1).";
+    let p = project(&[("index.md", &page(body)), ("other.md", &page(links))]);
+    let found = page_level(&p);
+    let mut edits = Vec::new();
+    for d in &found {
+        for fix in d
+            .fixes
+            .iter()
+            .filter(|f| f.applicability == Applicability::Safe)
+        {
+            edits.extend(fix.edits.iter().cloned());
+        }
+    }
+    assert!(!edits.is_empty(), "{found:#?}");
+    let text = p
+        .source_at(&RelPath::parse("index.md").expect("path"))
+        .expect("a source")
+        .text
+        .clone();
+    let fixed = apply_edits(&text, &edits).expect("edits apply");
+    let p = project(&[("index.md", &fixed), ("other.md", &page(links))]);
+    let broken: Vec<_> = check_all_builds(&p)
+        .into_iter()
+        .filter(|d| d.slug.as_str() == "link-id-missing")
+        .collect();
+    assert!(broken.is_empty(), "{fixed}\n{broken:#?}");
+}
+
 /// A heading that comes from a fragment has no fix: its numbers are the
 /// page's, not the fragment's.
 #[test]

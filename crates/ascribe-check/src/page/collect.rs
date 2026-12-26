@@ -281,9 +281,9 @@ fn headings(index: &Project, page: &ResolvedPage, out: &mut Vec<Found>) {
     let mut slugs: HashMap<String, Location> = HashMap::new();
     let slugger = ascribe_resolve::slug::slugger_by_name(&index.model().consumer.slugger)
         .unwrap_or_else(ascribe_resolve::slug::default_slugger);
-    // The ids `heading-duplicate-without-id`'s fix can't give: every id the
-    // page's headings have, and the ones its earlier fixes give.
-    let mut taken: Option<HashSet<String>> = None;
+    // Each `heading-duplicate-without-id` found, by its place in `out`, for
+    // its fix, which is worked out once all of them are known.
+    let mut repeated: Vec<(usize, &ResolvedBlock)> = Vec::new();
     let headings = page.headings();
     for &(block, heading) in &headings {
         let own = Location::new(block.file, block.span);
@@ -330,133 +330,233 @@ fn headings(index: &Project, page: &ResolvedPage, out: &mut Vec<Found>) {
                 slugs.insert(slug, own);
             }
             Some(first) => {
-                let mut issue = Issue::new(diagnostics::HEADING_DUPLICATE_WITHOUT_ID, own)
+                let issue = Issue::new(diagnostics::HEADING_DUPLICATE_WITHOUT_ID, own)
                     .with_related(*first, "the same slug comes from this heading");
-                let taken = taken.get_or_insert_with(|| taken_ids(index, page, &headings));
-                if let Some(fix) = duplicate_fix(index, page, block, slugger.as_ref(), taken) {
-                    issue = issue.with_fix(fix);
-                }
                 push(at_include_site(index, issue, &block.via));
+                repeated.push((out.len() - 1, block));
             }
+        }
+    }
+    if repeated.is_empty() {
+        return;
+    }
+    let blocks: Vec<&ResolvedBlock> = repeated.iter().map(|(_, block)| *block).collect();
+    let fixes = duplicate_fixes(index, page, &headings, &blocks, slugger.as_ref());
+    for ((at, _), fix) in repeated.into_iter().zip(fixes) {
+        if let Some(fix) = fix {
+            out[at].issue.fixes.push(fix);
         }
     }
 }
 
-/// Every id a heading of `page` has or could be taken for: each page id,
-/// and, in the page's own file, each source id and each slug its text gives.
+/// Every id a heading of the page has or could be taken for: each page id,
+/// and, in the page's own `file`, each source id and each slug its text
+/// gives.
 fn taken_ids(
-    index: &Project,
-    page: &ResolvedPage,
+    file: &ascribe_resolve::FileIndex,
     headings: &[(&ResolvedBlock, &ascribe_resolve::HeadingIds)],
+    slugger: &dyn ascribe_core::Slugger,
 ) -> HashSet<String> {
     let mut taken: HashSet<String> = headings.iter().map(|(_, h)| h.page_id.clone()).collect();
-    if let Some(file) = index.file_by_id(page.file) {
-        let slugger = ascribe_resolve::slug::slugger_by_name(&index.model().consumer.slugger)
-            .unwrap_or_else(ascribe_resolve::slug::default_slugger);
-        for h in &file.headings {
-            taken.insert(h.source_id.clone());
-            taken.insert(slugger.new_scope().slug(&h.text));
-        }
+    for h in &file.headings {
+        taken.insert(h.source_id.clone());
+        taken.insert(slugger.new_scope().slug(&h.text));
     }
     taken
 }
 
-/// The fix for `heading-duplicate-without-id` (#1552): an `@id` line under
-/// the heading, of its parent heading's slug and its own (`beta-notes`), or,
-/// when that's taken, the next ancestor's too (`setup-beta-notes`). A
-/// heading with an `@id` gives that instead of its slug. Only a heading
-/// written in the page itself has one, since a fragment's headings are
-/// numbered on every page that includes it; and none when every ancestor's
-/// is taken, or there's no ancestor.
+/// The fixes for the `heading-duplicate-without-id`s of `page`, one for
+/// each of `repeated`, in order (#1552): an `@id` line under the heading, of
+/// its parent heading's slug and its own (`beta-notes`), or, when that's
+/// taken, the next ancestor's too (`setup-beta-notes`). A heading with an
+/// `@id` gives that instead of its slug. Only a heading written in the page
+/// itself has one, since a fragment's headings are numbered on every page
+/// that includes it; and none when every ancestor's is taken, or there's no
+/// ancestor.
 ///
-/// It's safe when nothing links to, or includes, this heading's source id or
-/// that of a heading after it with the same slug, whose numbers move down
-/// once this one has its own id. Otherwise it's unsafe, and says which.
-fn duplicate_fix(
+/// A heading given an `@id` leaves the slugger's numbering, so the numbered
+/// ids after it can move, whatever their text (SPEC §5.5). Which ones move
+/// is worked out by numbering the file's headings again, as the index does,
+/// with the new ids. A fix is safe when nothing links to, or includes, an
+/// id that moves, both alone, as the editor applies it, and with every
+/// other safe fix of the page, as `ascribe check --fix` applies them.
+/// Otherwise it's unsafe, and says which ids.
+fn duplicate_fixes(
     index: &Project,
     page: &ResolvedPage,
-    block: &ResolvedBlock,
+    headings: &[(&ResolvedBlock, &ascribe_resolve::HeadingIds)],
+    repeated: &[&ResolvedBlock],
     slugger: &dyn ascribe_core::Slugger,
-    taken: &mut HashSet<String>,
-) -> Option<Fix> {
-    if !block.via.is_empty() || block.file != page.file {
-        return None;
-    }
-    let file = index.file_by_id(block.file)?;
-    let at = file.headings.iter().position(|h| h.span == block.span)?;
-    let own = &file.headings[at];
+) -> Vec<Option<Fix>> {
+    let mut fixes: Vec<Option<Fix>> = vec![None; repeated.len()];
+    let Some(file) = index.file_by_id(page.file) else {
+        return fixes;
+    };
+    let mut taken = taken_ids(file, headings, slugger);
     let slug = |h: &ascribe_resolve::Heading| match &h.explicit_id {
         Some(explicit) => explicit.id.clone(),
         None => slugger.new_scope().slug(&h.text),
     };
-    let own_slug = slug(own);
-    let mut id = own_slug.clone();
-    let mut level = own.level;
-    let mut chosen = None;
-    for parent in file.headings[..at].iter().rev() {
-        if parent.level >= level || !parent.section.contains_span(own.span) {
+    // The new id for each fixable heading: its place in `repeated`, its
+    // place in the file's headings, and the id.
+    let mut chosen: Vec<(usize, usize, String)> = Vec::new();
+    for (i, block) in repeated.iter().enumerate() {
+        if !block.via.is_empty() || block.file != page.file {
             continue;
         }
-        level = parent.level;
-        let parent_slug = slug(parent);
-        if parent_slug.is_empty() {
+        let Some(at) = file.headings.iter().position(|h| h.span == block.span) else {
             continue;
-        }
-        id = format!("{parent_slug}-{id}");
-        if !taken.contains(&id) && ascribe_core::is_id(&id) {
-            chosen = Some(id);
-            break;
+        };
+        let own = &file.headings[at];
+        let mut id = slug(own);
+        let mut level = own.level;
+        for parent in file.headings[..at].iter().rev() {
+            if parent.level >= level || !parent.section.contains_span(own.span) {
+                continue;
+            }
+            level = parent.level;
+            let parent_slug = slug(parent);
+            if parent_slug.is_empty() {
+                continue;
+            }
+            id = format!("{parent_slug}-{id}");
+            if !taken.contains(&id) && ascribe_core::is_id(&id) {
+                taken.insert(id.clone());
+                chosen.push((i, at, id));
+                break;
+            }
         }
     }
-    let id = chosen?;
-    taken.insert(id.clone());
-    // The source ids that change: this heading's, and those of the headings
-    // after it numbered with it.
-    let linked: Vec<&str> = file.headings[at..]
-        .iter()
-        .filter(|h| h.explicit_id.is_none() && slug(h) == own_slug)
-        .map(|h| h.source_id.as_str())
-        .filter(|source_id| {
-            index.links_to_id(&file.path, source_id).next().is_some()
-                || index
-                    .includers(&file.path)
-                    .iter()
-                    .any(|edge| edge.section.as_deref() == Some(*source_id))
-        })
-        .collect();
-    let source = &file.source;
-    let nl = if source.contains("\r\n") {
+    let before = source_ids(&file.headings, &HashMap::new(), slugger);
+    // What giving these headings these ids breaks: the moved ids something
+    // names, and whether a new id is another heading's too.
+    let breaks = |given: &[(usize, usize, String)]| -> (Vec<String>, bool) {
+        let explicit: HashMap<usize, &str> =
+            given.iter().map(|(_, at, id)| (*at, id.as_str())).collect();
+        let after = source_ids(&file.headings, &explicit, slugger);
+        let collides = !repeats(&after).is_subset(&repeats(&before));
+        let named = before
+            .iter()
+            .zip(&after)
+            .filter(|(was, now)| was != now && !was.is_empty())
+            .map(|(was, _)| was)
+            .filter(|was| {
+                index.links_to_id(&file.path, was).next().is_some()
+                    || index
+                        .includers(&file.path)
+                        .iter()
+                        .any(|edge| edge.section.as_deref() == Some(was.as_str()))
+            })
+            .cloned()
+            .collect();
+        (named, collides)
+    };
+    let mut named: Vec<Vec<String>> = Vec::new();
+    let mut kept: Vec<(usize, usize, String)> = Vec::new();
+    for one in &chosen {
+        let (broken, collides) = breaks(std::slice::from_ref(one));
+        if !collides {
+            kept.push(one.clone());
+            named.push(broken);
+        }
+    }
+    // The fixes safe alone, taken in order while they break nothing
+    // together with those taken before them; a later one that would is
+    // unsafe, and says what it would break.
+    let alone: Vec<bool> = named.iter().map(Vec::is_empty).collect();
+    let mut together: Vec<(usize, usize, String)> = Vec::new();
+    let mut safe: Vec<bool> = Vec::new();
+    for (one, broken) in kept.iter().zip(named.iter_mut()) {
+        if !broken.is_empty() {
+            safe.push(false);
+            continue;
+        }
+        together.push(one.clone());
+        let (with_earlier, collides) = breaks(&together);
+        if with_earlier.is_empty() && !collides {
+            safe.push(true);
+        } else {
+            together.pop();
+            *broken = with_earlier;
+            safe.push(false);
+        }
+    }
+    let nl = if file.source.contains("\r\n") {
         "\r\n"
     } else {
         "\n"
     };
-    // What the next line needs to stay in the heading's container: a block
-    // quote's `>`, and spaces for the rest.
-    let line_start = source[..own.span.start()].rfind('\n').map_or(0, |i| i + 1);
-    let prefix: String = source[line_start..own.span.start()]
-        .chars()
-        .map(|c| if c == '>' || c == '\t' { c } else { ' ' })
-        .collect();
-    let edit = TextEdit::insert(own.span.end(), format!("{nl}{prefix}@id: {id}"));
-    let (title, applicability) = if linked.is_empty() {
-        (format!("Give it the id `{id}`"), Applicability::Safe)
-    } else {
-        let names = linked
-            .iter()
-            .map(|l| format!("`#{l}`"))
-            .collect::<Vec<_>>()
-            .join(", ");
-        (
-            format!("Give it the id `{id}`; links to {names} would lose their target"),
-            Applicability::Unsafe,
-        )
-    };
-    Some(Fix {
-        title,
-        file: block.file,
-        edits: vec![edit],
-        applicability,
-    })
+    for ((((i, at, id), broken), safe), alone) in kept.into_iter().zip(named).zip(safe).zip(alone) {
+        let own = &file.headings[at];
+        let source = &file.source;
+        // What the next line needs to stay in the heading's container: a
+        // block quote's `>`, and spaces for the rest.
+        let line_start = source[..own.span.start()].rfind('\n').map_or(0, |i| i + 1);
+        let prefix: String = source[line_start..own.span.start()]
+            .chars()
+            .map(|c| if c == '>' || c == '\t' { c } else { ' ' })
+            .collect();
+        let edit = TextEdit::insert(own.span.end(), format!("{nl}{prefix}@id: {id}"));
+        let unsafe_ = !safe;
+        // Safe alone, it's unsafe only with the fixes before it.
+        let with = if alone {
+            "with the page's earlier fixes, "
+        } else {
+            ""
+        };
+        let title = if safe {
+            format!("Give it the id `{id}`")
+        } else if broken.is_empty() {
+            format!("Give it the id `{id}`; {with}two headings would share an id")
+        } else {
+            let names = broken
+                .iter()
+                .map(|l| format!("`#{l}`"))
+                .collect::<Vec<_>>()
+                .join(", ");
+            format!("Give it the id `{id}`; {with}links to {names} would lose their target")
+        };
+        fixes[i] = Some(Fix {
+            title,
+            file: page.file,
+            edits: vec![edit],
+            applicability: if unsafe_ {
+                Applicability::Unsafe
+            } else {
+                Applicability::Safe
+            },
+        });
+    }
+    fixes
+}
+
+/// The ids that more than one of `ids` has.
+fn repeats(ids: &[String]) -> HashSet<&str> {
+    let mut seen = HashSet::new();
+    ids.iter()
+        .filter(|id| !id.is_empty() && !seen.insert(id.as_str()))
+        .map(String::as_str)
+        .collect()
+}
+
+/// The source ids of a file's `headings` (SPEC §5.5), numbered as the index
+/// numbers them, with the headings at the places in `explicit` given those
+/// ids as their `@id`s.
+fn source_ids(
+    headings: &[ascribe_resolve::Heading],
+    explicit: &HashMap<usize, &str>,
+    slugger: &dyn ascribe_core::Slugger,
+) -> Vec<String> {
+    let mut scope = slugger.new_scope();
+    headings
+        .iter()
+        .enumerate()
+        .map(|(i, h)| match (explicit.get(&i), &h.explicit_id) {
+            (Some(id), _) => (*id).to_owned(),
+            (None, Some(e)) => e.id.clone(),
+            (None, None) => scope.slug(&h.text),
+        })
+        .collect()
 }
 
 /// `title-heading-differs`: a page whose own top heading, the first level-1
