@@ -4,7 +4,7 @@ import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import type { AscribeApi } from "../../../src/extension.js";
-import { activated, diagnosticsOf, uriOf, waitFor, workspace } from "./helpers.js";
+import { activated, codeActions, diagnosticsOf, uriOf, waitFor, workspace } from "./helpers.js";
 
 // A glossary's terms in the editor, with the real `ascribe lsp` on a copy of
 // examples/monorepo/docs (Lantern), whose glossary page is
@@ -141,18 +141,12 @@ describe("a glossary's terms, with the real language server on the Lantern docs"
         (d) => (typeof d.code === "object" ? d.code.value : d.code) === "ASC242",
       );
       assert.ok(problem);
-      // Asked until it's there: VS Code cancels a request for code actions
-      // when a provider for the document is registered or removed while it
-      // runs, which happens now and then soon after the window opens, and
-      // answers with only the actions that came back before, which the
-      // server's, a round trip away, may not be among.
+      // Asked until it's there: a request cut short answers with only the
+      // actions that came back before, which the server's, a round trip
+      // away, may not be among, or with none.
       let titles: string[] = [];
       const fix = await waitFor("the quick fix that lists the page", async () => {
-        const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>(
-          "vscode.executeCodeActionProvider",
-          terms,
-          problem.range,
-        );
+        const actions = await codeActions(terms, problem.range);
         titles = actions.map((a) => a.title);
         return actions.find((a) => a.title === "List `guides/terms.md` in `[glossary] pages`");
       }).catch((error: unknown) => {

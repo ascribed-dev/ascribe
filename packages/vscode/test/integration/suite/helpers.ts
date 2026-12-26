@@ -41,6 +41,33 @@ export async function waitFor<T>(
   }
 }
 
+/**
+ * The code actions for `range` in `uri`, or none when the request is cut
+ * short. VS Code cancels a request for code actions when a provider for the
+ * document is registered or removed while it runs, which happens now and then
+ * soon after the window opens: it then answers with only the actions that
+ * came back before, or rejects with `Canceled`. Poll with `waitFor` until the
+ * action looked for is there.
+ */
+export function codeActions(
+  uri: vscode.Uri,
+  range: vscode.Range | vscode.Selection,
+  kind?: string,
+): Promise<vscode.CodeAction[]> {
+  return Promise.resolve(
+    vscode.commands.executeCommand<vscode.CodeAction[]>(
+      "vscode.executeCodeActionProvider",
+      uri,
+      range,
+      kind,
+    ),
+  ).catch((error: unknown) => {
+    // Across the extension host it arrives as `Error: Canceled: Canceled`.
+    if (error instanceof Error && /\bCanceled\b/.test(`${error.name} ${error.message}`)) return [];
+    throw error;
+  });
+}
+
 export const EXTENSION_ID = "Ascribe.ascribe-vscode";
 
 /** The extension, activated (it activates on `ascribe.toml`; a command also does). */

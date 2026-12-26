@@ -8,7 +8,7 @@ import { nodePathEnvironment } from "../../../src/environment.js";
 import type { ItemRecord, SidebarItem } from "../../../src/ui/sidebarViews.js";
 import type { Drawn } from "../../../src/ui/webviewView.js";
 import type { ProjectReport, ThisPageReport } from "../../../src/webview/viewProtocol.js";
-import { activated, diagnosticsOf, uriOf, waitFor } from "./helpers.js";
+import { activated, codeActions, diagnosticsOf, uriOf, waitFor } from "./helpers.js";
 
 // The sidebar's views run first, while the project's pages are the example's own.
 describe("the sidebar's This page, Pages, and Content model views on examples/quill", () => {
@@ -1304,25 +1304,13 @@ describe("with the real language server on examples/quill", () => {
     // agent's own kind is under `quickfix` too, so the match is exact.
     const isFix = (action: vscode.CodeAction) =>
       action.kind?.value === vscode.CodeActionKind.QuickFix.value;
-    // Asked until Prompt agent and a quick fix are there: VS Code cancels a
-    // request for code actions when a provider for the document is
-    // registered or removed while it runs, and answers with only the actions
-    // that came back before, which the extension's, over the extension host,
-    // may not be among, or rejects. broken.md's misspelled key has a rename,
-    // so there's an order to check.
+    // Asked until Prompt agent and a quick fix are there: a request cut short
+    // answers with only the actions that came back before, which the
+    // extension's, over the extension host, may not be among, or with none.
+    // broken.md's misspelled key has a rename, so there's an order to check.
     let titles: string[] = [];
     const actions = await waitFor("Prompt agent and a quick fix among the actions", async () => {
-      // A request cut short can also reject with `Canceled`: ask again.
-      const found = await vscode.commands
-        .executeCommand<vscode.CodeAction[]>(
-          "vscode.executeCodeActionProvider",
-          broken,
-          problem.range,
-        )
-        .then(
-          (actions) => actions,
-          (): vscode.CodeAction[] => [],
-        );
+      const found = await codeActions(broken, problem.range);
       titles = found.map((action) => action.title);
       return titles.includes("Prompt agent: fix this problem") && found.some(isFix) && found;
     }).catch((error: unknown) => {
