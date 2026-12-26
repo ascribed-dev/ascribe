@@ -146,8 +146,14 @@ fn each_command_reads_each_source_once_and_lists_them_once() {
         ascribe_diff::drift_project(project, &options).expect("Quill compares with HEAD");
     });
     reads_once(dir, "outline", |project| {
-        ascribe_query::outline(project.index(), &quickstart, None, project.all_memos())
-            .expect("an outline");
+        ascribe_query::outline(
+            project.index(),
+            &quickstart,
+            None,
+            ascribe_query::OutlineDepth::ALL,
+            project.all_memos(),
+        )
+        .expect("an outline");
     });
     reads_once(dir, "link", |project| {
         ascribe_query::link(

@@ -881,8 +881,10 @@ fn bad_calls_are_errors_with_what_to_do() {
     assert!(message.contains("needs `code`"), "{message}");
     let message = server.call_error("ascribe_outline", json!({ "page": 3 }));
     assert!(message.contains("`page` is a string"), "{message}");
-    let message = server.call_error("ascribe_outline", json!({ "page": "a.md", "depth": 2 }));
-    assert!(message.contains("no argument `depth`"), "{message}");
+    let message = server.call_error("ascribe_outline", json!({ "page": "a.md", "level": 2 }));
+    assert!(message.contains("no argument `level`"), "{message}");
+    let message = server.call_error("ascribe_outline", json!({ "page": "a.md", "depth": 0 }));
+    assert!(message.contains("from 1 to 6"), "{message}");
     let message = server.call_error(
         "ascribe_check",
         json!({ "paths": ["site"], "response_format": "short" }),
@@ -922,6 +924,10 @@ fn one_server_serves_two_projects_and_says_when_a_path_is_in_neither() {
         project["pages"][0]["headings"][0]["id"], "revoke-keys",
         "{project}"
     );
+    // A folder as the page is that folder's pages; `depth` 1 keeps titles.
+    let (_, folder) = server.call_ok("ascribe_outline", json!({ "page": "api/docs", "depth": 1 }));
+    assert_eq!(folder["pages"][0]["page"], "keys.md", "{folder}");
+    assert_eq!(folder["pages"][0]["headings"], json!([]), "{folder}");
 
     let message = server.call_error("ascribe_outline", json!({ "page": "notes/todo.md" }));
     assert!(message.contains("ascribe.toml"), "{message}");

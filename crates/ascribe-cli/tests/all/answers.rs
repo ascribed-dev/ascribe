@@ -900,6 +900,114 @@ fn outline_with_no_page_and_a_build_lists_what_it_publishes() {
 }
 
 #[test]
+fn outline_of_a_folder_lists_the_pages_in_it_and_under_it() {
+    let dir = project();
+    let docs = dir.path().join("site/docs");
+    write(
+        &docs.join("guides/deploy.md"),
+        "---\ntitle: Deploy\n---\n\n## Ship it\n\n### Roll back\n\nText.\n",
+    );
+    write(
+        &docs.join("guides/advanced/tune.md"),
+        "---\ntitle: Tune\n---\n\n## Caches\n\nText.\n",
+    );
+    let value = json(dir.path(), &["outline", "site/docs/guides"], 0);
+    let paths: Vec<&str> = value["pages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p["page"].as_str().unwrap())
+        .collect();
+    // In the navigation's order, as the whole project's are.
+    let whole = json(dir.path(), &["outline", "--config", "site"], 0);
+    let in_order: Vec<&str> = whole["pages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p["page"].as_str().unwrap())
+        .filter(|p| p.starts_with("guides/"))
+        .collect();
+    assert_eq!(paths, in_order);
+    assert_eq!(paths.len(), 2, "{paths:?}");
+
+    // From the content root too, and with a trailing slash.
+    let site = dir.path().join("site");
+    assert_eq!(json(&site, &["outline", "guides/"], 0), value);
+
+    let text = stdout(&run(dir.path(), &["outline", "site/docs/guides"], 0));
+    assert!(
+        text.contains("\n2 pages in guides/, in the navigation's order."),
+        "{text}"
+    );
+
+    // The content root is the whole project.
+    assert_eq!(json(dir.path(), &["outline", "site/docs"], 0), whole);
+}
+
+#[test]
+fn outline_with_a_depth_lists_the_headings_down_to_it() {
+    let dir = project();
+    write(
+        &dir.path().join("site/docs/keys.md"),
+        "---\ntitle: API keys\n---\n\n## Rotate keys\n\n### By hand\n\nText.\n",
+    );
+    let ids = |value: &Value| -> Vec<String> {
+        value["headings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|h| h["id"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    let page = json(dir.path(), &["outline", "site/docs/keys.md"], 0);
+    assert_eq!(ids(&page), ["rotate-keys", "by-hand"]);
+    let two = json(
+        dir.path(),
+        &["outline", "site/docs/keys.md", "--depth", "2"],
+        0,
+    );
+    assert_eq!(ids(&two), ["rotate-keys"]);
+    let one = json(
+        dir.path(),
+        &["outline", "site/docs/keys.md", "--depth", "1"],
+        0,
+    );
+    assert_eq!(ids(&one), Vec::<String>::new());
+    assert_eq!(one["title"], "API keys");
+    let text = stdout(&run(
+        dir.path(),
+        &["outline", "site/docs/keys.md", "--depth", "1"],
+        0,
+    ));
+    assert!(text.contains("No headings down to level 1."), "{text}");
+
+    // The project's, and a folder's, are cut the same way.
+    let whole = json(
+        dir.path(),
+        &["outline", "--config", "site", "--depth", "2"],
+        0,
+    );
+    let keys = whole["pages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|p| p["page"] == "keys.md")
+        .unwrap();
+    assert_eq!(keys, &two);
+    let folder = json(dir.path(), &["outline", "site/docs", "--depth", "2"], 0);
+    assert_eq!(folder, whole);
+
+    // Below 1 or above 6 is a usage error.
+    for depth in ["0", "7"] {
+        run(
+            dir.path(),
+            &["outline", "site/docs/keys.md", "--depth", depth],
+            2,
+        );
+    }
+}
+
+#[test]
 fn outline_of_a_file_that_isnt_a_source_fails() {
     let dir = project();
     let out = run(dir.path(), &["outline", "site/docs/missing.md"], 2);

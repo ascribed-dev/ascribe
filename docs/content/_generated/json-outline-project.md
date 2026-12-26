@@ -8,7 +8,7 @@ The fields of [`schemas/outline-project.schema.json`]({repo}/blob/v{version}/sch
 | `schema_version` | `integer` | yes | no | The version of this schema. It changes only when a field is removed or changes meaning. |
 | `ascribe_version` | `string` | yes | no | The release of Ascribe that wrote it, as `0.4.5`. |
 | `build` | `string` | yes | yes | The build the pages and headings are limited to, with `--build`. |
-| `pages` | `object[]` | yes | no | Each page's outline, as `ascribe outline <PAGE>` writes it, in the navigation's reading order: `ascribe.nav`'s order over the default. Fragments aren't listed; with `--build`, nor are the pages it doesn't publish. |
+| `pages` | `object[]` | yes | no | Each page's outline, as `ascribe outline <PAGE>` writes it, in the navigation's reading order: `ascribe.nav`'s order over the default. Fragments aren't listed; with `--build`, nor are the pages it doesn't publish; with a folder, nor are the pages outside it. |
 | `pages[].schema_version` | `integer` | yes | no | The version of this schema. It changes only when a field is removed or changes meaning. |
 | `pages[].ascribe_version` | `string` | yes | no | The release of Ascribe that wrote it, as `0.4.5`. |
 | `pages[].page` | `string` | yes | no | The page's path from the content root, as links write it. |

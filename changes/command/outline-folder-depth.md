@@ -1,0 +1,1 @@
+- **`ascribe outline` takes a folder, and `--depth`.** A folder lists the pages in it and under it; `--depth 2` keeps each page's title and `##` headings, so a large project's outline stays short. See [`ascribe outline`](docs/content/command/questions.md).

@@ -1,12 +1,14 @@
 //! `ascribe outline`: a page's title, type, and headings, with their ids and
-//! lines, so a `page.md#id` link is right the first time; with no page,
-//! every page's, in the order its readers meet them.
+//! lines, so a `page.md#id` link is right the first time; with a folder,
+//! the outlines of the pages in it, and with no page, every page's, in the
+//! order its readers meet them. `--depth` cuts any of them down.
 
 use std::io::{self, Write};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::ExitCode;
 
-use ascribe_query::{Outline, OutlineMemo, OutlineMemoState, ProjectOutline};
+use ascribe_core::RelPath;
+use ascribe_query::{Outline, OutlineDepth, OutlineMemo, OutlineMemoState, ProjectOutline};
 use clap::Args as ClapArgs;
 use serde::Serialize;
 
@@ -17,10 +19,16 @@ use crate::exit;
 /// Arguments of `ascribe outline`.
 #[derive(Debug, ClapArgs)]
 pub struct Args {
-    /// The page or fragment: a path from the current folder, or from the
-    /// content root. Without one, every page, in the navigation's order.
-    #[arg(value_name = "PAGE")]
+    /// The page or fragment, or a folder for the pages in it and under it:
+    /// a path from the current folder, or from the content root. Without
+    /// one, every page, in the navigation's order.
+    #[arg(value_name = "PATH")]
     pub page: Option<PathBuf>,
+
+    /// Show headings down to this level only: 1 is each page's title
+    /// alone, and 2 adds its `##` headings.
+    #[arg(long, value_name = "N", value_parser = clap::value_parser!(u8).range(1..=6))]
+    pub depth: Option<u8>,
 
     /// Show only the pages and headings this build publishes.
     #[arg(long, value_name = "NAME")]
@@ -33,8 +41,8 @@ pub struct Args {
 
 /// Runs the command. Exit codes: 0 with the outline, 1 when `--build`
 /// doesn't publish the page, 2 when it couldn't run: no project, or a path
-/// that isn't one of its pages or fragments. The project's outline exits
-/// with 0 or 2.
+/// that isn't one of its pages, fragments, or folders. The outline of a
+/// folder or the project exits with 0 or 2.
 pub fn run(global: &Global, args: Args) -> ExitCode {
     let stdout = io::stdout();
     let mut out = io::BufWriter::new(stdout.lock());
@@ -51,73 +59,74 @@ pub fn run(global: &Global, args: Args) -> ExitCode {
 pub enum Answer {
     /// `ascribe outline <PAGE>`.
     Page(Outline),
-    /// `ascribe outline` with no page.
+    /// `ascribe outline <FOLDER>`, or `ascribe outline` with no page.
     Project(ProjectOutline),
 }
 
-/// The outline the command shows, a page's or with no page the project's:
-/// what `--format json` writes.
+/// The outline the command shows, a page's, a folder's, or with no page the
+/// project's: what `--format json` writes.
 ///
 /// # Errors
 ///
-/// No project, or a page or build that isn't one of its own.
+/// No project, or a page, folder, or build that isn't one of its own.
 pub fn answer(projects: &dyn Projects, global: &Global, args: &Args) -> Result<Answer, Stop> {
-    match &args.page {
-        Some(page) => page_answer(projects, global, page, args.build.as_deref()).map(Answer::Page),
-        None => project_answer(projects, global, args.build.as_deref()).map(Answer::Project),
-    }
+    scoped(projects, global, args).map(|(answer, _)| answer)
 }
 
-/// The project's outline: every page's, in the navigation's order.
-///
-/// # Errors
-///
-/// No project, or a build that isn't one of its own.
-fn project_answer(
+/// [`answer`], with the folder it's limited to: `None` for a page's or the
+/// whole project's.
+fn scoped(
     projects: &dyn Projects,
     global: &Global,
-    build: Option<&str>,
-) -> Result<ProjectOutline, Stop> {
-    let loaded = answer::load(projects, global, None)?;
+    args: &Args,
+) -> Result<(Answer, Option<RelPath>), Stop> {
+    let depth = args.depth.map_or(OutlineDepth::ALL, OutlineDepth::to);
+    let build = args.build.as_deref();
+    let loaded = answer::load(projects, global, args.page.as_deref())?;
     let project = &loaded.project;
+    let Some(given) = &args.page else {
+        let build = answer::build(project.model(), build)?;
+        let outline = ascribe_query::project_outline(
+            loaded.index(),
+            &RelPath::root(),
+            build,
+            depth,
+            project.all_memos(),
+        );
+        return Ok((Answer::Project(outline), None));
+    };
+    let path = match answer::source_path(project, given) {
+        Ok(path) => path,
+        Err(not_a_source) => {
+            // Not a page or fragment: a folder, or the error.
+            let folder = answer::content_paths(project, given)
+                .into_iter()
+                .find(|path| ascribe_query::is_folder(loaded.index(), path))
+                .ok_or(not_a_source)?;
+            let build = answer::build(project.model(), build)?;
+            let outline = ascribe_query::project_outline(
+                loaded.index(),
+                &folder,
+                build,
+                depth,
+                project.all_memos(),
+            );
+            let folder = (!folder.is_root()).then_some(folder);
+            return Ok((Answer::Project(outline), folder));
+        }
+    };
     let build = answer::build(project.model(), build)?;
-    Ok(ascribe_query::project_outline(
-        loaded.index(),
-        build,
-        project.all_memos(),
-    ))
-}
-
-/// One page's outline.
-///
-/// # Errors
-///
-/// No project, or a page or build that isn't one of its own.
-fn page_answer(
-    projects: &dyn Projects,
-    global: &Global,
-    page: &Path,
-    build: Option<&str>,
-) -> Result<Outline, Stop> {
-    let loaded = answer::load(projects, global, Some(page))?;
-    let project = &loaded.project;
-    let path = answer::source_path(project, page)?;
-    let build = answer::build(project.model(), build)?;
-    Ok(ascribe_query::outline(
-        loaded.index(),
-        &path,
-        build,
-        project.all_memos(),
-    )?)
+    let outline = ascribe_query::outline(loaded.index(), &path, build, depth, project.all_memos())?;
+    Ok((Answer::Page(outline), None))
 }
 
 fn outline(global: &Global, args: &Args, out: &mut dyn Write, err: &mut dyn Write) -> u8 {
-    let outline = match answer(&FromDisk, global, args) {
-        Ok(Answer::Page(outline)) => outline,
-        Ok(Answer::Project(outline)) => {
+    let outline = match scoped(&FromDisk, global, args) {
+        Ok((Answer::Page(outline), _)) => outline,
+        Ok((Answer::Project(outline), folder)) => {
             let result = match args.format {
                 Format::Json => answer::write_json(out, &outline),
-                Format::Text => write_project_text(out, &outline),
+                Format::Text => write_project_text(out, &outline, folder.as_ref()),
             };
             return answer::written(result, err).unwrap_or(exit::OK);
         }
@@ -125,7 +134,7 @@ fn outline(global: &Global, args: &Args, out: &mut dyn Write, err: &mut dyn Writ
     };
     let result = match args.format {
         Format::Json => answer::write_json(out, &outline),
-        Format::Text => write_text(out, &outline),
+        Format::Text => write_text(out, &outline, args.depth),
     };
     if let Some(code) = answer::written(result, err) {
         return code;
@@ -141,7 +150,7 @@ fn outline(global: &Global, args: &Args, out: &mut dyn Write, err: &mut dyn Writ
     }
 }
 
-fn write_text(out: &mut dyn Write, o: &Outline) -> io::Result<()> {
+fn write_text(out: &mut dyn Write, o: &Outline, depth: Option<u8>) -> io::Result<()> {
     if o.not_published.is_some() {
         return Ok(());
     }
@@ -159,7 +168,10 @@ fn write_text(out: &mut dyn Write, o: &Outline) -> io::Result<()> {
     write_memos(out, &o.memos)?;
     if o.headings.is_empty() {
         writeln!(out)?;
-        return writeln!(out, "No headings a link can name.");
+        return match depth {
+            Some(depth) => writeln!(out, "No headings down to level {depth}."),
+            None => writeln!(out, "No headings a link can name."),
+        };
     }
     writeln!(out)?;
     for h in &o.headings {
@@ -183,12 +195,21 @@ fn write_text(out: &mut dyn Write, o: &Outline) -> io::Result<()> {
 }
 
 /// Each page's title, its file and type, and its headings indented by
-/// level. The memos are in the JSON, and in a page's own outline.
-fn write_project_text(out: &mut dyn Write, o: &ProjectOutline) -> io::Result<()> {
+/// level. The memos are in the JSON, and in a page's own outline. `folder`
+/// is the folder the pages are limited to, if any.
+fn write_project_text(
+    out: &mut dyn Write,
+    o: &ProjectOutline,
+    folder: Option<&RelPath>,
+) -> io::Result<()> {
     if o.pages.is_empty() {
-        let none = match &o.build {
-            Some(build) => format!("Build {build} publishes no pages."),
-            None => "The project has no pages.".to_owned(),
+        let none = match (&o.build, folder) {
+            (Some(build), Some(folder)) => {
+                format!("Build {build} publishes no pages in {folder}/.")
+            }
+            (Some(build), None) => format!("Build {build} publishes no pages."),
+            (None, Some(folder)) => format!("No pages are in {folder}/."),
+            (None, None) => "The project has no pages.".to_owned(),
         };
         return writeln!(out, "{none}");
     }
@@ -215,13 +236,14 @@ fn write_project_text(out: &mut dyn Write, o: &ProjectOutline) -> io::Result<()>
     }
     writeln!(out)?;
     let pages = if o.pages.len() == 1 { "page" } else { "pages" };
+    let folder = folder.map_or(String::new(), |f| format!(" in {f}/,"));
     let build = o
         .build
         .as_ref()
         .map_or(String::new(), |b| format!(", as build {b} publishes them"));
     writeln!(
         out,
-        "{} {pages} in the navigation's order{build}. `ascribe outline <page>` shows one with each heading's line.",
+        "{} {pages}{folder} in the navigation's order{build}. `ascribe outline <page>` shows one with each heading's line.",
         o.pages.len()
     )
 }
