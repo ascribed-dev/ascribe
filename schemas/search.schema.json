@@ -1,5 +1,26 @@
 {
   "$defs": {
+    "Corrected": {
+      "description": "A word of the query that no section has, read as a typo.",
+      "properties": {
+        "read_as": {
+          "description": "The words searched for in its place, as the pages first write them:\nat most three, those in the most sections first, each within one\nedit of it, or two from eight characters.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "word": {
+          "description": "The word, as the query writes it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "word",
+        "read_as"
+      ],
+      "type": "object"
+    },
     "Order": {
       "description": "The order `ascribe search` lists what it finds in.",
       "oneOf": [
@@ -463,6 +484,13 @@
       },
       "type": "array"
     },
+    "corrected": {
+      "description": "In `relevance` order, the query's words that no section has and\nthat were read as typos, each with the words searched for in its\nplace, in the query's order; empty in `path` order.",
+      "items": {
+        "$ref": "#/$defs/Corrected"
+      },
+      "type": "array"
+    },
     "next_command": {
       "description": "The command that lists them all, when the list was cut.",
       "type": [
@@ -572,7 +600,8 @@
     "source_places",
     "not_searched_builds",
     "stop_words",
-    "partial_places"
+    "partial_places",
+    "corrected"
   ],
   "title": "SearchReport",
   "type": "object"

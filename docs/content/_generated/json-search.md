@@ -54,6 +54,9 @@ The fields of [`schemas/search.schema.json`]({repo}/blob/v{version}/schemas/sear
 | `partial_places[].refs_command` | `string` | yes | yes | The `ascribe refs` command that lists where it's used, for a phrase, and for a fragment's place when `pages` was cut. |
 | `partial_places[].has` | `integer` | yes | no | How many of the words and phrases a place needs it has. |
 | `partial_places[].lacks` | `string[]` | yes | no | The words and phrases it lacks, as the query writes them, a phrase in its quotes, in the query's order. |
+| `corrected` | `object[]` | yes | no | In `relevance` order, the query's words that no section has and that were read as typos, each with the words searched for in its place, in the query's order; empty in `path` order. |
+| `corrected[].word` | `string` | yes | no | The word, as the query writes it. |
+| `corrected[].read_as` | `string[]` | yes | no | The words searched for in its place, as the pages first write them: at most three, those in the most sections first, each within one edit of it, or two from eight characters. |
 
 **`Order`**: The order `ascribe search` lists what it finds in. One of:
 

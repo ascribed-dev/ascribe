@@ -436,6 +436,7 @@ fn write_total(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
             "{} {sections}, on {} {pages}, best first; `--order path` lists every place.",
             s.total, s.pages_matched
         )?;
+        write_corrected(out, s)?;
         return write_stop_words(out, s);
     }
     let places = if s.total == 1 {
@@ -450,6 +451,30 @@ fn write_total(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
     };
     writeln!(out, "{} {places}, on {} {pages}.", s.total, s.pages_matched)?;
     write_stop_words(out, s)
+}
+
+/// `No section has isntall: searched for install in its place.`, for each
+/// word read as a typo.
+fn write_corrected(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
+    for corrected in &s.corrected {
+        writeln!(
+            out,
+            "No section has {}: searched for {} in its place.",
+            corrected.word,
+            or_list(&corrected.read_as)
+        )?;
+    }
+    Ok(())
+}
+
+/// `a`, `a or b`, or `a, b, or c`.
+fn or_list(words: &[String]) -> String {
+    match words {
+        [] => String::new(),
+        [one] => one.clone(),
+        [a, b] => format!("{a} or {b}"),
+        [rest @ .., last] => format!("{}, or {last}", rest.join(", ")),
+    }
 }
 
 /// `A place needn't have the common words how, do, I.`, when the query

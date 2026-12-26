@@ -119,5 +119,6 @@
   "source_places": [],
   "not_searched_builds": [],
   "stop_words": [],
-  "partial_places": []
+  "partial_places": [],
+  "corrected": []
 }
