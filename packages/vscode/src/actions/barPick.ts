@@ -6,7 +6,7 @@
 
 import * as vscode from "vscode";
 import type { ContextResult } from "../shapes.js";
-import { entries, FIX_ALL_KIND, shown, type Entry, type Fix } from "./bar.js";
+import { entries, FIX_ALL_KIND, settled, shown, type Entry, type Fix } from "./bar.js";
 import type { Action } from "./registry.js";
 import type { Prompter } from "./steps.js";
 
@@ -59,22 +59,28 @@ const isCommand = (action: vscode.CodeAction | vscode.Command): action is vscode
 
 /**
  * The actions of a kind every provider offers for a range of a document: the
- * quick fixes there, or the action that applies the page's safe fixes.
+ * quick fixes there, or the action that applies the page's safe fixes. Asked
+ * for until two answers agree, since VS Code cuts an answer short when a
+ * provider registers while it's asked (`settled`).
  */
 async function codeFixes(uri: vscode.Uri, range: vscode.Range, kind: string): Promise<CodeFix[]> {
-  let found: (vscode.CodeAction | vscode.Command)[] | undefined;
+  let found: (vscode.CodeAction | vscode.Command)[];
   try {
-    found = await vscode.commands.executeCommand<(vscode.CodeAction | vscode.Command)[]>(
-      "vscode.executeCodeActionProvider",
-      uri,
-      range,
-      kind,
-      RESOLVE,
+    found = await settled(
+      async () =>
+        (await vscode.commands.executeCommand<(vscode.CodeAction | vscode.Command)[] | undefined>(
+          "vscode.executeCodeActionProvider",
+          uri,
+          range,
+          kind,
+          RESOLVE,
+        )) ?? [],
+      (action) => `${isCommand(action) ? "" : (action.kind?.value ?? "")} ${action.title}`,
     );
   } catch {
     return [];
   }
-  return (found ?? []).flatMap((action) => {
+  return found.flatMap((action) => {
     if (isCommand(action)) return [];
     // The page's safe fixes together are about no one problem.
     const diagnostic = action.kind?.value === FIX_ALL_KIND ? undefined : action.diagnostics?.[0];

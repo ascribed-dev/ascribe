@@ -3,6 +3,7 @@ import {
   entries,
   FIX_ALL_KIND,
   NOTHING,
+  settled,
   shown,
   type Entry,
   type Fix,
@@ -224,5 +225,42 @@ describe("the actions bar", () => {
       "Add a memo",
       "Add a personal memo",
     ]);
+  });
+});
+
+describe("settled", () => {
+  /** An `ask` that gives these answers in turn, and how many times it was asked. */
+  function answers(...each: string[][]): { ask: () => Promise<string[]>; asked: () => number } {
+    let asked = 0;
+    return {
+      ask: () => Promise.resolve(each[Math.min(asked++, each.length - 1)] ?? []),
+      asked: () => asked,
+    };
+  }
+  const key = (title: string): string => title;
+
+  it("asks twice when the answers agree", async () => {
+    const { ask, asked } = answers(["Remove", "Escape"], ["Remove", "Escape"]);
+    expect(await settled(ask, key)).toEqual(["Remove", "Escape"]);
+    expect(asked()).toBe(2);
+  });
+
+  it("asks twice when there's nothing to offer", async () => {
+    const { ask, asked } = answers([]);
+    expect(await settled(ask, key)).toEqual([]);
+    expect(asked()).toBe(2);
+  });
+
+  it("asks again after an answer cut short by a provider registering", async () => {
+    // The first answer left out the language server's fix.
+    const { ask, asked } = answers(["Prompt agent"], ["Remove", "Prompt agent"]);
+    expect(await settled(ask, key)).toEqual(["Remove", "Prompt agent"]);
+    expect(asked()).toBe(3);
+  });
+
+  it("gives the fullest answer when they never agree, and stops asking", async () => {
+    const { ask, asked } = answers(["A"], ["A", "B", "C"], [], ["B"], ["A", "B"]);
+    expect(await settled(ask, key)).toEqual(["A", "B", "C"]);
+    expect(asked()).toBe(4);
   });
 });
