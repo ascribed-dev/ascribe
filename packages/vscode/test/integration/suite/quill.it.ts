@@ -1247,7 +1247,7 @@ describe("the Project view on examples/quill", () => {
 });
 
 // The real `ascribe lsp` on a copy of examples/quill with a broken
-// page, `docs/broken.md`, added (its unknown attribute key is a §8.2 error).
+// page, `docs/broken.md`, added (its misspelled attribute key is a §8.2 error).
 describe("with the real language server on examples/quill", () => {
   const broken = uriOf("docs", "broken.md");
   const original = () => readFileSync(broken.fsPath, "utf8");
@@ -1299,13 +1299,19 @@ describe("with the real language server on examples/quill", () => {
     const [problem] = await diagnosticsOf(broken, (all) => all.length > 0);
     assert.ok(problem);
     await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(broken));
-    // Asked until Prompt agent is there: VS Code cancels a request for code
-    // actions when a provider for the document is registered or removed
-    // while it runs, and answers with only the actions that came back before,
-    // which the extension's, over the extension host, may not be among, or
-    // rejects.
+    // The server's quick fixes, by their kind: `vscode.executeCodeActionProvider`
+    // drops an action's diagnostics, so those can't pick them out. Prompt
+    // agent's own kind is under `quickfix` too, so the match is exact.
+    const isFix = (action: vscode.CodeAction) =>
+      action.kind?.value === vscode.CodeActionKind.QuickFix.value;
+    // Asked until Prompt agent and a quick fix are there: VS Code cancels a
+    // request for code actions when a provider for the document is
+    // registered or removed while it runs, and answers with only the actions
+    // that came back before, which the extension's, over the extension host,
+    // may not be among, or rejects. broken.md's misspelled key has a rename,
+    // so there's an order to check.
     let titles: string[] = [];
-    const actions = await waitFor("Prompt agent among the actions", async () => {
+    const actions = await waitFor("Prompt agent and a quick fix among the actions", async () => {
       // A request cut short can also reject with `Canceled`: ask again.
       const found = await vscode.commands
         .executeCommand<vscode.CodeAction[]>(
@@ -1318,13 +1324,17 @@ describe("with the real language server on examples/quill", () => {
           (): vscode.CodeAction[] => [],
         );
       titles = found.map((action) => action.title);
-      return titles.includes("Prompt agent: fix this problem") && found;
+      return titles.includes("Prompt agent: fix this problem") && found.some(isFix) && found;
     }).catch((error: unknown) => {
       throw new Error(`${String(error)}; the actions: ${titles.join(", ")}`);
     });
     const at = titles.indexOf("Prompt agent: fix this problem");
-    const lastFix = actions.findLastIndex((action) => (action.diagnostics?.length ?? 0) > 0);
-    assert.ok(lastFix < at, `after the quick fixes: ${titles.join(", ")}`);
+    const fixes = actions.flatMap((action, i) => (isFix(action) ? [i] : []));
+    assert.ok(fixes.length > 0, `a quick fix: ${titles.join(", ")}`);
+    assert.ok(
+      fixes.every((fix) => fix < at),
+      `after the quick fixes: ${titles.join(", ")}`,
+    );
     const command = actions[at]?.command;
     assert.ok(command);
     await vscode.env.clipboard.writeText("");
@@ -1363,9 +1373,9 @@ describe("with the real language server on examples/quill", () => {
   it("updates diagnostics after the file changes on disk", async () => {
     const text = original();
     try {
-      await writeUntil(text.replace("{colour=red}", "{type=tip}"), (all) => all.length === 0);
+      await writeUntil(text.replace("{tyep=tip}", "{type=tip}"), (all) => all.length === 0);
       const diagnostics = await writeUntil(
-        text.replace("{colour=red}", "{colour=blue, size=big}"),
+        text.replace("{tyep=tip}", "{colour=blue, size=big}"),
         (all) => all.length >= 2,
       );
       assert.ok(diagnostics.length >= 2);
