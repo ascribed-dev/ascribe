@@ -5,8 +5,15 @@
 # published site change without a commit, and checking them takes minutes and
 # the network, so it runs on a schedule, never on a pull request. When the
 # report finds something, or a section can't run, it opens one issue, or
-# updates the one that's open, and the run fails. It installs `next`, the
-# canary of `main`, over the release, since these docs follow `main`. It
+# updates the one that's open, and the run fails. These docs follow `main`,
+# so after the release the page shows, it builds `ascribe` from the commit
+# it checked out and puts it first on PATH: the report then reads `main`'s
+# docs/ascribe.toml with an Ascribe that knows every key in it. It used to
+# install `next`, the canary of `main`, but a canary publishes only when its
+# smoke jobs get runners, so a key added to the config failed the report
+# until one did (#1540). A debug build, as site.yml's, since the report
+# waits on the network, not the compiler, and builds in a fraction of a
+# release build's fat LTO; rust-cache keeps the dependencies between runs. It
 # keeps the answers `report links` reuses, and what it remembers of each
 # link, as an artifact of each run, and downloads the newest before the
 # report: when listing or downloading it fails, the report runs with nothing
@@ -51,7 +58,12 @@ jobs:
         with:
           node-version: 24
       - run: npm install --global @ascribed/cli "afdocs@$AFDOCS"
-      - run: npm install --global @ascribed/cli@next # :remove:
+      # :remove-start:
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo build -p ascribe-cli --locked
+      - run: echo "$GITHUB_WORKSPACE/target/debug" >> "$GITHUB_PATH"
+      # :remove-end:
       - name: Install lychee
         run: |
           name=lychee-x86_64-unknown-linux-gnu
