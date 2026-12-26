@@ -71,7 +71,7 @@ planned-label = "in main, not yet released"
 [releases.ascribe]
 label = "Ascribe"
 live = ["0.4.5"]
-planned = ["0.4.6"]
+planned = ["0.5.0"]
 
 [releases.ascribe.archived]
 "0.3.1" = {}
