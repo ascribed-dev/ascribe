@@ -60,6 +60,8 @@ Every Ascribe release: the `ascribe` binary, the npm packages (`@ascribed/cli`, 
 ### Astro and the elements
 
 - **Behavior change: `@ascribed/astro` needs Astro 7.5 and `satteri` 0.11.** A site on satteri 0.10 or an earlier Astro must upgrade both; the Sätteri plugin's type is now satteri 0.11's `HastPluginDefinition`. See [the `@ascribed/astro` reference](docs/content/astro/reference.md).
+- **Behavior change:** `@ascribed/astro/permalinks` and `/redirects` are now under `@ascribed/astro/internal/`. They're for the package's own components and aren't part of its API. See [what the package exports](docs/content/astro/reference.md#what-the-package-exports).
+- **Behavior change:** `@ascribed/elements` no longer exports `AscribeTabs`, `AscribeTab`, or `AscribeGroup`. It registers them itself, and `choose` stays. See [the element library](docs/content/astro/elements.md#choosing-a-tab-from-a-script).
 - **A picture that would look much larger opens over the page on published sites too.** It's fitted to the window; `[images] enlarge = false` in `ascribe.toml` leaves every picture as written, on sites, previews, and exports. See [Images](docs/content/writing/inline.md#a-picture-shown-smaller-than-its-file).
 
 ### Agents
@@ -101,11 +103,6 @@ Every Ascribe release: the `ascribe` binary, the npm packages (`@ascribed/cli`, 
 - **A new how-to, Write a page, opens the writing section.** It builds one page with a note, steps, a collapsible block, a link, an image, a phrase, and an include, and the directive reference now opens with the six most used. See [Write a page](docs/content/writing/write-a-page.md).
 - **A new how-to, Write it once, covers phrases and fragments.** It includes a fragment on several pages, or one section of it, says how a fragment's links resolve, and when a phrase, a fragment, or a variant fits. See [Write it once](docs/content/writing/write-it-once.md).
 - **The writing pages and the `ascribe.toml` reference speak to writers.** They name Ascribe and the site, not loaders and consumers, define "primary" and "arm" where first used, and cite the specification in parentheses. See [Directive syntax](docs/content/writing/syntax.md).
-
-### Installing
-
-- **Behavior change:** `@ascribed/astro/permalinks` and `/redirects` are now under `@ascribed/astro/internal/`. They're for the package's own components and aren't part of its API. See [what the package exports](docs/content/astro/reference.md#what-the-package-exports).
-- **Behavior change:** `@ascribed/elements` no longer exports `AscribeTabs`, `AscribeTab`, or `AscribeGroup`. It registers them itself, and `choose` stays. See [the element library](docs/content/astro/elements.md#choosing-a-tab-from-a-script).
 
 ### Fixes
 
