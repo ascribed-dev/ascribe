@@ -11,8 +11,8 @@ use ascribe_core::Router;
 use ascribe_core::yaml::Value;
 use ascribe_core::{Applicability, Fix, Issue, Location, Span, TextEdit, diagnostics};
 use ascribe_model::{
-    FieldRole, FrontmatterSchema, Listing, ListingLevel, Purpose, TYPE_KEY, TypeMatch,
-    crawler_tokens, inline, types, validate_frontmatter,
+    FieldRole, FrontmatterSchema, InlineMarkup, Listing, ListingLevel, Purpose, Segment, TYPE_KEY,
+    TypeMatch, crawler_tokens, inline, types, validate_frontmatter,
 };
 use ascribe_resolve::{
     AstroRouter, DRAFT, Local, NAV_LABEL, REPLACES, RefKind, Target, Usable, llms, pages,
@@ -99,10 +99,13 @@ impl Ctx<'_> {
     }
 
     /// A fix for a page with no `title` that opens with a level-1 heading of
-    /// plain text: the heading becomes the title, written in the frontmatter
-    /// and taken out of the body, as the outputs open the page with its
-    /// title in its place (SPEC §9.4). It's safe unless something links to
-    /// the heading's id, which the page wouldn't have any more.
+    /// plain text, or of text and code spans when `title` is read with them
+    /// (`inline = "code"`): the heading becomes the title, written in the
+    /// frontmatter and taken out of the body, as the outputs open the page
+    /// with its title in its place (SPEC §9.4). It's safe unless something
+    /// links to the heading's id, which the page wouldn't have any more. A
+    /// heading with markup `title` can't hold gets no fix, and the problem
+    /// says why at the heading.
     pub(super) fn title_from_heading(
         &mut self,
         frontmatter: Option<&Frontmatter>,
@@ -123,14 +126,52 @@ impl Ctx<'_> {
         if heading.level != 1 {
             return;
         }
+        // A `title` read with code spans takes the heading's code spans too,
+        // written back as Markdown; one read as plain text takes text alone.
+        let code = self
+            .page_type
+            .and_then(|t| t.frontmatter.fields.iter().find(|f| f.name == TITLE))
+            .is_some_and(|f| f.inline == Some(InlineMarkup::Code));
         let mut title = String::new();
+        let mut expected = Vec::new();
         for inline in &heading.inlines {
             match &inline.kind {
+                InlineKind::Text(text) if code => {
+                    title.push_str(&escape_inline(text));
+                    expected.push(Segment::Text(text.clone()));
+                }
                 InlineKind::Text(text) => title.push_str(text),
-                _ => return,
+                InlineKind::Code(content) if code => {
+                    title.push_str(&code_span(content));
+                    expected.push(Segment::Code(content.clone()));
+                }
+                _ => {
+                    // Markup no title holds is the reason ahead of code
+                    // spans, which `inline = "code"` would let in, and
+                    // which aren't a reason where `title` reads them.
+                    let why = heading
+                        .inlines
+                        .iter()
+                        .filter(|i| !(code && matches!(i.kind, InlineKind::Code(_))))
+                        .filter_map(|i| unheld(&i.kind))
+                        .max_by_key(|(blocks, _)| *blocks)
+                        .map(|(_, why)| why);
+                    if let Some(why) = why {
+                        let issue = self.issues.remove(at).with_related(
+                            Location::new(self.id, *span),
+                            format!("not taken as the title: {why}"),
+                        );
+                        self.issues.insert(at, issue);
+                    }
+                    return;
+                }
             }
         }
         let title = title.trim();
+        // What `title` reads must be what the heading says.
+        if code && !same_segments(&inline::parse(title, &|_| None), &expected) {
+            return;
+        }
         // A `{#id}` at the end is another tool's heading id, which `@id`
         // under the heading replaces; there'd be no heading left for it.
         if title.is_empty() || (title.ends_with('}') && title.contains("{#")) {
@@ -191,7 +232,10 @@ impl Ctx<'_> {
                     .is_empty()
         });
         let fix = Fix {
-            title: format!("Take the heading as the title, `{TITLE}: {title}`"),
+            title: format!(
+                "Take the heading as the title, {}",
+                code_span(&format!("{TITLE}: {title}"))
+            ),
             file: self.id,
             edits,
             applicability: if linked {
@@ -870,4 +914,89 @@ fn empty_frontmatter(text: &str, bom: usize) -> Option<usize> {
     let (first, after) = rest.split_at(first_end);
     let second = after.split('\n').next()?;
     (first.trim_end() == "---" && second.trim_end() == "---").then_some(bom + first_end)
+}
+
+/// Why a heading with `kind` in it can't be taken as the title, as the end
+/// of a clause, or `None` for what needs no word: text, and a line break in
+/// a setext heading. With it, whether no title could hold it (`true`), or
+/// one read with code spans could (`false`, for a code span).
+fn unheld(kind: &InlineKind) -> Option<(bool, String)> {
+    let markup = match kind {
+        InlineKind::Code(_) => {
+            return Some((
+                false,
+                format!(
+                    "it has code marks, which `{TITLE}` doesn't read; set `inline = \"code\"` on the field, or write the title by hand"
+                ),
+            ));
+        }
+        InlineKind::Emphasis(_) | InlineKind::Strong(_) => "emphasis",
+        InlineKind::Link(_) => "a link",
+        InlineKind::Image(_) => "a picture",
+        InlineKind::Html(_) => "HTML",
+        InlineKind::Phrase(_) => "a phrase",
+        InlineKind::Text(_) | InlineKind::SoftBreak | InlineKind::HardBreak => return None,
+    };
+    Some((
+        true,
+        format!("it has {markup}, which a title can't hold; write the title by hand"),
+    ))
+}
+
+/// `text` as inline markup that reads back as `text` (`inline::parse`): a
+/// backtick, and a backslash that would escape what follows, escaped.
+fn escape_inline(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        let escapes = c == '\\' && chars.peek().is_none_or(char::is_ascii_punctuation);
+        if c == '`' || escapes {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out
+}
+
+/// `content` as a code span: in a run of backticks longer than any in it,
+/// padded with a space where CommonMark would otherwise take one off or
+/// read a backtick as part of the run.
+fn code_span(content: &str) -> String {
+    let longest = content
+        .split(|c| c != '`')
+        .map(str::len)
+        .max()
+        .unwrap_or_default();
+    let fence = "`".repeat(longest + 1);
+    let pad = content.starts_with('`')
+        || content.ends_with('`')
+        || (content.starts_with(' ') && content.ends_with(' ') && !content.trim().is_empty());
+    let pad = if pad { " " } else { "" };
+    format!("{fence}{pad}{content}{pad}{fence}")
+}
+
+/// Whether two lists of segments say the same, with neighboring text
+/// joined.
+fn same_segments(a: &[Segment], b: &[Segment]) -> bool {
+    fn joined(segments: &[Segment]) -> Vec<Segment> {
+        let mut out: Vec<Segment> = Vec::new();
+        for s in segments {
+            match (out.last_mut(), s) {
+                (Some(Segment::Text(last)), Segment::Text(t)) => last.push_str(t),
+                _ => out.push(s.clone()),
+            }
+        }
+        out
+    }
+    let trim = |mut v: Vec<Segment>| {
+        if let Some(Segment::Text(t)) = v.first_mut() {
+            *t = t.trim_start().to_owned();
+        }
+        if let Some(Segment::Text(t)) = v.last_mut() {
+            *t = t.trim_end().to_owned();
+        }
+        v.retain(|s| !matches!(s, Segment::Text(t) if t.is_empty()));
+        v
+    };
+    trim(joined(a)) == trim(joined(b))
 }

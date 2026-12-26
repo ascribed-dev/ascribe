@@ -57,7 +57,7 @@ Each page under the folder that names no type gets `type: reference`, and a page
 
    @snippet {lang=text}: code:crates/ascribe-cli/tests/output/init-existing-fix.txt
 
-   A fix is safe only when it can't change what the page says. A page whose opening heading something links to, as `#configure-alerts`, isn't given the heading as its title by `--fix`, since the link would lose its target; the fix is offered in the editor, for you to apply and fix the link.
+   A fix is safe only when it can't change what the page says. A page whose opening heading something links to, as `#configure-alerts`, isn't given the heading as its title by `--fix`, since the link would lose its target; the fix is offered in the editor, for you to apply and fix the link. A heading with code marks in it is taken too when the page type's `title` reads them ([`inline = "code"`](content-model/index.md#53-code-in-a-field)), and kept as they're written; otherwise, and for a heading with emphasis or a link, which no title holds, the problem says why it has no fix, and you write the title.
 2. Give the other pages a title. `troubleshooting.md` opens with a paragraph, so it gets frontmatter:
 
    ```markdown

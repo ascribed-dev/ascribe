@@ -995,6 +995,119 @@ fn a_missing_title_takes_the_opening_heading() {
     assert_eq!(applicability, Applicability::Unsafe);
 }
 
+/// A page whose `title` is read with code spans (`inline = "code"`) is
+/// offered a heading with code spans as its title too, the code spans kept
+/// as Markdown and the value quoted as YAML needs. A heading with markup
+/// `title` can't hold gets no fix, and the problem says why at the heading.
+#[test]
+fn a_heading_with_code_marks_is_taken_or_says_why_not() {
+    const TYPED: &str = r#"
+spec = "0.1"
+
+[project]
+content-root = "docs"
+output-dir = ".out"
+
+[types.guide.frontmatter]
+level = "string?"
+
+[types.reference.frontmatter]
+title = { type = "string", inline = "code" }
+"#;
+    let missing = |ty: &str, heading: &str| {
+        let text = format!("---\ntype: {ty}\n---\n\n{heading}\n\nText.\n");
+        let model = ascribe_model::load_str(TYPED, FileId::new(0)).expect("the model loads");
+        let p = Project::new(
+            ascribe_check::in_memory(
+                PathBuf::from("/nonexistent-ascribe-project"),
+                RelPath::parse("docs").expect("a relative path"),
+                model,
+                TYPED.to_owned(),
+                vec![(RelPath::parse("index.md").expect("path"), text.clone())],
+            )
+            .snapshot(),
+        );
+        let d = check_files(&p)
+            .into_iter()
+            .find(|d| d.slug.as_str() == "frontmatter-missing-field")
+            .unwrap_or_else(|| panic!("{heading}: frontmatter-missing-field"));
+        let fix = d.fixes.first().map(|f| {
+            (
+                f.title.clone(),
+                apply_edits(&text, &f.edits).expect("edits apply"),
+            )
+        });
+        let note = d.related.first().map(|r| {
+            (
+                text[..r.location.span.start()].matches('\n').count() + 1,
+                r.message.clone(),
+            )
+        });
+        (fix, note)
+    };
+
+    let (fix, note) = missing("reference", "# The `quill run` command");
+    let (title, text) = fix.expect("a fix");
+    assert_eq!(
+        title,
+        "Take the heading as the title, ``title: The `quill run` command``"
+    );
+    assert_eq!(
+        text,
+        "---\ntype: reference\ntitle: The `quill run` command\n---\n\nText.\n"
+    );
+    assert_eq!(note, None);
+    for (heading, value) in [
+        // A value that opens with a backtick is quoted.
+        ("# `quill.toml`", "title: \"`quill.toml`\""),
+        // A backtick in a code span gets a longer run, and one in text an
+        // escape, so `title` reads what the heading says.
+        ("# Run ``a`b``", "title: Run ``a`b``"),
+        ("# A \\` and `x`", "title: A \\` and `x`"),
+        // Plain text is as before.
+        ("# Install Quill", "title: Install Quill"),
+    ] {
+        let (fix, _) = missing("reference", heading);
+        let (_, text) = fix.unwrap_or_else(|| panic!("{heading}: a fix"));
+        assert!(text.contains(&format!("{value}\n")), "{heading}: {text}");
+    }
+
+    // A line break in a setext heading needs no word, and code spans are
+    // no reason where `title` reads them.
+    let (fix, note) = missing("reference", "The `quill`\n`run` command\n=====");
+    assert_eq!(fix, None);
+    assert_eq!(note, None);
+
+    // Read as plain text, `title` can't hold the code marks.
+    let (fix, note) = missing("guide", "# The `quill run` command");
+    assert_eq!(fix, None);
+    let (line, label) = note.expect("a note at the heading");
+    assert_eq!(line, 5);
+    assert!(label.contains("code marks"), "{label}");
+    assert!(label.contains("`inline = \"code\"`"), "{label}");
+    // No title holds emphasis or a link, whatever it reads.
+    for (heading, markup) in [
+        ("# Install *Quill*", "emphasis"),
+        ("# Install **Quill**", "emphasis"),
+        ("# Install [Quill](https://quill.dev)", "a link"),
+        // With code marks as well, the emphasis is what's in the way:
+        // `inline = "code"` wouldn't give it the fix.
+        ("# The `quill` and *run* commands", "emphasis"),
+        ("# *Run* `quill`", "emphasis"),
+    ] {
+        for ty in ["guide", "reference"] {
+            let (fix, note) = missing(ty, heading);
+            assert_eq!(fix, None, "{ty}: {heading}");
+            let (_, label) = note.unwrap_or_else(|| panic!("{ty}: {heading}: a note"));
+            assert!(
+                label.contains(&format!("it has {markup}, which a title can't hold")),
+                "{label}"
+            );
+            assert!(!label.contains("inline"), "{label}");
+        }
+    }
+}
+
 #[test]
 fn guesses_carry_no_fix() {
     // A missing value, an unknown key with no close match, and a wrong type

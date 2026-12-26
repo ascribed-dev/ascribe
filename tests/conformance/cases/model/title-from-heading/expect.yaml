@@ -1,0 +1,35 @@
+description: >-
+  A page with no `title` that opens with a level-1 heading is offered the
+  heading as its title. A heading with code marks is offered it when the
+  page type's `title` reads them (`inline = "code"`), so `command.md` has no
+  note. Read as plain text, `title` can't hold them, and in `plain.md` the
+  problem says why at the heading; no title holds the emphasis in
+  `emphasis.md`, nor in `both.md`, where the emphasis is the reason ahead of
+  the code marks. Fixes aren't compared, so the notes show which pages have
+  none.
+spec: ["7.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: frontmatter-missing-field, file: command.md, line: 1}
+  - slug: frontmatter-missing-field
+    file: plain.md
+    line: 1
+    related:
+      - file: plain.md
+        line: 5
+        label: "not taken as the title: it has code marks, which `title` doesn't read; set `inline = \"code\"` on the field, or write the title by hand"
+  - slug: frontmatter-missing-field
+    file: emphasis.md
+    line: 1
+    related:
+      - file: emphasis.md
+        line: 5
+        label: "not taken as the title: it has emphasis, which a title can't hold; write the title by hand"
+  - slug: frontmatter-missing-field
+    file: both.md
+    line: 1
+    related:
+      - file: both.md
+        line: 5
+        label: "not taken as the title: it has emphasis, which a title can't hold; write the title by hand"
