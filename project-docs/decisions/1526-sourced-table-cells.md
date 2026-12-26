@@ -1,0 +1,5 @@
+---
+section: The language
+---
+
+**A `@table`'s Markdown cell from a data file in another repository is read with less trust than prose.** In a cell of a data file read through a source with `git` (SPEC §7.4), raw HTML is its text, and a link or an image whose destination has a scheme other than `http`, `https`, or `mailto` is its text; a link with no scheme, or to a file through a source, is resolved as #1461 made it. `ascribe check` warns at the directive for each cell this changes (`table-cell-shown-as-text`, ASC313). The project's own data files, through a source with `path`, are read as prose is. _Why:_ a source's data file is the one way another repository's text becomes rendered Markdown on a page, and its maintainer, not the author, wrote it; tables rarely need raw HTML, and a cell from the project's own data keeps rendering as it did. Rejected: trusting it as page text, restricting every cell, and a `trusted` setting on the source. _From:_ the maintainer, in [issue #1526](https://github.com/ascribed-dev/ascribe/issues/1526), 26 December 2026.

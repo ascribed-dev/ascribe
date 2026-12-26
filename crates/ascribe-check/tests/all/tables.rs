@@ -22,6 +22,9 @@ content-root = "docs"
 path = "data"
 include = ["**/*.json"]
 
+[sources.vendor]
+git = "https://github.com/acme/vendor.git"
+
 # The pages here open with a table.
 [checks]
 page-opening-missing = "off"
@@ -32,10 +35,42 @@ const ROWS: (&str, &str) = (
     r#"{"rows": [{"name": "a", "more": {"x": 1}}], "groups": [[{"name": "b"}]]}"#,
 );
 
+/// Cells with raw HTML and links, both in the project's own data and in
+/// another repository's (SPEC §7.4), at `data:cells.json` and
+/// `vendor:cells.json`.
+const CELLS: &str = r#"{"rows": [
+        {"name": "a", "help": "Runs <script>x()</script> or [this](javascript:x())"},
+        {"name": "b", "help": "Goes to [the site](https://example.com) and [a page](index.md)"},
+        {"name": "c", "help": "Shows ![a picture](data:image/png;base64,AAAA)"}
+    ]}"#;
+
+/// The lock that pins `vendor`'s copy of `cells.json`.
+fn lock() -> String {
+    use sha2::{Digest, Sha256};
+    let hash: String = Sha256::digest(CELLS.as_bytes())
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    format!(
+        "version = 1\n\n[[source]]\nname = \"vendor\"\n\
+         git = \"https://github.com/acme/vendor.git\"\n\
+         commit = \"9f2c41d0e0c4a1b2c3d4e5f60718293a4b5c6d7e\"\n\n\
+         [source.files]\n\"cells.json\" = \"sha256:{hash}\"\n"
+    )
+}
+
 fn check(page: &str) -> (Project, Vec<Diagnostic>) {
     let model = ascribe_model::load_str(MODEL, FileId::new(0)).expect("a model");
     let layout = Layout::from_model(&model);
-    let fs = MemoryFs::new(&layout).with_file(ROWS.0, ROWS.1);
+    let mut fs = MemoryFs::new(&layout)
+        .with_file(ROWS.0, ROWS.1)
+        .with_file("data/cells.json", CELLS);
+    // A copy no page uses is a problem of its own.
+    if page.contains("vendor:") {
+        fs = fs
+            .with_file("sources/vendor/cells.json", CELLS)
+            .with_file("ascribe.lock", &lock());
+    }
     let text = format!("---\ntitle: T\n---\n{page}");
     let sources = vec![(RelPath::parse("index.md").expect("a path"), text)];
     let project = Project::new(
@@ -104,4 +139,48 @@ fn a_step_by_position_is_advice_and_the_table_still_reads() {
     let (_, found) = check("@table {columns=\"name\"}: data:rows.json#/groups/0\n");
     let slugs: Vec<&str> = found.iter().map(|d| d.slug.as_str()).collect();
     assert_eq!(slugs, ["table-pointer-position"]);
+}
+
+#[test]
+fn another_repositorys_cell_that_shows_html_or_a_script_link_as_text_is_a_warning() {
+    let (project, found) =
+        check("@table {columns=\"name, help\", markdown=help}: vendor:cells.json#/rows\n");
+    let text = &project.sources()[0].text;
+    let found: Vec<(&str, &str, String)> = found
+        .iter()
+        .map(|d| {
+            (
+                d.slug.as_str(),
+                &text[d.location.span.range()],
+                d.message.clone(),
+            )
+        })
+        .collect();
+    let line = "@table {columns=\"name, help\", markdown=help}: vendor:cells.json#/rows";
+    assert_eq!(
+        found,
+        [
+            (
+                "table-cell-shown-as-text",
+                line,
+                "the `help` of row 1 in `vendor:cells.json` comes from another repository, \
+                 so it shows `<script>`, `</script>`, and a link to `javascript:x()` as text"
+                    .to_owned()
+            ),
+            (
+                "table-cell-shown-as-text",
+                line,
+                "the `help` of row 3 in `vendor:cells.json` comes from another repository, \
+                 so it shows an image from `data:image/png;base64,AAAA` as text"
+                    .to_owned()
+            ),
+        ]
+    );
+}
+
+#[test]
+fn the_projects_own_cell_is_read_as_prose_with_no_warning() {
+    let (_, found) =
+        check("@table {columns=\"name, help\", markdown=help}: data:cells.json#/rows\n");
+    assert!(found.is_empty(), "{found:?}");
 }

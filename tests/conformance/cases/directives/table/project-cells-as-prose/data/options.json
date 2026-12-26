@@ -1,0 +1,7 @@
+{
+  "options": [
+    {"name": "script", "help": "Runs <script>alert(1)</script> on load."},
+    {"name": "onerror", "help": "An <img src=x onerror=alert(1)> image, and *<b>bold</b>* text."},
+    {"name": "javascript", "help": "A [script link](javascript:alert(1))."}
+  ]
+}

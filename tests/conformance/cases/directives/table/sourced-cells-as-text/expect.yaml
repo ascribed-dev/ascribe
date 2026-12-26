@@ -1,0 +1,25 @@
+description: >-
+  A `@table`'s Markdown cell of a data file from a source in another
+  repository shows raw HTML as its text, and a link or an image whose
+  destination's scheme isn't `http`, `https`, `mailto`, or a source's name
+  as its text, with a warning at the directive for each cell that does. A
+  link to a page, a heading, or a file through a source, and a web or mail
+  link, are links as they are in the project's own data.
+spec: ["4.14", "7.4"]
+tags: [check, resolve]
+
+diagnostics:
+  - {slug: table-cell-shown-as-text, file: index.md, line: 9}
+  - {slug: table-cell-shown-as-text, file: index.md, line: 9}
+  - {slug: table-cell-shown-as-text, file: index.md, line: 9}
+  - {slug: table-cell-shown-as-text, file: index.md, line: 9}
+
+builds:
+  site:
+    pages:
+      index.md:
+        outputs:
+          site: snapshot
+          plain: snapshot
+          json: snapshot
+      guide/keys.md: {}

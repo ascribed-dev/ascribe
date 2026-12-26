@@ -1,0 +1,505 @@
+---
+source: tests/conformance/src/runner.rs
+expression: output
+input_file: tests/conformance/cases/directives/table/sourced-cells-as-text/expect.yaml
+---
+{
+  "schema_version": 2,
+  "format": "ascribe-page",
+  "build": "site",
+  "path": "index.md",
+  "route": "/",
+  "site": null,
+  "title": "Options",
+  "frontmatter": {
+    "title": "Options"
+  },
+  "availability": null,
+  "headings": [
+    {
+      "level": 1,
+      "text": "Options",
+      "id": "options",
+      "source_id": "options",
+      "explicit": false,
+      "source": {
+        "file": "index.md",
+        "span": [24, 33],
+        "lines": [5, 5]
+      }
+    }
+  ],
+  "assets": [],
+  "blocks": [
+    {
+      "type": "heading",
+      "level": 1,
+      "id": "options",
+      "source_id": "options",
+      "explicit": false,
+      "text": "Options",
+      "inlines": [
+        {
+          "type": "text",
+          "value": "Options",
+          "span": [26, 33]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [24, 33],
+        "lines": [5, 5]
+      }
+    },
+    {
+      "type": "paragraph",
+      "inlines": [
+        {
+          "type": "text",
+          "value": "What each option does.",
+          "span": [35, 57]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [35, 57],
+        "lines": [7, 7]
+      }
+    },
+    {
+      "type": "table",
+      "alignments": ["none", "none"],
+      "rows": [
+        {
+          "header": true,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "name",
+                  "span": [59, 138]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "help",
+                  "span": [59, 138]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "script",
+                  "span": [59, 138]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "Runs <script>alert(1)</script> on load.",
+                  "span": [59, 138]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "onerror",
+                  "span": [59, 138]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "An <img src=x onerror=alert(1)> image, and ",
+                  "span": [59, 138]
+                },
+                {
+                  "type": "emphasis",
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "<b>bold</b>",
+                      "span": [59, 138]
+                    }
+                  ],
+                  "span": [59, 138]
+                },
+                {
+                  "type": "text",
+                  "value": " text.",
+                  "span": [59, 138]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "javascript",
+                  "span": [59, 138]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "A script link, and another.",
+                  "span": [59, 138]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "data",
+                  "span": [59, 138]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "A data link and a picture.",
+                  "span": [59, 138]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "web",
+                  "span": [59, 138]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "Goes to ",
+                  "span": [59, 138]
+                },
+                {
+                  "type": "link",
+                  "destination": "https://example.com/keys",
+                  "title": null,
+                  "target": {
+                    "type": "external"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "the site",
+                      "span": [59, 138]
+                    }
+                  ],
+                  "span": [59, 138]
+                },
+                {
+                  "type": "text",
+                  "value": ", ",
+                  "span": [59, 138]
+                },
+                {
+                  "type": "link",
+                  "destination": "mailto:keys@example.com",
+                  "title": null,
+                  "target": {
+                    "type": "external"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "mail",
+                      "span": [59, 138]
+                    }
+                  ],
+                  "span": [59, 138]
+                },
+                {
+                  "type": "text",
+                  "value": ", and ",
+                  "span": [59, 138]
+                },
+                {
+                  "type": "link",
+                  "destination": "https://example.com/",
+                  "title": null,
+                  "target": {
+                    "type": "external"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "https://example.com/",
+                      "span": [59, 138]
+                    }
+                  ],
+                  "span": [59, 138]
+                },
+                {
+                  "type": "text",
+                  "value": ".",
+                  "span": [59, 138]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "project",
+                  "span": [59, 138]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "See ",
+                  "span": [59, 138]
+                },
+                {
+                  "type": "link",
+                  "destination": "/guide/keys/#rotate-keys",
+                  "title": null,
+                  "target": {
+                    "type": "page",
+                    "page": "guide/keys.md",
+                    "id": "rotate-keys",
+                    "url": "/guide/keys/#rotate-keys",
+                    "text_filled": false
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "Rotate keys",
+                      "span": [59, 138]
+                    }
+                  ],
+                  "span": [59, 138]
+                },
+                {
+                  "type": "text",
+                  "value": ", ",
+                  "span": [59, 138]
+                },
+                {
+                  "type": "link",
+                  "destination": "/#options",
+                  "title": null,
+                  "target": {
+                    "type": "page",
+                    "page": "index.md",
+                    "id": "options",
+                    "url": "/#options",
+                    "text_filled": false
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "the top",
+                      "span": [59, 138]
+                    }
+                  ],
+                  "span": [59, 138]
+                },
+                {
+                  "type": "text",
+                  "value": ", and ",
+                  "span": [59, 138]
+                },
+                {
+                  "type": "link",
+                  "destination": "notes:guide.md",
+                  "title": null,
+                  "target": {
+                    "type": "sourced",
+                    "source": "notes",
+                    "path": "guide.md",
+                    "id": null
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "the notes",
+                      "span": [59, 138]
+                    }
+                  ],
+                  "span": [59, 138]
+                },
+                {
+                  "type": "text",
+                  "value": ".",
+                  "span": [59, 138]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "plain",
+                  "span": [59, 138]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "Writes ",
+                  "span": [59, 138]
+                },
+                {
+                  "type": "code",
+                  "value": "<code>",
+                  "span": [59, 138]
+                },
+                {
+                  "type": "text",
+                  "value": " as code, and ",
+                  "span": [59, 138]
+                },
+                {
+                  "type": "emphasis",
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "emphasis",
+                      "span": [59, 138]
+                    }
+                  ],
+                  "span": [59, 138]
+                },
+                {
+                  "type": "text",
+                  "value": ".",
+                  "span": [59, 138]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "source": {
+        "file": "index.md",
+        "span": [59, 138],
+        "lines": [9, 9]
+      },
+      "links": [
+        {
+          "span": [59, 138],
+          "kind": "link",
+          "destination": "https://example.com/keys",
+          "target": {
+            "type": "external"
+          }
+        },
+        {
+          "span": [59, 138],
+          "kind": "link",
+          "destination": "mailto:keys@example.com",
+          "target": {
+            "type": "external"
+          }
+        },
+        {
+          "span": [59, 138],
+          "kind": "link",
+          "destination": "https://example.com/",
+          "target": {
+            "type": "external"
+          }
+        },
+        {
+          "span": [59, 138],
+          "kind": "link",
+          "destination": "guide/keys.md#rotate-keys",
+          "target": {
+            "type": "page",
+            "page": "guide/keys.md",
+            "id": "rotate-keys",
+            "url": "/guide/keys/#rotate-keys",
+            "text_filled": false
+          }
+        },
+        {
+          "span": [59, 138],
+          "kind": "link",
+          "destination": "#options",
+          "target": {
+            "type": "page",
+            "page": "index.md",
+            "id": "options",
+            "url": "/#options",
+            "text_filled": false
+          }
+        },
+        {
+          "span": [59, 138],
+          "kind": "link",
+          "destination": "notes:guide.md",
+          "target": {
+            "type": "sourced",
+            "source": "notes",
+            "path": "guide.md",
+            "id": null
+          }
+        }
+      ]
+    }
+  ]
+}

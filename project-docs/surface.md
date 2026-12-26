@@ -120,7 +120,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 
 For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 
-293 in all. By severity: 66 advice, 195 error, 32 warning. By level: 262 file, 31 page. By kind of next step: 61 choose, 23 fix, 14 outside, 13 review, 182 write.
+294 in all. By severity: 66 advice, 195 error, 33 warning. By level: 263 file, 31 page. By kind of next step: 61 choose, 23 fix, 15 outside, 13 review, 182 write.
 
 | Code | Name | Severity | Next step | Message |
 |---|---|---|---|---|
@@ -417,6 +417,7 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC308` | `link-source-file-not-included` | error | write | `{path}` is in source `{source}`'s folder, but the source's `include` and `ignore` patterns don't make it readable |
 | `ASC309` | `link-source-id-missing` | error | choose | `{path}` in source `{source}` has no heading with the id `{id}`; its headings' ids are: {ids} |
 | `ASC310` | `model-source-scheme` | error | write | source `{source}` is named like the URL scheme `{source}:`, so a link to `{source}:…` would read both as a URL and as a file through the source; give the source another name |
+| `ASC313` | `table-cell-shown-as-text` | warning | outside | the `{column}` of row {row} in `{file}` comes from another repository, so it shows {shown} as text |
 
 ## The VS Code extension
 

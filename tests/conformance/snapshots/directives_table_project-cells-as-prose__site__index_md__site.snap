@@ -1,0 +1,16 @@
+---
+source: tests/conformance/src/runner.rs
+expression: output
+input_file: tests/conformance/cases/directives/table/project-cells-as-prose/expect.yaml
+---
+---
+source: index.md
+---
+
+# Options <ascribe-attributes id="options"></ascribe-attributes>
+
+| name | help |
+| --- | --- |
+| script | Runs <script>alert(1)</script> on load. |
+| onerror | An <img src=x onerror=alert(1)> image, and *<b>bold</b>* text. |
+| javascript | A [script link](<javascript:alert(1)>). |

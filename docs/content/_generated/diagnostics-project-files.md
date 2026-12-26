@@ -398,3 +398,17 @@
 **Fix:** Write the data with an object keyed by name where the array is, such as `"commands": {"build": {…}}`, and point at the name: `#/commands/build/options`. A pointer by position shows other rows, and passes every check, once an item is added above the one it means.
 
 **Read more:** [`@table`](../writing/directives.md#table) in the directive reference.
+
+### ASC313 `table-cell-shown-as-text`
+@id {permalink=true}: ASC313
+@summary: Markdown cell of a data file from a source in another repository that holds raw HTML, or a link or an image with a scheme other than `http`, `https`, or `mailto` that isn't a link to a file through a source.
+
+[Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [outside](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
+
+**When:** Markdown cell of a data file from a source in another repository that holds raw HTML, or a link or an image with a scheme other than `http`, `https`, or `mailto` that isn't a link to a file through a source.
+
+**Message:** the `{column}` of row \{row} in `{file}` comes from another repository, so it shows \{shown} as text
+
+**Fix:** The cell shows that HTML, link, or image as text, so nothing another repository wrote can run a script on the page. To show it as written, change the data in its repository and update the source's copy; to show the whole column as literal text, leave it out of `markdown`.
+
+**Read more:** [`@table`](../writing/directives.md#table) in the directive reference.

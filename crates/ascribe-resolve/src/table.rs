@@ -250,8 +250,15 @@ pub struct DataTable {
     pub text: Arc<str>,
     /// The header of each column.
     pub headers: Vec<String>,
+    /// The key of each column.
+    pub keys: Vec<String>,
     /// Each row's cells, one for each column.
     pub rows: Vec<Vec<Cell>>,
+    /// For a data file of a source in another repository (SPEC §7.4), the
+    /// names of the content model's sources, which a link in a Markdown
+    /// cell may still name; `None` for the project's own data, whose
+    /// Markdown cells are read as prose is (SPEC §4.14).
+    pub sourced: Option<Vec<String>>,
 }
 
 impl DataTable {
@@ -291,7 +298,7 @@ impl DataTable {
                 .iter()
                 .map(|cell| match cell {
                     Cell::Text(t) => text(t),
-                    Cell::Markdown(m) => cell_inlines(m, at),
+                    Cell::Markdown(m) => self.markdown(m, at).0,
                     Cell::Code(spans) => {
                         let mut out = Vec::new();
                         for (i, code) in spans.iter().enumerate() {
@@ -320,6 +327,46 @@ impl DataTable {
 }
 
 impl DataTable {
+    /// A Markdown cell's inline content (SPEC §4.14), with every span `at`,
+    /// and what it shows as text that the cell writes as HTML, a link, or an
+    /// image: nothing for the project's own data. In a cell of a data file
+    /// from another repository, raw HTML is text, and a link or an image
+    /// whose destination has a scheme other than `http`, `https`, or
+    /// `mailto`, and isn't a source's name, is its text.
+    pub fn markdown(&self, text: &str, at: Span) -> (Vec<Inline>, Vec<String>) {
+        let inlines = cell_inlines(text, at);
+        let mut shown = Vec::new();
+        match &self.sourced {
+            None => (inlines, shown),
+            Some(sources) => (restrain(inlines, sources, &mut shown), shown),
+        }
+    }
+
+    /// The Markdown cells that show something as text that the data writes
+    /// as HTML, a link, or an image ([`DataTable::markdown`]): each with its
+    /// row, from 1, its column's key, and what it shows as text, in the
+    /// order the table shows them.
+    pub fn shown_as_text(&self) -> Vec<ShownAsText> {
+        let mut out = Vec::new();
+        if self.sourced.is_none() {
+            return out;
+        }
+        for (n, cells) in self.rows.iter().enumerate() {
+            for (cell, key) in cells.iter().zip(&self.keys) {
+                let Cell::Markdown(text) = cell else { continue };
+                let (_, shown) = self.markdown(text, Span::new(0, 0));
+                if !shown.is_empty() {
+                    out.push(ShownAsText {
+                        row: n + 1,
+                        column: key.clone(),
+                        shown,
+                    });
+                }
+            }
+        }
+        out
+    }
+
     /// The links in its Markdown cells, in the order the table shows them,
     /// row by row and cell by cell, each with every span `at`: the links
     /// [`DataTable::as_syntax`] holds, as [`links_mut`] finds them. A link
@@ -331,6 +378,138 @@ impl DataTable {
             .into_iter()
             .map(|l| l.clone())
             .collect()
+    }
+}
+
+/// A Markdown cell of a data file from another repository that shows
+/// something as text (SPEC §4.14).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ShownAsText {
+    /// The row, from 1.
+    pub row: usize,
+    /// The column's key.
+    pub column: String,
+    /// What it shows as text, each as a message names it: raw HTML in a
+    /// code span, and a link or an image by its destination.
+    pub shown: Vec<String>,
+}
+
+/// The schemes a link or an image in a cell of a data file from another
+/// repository may have (SPEC §4.14).
+const SCHEMES: [&str; 3] = ["http", "https", "mailto"];
+
+/// `inlines` with raw HTML as text, and each link or image whose
+/// destination has a scheme other than [`SCHEMES`] and a source's name as
+/// its text, with what each shows as text in `shown`.
+fn restrain(inlines: Vec<Inline>, sources: &[String], shown: &mut Vec<String>) -> Vec<Inline> {
+    let mut out: Vec<Inline> = Vec::with_capacity(inlines.len());
+    let push = |out: &mut Vec<Inline>, inline: Inline| match (out.last_mut(), &inline.kind) {
+        // Text that touches is one node, as the parser gives it.
+        (
+            Some(Inline {
+                kind: InlineKind::Text(before),
+                ..
+            }),
+            InlineKind::Text(after),
+        ) => before.push_str(after),
+        _ => out.push(inline),
+    };
+    for inline in inlines {
+        let span = inline.span;
+        match inline.kind {
+            InlineKind::Html(html) => {
+                shown.push(format!("`{}`", shorten(&html)));
+                push(
+                    &mut out,
+                    Inline {
+                        span,
+                        kind: InlineKind::Text(html),
+                    },
+                );
+            }
+            InlineKind::Link(link) if !allowed(&link.destination, sources) => {
+                shown.push(format!("a link to `{}`", shorten(&link.destination)));
+                for child in restrain(link.children, sources, shown) {
+                    push(&mut out, child);
+                }
+            }
+            // An image never names a file through a source (SPEC §7.3), so
+            // `data:` is a URL in an image even with a source named `data`.
+            InlineKind::Image(image) if !allowed(&image.destination, &[]) => {
+                shown.push(format!("an image from `{}`", shorten(&image.destination)));
+                for child in restrain(image.children, sources, shown) {
+                    push(&mut out, child);
+                }
+            }
+            InlineKind::Link(mut link) => {
+                link.children = restrain(link.children, sources, shown);
+                push(
+                    &mut out,
+                    Inline {
+                        span,
+                        kind: InlineKind::Link(link),
+                    },
+                );
+            }
+            InlineKind::Image(mut image) => {
+                image.children = restrain(image.children, sources, shown);
+                push(
+                    &mut out,
+                    Inline {
+                        span,
+                        kind: InlineKind::Image(image),
+                    },
+                );
+            }
+            InlineKind::Emphasis(children) => push(
+                &mut out,
+                Inline {
+                    span,
+                    kind: InlineKind::Emphasis(restrain(children, sources, shown)),
+                },
+            ),
+            InlineKind::Strong(children) => push(
+                &mut out,
+                Inline {
+                    span,
+                    kind: InlineKind::Strong(restrain(children, sources, shown)),
+                },
+            ),
+            kind => push(&mut out, Inline { span, kind }),
+        }
+    }
+    out
+}
+
+/// Whether a link or an image in a cell of a data file from another
+/// repository keeps its destination: one with no scheme, a project path or
+/// a `#id`, or with `http`, `https`, or `mailto`, or one of `sources`'
+/// names, which names a file through it in a link (SPEC §5.2). A browser skips whitespace and
+/// control characters in a URL, so `java\tscript:` is read as
+/// `javascript:`; they're skipped here too. Anything that ends at a `:`
+/// before a `/`, `?`, or `#` is a scheme, even one a URL can't have.
+fn allowed(destination: &str, sources: &[String]) -> bool {
+    let read: String = destination
+        .chars()
+        .filter(|c| !c.is_whitespace() && !c.is_control())
+        .collect();
+    let Some(end) = read.find([':', '/', '?', '#']) else {
+        return true;
+    };
+    if !read[end..].starts_with(':') {
+        return true;
+    }
+    let scheme = &read[..end];
+    SCHEMES.iter().any(|s| s.eq_ignore_ascii_case(scheme)) || sources.iter().any(|s| s == scheme)
+}
+
+/// Text as a message quotes it: on one line, and at most 60 characters,
+/// since a `data:` URL can run to thousands.
+fn shorten(text: &str) -> String {
+    let text = one_line(text);
+    match text.char_indices().nth(60) {
+        Some((at, _)) => format!("{}…", &text[..at]),
+        None => text,
     }
 }
 
@@ -479,6 +658,13 @@ pub fn read_table(
         (Some(rows), Some(columns)) => read.table(rows, &columns, &table.written),
         _ => None,
     };
+    // A data file from another repository is text its maintainer wrote, not
+    // the project's author (SPEC §4.14).
+    let sourced = model
+        .source(&address.file.source)
+        .is_some_and(|s| s.git.is_some())
+        .then(|| model.sources.iter().map(|s| s.name.clone()).collect());
+    let table = table.map(|t| DataTable { sourced, ..t });
     reading.issues.append(&mut read.issues);
     if !reading
         .issues
@@ -818,7 +1004,9 @@ impl<'a> Reader<'a> {
             file: self.data.id,
             text: self.data.text.clone(),
             headers: columns.iter().map(|c| c.header.clone()).collect(),
+            keys: columns.iter().map(|c| c.key.clone()).collect(),
             rows: out,
+            sourced: None,
         })
     }
 
@@ -952,6 +1140,39 @@ mod tests {
                 matches!(parse_table_address(bad), Err(AddressError::Invalid(_))),
                 "{bad}"
             );
+        }
+    }
+
+    #[test]
+    fn schemes_another_repositorys_cell_keeps() {
+        let sources = ["notes".to_owned()];
+        for kept in [
+            "guide/keys.md#rotate",
+            "#options",
+            "/guide/",
+            "?q=a:b",
+            "a/b:c",
+            "https://example.com",
+            "HTTP://example.com",
+            "mailto:a@example.com",
+            "notes:guide.md",
+            "",
+        ] {
+            assert!(allowed(kept, &sources), "{kept}");
+        }
+        for shown in [
+            "javascript:alert(1)",
+            "JavaScript:alert(1)",
+            "java\tscript:alert(1)",
+            " javascript:alert(1)",
+            "\u{0}javascript:x",
+            "data:text/html,x",
+            "vbscript:x",
+            "file:///etc/passwd",
+            "{x}:y",
+            "Notes:guide.md",
+        ] {
+            assert!(!allowed(shown, &sources), "{shown:?}");
         }
     }
 

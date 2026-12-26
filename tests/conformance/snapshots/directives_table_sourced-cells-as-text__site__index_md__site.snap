@@ -1,0 +1,23 @@
+---
+source: tests/conformance/src/runner.rs
+expression: output
+input_file: tests/conformance/cases/directives/table/sourced-cells-as-text/expect.yaml
+---
+---
+title: Options
+source: index.md
+---
+
+# Options <ascribe-attributes id="options"></ascribe-attributes>
+
+What each option does.
+
+| name | help |
+| --- | --- |
+| script | Runs \<script>alert(1)\</script> on load. |
+| onerror | An \<img src=x onerror=alert(1)> image, and *\<b>bold\</b>* text. |
+| javascript | A script link, and another. |
+| data | A data link and a picture. |
+| web | Goes to [the site](https://example.com/keys), [mail](mailto:keys@example.com), and <https://example.com/>. |
+| project | See [Rotate keys](/guide/keys/#rotate-keys), [the top](/#options), and the notes (`guide.md`). |
+| plain | Writes `<code>` as code, and *emphasis*. |

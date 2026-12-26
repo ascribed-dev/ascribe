@@ -294,3 +294,4 @@
 | [ASC308](../checks/diagnostics/pages.md#ASC308) | `link-source-file-not-included` | Error | File | write |
 | [ASC309](../checks/diagnostics/pages.md#ASC309) | `link-source-id-missing` | Error | File | choose |
 | [ASC310](../checks/diagnostics/content-model.md#ASC310) | `model-source-scheme` | Error | File | write |
+| [ASC313](../checks/diagnostics/project-files.md#ASC313) | `table-cell-shown-as-text` | Warning | File | outside |

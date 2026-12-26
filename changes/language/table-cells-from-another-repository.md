@@ -1,0 +1,1 @@
+- **A `@table`'s Markdown cells from another repository show HTML and script links as text.** `ascribe check` warns about each cell this changes. See [`@table`](docs/content/writing/directives.md).

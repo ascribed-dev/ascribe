@@ -5602,3 +5602,16 @@ group = "sources"
 when = "A source's name is a URL scheme links use, such as `https` or `mailto`"
 message = "source `{source}` is named like the URL scheme `{source}:`, so a link to `{source}:…` would read both as a URL and as a file through the source; give the source another name"
 fix = "Rename the source, in `[sources.<name>]` and in every address that names it. A link to `<source>:<path>` names a file through a source, so a source can't share its name with a scheme such as `https` or `mailto`."
+
+[[diagnostic]]
+code = "ASC313"
+slug = "table-cell-shown-as-text"
+severity = "warning"
+level = "file"
+next = "outside"
+evidence = []
+spec = "4.14"
+reference = "writing/directives.md#table"
+row = "`@table` | Markdown cell of a data file from a source in another repository that holds raw HTML, or a link or an image with a scheme other than `http`, `https`, or `mailto` that isn't a link to a file through a source"
+message = "the `{column}` of row {row} in `{file}` comes from another repository, so it shows {shown} as text"
+fix = "The cell shows that HTML, link, or image as text, so nothing another repository wrote can run a script on the page. To show it as written, change the data in its repository and update the source's copy; to show the whole column as literal text, leave it out of `markdown`."

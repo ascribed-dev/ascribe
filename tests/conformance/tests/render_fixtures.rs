@@ -79,16 +79,42 @@ fn every_fixture_is_listed_and_complete() {
 /// what the emitter writes for a `@table`.
 #[test]
 fn the_data_table_fixture_is_the_cases_site_output() {
+    tables_are_in("table-from-data", &["directives_table_becomes-a-table"]);
+}
+
+/// `table-sourced`'s two tables are copied, in order, from the site output
+/// of the cases of a table from another repository's data and of the same
+/// text from the project's own.
+#[test]
+fn the_sourced_table_fixture_is_the_cases_site_output() {
+    tables_are_in(
+        "table-sourced",
+        &[
+            "directives_table_sourced-cells-as-text",
+            "directives_table_project-cells-as-prose",
+        ],
+    );
+}
+
+/// Each table of the fixture's `input.md` is in the `site` snapshot of the
+/// case in the same place in `cases`, word for word.
+fn tables_are_in(fixture: &str, cases: &[&str]) {
     let input =
-        std::fs::read_to_string(repo().join("tests/render/table-from-data/input.md")).unwrap();
-    let snapshot = std::fs::read_to_string(repo().join(
-        "tests/conformance/snapshots/directives_table_becomes-a-table__site__index_md__site.snap",
-    ))
-    .unwrap();
-    for table in input.split("\n\n").map(str::trim).filter(|t| !t.is_empty()) {
+        std::fs::read_to_string(repo().join(format!("tests/render/{fixture}/input.md"))).unwrap();
+    let tables: Vec<&str> = input
+        .split("\n\n")
+        .map(str::trim)
+        .filter(|t| !t.is_empty())
+        .collect();
+    for (n, table) in tables.iter().enumerate() {
+        let case = cases[n.min(cases.len() - 1)];
+        let snapshot = std::fs::read_to_string(repo().join(format!(
+            "tests/conformance/snapshots/{case}__site__index_md__site.snap"
+        )))
+        .unwrap();
         assert!(
             snapshot.contains(table),
-            "this table in table-from-data/input.md isn't in the case's site snapshot:\n{table}"
+            "this table in {fixture}/input.md isn't in {case}'s site snapshot:\n{table}"
         );
     }
 }

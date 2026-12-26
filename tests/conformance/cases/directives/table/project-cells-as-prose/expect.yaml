@@ -1,0 +1,14 @@
+description: >-
+  A `@table`'s Markdown cell of the project's own data is read as prose is:
+  raw HTML passes through, and a link keeps its destination, whatever its
+  scheme, with no warning. The same text from another repository's data is
+  shown as text (`directives/table/sourced-cells-as-text`).
+spec: ["4.14"]
+tags: [resolve]
+
+builds:
+  site:
+    pages:
+      index.md:
+        outputs:
+          site: snapshot

@@ -151,6 +151,11 @@ covers = ["table-from-data"]
 description = "A `@table` whose Markdown column holds links, beside a literal column. `input.md` is the table of the site output of conformance case `directives/table/links-resolved` (its `site` snapshot), copied: each link resolved as a link in prose is, to a page, a heading, the page itself, an asset, and an external URL, and a literal cell whose `<`, `&`, and `*` are text, never HTML or emphasis."
 
 [[fixture]]
+name = "table-sourced"
+covers = ["table-from-data", "table-sourced"]
+description = "Two `@table`s with the same Markdown column. `input.md` is the tables of the site outputs of conformance cases `directives/table/sourced-cells-as-text` and `directives/table/project-cells-as-prose` (their `site` snapshots), copied. From another repository's data, raw HTML is text and a `javascript:` or `data:` link or image is its text, while web, mail, page, and heading links stay links; from the project's own data, the same HTML and link pass through."
+
+[[fixture]]
 name = "escaped-dashes"
 covers = ["escaped-dash"]
 description = "An escaped - stays a hyphen, in a paragraph, a link's text, and a table cell, where typographic replacements would make a dash of --."
