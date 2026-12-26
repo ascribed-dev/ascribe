@@ -42,8 +42,6 @@ The plugin's version is the release of Ascribe it comes from, and its skill and 
 
 ### Keep the plugin to your release
 
-@available: ascribe planned
-
 To keep the plugin to the release of the `ascribe` you run, add the marketplace at that release's tag: `v`, then the version `ascribe --version` prints.
 
 ```shell

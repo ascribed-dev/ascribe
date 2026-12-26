@@ -43,10 +43,10 @@ jobs:
     strategy:
       matrix:
         include:
-          - { target: darwin-arm64, os: macos-26, exe: ascribe }
+          - { target: darwin-arm64, os: macos-latest, exe: ascribe }
           - { target: linux-arm64, os: ubuntu-24.04-arm, exe: ascribe, zig: true }
-          - { target: linux-x64, os: ubuntu-24.04, exe: ascribe, zig: true }
-          - { target: win32-x64, os: windows-2025, exe: ascribe.exe }
+          - { target: linux-x64, os: ubuntu-latest, exe: ascribe, zig: true }
+          - { target: win32-x64, os: windows-latest, exe: ascribe.exe }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults:
@@ -165,10 +165,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: darwin-arm64, os: macos-26, vscode: darwin-arm64 }
+          - { target: darwin-arm64, os: macos-latest, vscode: darwin-arm64 }
           - { target: linux-arm64, os: ubuntu-24.04-arm, vscode: linux-arm64 }
-          - { target: linux-x64, os: ubuntu-24.04, vscode: linux-x64 }
-          - { target: win32-x64, os: windows-2025, vscode: win32-x64-archive }
+          - { target: linux-x64, os: ubuntu-latest, vscode: linux-x64 }
+          - { target: win32-x64, os: windows-latest, vscode: win32-x64-archive }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults:

@@ -1,1 +1,0 @@
-- **Links in a `@table`'s Markdown cells are checked and resolved as links in the page are.** A broken one is reported at the `@table` line. See [`@table`](docs/content/writing/directives.md).

@@ -1,1 +1,0 @@
-- **A link into another project or to a folder says so.** A missing page is offered only a page near enough to be the one meant. See [Links](docs/content/writing/inline.md#links).

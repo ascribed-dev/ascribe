@@ -1,1 +1,0 @@
-- **`ascribe resolve <page>#<id>` writes one section of a page.** The heading and everything under it, for reading part of a long page; the MCP server's `ascribe_resolve` takes the same. See [`ascribe resolve`](docs/content/command/questions.md#one-section).

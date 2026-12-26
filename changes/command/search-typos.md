@@ -1,1 +1,0 @@
-- **`ascribe search` reads a misspelt word as the nearest words the pages have.** It says so, and each section's places show where most of the words are. See [`ascribe search`](docs/content/command/search.md).

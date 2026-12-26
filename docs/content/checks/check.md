@@ -88,8 +88,6 @@ The output starts with a line for each file changed (`fixed 2 problems in docs/g
 
 #### Giving every page a type
 
-@available: ascribe planned
-
 A page's type is yours to choose, so `--fix` doesn't add `type:` to a page that names none: `content-type-missing`'s fixes are `unsafe`. `--type` chooses one for every such page the check reports on, under the paths named or in the whole project, and the safe fixes are applied beside it:
 
 ```sh
@@ -242,8 +240,6 @@ When a page, a fragment, `ascribe.toml`, or a file a snippet takes code from cha
 
 ### A page's addresses
 
-@available: ascribe planned
-
 Each page is the file of its path with `.html`, and the preview serves it at that address and at the address without `.html`, so a script that fetches each page by its route needs no extension:
 
 | Address | What it serves |
@@ -256,8 +252,6 @@ Each page is the file of its path with `.html`, and the preview serves it at tha
 A folder comes first: when `guide/` and `guide.html` are both there, `/guide` is the folder. An address has the case of the file's name, as on a published site: `/Change.html` finds nothing when the page is `change.html`, even on Windows and macOS, whose file systems would open it. An address with nothing there answers `404 Not Found` with a page that links to the closest page the preview has, by its path or its file name, when one is close.
 
 ### One preview of a project at a time
-
-@available: ascribe planned
 
 A project is previewed by one `ascribe preview` at a time. Run it again while one is running, from any folder of the project, and it renders and serves nothing: it says where the running preview is, and exits with `0`. With `--open`, it opens that preview in the browser. So a script or a shortcut that runs `ascribe preview --open` opens the docs whether or not they're already being previewed:
 
@@ -303,7 +297,6 @@ Once it's serving, problems in the pages never stop it, and a content model that
 
 ## `ascribe export`
 @id {permalink=true}: cli-export
-@available: ascribe planned
 
 @summary
 Renders a build once into a folder of HTML that needs nothing else, for documentation that's read from a disk or a file share and never published. Open its `index.html` in a browser.

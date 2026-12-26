@@ -6,7 +6,6 @@ description: "Write a record beside each screenshot saying what it was taken fro
 
 A screenshot goes out of date faster than any other part of a page, and nothing on the page says when it has. A record beside the picture, `<image>.taken.toml`, says what it was taken from: the files of the screen it shows, the release it was taken at, or both. `ascribe check` compares the record with the project and says when the picture may no longer show what the page says.
 
-@available: ascribe planned
 Ascribe doesn't take the picture. The script that takes it writes the record, from the format below, and runs nothing else; `ascribe check` reads the record and never runs anything in it.
 
 ## 1. Write a record when you take the picture

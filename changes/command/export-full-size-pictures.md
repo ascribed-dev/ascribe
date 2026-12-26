@@ -1,1 +1,0 @@
-- **A picture that would look much larger opens over the page in `ascribe preview` and `ascribe export`.** It's fitted to the window, in the reader's color scheme; `ascribe versions export` does it too. See [Images](docs/content/writing/inline.md#a-picture-shown-smaller-than-its-file).

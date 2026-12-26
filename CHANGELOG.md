@@ -4,6 +4,150 @@ Every Ascribe release: the `ascribe` binary, the npm packages (`@ascribed/cli`, 
 
 ## Unreleased
 
+## 0.5.0 (2026-12-26)
+
+### The language
+
+- **A mistake in `[checks]` no longer stops every command.** Its entry is ignored: `ascribe check` reports it as an error, and `search`, `outline`, and the other commands warn and answer. See [`[checks]`](docs/content/content-model/checks.md).
+- **A link into another project or to a folder says so.** A missing page is offered only a page near enough to be the one meant. See [Links](docs/content/writing/inline.md#links).
+- **`image-unused` reports a folder of unused images once.** When every image in a folder is unused, one advice names the folder and how many images it has, and lists them as related places. See [Images](docs/content/writing/inline.md#images).
+- **Behavior change: the `json` output is a contract, and its keys are snake_case.** Its `schema_version` is `2`, `schemaVersion` and `sourceId` are `schema_version` and `source_id`, and a block's `blockQuote` is `block_quote`. See [the JSON output contract](docs/content/contracts/json-output.md).
+- **A link can name a file outside the content through a source.** `[guide](notes:guide.md#setup)` is checked for the file and heading, and shown as the path in code. See [Links](docs/content/writing/inline.md).
+- **A section's left-out pages are one advice, at its `pages` in `ascribe.nav`.** It names them, and the section by label, folder, or as the root section. The editor shows it there; rewrite `ascribe.baseline` entries for it. See [Navigation](docs/content/navigation/index.md).
+- **Two new content checks: a how-to with no steps, and a page that doesn't open with a paragraph.** Both are advice; the how-to, tutorial, and reference templates now open with a paragraph instead of a heading. See [Diagnostics: content checks](docs/content/checks/diagnostics/content-checks.md).
+- **A pattern's `{a,b}` groups expand to at most 256 patterns.** One past it is reported as an invalid pattern, where it had stalled loading `ascribe.toml`. See [Paths and patterns](docs/content/content-model/index.md).
+- **`[project] guide` gives every page type a guide.** A type that writes no `guide`, the implicit `page` included, reads it, and `ascribe new` and `ascribe model` show it; a type's own `guide` replaces it, and `guide = []` reads none. See [page types](docs/content/content-model/index.md#41-page-types).
+- **`[project] name` names the project, and `preview-banner = false` turns off the preview's statement.** `ascribe preview` ends its page titles and labels its search box with the name. See [`ascribe preview`](docs/content/checks/check.md#cli-preview).
+- **`ascribe report links` checks the links in a `@table`'s Markdown cells.** Each is reported at the `@table`, and a moved one names the data file to change. See [Check external links](docs/content/checks/external-links.md).
+- **A picture's record says when a screenshot is stale.** Beside an image, `<image>.taken.toml` names its hash and the files or release it was taken from, and `ascribe check` reports `image-stale` when any moved on. See [Keep pictures current](docs/content/examples/pictures.md).
+- **Links in a `@table`'s Markdown cells are checked and resolved as links in the page are.** A broken one is reported at the `@table` line. See [`@table`](docs/content/writing/directives.md).
+- **A `@table`'s Markdown cells from another repository show HTML and script links as text.** `ascribe check` warns about each cell this changes. See [`@table`](docs/content/writing/directives.md).
+- **`@table` shows a table of rows from a JSON file.** Name the file through a source, point at an array of objects, and pick the columns; the table changes when the data does. See [`@table`](docs/content/writing/directives.md).
+- **`show-os = false` in `ascribe.examples.toml` leaves the operating system out of the tested line.** For examples whose output is the same on every platform; with no `[environment]` entries either, the page says "Tested". See [Show what an example was tested with](docs/content/examples/tested.md).
+- **A type's template or guide can be in a folder starting with `.` inside the content root.** Pages aren't read from there, so `model-type-file` no longer refuses it. See [page types](docs/content/content-model/index.md#41-page-types).
+- **Frontmatter is read with a new YAML parser, `serde-saphyr`.** A YAML error's message changes and points at the problem itself, and the site output's frontmatter quotes strings with double quotes. See [frontmatter](docs/content/writing/frontmatter.md).
+
+### The `ascribe` command
+
+- **`ascribe check --fix --type <name>` gives every page that names no type that type.** It types many old pages at once when a project starts declaring types. See [`ascribe check`](docs/content/checks/check.md#giving-every-page-a-type).
+- **`ascribe check`'s text shows up to five related places in other files.** A note counts the rest, which `--format json` lists; places in the problem's own file are all shown. See [`ascribe check`](docs/content/checks/check.md#text-output).
+- **`ascribe explain` says whether a check can be set in `[checks]`.** Its first line names the setting or says there's none, and its JSON has `configurable`. See [`ascribe explain`](docs/content/command/questions.md#cli-explain).
+- **A picture that would look much larger opens over the page in `ascribe preview` and `ascribe export`.** It's fitted to the window, in the reader's color scheme; `ascribe versions export` does it too. See [Images](docs/content/writing/inline.md#a-picture-shown-smaller-than-its-file).
+- **`ascribe export` renders a build into a folder of HTML that needs nothing else.** For docs read from a disk or a file share and never published. See [`ascribe export`](docs/content/checks/check.md#cli-export).
+- **`ascribe init` declares an image's `width`.** A new project accepts `{width=600}` after a picture with no edit to `ascribe.toml`. See [`ascribe init`](docs/content/command/init.md).
+- **`ascribe init --local` starts a project for docs that are never published.** It writes no `ascribe.addresses`, so a check on a branch has no base to compare and comes clean. See [`ascribe init`](docs/content/command/init.md).
+- **`@ascribed/cli` ships the JSON Schemas of its version.** Each is `@ascribed/cli/schemas/<name>.schema.json`, with an `$id` at the release's tag, and the docs link that tag's schemas instead of `main`'s. See [the JSON report contract](docs/content/contracts/json-reports.md).
+- **`ascribe model --section navigation` shows the navigation as text.** It lists each section and page in the sidebar's order, with their labels, folders, and files. See [`ascribe model`](docs/content/command/questions.md).
+- **`ascribe observe` saves what a command printed, so a page can show it and know when it's stale.** Name the command in `[[output]]`, with the files it's made from. See [Show what a command printed](docs/content/examples/tested.md).
+- **Every command's JSON gives `ascribe_version` as the release, such as `0.4.5`.** `init`, `new`, `templates`, and `observe` no longer add `+dev` and the commit. See [the JSON report contract](docs/content/contracts/json-reports.md).
+- **`ascribe outline` with no page outlines the whole project.** It lists every page in the navigation's order, with its title, type, and headings; `--build` limits it to one build's pages. See [`ascribe outline`](docs/content/command/questions.md#cli-outline).
+- **`ascribe permalinks verify --in` finds the permalink names in a product's code.** It checks each `go:<name>` in the files under a folder, skipping what `.gitignore` leaves out, and reports a missing one at its file and line. See [`ascribe permalinks verify`](docs/content/permalinks/command.md).
+- **`ascribe preview` serves a page at its address without `.html`.** `/change` serves `change.html`, `/change/` redirects to it, and a 404 links to the closest page. See [`ascribe preview`](docs/content/checks/check.md).
+- **The preview shows a page's contents beside it on a wide window.** The text starts under the title; on a narrow window and in print, the list stays above the text. See [`ascribe preview`](docs/content/checks/check.md).
+- **`ascribe preview --open` opens the browser, and a second preview of a project says where the first is.** The running preview records its address in `.ascribe/preview.json`. See [`ascribe preview`](docs/content/checks/check.md).
+- **`ascribe preview` reloads the page in the browser after each render.** The open page shows the change within a second of saving it, at the place you were reading. See [`ascribe preview`](docs/content/checks/check.md).
+- **`ascribe rename` warns about links in `@table` data files it leaves.** The editor's rename and file moves say so too, and the JSON lists them in `unchanged_links`. See [`ascribe rename`](docs/content/command/references.md).
+- **`ascribe resolve <page>#<id>` writes one section of a page.** The heading and everything under it, for reading part of a long page; the MCP server's `ascribe_resolve` takes the same. See [`ascribe resolve`](docs/content/command/questions.md#one-section).
+- **`ascribe search` is about four times as fast on a large project, in under half the memory.** On a 5,000-page project, a search took 6 seconds and 2.8 GB, and now takes about 1.6 seconds and 1.1 GB. See [`ascribe search`](docs/content/command/search.md).
+- **Behavior change: `ascribe search` lists sections best first.** A section with any of the words matches, ranked by where and how often it has them; `--order path` keeps the old order, and the JSON moves to `schema_version` 2. See [`ascribe search`](docs/content/command/search.md).
+- **`ascribe search` reads a reader's word as the words a project lists for it in `[search] synonyms`.** A word listed there, such as `swagger = ["openapi"]`, also finds the project's own words. See [`ascribe search`](docs/content/command/search.md).
+- **`ascribe search` reads a misspelt word as the nearest words the pages have.** It says so, and each section's places show where most of the words are. See [`ascribe search`](docs/content/command/search.md).
+
+### The language server
+
+- **Hover on a mistyped include names the file you most likely meant.** It's the file `ascribe check` suggests, and the quick fix rewrites the path to it. See [Writing in the editor](docs/content/editor/writing.md#hover).
+
+### Astro and the elements
+
+- **Behavior change: `@ascribed/astro` needs Astro 7.5 and `satteri` 0.11.** A site on satteri 0.10 or an earlier Astro must upgrade both; the Sätteri plugin's type is now satteri 0.11's `HastPluginDefinition`. See [the `@ascribed/astro` reference](docs/content/astro/reference.md).
+- **Behavior change:** `@ascribed/astro/permalinks` and `/redirects` are now under `@ascribed/astro/internal/`. They're for the package's own components and aren't part of its API. See [what the package exports](docs/content/astro/reference.md#what-the-package-exports).
+- **Behavior change:** `@ascribed/elements` no longer exports `AscribeTabs`, `AscribeTab`, or `AscribeGroup`. It registers them itself, and `choose` stays. See [the element library](docs/content/astro/elements.md#choosing-a-tab-from-a-script).
+- **A picture that would look much larger opens over the page on published sites too.** It's fitted to the window; `[images] enlarge = false` in `ascribe.toml` leaves every picture as written, on sites, previews, and exports. See [Images](docs/content/writing/inline.md#a-picture-shown-smaller-than-its-file).
+
+### Agents
+
+- **`ascribe agents index --paths` links each page's source file.** It's for the agents of the repository the docs are in, where a published address leads nowhere; without a page at the base path or a `site`, the heading is "Documentation". See [Index your docs for your product's agents](docs/content/agents/product-index.md).
+- **Claude Code adds the Ascribe plugin from GitHub, with no copy of the repository.** Its marketplace is at the repository's root: `/plugin marketplace add ascribed-dev/ascribe`. See [Claude Code](docs/content/agents/claude-code.md#the-plugin).
+
+### The docs and the site
+
+- **The pages on agents, OpenAPI, templates, versions, install, and review agree with the binary.** They correct what the MCP tools return, how prompts end, which example counts as a link, and what `ascribe versions` does. See [The MCP server](docs/content/agents/mcp.md).
+- **Getting started hands off to the Astro guide cleanly.** Its first page is `docs/index.md`, as `ascribe init` says, and the guide says what to keep, which `@ascribed/cli` the site runs, and what to do about a `base-path` change before the first deploy. See [Publish a site with Astro](docs/content/astro/index.md).
+- **The command reference lists the environment variables and the exit-code convention.** It says what `0`, `1`, and `2` mean for every command, and which commands differ. See [Command reference](docs/content/command/index.md#exit-codes).
+- **The contracts and the editor's pages agree with the code.** They correct the `llms.txt` link format, the language server's four client commands, the sidebar's Recheck row, and where the Review view sits. See [The language server](docs/content/editor/language-server.md).
+- **A guide deploys the site from CI, to GitHub Pages or Netlify.** It says what each host needs, and the Astro guide now says which ways to publish are supported. See [Deploy the site](docs/content/astro/deploy.md).
+- **The `[consumer]` reference speaks to writers too.** Its keys, and the diagnostics about them, name the site generator the site output is for, not the consumer. See [`[consumer]`](docs/content/content-model/output.md#consumer).
+- **The generated reference pages use the settled terms too.** The commands' help, the diagnostics reference, and the JSON and `ascribe.toml` field tables say page type, folder, and the plain Markdown output. See [the glossary](docs/content/glossary.md).
+- **A new page, How Ascribe works, shows the whole system on one page.** It draws how pages go through the checks into builds and a site, and where the same checks run. See [How Ascribe works](docs/content/how-it-works.md).
+- **The how-tos are numbered steps under task titles.** Each command's reference is on a reference page, such as `ascribe init`'s, which the how-to links to. See [Check pull requests in CI](docs/content/checks/ci.md).
+- **The install page gives `npm install --global` its own entry.** It's the one line for someone with Node and no project of their own, with how to update it. See [Install Ascribe](docs/content/install.md).
+- **The JSON contracts show each schema's fields as tables.** Each field has its path, type, whether it's required or nullable, and its description, generated from the schema the page links. See [the JSON report contract](docs/content/contracts/json-reports.md#reading-the-tables).
+- **A guide to keeping pages current.** It adds an owner and a recheck date to pages, shows overdue pages in `ascribe check` and the editor, and runs the report weekly in CI. See [Keep pages current](docs/content/content-model/keep-current.md).
+- **The language server's page has setups for Neovim and Helix.** It says the server reads no editor settings, and gives each of its own requests' parameters. See [The language server](docs/content/editor/language-server.md).
+- **What to measure links the source of each finding.** Each figure about search and agents names the study, vendor write-up, or search engine documentation it comes from, and the figures match them. See [What to measure](docs/content/agents/measuring.md#what-has-evidence-and-what-doesnt).
+- **Bringing docs from Docusaurus, Starlight, MkDocs, or Hugo maps each of their constructs.** Tabs, steps, partials, titled callouts, custom components, and per-version copies each have their Ascribe form. See [Bring existing docs to Ascribe](docs/content/existing-docs.md).
+- **The CI how-to has the whole pipeline in one workflow.** Every check, `astro build`, and the HTML preview, each with the `ascribe` the project pins, and how to read the check's JSON in another CI. See [Checks in CI](docs/content/checks/ci.md#everything-in-one-workflow).
+- **A how-to for defining page types and their fields.** It walks from the implicit `page` type to two types with shared fields, and fixes what `ascribe check` reports. See [Define your page types and fields](docs/content/content-model/page-types.md).
+- **Every docs page opens with what it covers, and no page names a release in prose.** Long sentences became lists, commands are written as `ascribe` outside Getting started and Install, and statements the November review found false are corrected. See [the docs](docs/content/index.md).
+- **`ascribe link`, `ascribe refs`, and `ascribe rename` have a page of their own.** The questions page was over the size an agent reads in one piece, so these three moved; their old addresses forward. See [Links, references, and renames](docs/content/command/references.md).
+- **`ascribe refs` says what an unknown prefix does, and the glossary's example names its model.** A target such as `foo:bar` is a path that doesn't exist, exiting with `1`. See [`ascribe refs`](docs/content/command/references.md).
+- **The review guide has a route for reviewers who don't use VS Code.** It also says comments need GitHub, and the docs' first page says who on a team installs what. See [Review](docs/content/review/index.md).
+- **`ascribe search` has a page of its own.** Its reference moved out of the page on `ascribe explain`, `model`, `outline`, and `resolve`, so each page is short enough for an agent to read whole. See [`ascribe search`](docs/content/command/search.md).
+- **The docs' sidebar puts its sections in the order you'll need them.** Templates comes right after writing pages, and navigation before publishing. See [Getting started](docs/content/getting-started.md).
+- **The docs use one word for each idea, and the glossary defines them.** Problem and diagnostic, page type, change and availability marks, baseline, and the plain Markdown output each mean one thing, with new glossary entries. See [the glossary](docs/content/glossary.md).
+- **A troubleshooting page for installing, CI, Astro, and agents.** Each entry gives the text you see, its cause, and the fix. See [Troubleshooting](docs/content/troubleshooting.md).
+- **The Vale page shows how to check prose against a published style guide.** It ejects the preset, adds a package such as Google's, syncs it, and says what to commit. See [Prose, through Vale](docs/content/checks/vale.md).
+- **A layout's own version list and banner are documented.** `pageVersions`, `lineVersions`, and `versionNotice`, from `@ascribed/astro/content`, give what `Versions.astro` and `VersionBanner.astro` draw. See [the Astro reference](docs/content/astro/reference.md#version-functions).
+- **The docs' first page says what Ascribe needs and what it doesn't do.** Node or the binary, the platforms, VS Code, GitHub, and Astro, and no translations, hosting, or other generators, with a link to Why Ascribe. See [Ascribe documentation](docs/content/index.md).
+- **Why Ascribe cites its sources and says what Ascribe doesn't do, by design and for now.** The landing page says why the checks work everywhere: includes, variants, and page types are part of the Markdown. See [Why Ascribe](https://ascribed-dev.com/why/).
+- **A new how-to, Write a page, opens the writing section.** It builds one page with a note, steps, a collapsible block, a link, an image, a phrase, and an include, and the directive reference now opens with the six most used. See [Write a page](docs/content/writing/write-a-page.md).
+- **A new how-to, Write it once, covers phrases and fragments.** It includes a fragment on several pages, or one section of it, says how a fragment's links resolve, and when a phrase, a fragment, or a variant fits. See [Write it once](docs/content/writing/write-it-once.md).
+- **The writing pages and the `ascribe.toml` reference speak to writers.** They name Ascribe and the site, not loaders and consumers, define "primary" and "arm" where first used, and cite the specification in parentheses. See [Directive syntax](docs/content/writing/syntax.md).
+
+### Fixes
+
+- **Fixed:** VS Code's actions bar no longer misses the language server's quick fixes now and then. That happened when VS Code registered a code action provider just as the bar asked for them.
+- **Fixed:** `ascribe agents index` no longer calls its links Markdown versions when they lead to the pages. That's with `[consumer] agents = false`. See [`ascribe agents index`](docs/content/agents/commands.md).
+- **Fixed:** An image's alt text no longer comes out empty after backticks earlier in its paragraph.
+- **Fixed:** The crawlers table links Amazon's Amazonbot page at its new address. The old one redirects there. See [where pages are published](docs/content/content-model/output.md).
+- **Fixed:** images load in `astro dev` when `[consumer] trailing-slash` is `"always"`. The integration gave Astro the setting without ending the image endpoint's route to match, so each image was a 404. See [`@ascribed/astro`](docs/content/astro/reference.md).
+- **Fixed:** Astro's `unified()` processor keeps an escaped `\--` as `--`, not an em dash. The site output writes `--out` in a table that way. See [the site-render contract](docs/content/contracts/site-render.md).
+- **Fixed:** `ascribe check --vale` with a relative `--config` checks the prose. It reported nothing, since Vale couldn't find its configuration.
+- **Fixed:** A wrong `limit` in a `[checks]` entry sets aside the whole entry, its `level` too, as the docs say. A wrong `level` no longer turns on a check that's off by default. See [`[checks]`](docs/content/content-model/checks.md).
+- **Fixed:** `ascribe agents sync` above several projects warns of each one's `[checks]` mistake. Each warning names that project's `ascribe.toml`, such as `docs/ascribe.toml`. See [`[checks]`](docs/content/content-model/checks.md).
+- **Fixed:** `ascribe new` and `ascribe agents` warn of a mistake in `[checks]`, as the other commands do. See [`[checks]`](docs/content/content-model/checks.md).
+- **Fixed:** a project `ascribe init` made passes the workflow on Checks in CI. The workflow fetches the history and names the base its `ascribe.addresses` is compared with. See [Checks in CI](docs/content/checks/ci.md).
+- **Fixed:** Contracts cite the `ascribe.toml` format contract's sections by their current numbers. On the docs site, each cite links to its section. See [the format contract](docs/content/contracts/content-model.md).
+- **Fixed:** Copilot's setup steps find `ascribe` where an npm or Yarn workspace installs it. They and the MCP server use the root's `node_modules/.bin`, as the hooks do. See [GitHub Copilot](docs/content/agents/copilot.md).
+- **Fixed:** `ascribe diff` leaves an added or removed list item's marker out of its lines. A line read `+ - item`, a marker after the diff sign. See [`ascribe diff`](docs/content/review/diff.md).
+- **Fixed:** `ascribe check --editor-build`'s help names the right default build. `ascribe build --help` says `--format` takes `concise` too. See [`ascribe check`](docs/content/checks/check.md).
+- **Fixed:** a `<` right after a bare URL in text no longer becomes HTML on the site. The site's autolinks read a URL such as `www.example.com/<b>` up to the `<`, and took the escape with it.
+- **Fixed:** Bring existing docs shows what each check prints in a git repository. It now ends with a clean check. See [Bring existing docs to Ascribe](docs/content/existing-docs.md).
+- **Fixed:** A page that starts with a byte-order mark has its frontmatter start at the `---`. It started before the mark, one character early.
+- **Fixed:** on Windows, `ascribe check --fix` no longer names files with a `//?/` prefix. When it refuses to change files git can't put back, it names them as a person writes them.
+- **Fixed:** `ascribe agents sync` writes the same hooks with or without `node_modules`. It decides from `package.json`, so `sync --check` agrees on every machine. See [Hooks](docs/content/agents/hooks.md).
+- **Fixed:** A `]` in the destination of a link in an image's alt text no longer ends the alt text. Phrases in that image's destination are substituted now.
+- **Fixed:** An image's attribute block in a table cell ends at the cell's `|`. A `}` in the next cell no longer closes it.
+- **Fixed:** `ascribe check` gives an image check's problem the image's path in every format. It gave an internal file id, and the text output printed an error first.
+- **Fixed:** Short steps in a loose `@steps` list are no longer three lines apart. A list with a blank line between its steps now spaces them as one without, and a step's paragraphs and pictures keep their spacing. See [`@steps`](docs/content/writing/directives.md).
+- **Fixed:** A Markdown version an older line's folder moved is reported lost with its page. With `agents` turned off in the same change, it was neither reported nor forwarded. See [Redirects](docs/content/publishing/redirects.md#a-settings-change).
+- **Fixed:** The MCP server's setup no longer runs `npx ascribe mcp`. That could install and run an unrelated npm package named `ascribe`. See [Set up the MCP server](docs/content/agents/mcp.md).
+- **Fixed:** A paragraph after a link reference definition no longer starts on a lazy line's spaces.
+- **Fixed:** A paragraph after link reference definitions no longer starts on an indented line's spaces.
+- **Fixed:** A paragraph after a link reference definition starts at its first line's text. When that line was indented more, it started on the line's leading spaces.
+- **Fixed:** A `\|` in a paragraph above a table no longer puts what follows it a character early. In a code span there, it now stays `\|`.
+- **Fixed:** `ascribe preview` starts on a drive without file locks. It warns that it can't tell whether another preview is running, and goes on. See [`ascribe preview`](docs/content/checks/check.md).
+- **Fixed:** Archiving a line no longer leaves an empty `ends` table. `ascribe versions release` and `retire` remove the table with its last entry.
+- **Fixed:** `ascribe report` counts the addresses compared with the base, as `ascribe check` does. Its problems then match the check's, `addresses-base-unreadable` included. See [Act on the project report](docs/content/checks/report.md#problems).
+- **Fixed:** `ascribe report` counts Vale's findings when `in-check` is set, as `ascribe check` does. Its problems then match the check's. See [Act on the project report](docs/content/checks/report.md#problems).
+- **Fixed:** a retired line's redirects go only to the build that published it. `ascribe versions retire` writes them in that build's table, `[moved.<build>]`. See [Retire a line](docs/content/versions/archive.md).
+- **Fixed:** Review pairs an edited block with its new text, not with a block inserted beside it. Punctuation no longer keeps a short edit from showing as one changed block. See [How review works](docs/content/review/how-it-works.md).
+- **Fixed:** In `ascribe diff`'s report, removed words no longer run into the word after them. "20" replaced by "22" read as "2022".
+- **Fixed:** Inline spans in a table cell after `\\|` are no longer a byte late.
+- **Fixed:** Inline spans in a table cell no longer start inside a multi-byte character after `\|`.
+- **Fixed:** A directive's text no longer reads a `>` indented four spaces as a quote marker. Its line positions are now right.
+- **Fixed:** a Vale rule of your own that offers no fix no longer stops the prose check. Its alert is reported like any other, where `ascribe check --vale` and the editor said the prose wasn't checked. See [Vale](docs/content/checks/vale.md).
+
 ## 0.4.5 (2026-10-29)
 
 ### The language

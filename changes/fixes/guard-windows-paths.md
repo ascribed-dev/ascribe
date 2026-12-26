@@ -1,1 +1,0 @@
-- **Fixed:** on Windows, `ascribe check --fix` no longer names files with a `//?/` prefix. When it refuses to change files git can't put back, it names them as a person writes them.
