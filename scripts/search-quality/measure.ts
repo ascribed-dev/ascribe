@@ -7,11 +7,12 @@
 //   node scripts/search-quality/measure.ts --binary <path>  measure that binary instead
 //   node scripts/search-quality/measure.ts --order path     measure path order, the baseline
 //   node scripts/search-quality/measure.ts --typos          measure each question with a typo (#1479)
+//   node scripts/search-quality/measure.ts --synonyms       measure the docs with tests/search-quality/synonyms.toml (#1497)
 //
 // It prints, for each set of questions, a Markdown table, one row a
 // question, and the totals.
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -28,14 +29,17 @@ export const QUESTIONS = [
 // The command run and how its order is read are here alone, so a new order
 // (a ranked one, or another command) changes these two and nothing else.
 
-/** The arguments that ask the binary one question. */
-function command(query: string, sort: string): string[] {
+/** The synonym list `--synonyms` adds to the docs' `ascribe.toml`, Ascribe's docs not having one (#1497). */
+export const SYNONYMS = "tests/search-quality/synonyms.toml";
+
+/** The arguments that ask the binary one question, of the project whose `ascribe.toml` is `config`. */
+function command(query: string, sort: string, config: string): string[] {
   // Everything, not the first 100 or 500, so a page listed late still counts as listed.
   return [
     "search",
     query,
     "--config",
-    "docs",
+    config,
     "--format",
     "json",
     "--limit",
@@ -144,8 +148,8 @@ function build(): string {
   return path.join(target, "debug", process.platform === "win32" ? "ascribe.exe" : "ascribe");
 }
 
-function ask(binary: string, query: string, sort: string): string[] {
-  const result = spawnSync(binary, command(query, sort), {
+function ask(binary: string, query: string, sort: string, config: string): string[] {
+  const result = spawnSync(binary, command(query, sort, config), {
     cwd: root,
     encoding: "utf8",
     maxBuffer: 256 * 1024 * 1024,
@@ -153,14 +157,20 @@ function ask(binary: string, query: string, sort: string): string[] {
   // Search exits non-zero when nothing matches, and still writes its report.
   if (result.stdout.trim() === "") {
     throw new Error(
-      `\`ascribe ${command(query, sort).join(" ")}\` wrote nothing:\n${result.stderr}`,
+      `\`ascribe ${command(query, sort, config).join(" ")}\` wrote nothing:\n${result.stderr}`,
     );
   }
   return order(result.stdout);
 }
 
 /** The table and totals of one set of questions. */
-function measure(binary: string, file: string, sort: string, typos: boolean): string[] {
+function measure(
+  binary: string,
+  file: string,
+  sort: string,
+  typos: boolean,
+  config: string,
+): string[] {
   const lines = [
     `### \`${file}\`${typos ? ", with a typo" : ""}`,
     "",
@@ -170,7 +180,7 @@ function measure(binary: string, file: string, sort: string, typos: boolean): st
   const scores: Score[] = [];
   for (const asked of questions(file)) {
     const question = typos ? { ...asked, query: typo(asked.query) } : asked;
-    const pages = ask(binary, question.query, sort);
+    const pages = ask(binary, question.query, sort, config);
     const s = score(pages, question.pages);
     scores.push(s);
     const found = s.position === null ? "" : pages[s.position - 1];
@@ -194,11 +204,27 @@ function main(): void {
       binary: { type: "string" },
       order: { type: "string", default: "relevance" },
       typos: { type: "boolean", default: false },
+      synonyms: { type: "boolean", default: false },
     },
   });
   const binary = values.binary ?? build();
-  const lines = QUESTIONS.flatMap((file) => measure(binary, file, values.order, values.typos));
-  process.stdout.write(`${lines.join("\n")}`);
+  // With synonyms, a copy of the docs' model beside it, so its paths read
+  // the same, removed when the run ends.
+  let config = "docs";
+  if (values.synonyms) {
+    config = "docs/ascribe.synonyms.toml";
+    const model = readFileSync(path.join(root, "docs/ascribe.toml"), "utf8");
+    const synonyms = readFileSync(path.join(root, SYNONYMS), "utf8");
+    writeFileSync(path.join(root, config), `${model}\n${synonyms}`);
+  }
+  try {
+    const lines = QUESTIONS.flatMap((file) =>
+      measure(binary, file, values.order, values.typos, config),
+    );
+    process.stdout.write(`${lines.join("\n")}`);
+  } finally {
+    if (values.synonyms) rmSync(path.join(root, config), { force: true });
+  }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();

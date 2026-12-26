@@ -19,6 +19,7 @@
 //! | [`vale`] | [`vale::Preset`]: the Vale configurations `[checks.vale] preset` names |
 //! | `from` | [`TakenFiles`]: reading what `[from]` takes from another project's `ascribe.toml` |
 //! | [`settings`] | [`settings::settings`]: every key of `ascribe.toml`, from `settings.toml`, which the loader reads its keys and defaults from |
+//! | `search` | `[search]`: readers' words for the project's own, which `ascribe search` reads |
 //! | `crawlers` | [`known_crawlers`]: the crawlers Ascribe knows, by purpose, from `data/crawlers.toml` |
 //!
 //! The availability-spec parser is in `ascribe_core::availability`; this
@@ -57,6 +58,7 @@ pub mod pattern;
 pub mod permalinks;
 mod permalinks_out;
 pub mod pictures;
+mod search;
 mod sections;
 pub mod settings;
 mod toml_util;

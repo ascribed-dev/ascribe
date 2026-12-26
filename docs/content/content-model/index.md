@@ -49,7 +49,7 @@ What pages are, on this page:
 15. [`[consumer]`](output.md#consumer)
 16. [`[builds.<name>]`](output.md#16-buildsname)
 17. [`[listing]`](output.md#17-listing)
-18. [`[crawlers]`](output.md#18-crawlers)
+18. [`[crawlers]`](output.md#18-crawlers), and [`[search]`](output.md#181-search)
 19. [`[permalinks]`](output.md#19-permalinks)
 
 [What pages draw from](sources.md):

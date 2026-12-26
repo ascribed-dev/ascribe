@@ -168,6 +168,12 @@ None: `[permalinks]` is a replaced key (§20, §25.1).
 | `model-api-outside-repository` | An API's `spec` is inside the git repository the project is in, or, with no repository, inside the folder that was opened. | `` the spec of API `{api}`, `{path}`, is outside the git repository the project is in ``<br>`` the spec of API `{api}`, `{path}`, is outside the folder that was opened, and with no git repository around the project, a spec isn't read from outside it; open the folder that contains it `` |
 | `model-api-reference` | An address pattern has `{operationId}`, and no placeholder but `{operationId}` and `{tag}`. | `` the reference of API `{api}` has no `{operationId}`, so every operation's address would be the same ``<br>`` `{placeholder}` isn't a placeholder of the reference of API `{api}`; an address pattern's are `{operationId}` and `{tag}` `` |
 
+### 25.14 Search
+
+| Slug | Rule | Message |
+|---|---|---|
+| `model-search-synonym` | A key of `[search] synonyms` is one word, of letters and digits, its list isn't empty, and no word in it is the key itself. | `` `{key}` is `{word}`, the key itself; every word searches for itself already ``<br>`` `{key}` lists no words; list the words the pages use for `{word}`, or remove the key ``<br>`` `{key}`: `{word}` isn't one word; a query is matched a word at a time, so a key is letters and digits only `` |
+
 ---
 
 ## 26. Map of SPEC §7.2 to this file

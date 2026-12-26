@@ -1,10 +1,10 @@
 ---
 type: reference
 title: "`ascribe.toml`: where pages are published"
-description: "How the content model sets which site generator publishes the site, the builds, how pages are listed, what crawlers are told, and where retired permalinks went."
+description: "How the content model sets which site generator publishes the site, the builds, how pages are listed, what crawlers are told, the words search reads for readers' words, and where retired permalinks went."
 ---
 
-These sections of `ascribe.toml` set which site generator publishes the site, the builds, how pages are listed, what crawlers are told, and where retired permalinks went. It's part of the [`ascribe.toml` reference](index.md), whose [contents](index.md#contents) list every section; the exact rules are in the contract's [where pages are published](../contracts/content-model/output.md).
+These sections of `ascribe.toml` set which site generator publishes the site, the builds, how pages are listed, what crawlers are told, the words search reads for readers' words, and where retired permalinks went. It's part of the [`ascribe.toml` reference](index.md), whose [contents](index.md#contents) list every section; the exact rules are in the contract's [where pages are published](../contracts/content-model/output.md).
 
 ## 15. `[consumer]`
 @id {permalink=true}: consumer
@@ -98,6 +98,15 @@ Each operator below runs a bot for each purpose, or a token that says what it ma
 The list changes, as operators add bots and rename them. Ascribe's release process rereads every source, and a newer Ascribe may name more crawlers for a purpose than an older one did.
 
 **Rules.** Each line is one line (`model-crawlers-line`) and not empty (`model-empty-text`). A purpose is `allow` or `disallow` (`model-invalid-value`). A crawler is named in one group: not in a group of `lines` that a disallowed purpose names, and not in two groups of `lines` (`model-crawlers-named-twice`). Projects that build one site must agree on each purpose, since it has one `robots.txt`: one that allows a purpose and one that disallows it fail the site's build, naming both. No other key is allowed in `[crawlers]` (`model-unknown-key`).
+
+### 18.1 `[search]`
+@available: ascribe planned
+
+@include: ../_fragments/content-model/search.md
+
+A query word that's a key, with its case ignored and a simple ending taken off as ranking does, so `Swagger` and `swaggers` are `swagger`, also finds the words listed for it, each counting a little less than the word itself, and it's never read as a typo. [`ascribe search`](../command/search.md#sections-best-first) says how a section is ranked. List the words you know readers use and the pages don't, such as a product's old names: a long list of loose synonyms brings in sections that aren't about the question.
+
+**Rules.** A key is one word, letters and digits, since a query is matched a word at a time; its list isn't empty; and no word in it is the key itself, compared without case (`model-search-synonym`). Each word has a letter or a digit (`model-empty-text`). No other key is allowed in `[search]` (`model-unknown-key`).
 
 ---
 

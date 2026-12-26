@@ -81,6 +81,8 @@ pub struct ContentModel {
     pub intended: Vec<Intended>,
     /// `[crawlers]`: what the project says to crawlers.
     pub crawlers: Crawlers,
+    /// `[search]`: how `ascribe search` reads a query.
+    pub search: SearchSettings,
     /// `[listing]`: how the site's, a folder's, or a type's pages are listed.
     pub listing: ListingRules,
     /// What `[from]` takes from other projects' files, in the order `take`
@@ -241,6 +243,27 @@ pub struct Intended {
     pub span: Span,
     /// The `check` value.
     pub check_span: Span,
+}
+
+/// `[search]`: how `ascribe search` reads a query.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SearchSettings {
+    /// `synonyms`: readers' words for the project's own, in the file's
+    /// order.
+    pub synonyms: Vec<Synonym>,
+}
+
+/// A key of `[search] synonyms`: a word a reader might search for, and the
+/// words or phrases the project's pages use for it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Synonym {
+    /// The reader's word, as written: one word, letters and digits.
+    pub word: String,
+    /// The project's words for it, as written, in order: none empty, and
+    /// none the word itself.
+    pub words: Vec<String>,
+    /// The key, in `ascribe.toml`.
+    pub span: Span,
 }
 
 /// `[crawlers]`: what the project says to the crawlers that read its site.

@@ -1054,6 +1054,16 @@
       "minimum": 0,
       "type": "integer"
     },
+    "search": {
+      "description": "`[search]`: each key, with its value in effect.",
+      "items": {
+        "$ref": "#/$defs/ModelSetting"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
     "sources": {
       "description": "Sources, in declaration order.",
       "items": {

@@ -949,6 +949,13 @@ const SETTINGS_TABLES: &[SettingsTable] = &[
         keys: &[],
         releases: false,
     },
+    SettingsTable {
+        name: "content-model-search.md",
+        page: "_fragments/content-model/search.md",
+        table: "search",
+        keys: &[],
+        releases: false,
+    },
     // `older-lines` is described where versioned builds are, below the table.
     SettingsTable {
         name: "content-model-listing.md",
@@ -1172,6 +1179,7 @@ const RULE_GROUPS: &[(&str, &str)] = &[
     ("widgets", "Widgets"),
     ("consumer", "`[consumer]`, builds, and the editor"),
     ("crawlers", "`[crawlers]`"),
+    ("search", "`[search]`"),
     ("listing", "`[listing]`"),
     ("apis", "`[apis]`"),
     ("checks", "`[checks]`"),

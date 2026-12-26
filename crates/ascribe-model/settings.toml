@@ -509,6 +509,25 @@ type = "boolean"
 default = false
 description = '''Whether occurrences must match a term's case exactly. When `false`, matching ignores case. A term can override it.'''
 
+# ---- 12.1 `[search]` ---------------------------------------------------------
+
+[[setting]]
+table = ""
+key = "search"
+kind = "table"
+type = "table"
+available = "ascribe planned"
+description = '''How `ascribe search` and the agents' tool `ascribe_search` read a query.'''
+
+[[setting]]
+table = "search"
+key = "synonyms"
+kind = "table"
+type = "table of arrays of strings"
+default = {}
+available = "ascribe planned"
+description = '''Readers' words for the project's own: each key is a word a reader might search for, and its value the words or phrases the pages use for it, as in `swagger = ["openapi"]`. A query word that is a key also searches for its words, each counting a little less than the word itself, and it's never read as a typo. A key is one word, matched as a query word is: case ignored and a simple ending taken off, so `swagger` is also `Swagger` and `swaggers`.'''
+
 # ---- 13. `[images]` -----------------------------------------------------------
 
 [[setting]]

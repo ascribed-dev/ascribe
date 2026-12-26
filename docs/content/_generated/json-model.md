@@ -76,6 +76,7 @@ The fields of [`schemas/model.schema.json`]({repo}/blob/v{version}/schemas/model
 | `releases[].lines[].line` | `string` | yes | no | The line, as the list writes it. |
 | `releases[].lines[].status` | `string` | yes | no | `current`, `live`, `planned`, or `archived`. |
 | `releases[].lines[].builds` | `string[]` | yes | no | The builds that are this line, one for each build versioned by the target: `site@3.4`, or `site` for the current line. |
+| `search` | `ModelSetting[]` | no | no | `[search]`: each key, with its value in effect. |
 | `sources` | `object[]` | no | no | Sources, in declaration order. |
 | `sources[].name` | `string` | yes | no | Its name, as addresses write it: `code:` for a source named `code`. |
 | `sources[].path` | `string` | yes | no | Its folder, relative to the project's folder: the `path` written, or, for a source in another repository, the folder of its copies. |

@@ -1596,6 +1596,8 @@ export interface ModelReport {
    * with their status.
    */
   releases?: ModelReleases[];
+  /** `[search]`: each key, with its value in effect. */
+  search?: ModelSetting[];
   /** Sources, in declaration order. */
   sources?: ModelSource[];
   /**

@@ -24,6 +24,7 @@
   - `editor`: The build the editor checks.
   - `checks`: Each check's level, Vale, and the external links.
   - `crawlers`: What the site tells crawlers.
+  - `search`: Readers' words that search reads as the project's own.
   - `listing`: What the site lists for search engines.
   - `navigation`: The project's sections and pages, in the order the sidebar has.
 - `--format <FORMAT>`: How to show the answer.

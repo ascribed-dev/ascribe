@@ -812,6 +812,31 @@ fn listed() -> Vec<Case> {
             "spec = \"0.1\"\n[crawlers]\nlines = [\n\"User-agent: Bot\",\n\"Disallow: /a/\",\n\"User-agent: bot\", #!\n\"Disallow: /b/\",\n]\n",
         ),
         case(
+            "model-search-synonym",
+            None,
+            "spec = \"0.1\"\n[search.synonyms]\nswagger = [\"openapi\", \"Swagger\" #!\n]\n",
+        ),
+        case(
+            "model-search-synonym",
+            Some("empty"),
+            "spec = \"0.1\"\n[search.synonyms]\nswagger = [] #!\n",
+        ),
+        case(
+            "model-search-synonym",
+            Some("word"),
+            "spec = \"0.1\"\n[search.synonyms]\n\"visual studio\" = [\"vs code\"] #!\n",
+        ),
+        case(
+            "model-empty-text",
+            None,
+            "spec = \"0.1\"\n[search.synonyms]\nswagger = [\"--\" #!\n]\n",
+        ),
+        case(
+            "model-wrong-type",
+            None,
+            "spec = \"0.1\"\n[search.synonyms]\nswagger = \"openapi\" #!\n",
+        ),
+        case(
             "model-invalid-value",
             None,
             "spec = \"0.1\"\n[listing]\ndefault = \"hidden\" #!\n",
