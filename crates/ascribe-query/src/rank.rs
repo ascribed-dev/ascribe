@@ -8,7 +8,10 @@
 //! text one. Text is read in words: runs of letters and digits, with case
 //! ignored unless the query matches it, and with a simple English ending
 //! (`-ing`, `-ed`, `-es`, `-s`) taken off, so `signs`, `signed`, and
-//! `signing` are `sign`. A phrase in quotes is matched as path order matches
+//! `signing` are `sign`. A word also matches the other forms of the same
+//! English word, read by the Snowball stemmer, each weighing
+//! [`STEM_WEIGHT`], so `page` finds "pages" and "paging" (#1527). A phrase
+//! in quotes is matched as path order matches
 //! it, as written and inside longer words, in each block of a field.
 //!
 //! A section with any word the query needs is a match. A stop word adds to
@@ -30,11 +33,13 @@
 //! This module scores; [`crate::search`] reads the sections and says what
 //! each is.
 
-use std::collections::{BTreeMap, HashMap};
+use std::borrow::Cow;
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::ops::Range;
 
 use ascribe_model::Synonym;
 use ascribe_resolve::reading::{Query, Word, is_stop_word};
+use rust_stemmers::{Algorithm, Stemmer};
 
 /// How much more a word counts in the title, the description, or the
 /// heading than in the text.
@@ -49,6 +54,10 @@ const B: f64 = 0.75;
 /// The endings taken off a word, longest first. A word keeps at least three
 /// characters before the ending.
 const ENDINGS: &[&str] = &["ing", "ed", "es", "s"];
+
+/// How much another form of a word, one with the same Snowball stem, counts
+/// against the word as written (#1527).
+pub const STEM_WEIGHT: f64 = 0.25;
 
 /// How much a word a typo is read as counts, against the word as written.
 pub const TYPO_WEIGHT: f64 = 0.8;
@@ -75,6 +84,9 @@ const WEIGHTS: [f64; 4] = [FIELD_WEIGHT, FIELD_WEIGHT, FIELD_WEIGHT, 1.0];
 pub struct Token {
     /// The word, its case folded unless case is matched, its ending off.
     pub word: String,
+    /// The word's Snowball stem, its case folded unless case is matched:
+    /// what the other forms of the same word share.
+    pub root: String,
     /// Its bytes in the text.
     pub range: Range<usize>,
 }
@@ -98,6 +110,7 @@ pub fn tokens(text: &str, case: bool) -> Vec<Token> {
                     raw.to_lowercase()
                 };
                 out.push(Token {
+                    root: root(&word).into_owned(),
                     word: stem(&word).to_owned(),
                     range: s..i,
                 });
@@ -123,6 +136,34 @@ pub fn stem(word: &str) -> &str {
     word
 }
 
+/// `word`'s stem by the English Snowball stemmer: `pages`, `paging`, and
+/// `page` are `page`. The stemmer reads lower case, so a word with capitals
+/// is stemmed as its lower case, keeping its own case where the stem keeps
+/// its letters: `Pages` is `Page`.
+pub fn root(word: &str) -> Cow<'_, str> {
+    let stemmer = Stemmer::create(Algorithm::English);
+    if !word.chars().any(char::is_uppercase) {
+        return stemmer.stem(word);
+    }
+    let lower = word.to_lowercase();
+    let stemmed = stemmer.stem(&lower);
+    // The letters the stem keeps from the start of the word, in the word's
+    // own case; then the rest of the stem, which the stemmer wrote.
+    let mut out = String::with_capacity(stemmed.len());
+    let mut rest = stemmed.chars().peekable();
+    for c in word.chars() {
+        let mut folded = c.to_lowercase();
+        let one = folded.next();
+        if folded.next().is_some() || one.is_none() || rest.peek().copied() != one {
+            break;
+        }
+        out.push(c);
+        rest.next();
+    }
+    out.extend(rest);
+    Cow::Owned(out)
+}
+
 /// A word or a phrase of the query, as its words.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Term {
@@ -130,6 +171,10 @@ pub struct Term {
     pub written: String,
     /// Its words, in order: one for a word.
     pub words: Vec<String>,
+    /// For a word, its Snowball stem, which [`Token::root`] is matched
+    /// against: the other forms of the word, each weighing
+    /// [`STEM_WEIGHT`]. `None` for a phrase.
+    pub root: Option<String>,
     /// Whether a section needs it to match: false for a stop word.
     pub needed: bool,
     /// For a phrase, the phrase as path order matches it: as written,
@@ -190,6 +235,7 @@ pub fn terms(words: &[Word], case: bool) -> Vec<Term> {
                     .map(|t| t.word)
                     .collect(),
                 needed: true,
+                root: None,
                 phrase: Query::parse(&written).ok().map(|q| q.matching_case(case)),
                 written,
                 near: Vec::new(),
@@ -203,6 +249,7 @@ pub fn terms(words: &[Word], case: bool) -> Vec<Term> {
             push(Term {
                 written: raw.to_owned(),
                 needed: !is_stop_word(raw),
+                root: Some(token.root),
                 words: vec![token.word],
                 phrase: None,
                 near: Vec::new(),
@@ -273,6 +320,8 @@ pub struct Scored {
 pub struct Index {
     /// Each section's fields' words, in [`WEIGHTS`]' order.
     sections: Vec<[Vec<String>; 4]>,
+    /// The same words' Snowball stems, in the same order.
+    roots: Vec<[Vec<String>; 4]>,
     /// Each section's fields' texts, a block each, in [`WEIGHTS`]' order:
     /// where a phrase is looked for.
     texts: Vec<[Vec<String>; 4]>,
@@ -288,16 +337,20 @@ impl Index {
 
     /// Adds a section, its fields' words and their texts, a block each, in
     /// [`WEIGHTS`]' order, and says its place.
-    pub fn add(&mut self, fields: [Vec<String>; 4], texts: [Vec<String>; 4]) -> usize {
-        self.sections.push(fields);
+    pub fn add(&mut self, fields: [Vec<Token>; 4], texts: [Vec<String>; 4]) -> usize {
+        self.roots
+            .push(fields.each_ref().map(|f| f.iter().map(|t| t.root.clone()).collect()));
+        self.sections
+            .push(fields.map(|f| f.into_iter().map(|t| t.word).collect()));
         self.texts.push(texts);
         self.sections.len() - 1
     }
 
     /// Reads each word of `terms` that no section has, of four or more
     /// characters, as the words the sections have that are nearest it,
-    /// setting its [`Term::near`]. A word with synonyms is never read as a
-    /// typo. `case` is whether case is matched.
+    /// setting its [`Term::near`]. A word with synonyms, or with another
+    /// form a section has, is never read as a typo. `case` is whether case
+    /// is matched.
     pub fn correct(&self, terms: &mut [Term], case: bool) {
         let mut vocabulary: HashMap<&str, usize> = HashMap::new();
         for fields in &self.sections {
@@ -308,10 +361,20 @@ impl Index {
                 *vocabulary.entry(word).or_default() += 1;
             }
         }
+        let roots: HashSet<&str> = self
+            .roots
+            .iter()
+            .flatten()
+            .flatten()
+            .map(String::as_str)
+            .collect();
         for term in terms.iter_mut() {
             let [word] = term.words.as_slice() else {
                 continue;
             };
+            if term.root.as_deref().is_some_and(|r| roots.contains(r)) {
+                continue;
+            }
             let length = word.chars().count();
             // A number or a code one digit off is another, not a typo.
             if term.phrase.is_some()
@@ -384,34 +447,40 @@ impl Index {
             self.average[field] = if average > 0.0 { average } else { 1.0 };
         }
         // What is looked for: each term's words, or the words it's read as,
-        // and its synonyms, each with its term and its weight.
-        let mut sought: Vec<(usize, Vec<String>, Option<&Query>, f64)> = Vec::new();
+        // its other forms, and its synonyms, each with its term, its weight,
+        // and whether it's a stem, looked for in the stems.
+        let mut sought: Vec<(usize, Vec<String>, Option<&Query>, f64, bool)> = Vec::new();
         for (t, term) in terms.iter().enumerate() {
             if term.near.is_empty() {
-                sought.push((t, term.words.clone(), term.phrase.as_ref(), 1.0));
+                sought.push((t, term.words.clone(), term.phrase.as_ref(), 1.0, false));
+                if let Some(root) = &term.root {
+                    sought.push((t, vec![root.clone()], None, STEM_WEIGHT, true));
+                }
             }
             for near in &term.near {
-                sought.push((t, vec![near.word.clone()], None, TYPO_WEIGHT));
+                sought.push((t, vec![near.word.clone()], None, TYPO_WEIGHT, false));
             }
             for also in &term.also {
-                sought.push((t, also.words.clone(), None, SYNONYM_WEIGHT));
+                sought.push((t, also.words.clone(), None, SYNONYM_WEIGHT, false));
             }
         }
         // How often each is in each field of each section.
         let counts: Vec<Vec<[usize; 4]>> = self
             .sections
             .iter()
+            .zip(&self.roots)
             .zip(&self.texts)
-            .map(|(fields, texts)| {
+            .map(|((fields, roots), texts)| {
                 sought
                     .iter()
-                    .map(|(_, words, phrase, _)| {
+                    .map(|(_, words, phrase, _, stems)| {
                         let mut c = [0; 4];
                         for f in 0..4 {
                             c[f] = match phrase {
                                 Some(phrase) => {
                                     texts[f].iter().map(|t| matches(phrase, t).len()).sum()
                                 }
+                                None if *stems => occurrences(&roots[f], words),
                                 None => occurrences(&fields[f], words),
                             };
                         }
@@ -435,7 +504,7 @@ impl Index {
         for (i, section) in counts.iter().enumerate() {
             // The best score of each term's words, by term.
             let mut best: BTreeMap<usize, f64> = BTreeMap::new();
-            for (s, (t, _, _, weight)) in sought.iter().enumerate() {
+            for (s, (t, _, _, weight, _)) in sought.iter().enumerate() {
                 if !section[s].iter().any(|n| *n > 0) {
                     continue;
                 }
@@ -521,6 +590,17 @@ pub fn found(text: &str, tokens: &[Token], terms: &[Term]) -> HashMap<usize, Vec
                 .collect()
         };
         let mut ranges = Vec::new();
+        // Its other forms.
+        if term.near.is_empty()
+            && let Some(root) = &term.root
+        {
+            ranges.extend(
+                tokens
+                    .iter()
+                    .filter(|t| &t.root == root)
+                    .map(|t| t.range.clone()),
+            );
+        }
         for words in sought {
             let len = words.len();
             if len == 0 || tokens.len() < len {
@@ -596,7 +676,7 @@ mod tests {
     fn index(sections: &[[&str; 4]]) -> Index {
         let mut index = Index::new();
         for s in sections {
-            index.add(s.map(words), s.map(|t| vec![t.to_owned()]));
+            index.add(s.map(|t| tokens(t, false)), s.map(|t| vec![t.to_owned()]));
         }
         index
     }
@@ -669,7 +749,7 @@ mod tests {
         let mut cased = Index::new();
         for s in [["Brew", "", "", "Brew"], ["Drew", "", "", "drew"]] {
             cased.add(
-                s.map(|t| tokens(t, true).into_iter().map(|t| t.word).collect()),
+                s.map(|t| tokens(t, true)),
                 s.map(|t| vec![t.to_owned()]),
             );
         }

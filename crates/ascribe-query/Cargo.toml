@@ -16,6 +16,7 @@ ascribe-check.workspace = true
 ascribe-report.workspace = true
 ascribe-emit.workspace = true
 ascribe-templates.workspace = true
+rust-stemmers.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 strsim.workspace = true

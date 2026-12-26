@@ -69,6 +69,9 @@ proptest = "1"
 # JSON Schemas of the JSON the commands and the language server write. Only
 # the `json-schema` features and the tests that generate the schemas use it.
 schemars = { version = "1", default-features = false, features = ["derive", "std"] }
+# English stemming for `ascribe search`: the Snowball stemmer, in place of
+# the hand-written endings (#1527). Its optional serde support isn't used.
+rust-stemmers = { version = "2", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # YAML: frontmatter, specs, and the other YAML files a project holds, read

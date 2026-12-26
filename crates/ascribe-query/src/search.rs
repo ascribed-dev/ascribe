@@ -541,19 +541,14 @@ fn sections<'r>(
     let mut sections: Vec<Section<'r>> = Vec::new();
     let mut ranking = rank::Index::new();
     let mut known: HashMap<(&RelPath, Option<&str>), usize> = HashMap::new();
-    let words = |text: &str| -> Vec<String> {
-        rank::tokens(text, case)
-            .into_iter()
-            .map(|t| t.word)
-            .collect()
-    };
+    let words = |text: &str| -> Vec<Token> { rank::tokens(text, case) };
     for reading in kept(index, read, asked) {
         let of = |kind: In| reading.blocks.iter().find(|b| b.kind == kind);
         let (title, description) = (of(In::Title), of(In::Description));
         let title_words = title.map(|b| words(&b.text)).unwrap_or_default();
         let description_words = description.map(|b| words(&b.text)).unwrap_or_default();
         let mut here: Vec<Section<'r>> = Vec::new();
-        let mut text: Vec<Vec<String>> = Vec::new();
+        let mut text: Vec<Vec<Token>> = Vec::new();
         let mut texts: Vec<Vec<String>> = Vec::new();
         for block in reading
             .blocks
@@ -587,7 +582,7 @@ fn sections<'r>(
             if block.kind == In::Heading && section.heading.is_none() {
                 section.heading = Some(block);
             } else {
-                words.extend(tokens.iter().map(|t| t.word.clone()));
+                words.extend(tokens.iter().cloned());
                 blocks.push(block.text.clone());
             }
             section.blocks.push((block, tokens));
