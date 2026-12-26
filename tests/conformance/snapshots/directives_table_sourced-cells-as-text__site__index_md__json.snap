@@ -432,6 +432,112 @@ input_file: tests/conformance/cases/directives/table/sourced-cells-as-text/expec
               ]
             }
           ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "www.a.com/<img src=x onerror=alert(4)>",
+                  "span": [59, 138]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "www.a.com/<img src=x onerror=alert(5)>",
+                  "span": [59, 138]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "https://a.com/`<img src=x onerror=alert(6)>`",
+                  "span": [59, 138]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "https://a.com/",
+                  "span": [59, 138]
+                },
+                {
+                  "type": "code",
+                  "value": "<img src=x onerror=alert(7)>",
+                  "span": [59, 138]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "x@a.com<b>",
+                  "span": [59, 138]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "www.a.com/",
+                  "span": [59, 138]
+                },
+                {
+                  "type": "emphasis",
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "<b>bold</b>",
+                      "span": [59, 138]
+                    }
+                  ],
+                  "span": [59, 138]
+                },
+                {
+                  "type": "text",
+                  "value": " and ",
+                  "span": [59, 138]
+                },
+                {
+                  "type": "link",
+                  "destination": "mailto:a@b.com",
+                  "title": null,
+                  "target": {
+                    "type": "external"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "a@b.com",
+                      "span": [59, 138]
+                    }
+                  ],
+                  "span": [59, 138]
+                }
+              ]
+            }
+          ]
         }
       ],
       "source": {
@@ -497,6 +603,14 @@ input_file: tests/conformance/cases/directives/table/sourced-cells-as-text/expec
             "source": "notes",
             "path": "guide.md",
             "id": null
+          }
+        },
+        {
+          "span": [59, 138],
+          "kind": "link",
+          "destination": "mailto:a@b.com",
+          "target": {
+            "type": "external"
           }
         }
       ]

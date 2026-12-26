@@ -4,11 +4,15 @@ description: >-
   destination's scheme isn't `http`, `https`, `mailto`, or a source's name
   as its text, with a warning at the directive for each cell that does. A
   link to a page, a heading, or a file through a source, and a web or mail
-  link, are links as they are in the project's own data.
+  link, are links as they are in the project's own data. A tag right after
+  a bare URL, in a literal cell or a Markdown one, stays text in the site
+  output, though GFM's autolinks would take the backslash that escapes it.
 spec: ["4.14", "7.4"]
 tags: [check, resolve]
 
 diagnostics:
+  - {slug: table-cell-shown-as-text, file: index.md, line: 9}
+  - {slug: table-cell-shown-as-text, file: index.md, line: 9}
   - {slug: table-cell-shown-as-text, file: index.md, line: 9}
   - {slug: table-cell-shown-as-text, file: index.md, line: 9}
   - {slug: table-cell-shown-as-text, file: index.md, line: 9}

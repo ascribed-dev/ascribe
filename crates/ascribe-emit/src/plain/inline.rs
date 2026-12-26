@@ -21,6 +21,10 @@ pub(crate) struct Style {
 
 struct State {
     out: String,
+    /// What's written on the line before `out` begins, when `out` is
+    /// emphasis's content: the end of the text around it, and the marker,
+    /// so a word GFM reads as an autolink is seen across them.
+    before: String,
     /// Whether the next character starts a line, where `#`, `>`, `-`, and
     /// list markers mean something.
     line_start: bool,
@@ -53,6 +57,7 @@ pub(crate) fn render(
 ) -> String {
     let mut st = State {
         out: String::new(),
+        before: String::new(),
         line_start: true,
         pending: Pending::Nothing,
         code_end: None,
@@ -93,6 +98,7 @@ fn write(
                 if st.code_end == Some(st.out.len()) {
                     st.out.push(' ');
                 }
+                end_autolink(&st.before, &mut st.out);
                 st.out.push_str(&code_span(code));
                 st.code_end = Some(st.out.len());
                 st.line_start = false;
@@ -114,8 +120,14 @@ fn write(
             }
             InlineKind::Emphasis(children) => marked(r, block, children, "*", style, st),
             InlineKind::Strong(children) => marked(r, block, children, "**", style, st),
-            InlineKind::Link(link) => link_inline(r, block, inline, link, style, st),
-            InlineKind::Image(image) => image_inline(r, block, inline, image, st),
+            InlineKind::Link(link) => {
+                end_autolink(&st.before, &mut st.out);
+                link_inline(r, block, inline, link, style, st);
+            }
+            InlineKind::Image(image) => {
+                end_autolink(&st.before, &mut st.out);
+                image_inline(r, block, inline, image, st);
+            }
         }
     }
 }
@@ -168,6 +180,7 @@ fn marked(
     }
     let mut inner = State {
         out: String::new(),
+        before: format!("{}{}{marker}", st.before, last_word(&st.out)),
         line_start: false,
         pending: Pending::Nothing,
         code_end: None,
@@ -390,7 +403,8 @@ fn escape_into(text: &str, st: &mut State) {
         return;
     }
     separate(st);
-    st.out.push_str(&escape(text, st.line_start));
+    let before = format!("{}{}", st.before, last_word(&st.out));
+    st.out.push_str(&escape_after(text, st.line_start, &before));
     st.line_start = st.line_start && text.chars().all(char::is_whitespace);
 }
 
@@ -398,7 +412,15 @@ fn escape_into(text: &str, st: &mut State) {
 /// that could start emphasis, a link, a code span, HTML, or a character
 /// reference are backslash-escaped, and so is a character at the start of a
 /// line that would start a heading, quote, list, or break there.
-pub(crate) fn escape(text: &str, mut line_start: bool) -> String {
+pub(crate) fn escape(text: &str, line_start: bool) -> String {
+    escape_after(text, line_start, "")
+}
+
+/// [`escape`], for text written right after `before`: a `<` that would
+/// follow a word GFM reads as an autolink is a character reference, since
+/// the autolink would take the backslash of `\<` and leave the `<` to
+/// start HTML.
+pub(crate) fn escape_after(text: &str, mut line_start: bool, before: &str) -> String {
     let chars: Vec<char> = text.chars().collect();
     let mut out = String::with_capacity(text.len() + 4);
     let mut i = 0;
@@ -422,6 +444,15 @@ pub(crate) fn escape(text: &str, mut line_start: bool) -> String {
             continue;
         }
         let at_start = line_start && !ch.is_whitespace();
+        if ch == '<' && after_autolink(before, &chars[..i]) {
+            // GFM's autolink extension reads a URL up to a `<`, backslash
+            // included, so `\<` there would leave the `<` to start HTML.
+            // A character reference is text whatever comes before it.
+            out.push_str("&lt;");
+            line_start = false;
+            i += 1;
+            continue;
+        }
         let escape = match ch {
             '\\' | '`' | '*' | '[' | ']' | '<' => true,
             '_' => {
@@ -445,6 +476,50 @@ pub(crate) fn escape(text: &str, mut line_start: bool) -> String {
     out
 }
 
+/// Whether the word that ends `before` and then `chars`, back to the last
+/// whitespace, could be read as a GFM extended autolink (`www.`, a scheme's
+/// `://`, or an email address's `@`), which runs on up to a `<` or a space,
+/// taking a backslash with it. The renderers of the site output and plain
+/// Markdown turn such a word into a link (comrak, remark-gfm, Sätteri),
+/// though Ascribe reads it as text.
+fn after_autolink(before: &str, chars: &[char]) -> bool {
+    let mut word: String = match chars.iter().rposition(|c| c.is_whitespace()) {
+        Some(p) => chars[p + 1..].iter().collect(),
+        None => {
+            let mut word = last_word(before).to_owned();
+            word.extend(chars);
+            word
+        }
+    };
+    word.make_ascii_lowercase();
+    word.contains("www.") || word.contains("://") || word.contains('@')
+}
+
+/// The word that ends `text`, back to the last whitespace: all of it when
+/// it has none, and nothing when it ends in whitespace.
+pub(crate) fn last_word(text: &str) -> &str {
+    let start = text
+        .char_indices()
+        .rev()
+        .find(|(_, c)| c.is_whitespace())
+        .map_or(0, |(p, c)| p + c.len_utf8());
+    &text[start..]
+}
+
+/// Ends a word GFM would read as an autolink before a code span, a link, or
+/// an image is written after it: the autolink would take the code span's
+/// backticks or the link's brackets, and leave a `<` in them to start
+/// HTML. An empty HTML comment ends it, and shows nothing.
+pub(crate) fn end_autolink(before: &str, out: &mut String) {
+    let written = format!("{before}{}", last_word(out));
+    if !written.is_empty()
+        && !written.ends_with(char::is_whitespace)
+        && after_autolink(&written, &[])
+    {
+        out.push_str("<!-- -->");
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -457,6 +532,36 @@ mod tests {
         );
         assert_eq!(escape("R&D &amp; more", false), "R&D \\&amp; more");
         assert_eq!(escape("~~x~~ ~/y", false), "\\~~x\\~~ ~/y");
+    }
+
+    #[test]
+    fn a_tag_after_an_autolink_is_a_character_reference() {
+        // An autolink would take `\`, so `<` would start HTML.
+        assert_eq!(
+            escape("www.a.com/<img src=x>", false),
+            "www.a.com/&lt;img src=x>"
+        );
+        assert_eq!(escape("https://a.com/<b>", false), "https://a.com/&lt;b>");
+        assert_eq!(escape("a@b.com<b>", false), "a@b.com&lt;b>");
+        // Or a word that started before the text, as in emphasis after it.
+        assert_eq!(escape_after("<b>", false, "see www.a.com/*"), "&lt;b>");
+        assert_eq!(escape_after("<b>", false, "www.a.com/ "), "\\<b>");
+        // A space ends the autolink, so a backslash escapes `<` after it.
+        assert_eq!(escape("www.a.com/ <b>", false), "www.a.com/ \\<b>");
+        assert_eq!(escape("a.com/<b>", false), "a.com/\\<b>");
+    }
+
+    #[test]
+    fn an_autolink_ends_before_a_code_span() {
+        let mut out = "see www.a.com/".to_owned();
+        end_autolink("", &mut out);
+        assert_eq!(out, "see www.a.com/<!-- -->");
+        let mut out = "see a.com/ ".to_owned();
+        end_autolink("", &mut out);
+        assert_eq!(out, "see a.com/ ");
+        let mut out = String::new();
+        end_autolink("www.a.com/*", &mut out);
+        assert_eq!(out, "<!-- -->");
     }
 
     #[test]

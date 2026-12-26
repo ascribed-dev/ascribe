@@ -488,6 +488,10 @@ fn restrain(inlines: Vec<Inline>, sources: &[String], shown: &mut Vec<String>) -
 /// control characters in a URL, so `java\tscript:` is read as
 /// `javascript:`; they're skipped here too. Anything that ends at a `:`
 /// before a `/`, `?`, or `#` is a scheme, even one a URL can't have.
+/// A source's name is kept whether the source is a folder or another
+/// repository: a link through either shows the file's path as text and
+/// links nowhere (SPEC §5.2), and a file it can't read is an error that
+/// stops the build.
 fn allowed(destination: &str, sources: &[String]) -> bool {
     let read: String = destination
         .chars()

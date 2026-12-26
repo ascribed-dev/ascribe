@@ -7,4 +7,4 @@ git = "https://github.com/acme/vendor.git"
 commit = "9f2c41d0e0c4a1b2c3d4e5f60718293a4b5c6d7e"
 
 [source.files]
-"data/options.json" = "sha256:006676cd78ddf5391d981f4ccf78f151de43b5fea0ef7054239c94db5df9e663"
+"data/options.json" = "sha256:795aa30cb03d8c6c0e9e15c060f52c1beba67ad8e114813b7c6f14c7edcb1c63"

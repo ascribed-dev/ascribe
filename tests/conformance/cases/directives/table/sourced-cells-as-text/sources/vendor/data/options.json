@@ -6,6 +6,9 @@
     {"name": "data", "help": "A [data link](data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==) and ![a picture](javascript:alert(3))."},
     {"name": "web", "help": "Goes to [the site](https://example.com/keys), [mail](mailto:keys@example.com), and <https://example.com/>."},
     {"name": "project", "help": "See [Rotate keys](guide/keys.md#rotate-keys), [the top](#options), and [the notes](notes:guide.md)."},
-    {"name": "plain", "help": "Writes `<code>` as code, and *emphasis*."}
+    {"name": "plain", "help": "Writes `<code>` as code, and *emphasis*."},
+    {"name": "www.a.com/<img src=x onerror=alert(4)>", "help": "www.a.com/<img src=x onerror=alert(5)>"},
+    {"name": "https://a.com/`<img src=x onerror=alert(6)>`", "help": "https://a.com/``<img src=x onerror=alert(7)>``"},
+    {"name": "x@a.com<b>", "help": "www.a.com/*<b>bold</b>* and [a@b.com](mailto:a@b.com)"}
   ]
 }

@@ -17,7 +17,7 @@ use super::blocks::Renderer;
 use super::element::marker;
 use crate::assets::{encode_path, markdown_destination};
 use crate::labels::{plain_text, sourced_inlines};
-use crate::plain::inline::{code_span, escape, title};
+use crate::plain::inline::{code_span, end_autolink, escape, escape_after, last_word, title};
 
 /// How inline content is written.
 #[derive(Clone, Copy, Debug, Default)]
@@ -32,6 +32,10 @@ pub(crate) struct Mode {
 
 struct State {
     out: String,
+    /// What's written on the line before `out` begins, when `out` is
+    /// emphasis's content: the end of the text around it, and the marker,
+    /// so a word GFM reads as an autolink is seen across them.
+    before: String,
     /// Whether the next character starts a line, where `#`, `>`, `-`, and
     /// list markers mean something.
     line_start: bool,
@@ -46,6 +50,7 @@ pub(crate) fn render(
 ) -> String {
     let mut st = State {
         out: String::new(),
+        before: String::new(),
         line_start: true,
     };
     write(r, block, inlines, mode, &mut st);
@@ -65,6 +70,7 @@ fn write(r: &Renderer<'_>, block: &ResolvedBlock, inlines: &[Inline], mode: Mode
             }
             InlineKind::Phrase(p) => escape_into(&format!("{{{}}}", p.key), st),
             InlineKind::Code(code) => {
+                end_autolink(&st.before, &mut st.out);
                 st.out.push_str(&code_span(code));
                 st.line_start = false;
             }
@@ -79,8 +85,14 @@ fn write(r: &Renderer<'_>, block: &ResolvedBlock, inlines: &[Inline], mode: Mode
             }
             InlineKind::Emphasis(children) => marked(r, block, children, "*", mode, st),
             InlineKind::Strong(children) => marked(r, block, children, "**", mode, st),
-            InlineKind::Link(link) => link_inline(r, block, inline, link, mode, st),
-            InlineKind::Image(image) => image_inline(r, block, inline, image, mode, st),
+            InlineKind::Link(link) => {
+                end_autolink(&st.before, &mut st.out);
+                link_inline(r, block, inline, link, mode, st);
+            }
+            InlineKind::Image(image) => {
+                end_autolink(&st.before, &mut st.out);
+                image_inline(r, block, inline, image, mode, st);
+            }
         }
     }
 }
@@ -101,6 +113,7 @@ fn marked(
 ) {
     let mut inner = State {
         out: String::new(),
+        before: format!("{}{}{marker}", st.before, last_word(&st.out)),
         line_start: false,
     };
     write(r, block, children, mode, &mut inner);
@@ -319,6 +332,7 @@ fn escape_into(text: &str, st: &mut State) {
     if text.is_empty() {
         return;
     }
-    st.out.push_str(&escape(text, st.line_start));
+    let before = format!("{}{}", st.before, last_word(&st.out));
+    st.out.push_str(&escape_after(text, st.line_start, &before));
     st.line_start = st.line_start && text.chars().all(char::is_whitespace);
 }

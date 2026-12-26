@@ -34,6 +34,18 @@
 <td>plain</td>
 <td>Writes <code>&lt;code&gt;</code> as code, and <em>emphasis</em>.</td>
 </tr>
+<tr>
+<td><a href="http://www.a.com/&amp;lt;img">www.a.com/&amp;lt;img</a> src=x onerror=alert(4)&gt;</td>
+<td><a href="http://www.a.com/&amp;lt;img">www.a.com/&amp;lt;img</a> src=x onerror=alert(5)&gt;</td>
+</tr>
+<tr>
+<td><a href="https://a.com/%5C%60&amp;lt;img">https://a.com/\`&amp;lt;img</a> src=x onerror=alert(6)&gt;`</td>
+<td><a href="https://a.com/">https://a.com/</a><!-- --><code>&lt;img src=x onerror=alert(7)&gt;</code></td>
+</tr>
+<tr>
+<td><a href="mailto:x@a.com">x@a.com</a>&lt;b&gt;</td>
+<td><a href="http://www.a.com/*&amp;lt;b%3Ebold&amp;lt;/b%3E">www.a.com/*&amp;lt;b&gt;bold&amp;lt;/b&gt;</a>* and <a href="mailto:a@b.com">a@b.com</a></td>
+</tr>
 </tbody>
 </table>
 <table>
