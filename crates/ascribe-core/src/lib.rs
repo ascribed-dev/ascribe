@@ -45,6 +45,7 @@ pub mod intended;
 pub mod issue;
 pub mod line_index;
 pub mod names;
+pub mod parallel;
 pub mod path;
 pub mod reserved;
 pub mod schema;

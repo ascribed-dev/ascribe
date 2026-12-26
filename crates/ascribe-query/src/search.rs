@@ -13,11 +13,12 @@ use ascribe_core::RelPath;
 use ascribe_core::{LineIndex, WideEncoding};
 use ascribe_model::Build;
 use ascribe_resolve::reading::{self, At, In, Nothing, Query, ReadBlock, Reading, Through};
+use ascribe_resolve::build::SharedTargets;
 use ascribe_resolve::{AstroRouter, Usable};
 use serde::Serialize;
 
 use crate::lines::project_path;
-use crate::rank::{self, Term, Token};
+use crate::rank::{self, Term};
 use crate::{ASCRIBE_VERSION, QueryError};
 
 /// The version of `ascribe search`'s JSON schema. 2 since it ranks by
@@ -371,20 +372,21 @@ impl Readings {
         // An older line's addresses are under its folder, as its output's are.
         let lined = index.for_build(build);
         let lined = lined.as_ref();
-        let router = AstroRouter::from_consumer(&lined.model().consumer);
-        let resolved = lined.resolve_build(build, &router);
-        let read: Arc<[Read]> = resolved
-            .pages
-            .iter()
-            .map(|page| Read {
-                reading: Reading::of(lined, page),
-                path: index.path_of(page.file).cloned(),
-                page_type: lined
-                    .file_by_id(page.file)
-                    .and_then(|file| file.content_type(lined.model()))
-                    .map(|t| t.name.clone()),
-            })
+        let pages: Vec<&RelPath> = lined
+            .pages()
+            .filter(|page| lined.dropped(&page.path, build).is_none())
+            .map(|page| &page.path)
             .collect();
+        // The pages are read a few at a time on each core, each run with a
+        // resolver of its own, and each page as soon as it's resolved:
+        // neither the build's resolved pages nor a resolver's are all kept
+        // at once. A resolver works out a page the same way whatever else
+        // it has resolved, so the readings are the same, in path order.
+        let shared = SharedTargets::default();
+        let read: Arc<[Read]> = ascribe_core::parallel::map_runs(&pages, PAGES_A_RUN, |run| {
+            read_pages(index, lined, build, &shared, run)
+        })
+        .into();
         builds.insert(build.name.clone(), Arc::clone(&read));
         read
     }
@@ -396,6 +398,37 @@ impl Readings {
             Err(poisoned) => poisoned.into_inner().keys().cloned().collect(),
         }
     }
+}
+
+/// How many pages a resolver reads before the next run starts afresh: few
+/// enough that what it keeps of the pages it has resolved stays small, and
+/// enough that it seldom works out the pages they link to again.
+const PAGES_A_RUN: usize = 16;
+
+/// The readings of `pages`, in order: the pages of `build` as `lined`, the
+/// project as the build routes it, resolves them, each with what `index`
+/// says of it.
+fn read_pages(
+    index: &ascribe_resolve::Project,
+    lined: &ascribe_resolve::Project,
+    build: &Build,
+    shared: &SharedTargets,
+    pages: &[&RelPath],
+) -> Vec<Read> {
+    let router = AstroRouter::from_consumer(&lined.model().consumer);
+    let resolver = lined.resolver_sharing(build, &router, shared);
+    pages
+        .iter()
+        .filter_map(|path| resolver.page(path))
+        .map(|page| Read {
+            reading: Reading::of(lined, &page),
+            path: index.path_of(page.file).cloned(),
+            page_type: lined
+                .file_by_id(page.file)
+                .and_then(|file| file.content_type(lined.model()))
+                .map(|t| t.name.clone()),
+        })
+        .collect()
 }
 
 /// The places in `project` that `asked` matches, at most as many as it
@@ -524,114 +557,160 @@ struct Section<'r> {
     heading: Option<&'r ReadBlock>,
     /// The blocks whose places it names: the page's title and description
     /// for the text before the first heading, then its heading and the
-    /// rest, each with its words.
-    blocks: Vec<(&'r ReadBlock, Vec<Token>)>,
+    /// rest.
+    blocks: Vec<&'r ReadBlock>,
     /// The builds that publish it, in the order searched.
     builds: Vec<String>,
 }
 
+/// A section of a page as one reading of it reads it, before it's known
+/// whether another build's reading read it first: its fields' words,
+/// numbered by the run's [`rank::Vocabulary`], and their texts.
+struct SectionRead<'r> {
+    section: Section<'r>,
+    /// Whether it has no heading and no text, so it isn't a section,
+    /// though it still says another build publishes the section it is.
+    empty: bool,
+    fields: [Vec<u32>; 4],
+    texts: [Vec<&'r str>; 4],
+}
+
+/// How many readings a core reads the words of before it takes the next.
+const READINGS_A_RUN: usize = 32;
+
 /// The sections of the pages `asked` keeps to, each read once however
-/// many builds publish it, and the index that ranks them.
+/// many builds publish it, and the index that ranks them. The pages' words
+/// are read on every core, a few pages at a time, and the sections are
+/// added in the readings' order.
 fn sections<'r>(
     index: &'r ascribe_resolve::Project,
     read: &'r [Arc<[Read]>],
     asked: &'r Search<'_>,
     case: bool,
-) -> (Vec<Section<'r>>, rank::Index) {
+) -> (Vec<Section<'r>>, rank::Index<'r>) {
+    let readings: Vec<&'r Reading> = kept(index, read, asked).collect();
+    let runs = ascribe_core::parallel::map_runs(&readings, READINGS_A_RUN, |run| {
+        let mut vocabulary = rank::Vocabulary::default();
+        let read: Vec<SectionRead<'r>> = run
+            .iter()
+            .flat_map(|reading| page_sections(reading, case, &mut vocabulary))
+            .collect();
+        vec![(vocabulary, read)]
+    });
     let mut sections: Vec<Section<'r>> = Vec::new();
     let mut ranking = rank::Index::new();
     let mut known: HashMap<(&RelPath, Option<&str>), usize> = HashMap::new();
-    let words = |text: &str| -> Vec<String> {
-        rank::tokens(text, case)
-            .into_iter()
-            .map(|t| t.word)
-            .collect()
-    };
-    for reading in kept(index, read, asked) {
-        let of = |kind: In| reading.blocks.iter().find(|b| b.kind == kind);
-        let (title, description) = (of(In::Title), of(In::Description));
-        let title_words = title.map(|b| words(&b.text)).unwrap_or_default();
-        let description_words = description.map(|b| words(&b.text)).unwrap_or_default();
-        let mut here: Vec<Section<'r>> = Vec::new();
-        let mut text: Vec<Vec<String>> = Vec::new();
-        let mut texts: Vec<Vec<String>> = Vec::new();
-        for block in reading
-            .blocks
-            .iter()
-            .filter(|b| b.kind.searched() && !matches!(b.kind, In::Title | In::Description))
+    for (vocabulary, read) in runs {
+        let numbers = ranking.absorb(&vocabulary);
+        let renumber = |words: Vec<u32>| -> Vec<u32> {
+            words
+                .into_iter()
+                .filter_map(|n| numbers.get(n as usize).copied())
+                .collect()
+        };
+        for SectionRead {
+            section,
+            empty,
+            fields,
+            texts,
+        } in read
         {
-            let id = block.under.as_ref().map(|u| u.id.as_str());
-            if here.last().is_none_or(|s| s.id != id) {
-                let opening = id.is_none();
-                here.push(Section {
-                    reading,
-                    id,
-                    heading: None,
-                    blocks: [title, description]
-                        .into_iter()
-                        .flatten()
-                        .filter(|_| opening)
-                        .map(|b| (b, rank::tokens(&b.text, case)))
-                        .collect(),
-                    builds: vec![reading.build.clone()],
-                });
-                text.push(Vec::new());
-                texts.push(Vec::new());
-            }
-            let (Some(section), Some(words), Some(blocks)) =
-                (here.last_mut(), text.last_mut(), texts.last_mut())
-            else {
-                continue;
-            };
-            let tokens = rank::tokens(&block.text, case);
-            if block.kind == In::Heading && section.heading.is_none() {
-                section.heading = Some(block);
-            } else {
-                words.extend(tokens.iter().map(|t| t.word.clone()));
-                blocks.push(block.text.clone());
-            }
-            section.blocks.push((block, tokens));
-        }
-        let page_texts =
-            [title, description].map(|b| b.map(|b| vec![b.text.clone()]).unwrap_or_default());
-        for ((section, text), body) in here.into_iter().zip(text).zip(texts) {
-            let key = (&reading.page, section.id);
+            let key = (&section.reading.page, section.id);
             if let Some(&i) = known.get(&key) {
                 if let Some(first) = sections.get_mut(i)
-                    && !first.builds.contains(&reading.build)
+                    && !first.builds.contains(&section.reading.build)
                 {
-                    first.builds.push(reading.build.clone());
+                    first.builds.push(section.reading.build.clone());
                 }
                 continue;
             }
             // Nothing under no heading: no section.
-            if section.heading.is_none() && text.is_empty() {
+            if empty {
                 continue;
             }
-            let heading = section.heading.map(|b| words(&b.text)).unwrap_or_default();
-            let [title_text, description_text] = page_texts.clone();
-            ranking.add(
-                [
-                    title_words.clone(),
-                    description_words.clone(),
-                    heading,
-                    text,
-                ],
-                [
-                    title_text,
-                    description_text,
-                    section
-                        .heading
-                        .map(|b| vec![b.text.clone()])
-                        .unwrap_or_default(),
-                    body,
-                ],
-            );
+            ranking.add(fields.map(&renumber), texts);
             known.insert(key, sections.len());
             sections.push(section);
         }
     }
     (sections, ranking)
+}
+
+/// The sections of one reading of a page, with their words numbered in
+/// `vocabulary`.
+fn page_sections<'r>(
+    reading: &'r Reading,
+    case: bool,
+    vocabulary: &mut rank::Vocabulary,
+) -> Vec<SectionRead<'r>> {
+    let of = |kind: In| reading.blocks.iter().find(|b| b.kind == kind);
+    let (title, description) = (of(In::Title), of(In::Description));
+    let title_words = title
+        .map(|b| vocabulary.words(&b.text, case))
+        .unwrap_or_default();
+    let description_words = description
+        .map(|b| vocabulary.words(&b.text, case))
+        .unwrap_or_default();
+    let mut here: Vec<Section<'r>> = Vec::new();
+    let mut text: Vec<Vec<u32>> = Vec::new();
+    let mut texts: Vec<Vec<&'r str>> = Vec::new();
+    for block in reading
+        .blocks
+        .iter()
+        .filter(|b| b.kind.searched() && !matches!(b.kind, In::Title | In::Description))
+    {
+        let id = block.under.as_ref().map(|u| u.id.as_str());
+        if here.last().is_none_or(|s| s.id != id) {
+            let opening = id.is_none();
+            here.push(Section {
+                reading,
+                id,
+                heading: None,
+                blocks: [title, description]
+                    .into_iter()
+                    .flatten()
+                    .filter(|_| opening)
+                    .collect(),
+                builds: vec![reading.build.clone()],
+            });
+            text.push(Vec::new());
+            texts.push(Vec::new());
+        }
+        let (Some(section), Some(words), Some(blocks)) =
+            (here.last_mut(), text.last_mut(), texts.last_mut())
+        else {
+            continue;
+        };
+        if block.kind == In::Heading && section.heading.is_none() {
+            section.heading = Some(block);
+        } else {
+            words.extend(vocabulary.words(&block.text, case));
+            blocks.push(block.text.as_str());
+        }
+        section.blocks.push(block);
+    }
+    let page_texts =
+        [title, description].map(|b| b.map(|b| vec![b.text.as_str()]).unwrap_or_default());
+    let mut out = Vec::new();
+    for ((section, text), body) in here.into_iter().zip(text).zip(texts) {
+        let empty = section.heading.is_none() && text.is_empty();
+        let heading = section
+            .heading
+            .map(|b| vocabulary.words(&b.text, case))
+            .unwrap_or_default();
+        let [title_text, description_text] = page_texts.clone();
+        let heading_text = section
+            .heading
+            .map(|b| vec![b.text.as_str()])
+            .unwrap_or_default();
+        out.push(SectionRead {
+            section,
+            empty,
+            fields: [title_words.clone(), description_words.clone(), heading, text],
+            texts: [title_text, description_text, heading_text, body],
+        });
+    }
+    out
 }
 
 /// The sections `parsed` matches, best first, as the command gives them;
@@ -653,19 +732,27 @@ fn ranked(
     // The sections path order's matching finds that the scorer doesn't, as
     // where `rule` is only inside "rules", come after, in path order.
     let ranked: HashSet<usize> = scored.iter().map(|s| s.section).collect();
-    for (i, section) in sections.iter().enumerate() {
-        if !ranked.contains(&i)
-            && section
-                .blocks
-                .iter()
-                .any(|(block, _)| parsed.find_in(&block.text).is_some())
-        {
-            scored.push(rank::Scored {
-                section: i,
-                score: 0.0,
-                has: terms.iter().map(|t| t.needed).collect(),
-            });
-        }
+    let unranked: Vec<usize> = (0..sections.len())
+        .filter(|i| !ranked.contains(i))
+        .collect();
+    let matched = ascribe_core::parallel::map_runs(&unranked, SECTIONS_A_RUN, |run| {
+        run.iter()
+            .map(|&i| {
+                sections.get(i).is_some_and(|section| {
+                    section
+                        .blocks
+                        .iter()
+                        .any(|block| parsed.find_in(&block.text).is_some())
+                })
+            })
+            .collect()
+    });
+    for (&i, _) in unranked.iter().zip(matched).filter(|(_, matched)| *matched) {
+        scored.push(rank::Scored {
+            section: i,
+            score: 0.0,
+            has: terms.iter().map(|t| t.needed).collect(),
+        });
     }
     if scored.is_empty() {
         return None;
@@ -680,37 +767,33 @@ fn ranked(
     let mut pages: Vec<PageCount> = Vec::new();
     let mut listed = Vec::new();
     let limit = if asked.summary { 0 } else { asked.limit };
-    for (n, scored) in scored.iter().enumerate() {
+    // Each section's places, worked out on every core: every section's
+    // count, though only the first few are listed.
+    let places = ascribe_core::parallel::map_runs(&scored, SECTIONS_A_RUN, |run| {
+        run.iter()
+            .map(|scored| {
+                sections
+                    .get(scored.section)
+                    .map(|section| section_places(section, &terms, parsed, case))
+                    .unwrap_or_default()
+            })
+            .collect()
+    });
+    let mut page_at: HashMap<String, usize> = HashMap::new();
+    for (n, (scored, matched)) in scored.iter().zip(places).enumerate() {
         let Some(section) = sections.get(scored.section) else {
             continue;
         };
-        // The section's line names its title and heading, and the text
-        // its description: a place is in the rest. Each with how many of
-        // the words it needs it has.
-        let matched: Vec<(&ReadBlock, Range<usize>, usize)> = section
-            .blocks
-            .iter()
-            .filter(|(block, _)| !matches!(block.kind, In::Title | In::Description | In::Heading))
-            .filter_map(|(block, tokens)| {
-                let at = rank::found(&block.text, tokens, &terms);
-                let found: Vec<(usize, Range<usize>)> = at
-                    .iter()
-                    .filter(|(t, _)| terms.get(**t).is_some_and(|t| t.needed))
-                    .flat_map(|(t, r)| r.iter().map(|r| (*t, r.clone())))
-                    // Where path order matches it, too.
-                    .chain(parsed.find_in(&block.text).map(|r| (terms.len(), r)))
-                    .collect();
-                let (range, has) = best_part(&block.text, &found)?;
-                Some((*block, range, has))
-            })
-            .collect();
         let page = project_path(index, &section.reading.page);
-        match pages.iter_mut().find(|p| p.page == page) {
+        match page_at.get(&page).and_then(|&i| pages.get_mut(i)) {
             Some(count) => count.places += matched.len(),
-            None => pages.push(PageCount {
-                page: page.clone(),
-                places: matched.len(),
-            }),
+            None => {
+                page_at.insert(page.clone(), pages.len());
+                pages.push(PageCount {
+                    page: page.clone(),
+                    places: matched.len(),
+                });
+            }
         }
         if n >= limit {
             continue;
@@ -728,7 +811,7 @@ fn ranked(
         };
         let anchor = section
             .heading
-            .or_else(|| section.blocks.first().map(|(b, _)| *b));
+            .or_else(|| section.blocks.first().copied());
         let line = anchor.map_or(1, |b| place(b, 0..0).line);
         let written = |t: &Term| t.written.clone();
         listed.push(SearchSection {
@@ -798,6 +881,37 @@ fn ranked(
         nothing: None,
         unranked: false,
     })
+}
+
+/// How many sections a core works out before it takes the next ones.
+const SECTIONS_A_RUN: usize = 64;
+
+/// A section's places: each of its blocks, past its title, description,
+/// and heading, that has a word it needs or that path order matches, with
+/// the part of it to show and how many of the words it needs that part has.
+fn section_places<'r>(
+    section: &Section<'r>,
+    terms: &[Term],
+    parsed: &Query,
+    case: bool,
+) -> Vec<(&'r ReadBlock, Range<usize>, usize)> {
+    section
+        .blocks
+        .iter()
+        .filter(|block| !matches!(block.kind, In::Title | In::Description | In::Heading))
+        .filter_map(|block| {
+            let at = rank::found(&block.text, &rank::tokens(&block.text, case), terms);
+            let found: Vec<(usize, Range<usize>)> = at
+                .iter()
+                .filter(|(t, _)| terms.get(**t).is_some_and(|t| t.needed))
+                .flat_map(|(t, r)| r.iter().map(|r| (*t, r.clone())))
+                // Where path order matches it, too.
+                .chain(parsed.find_in(&block.text).map(|r| (terms.len(), r)))
+                .collect();
+            let (range, has) = best_part(&block.text, &found)?;
+            Some((*block, range, has))
+        })
+        .collect()
 }
 
 /// The words of `terms` read as typos, each with the words read in its

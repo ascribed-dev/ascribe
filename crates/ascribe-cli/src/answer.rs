@@ -178,6 +178,21 @@ impl Projects for FromDisk {
     }
 }
 
+/// Projects read from disk as [`FromDisk`] reads them, and never freed: for
+/// a command that answers once and exits. A large project is many small
+/// pieces, and freeing them one by one takes longer than the answer did in
+/// part; the process's exit frees them all at once.
+pub struct UntilExit;
+
+impl Projects for UntilExit {
+    fn load(&self, config: &Path) -> Result<Rc<Loaded>, LoadError> {
+        let loaded = FromDisk.load(config)?;
+        // Kept to the end on purpose: the process exits after one answer.
+        std::mem::forget(Rc::clone(&loaded));
+        Ok(loaded)
+    }
+}
+
 /// Finds and loads the project, as [`locate`] finds it.
 pub fn load(
     projects: &dyn Projects,

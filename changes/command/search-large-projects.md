@@ -1,0 +1,1 @@
+- **`ascribe search` is about four times as fast on a large project, in under half the memory.** On a 5,000-page project, a search took 6 seconds and 2.8 GB, and now takes about 1.6 seconds and 1.1 GB. See [`ascribe search`](docs/content/command/search.md).

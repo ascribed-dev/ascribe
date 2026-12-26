@@ -71,7 +71,7 @@ mod tree;
 use std::cell::{OnceCell, RefCell};
 use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, OnceLock};
 
 use ascribe_core::{FileId, RelPath, Router, Slugger, Span};
 use ascribe_model::{Build, Listing, Segment};
@@ -104,6 +104,22 @@ impl Project {
     /// one pass over each.
     pub fn resolver<'p>(&'p self, build: &'p Build, router: &'p dyn Router) -> BuildResolver<'p> {
         BuildResolver::new(self, build, router)
+    }
+
+    /// A resolver for one build, as [`Project::resolver`], that shares what
+    /// it works out of the pages links lead to with the other resolvers of
+    /// `shared`, which must be of this project and build, with the same
+    /// routing: several threads each resolving some of a build's pages then
+    /// resolve the pages they link to once between them.
+    pub fn resolver_sharing<'p>(
+        &'p self,
+        build: &'p Build,
+        router: &'p dyn Router,
+        shared: &'p SharedTargets,
+    ) -> BuildResolver<'p> {
+        let mut resolver = BuildResolver::new(self, build, router);
+        resolver.shared = Some(shared);
+        resolver
     }
 
     /// Resolves one page for a build. `None` if the file isn't a page of the
@@ -217,14 +233,51 @@ pub struct BuildResolver<'p> {
     staged: RefCell<BTreeMap<RelPath, Option<Rc<ResolvedPage>>>>,
     /// The page id of each heading of a staged page, by where it's written,
     /// so a link finds its target's heading without walking the page.
-    headings: RefCell<BTreeMap<RelPath, Rc<HeadingTable>>>,
+    headings: RefCell<BTreeMap<RelPath, Arc<HeadingTable>>>,
     /// Every page's `replaces` that names a page, read once.
     replacements: OnceCell<BTreeMap<RelPath, RelPath>>,
     /// Resolvers for the other lines of a versioned build, by name, made
     /// when a link leads out of this line.
     others: RefCell<HashMap<String, Rc<BuildResolver<'p>>>>,
     /// The glossary's terms as this build links them, worked out once.
-    terms: OnceCell<Rc<Vec<glossary::BuildTerm>>>,
+    terms: OnceCell<Arc<Vec<glossary::BuildTerm>>>,
+    /// What other resolvers of the same build have worked out of pages
+    /// for links to them, when it's shared ([`Project::resolver_sharing`]).
+    shared: Option<&'p SharedTargets>,
+}
+
+/// What a build's resolvers work out of a page for links to it, shared by
+/// resolvers of the same project, build, and router, as on several threads:
+/// a page's title, its headings' page ids, and the glossary's terms. A
+/// resolver that doesn't share works them out again for itself, by
+/// resolving the pages linked to.
+#[derive(Default)]
+pub struct SharedTargets {
+    /// Each page's title as links show it, by path.
+    titles: Mutex<HashMap<RelPath, Option<Vec<Segment>>>>,
+    /// The page ids of each page's headings, by path.
+    headings: Mutex<HashMap<RelPath, Option<Arc<HeadingTable>>>>,
+    /// The glossary's terms as the build links them.
+    terms: OnceLock<Arc<Vec<glossary::BuildTerm>>>,
+}
+
+impl SharedTargets {
+    /// What's known of `path` in `map`, or else what `work_out` says,
+    /// kept. The lock isn't held while it's worked out, which may ask for
+    /// other pages; two resolvers that ask at once both work out the same.
+    fn known<T: Clone>(
+        map: &Mutex<HashMap<RelPath, T>>,
+        path: &RelPath,
+        work_out: impl FnOnce() -> T,
+    ) -> T {
+        let lock = || map.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(hit) = lock().get(path) {
+            return hit.clone();
+        }
+        let value = work_out();
+        lock().insert(path.clone(), value.clone());
+        value
+    }
 }
 
 impl<'p> BuildResolver<'p> {
@@ -242,6 +295,7 @@ impl<'p> BuildResolver<'p> {
             replacements: OnceCell::new(),
             others: RefCell::new(HashMap::new()),
             terms: OnceCell::new(),
+            shared: None,
         }
     }
 
@@ -258,9 +312,15 @@ impl<'p> BuildResolver<'p> {
     /// The glossary's terms as this build links them: each with its URL and
     /// its definition. A term whose pages the build doesn't publish, or
     /// whose heading it removes, isn't listed.
-    pub(crate) fn terms(&self) -> Rc<Vec<glossary::BuildTerm>> {
+    pub(crate) fn terms(&self) -> Arc<Vec<glossary::BuildTerm>> {
         self.terms
-            .get_or_init(|| Rc::new(glossary::build_terms(self)))
+            .get_or_init(|| match self.shared {
+                Some(shared) => shared
+                    .terms
+                    .get_or_init(|| Arc::new(glossary::build_terms(self)))
+                    .clone(),
+                None => Arc::new(glossary::build_terms(self)),
+            })
             .clone()
     }
 
@@ -337,6 +397,13 @@ impl<'p> BuildResolver<'p> {
     /// phrases the content model allows substituted, and in pieces when it
     /// sets `inline`.
     pub(crate) fn title_of(&self, path: &RelPath) -> Option<Vec<Segment>> {
+        match self.shared {
+            Some(shared) => SharedTargets::known(&shared.titles, path, || self.staged_title(path)),
+            None => self.staged_title(path),
+        }
+    }
+
+    fn staged_title(&self, path: &RelPath) -> Option<Vec<Segment>> {
         let page = self.stage(path)?;
         match page.formatted_title() {
             Some(segments) => Some(segments.to_vec()),
@@ -366,6 +433,18 @@ impl<'p> BuildResolver<'p> {
         if let Some(table) = self.headings.borrow().get(page) {
             return table.get(&(file, span)).cloned();
         }
+        let table = match self.shared {
+            Some(shared) => SharedTargets::known(&shared.headings, page, || self.heading_table(page)),
+            None => self.heading_table(page),
+        }?;
+        let found = table.get(&(file, span)).cloned();
+        self.headings.borrow_mut().insert(page.clone(), table);
+        found
+    }
+
+    /// The page id of each heading of `page` in this build, by where it's
+    /// written. `None` if the build doesn't publish the page.
+    fn heading_table(&self, page: &RelPath) -> Option<Arc<HeadingTable>> {
         let staged = self.stage(page)?;
         let mut table = HeadingTable::new();
         for (block, ids) in staged.headings() {
@@ -373,11 +452,7 @@ impl<'p> BuildResolver<'p> {
                 .entry((block.file, block.span))
                 .or_insert_with(|| ids.page_id.clone());
         }
-        let found = table.get(&(file, span)).cloned();
-        self.headings
-            .borrow_mut()
-            .insert(page.clone(), Rc::new(table));
-        found
+        Some(Arc::new(table))
     }
 
     fn run_passes(&self, path: &RelPath) -> Option<ResolvedPage> {
@@ -387,8 +462,9 @@ impl<'p> BuildResolver<'p> {
         if !self.is_published(path) {
             return None;
         }
-        // Step 1: includes.
-        let expanded = project.expand(path)?;
+        // Step 1: includes. Read where the project keeps it, not copied:
+        // the passes after it make their own blocks.
+        let expanded = project.expansion(path)?;
         // Step 2: availability.
         let page_availability = availability::page_availability(model, index);
         let mut scope_problems = Vec::new();
@@ -490,7 +566,15 @@ impl<'p> BuildResolver<'p> {
     /// the file isn't a page the build publishes.
     pub fn page(&self, path: &RelPath) -> Option<ResolvedPage> {
         let staged = self.stage(path)?;
-        let mut page = (*staged).clone();
+        // A resolver that shares what links need of a page with others has
+        // no more use for the page once it resolves it, so it takes the
+        // page rather than copying it. Asked again, it stages it again.
+        let mut page = if self.shared.is_some() {
+            self.staged.borrow_mut().remove(path);
+            Rc::try_unwrap(staged).unwrap_or_else(|staged| (*staged).clone())
+        } else {
+            (*staged).clone()
+        };
         // Step 6: links, and the assets that survive.
         links::resolve(self, &mut page);
         // Step 7: glossary.

@@ -217,6 +217,9 @@ impl Query {
     /// what a whole word is told by. A stop word isn't needed, and isn't in
     /// the range, unless every word is one.
     pub fn find_from(&self, text: &str, from: usize) -> Option<Range<usize>> {
+        if text.get(from..).is_some_and(|rest| self.lacks(rest)) {
+            return None;
+        }
         let chars = self.folded(text);
         let skip = chars.partition_point(|(i, _)| *i < from);
         let mut first = usize::MAX;
@@ -309,6 +312,37 @@ impl Query {
     fn needed_terms(&self) -> impl Iterator<Item = &Term> {
         let all = self.all_stop();
         self.terms.iter().filter(move |t| all || !t.stop)
+    }
+
+    /// Whether `text` surely lacks a word the query needs: told cheaply,
+    /// before its characters are folded one by one, when the text and the
+    /// word are ASCII, whose case folds as ASCII does. `false` when it can't
+    /// tell.
+    fn lacks(&self, text: &str) -> bool {
+        if !text.is_ascii() {
+            return false;
+        }
+        let bytes = text.as_bytes();
+        self.needed_terms().any(|term| {
+            let mut word = [0u8; 64];
+            let length = term.chars.len();
+            if length == 0 || length > word.len() || !term.chars.iter().all(char::is_ascii) {
+                return false;
+            }
+            for (to, c) in word.iter_mut().zip(&term.chars) {
+                // ASCII, as tested above.
+                #[allow(clippy::cast_possible_truncation)]
+                let byte = *c as u8;
+                *to = byte;
+            }
+            let word = &word[..length];
+            let has = if self.case {
+                bytes.windows(length).any(|w| w == word)
+            } else {
+                bytes.windows(length).any(|w| w.eq_ignore_ascii_case(word))
+            };
+            !has
+        })
     }
 
     /// `text`'s characters, each at its byte, with case folded unless the

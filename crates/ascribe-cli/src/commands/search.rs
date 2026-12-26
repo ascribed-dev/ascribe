@@ -12,7 +12,7 @@ use ascribe_query::{
 };
 use clap::{Args as ClapArgs, ValueEnum};
 
-use crate::answer::{self, Format, FromDisk, Projects, Stop};
+use crate::answer::{self, Format, Projects, Stop, UntilExit};
 use crate::cli::Global;
 use crate::context::Failure;
 use crate::exit;
@@ -137,7 +137,7 @@ pub fn run(global: &Global, args: Args) -> ExitCode {
 }
 
 fn search(global: &Global, args: &Args, out: &mut dyn Write, err: &mut dyn Write) -> u8 {
-    let searched = match answer(&FromDisk, global, args) {
+    let searched = match answer(&UntilExit, global, args) {
         Ok(answer) => answer,
         Err(stop) => return stop.report(err),
     };

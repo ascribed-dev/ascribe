@@ -625,6 +625,19 @@ impl<'a> Writer<'a> {
     fn piece(&mut self, text: &str, source: Span, kind: PieceKind) {
         let start = self.text.len();
         self.text.push_str(text);
+        // Copied text right after copied text it follows in the source too
+        // is one piece: the same bytes, in a few pieces for a block, not
+        // one for each word.
+        if kind == PieceKind::Copied
+            && let Some(last) = self.pieces.last_mut()
+            && last.kind == PieceKind::Copied
+            && last.range.end == start
+            && last.source.end() == source.start()
+        {
+            last.range.end = self.text.len();
+            last.source = last.source.cover(source);
+            return;
+        }
         self.pieces.push(Piece {
             range: start..self.text.len(),
             source,
@@ -642,7 +655,13 @@ impl<'a> Writer<'a> {
         if let Some(source) = self.pending.take()
             && !self.text.is_empty()
         {
-            self.piece(" ", source, PieceKind::Made);
+            // A single space in the source is copied as it is.
+            let kind = if self.source.get(source.range()) == Some(" ") {
+                PieceKind::Copied
+            } else {
+                PieceKind::Made
+            };
+            self.piece(" ", source, kind);
         }
     }
 
