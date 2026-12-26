@@ -230,10 +230,18 @@ describe("the actions bar", () => {
 
 describe("settled", () => {
   /** An `ask` that gives these answers in turn, and how many times it was asked. */
-  function answers(...each: string[][]): { ask: () => Promise<string[]>; asked: () => number } {
+  function answers(...each: (string[] | "throws")[]): {
+    ask: () => Promise<string[]>;
+    asked: () => number;
+  } {
     let asked = 0;
     return {
-      ask: () => Promise.resolve(each[Math.min(asked++, each.length - 1)] ?? []),
+      ask: () => {
+        const answer = each[Math.min(asked++, each.length - 1)] ?? [];
+        return answer === "throws"
+          ? Promise.reject(new Error("Canceled"))
+          : Promise.resolve(answer);
+      },
       asked: () => asked,
     };
   }
@@ -261,6 +269,28 @@ describe("settled", () => {
   it("gives the fullest answer when they never agree, and stops asking", async () => {
     const { ask, asked } = answers(["A"], ["A", "B", "C"], [], ["B"], ["A", "B"]);
     expect(await settled(ask, key)).toEqual(["A", "B", "C"]);
+    expect(asked()).toBe(4);
+  });
+
+  it("asks again after an ask that threw, cut short by a provider registering", async () => {
+    const { ask, asked } = answers(
+      "throws",
+      ["Remove", "Prompt agent"],
+      ["Remove", "Prompt agent"],
+    );
+    expect(await settled(ask, key)).toEqual(["Remove", "Prompt agent"]);
+    expect(asked()).toBe(3);
+  });
+
+  it("doesn't let two asks that threw agree", async () => {
+    const { ask, asked } = answers("throws", "throws", ["Remove"], ["Remove"]);
+    expect(await settled(ask, key)).toEqual(["Remove"]);
+    expect(asked()).toBe(4);
+  });
+
+  it("gives nothing when every ask threw", async () => {
+    const { ask, asked } = answers("throws");
+    expect(await settled(ask, key)).toEqual([]);
     expect(asked()).toBe(4);
   });
 });

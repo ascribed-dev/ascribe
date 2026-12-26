@@ -1302,14 +1302,21 @@ describe("with the real language server on examples/quill", () => {
     // Asked until Prompt agent is there: VS Code cancels a request for code
     // actions when a provider for the document is registered or removed
     // while it runs, and answers with only the actions that came back before,
-    // which the extension's, over the extension host, may not be among.
+    // which the extension's, over the extension host, may not be among, or
+    // rejects.
     let titles: string[] = [];
     const actions = await waitFor("Prompt agent among the actions", async () => {
-      const found = await vscode.commands.executeCommand<vscode.CodeAction[]>(
-        "vscode.executeCodeActionProvider",
-        broken,
-        problem.range,
-      );
+      // A request cut short can also reject with `Canceled`: ask again.
+      const found = await vscode.commands
+        .executeCommand<vscode.CodeAction[]>(
+          "vscode.executeCodeActionProvider",
+          broken,
+          problem.range,
+        )
+        .then(
+          (actions) => actions,
+          (): vscode.CodeAction[] => [],
+        );
       titles = found.map((action) => action.title);
       return titles.includes("Prompt agent: fix this problem") && found;
     }).catch((error: unknown) => {
