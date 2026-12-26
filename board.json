@@ -8716,7 +8716,7 @@
     },
     {
       "content": {
-        "body": "[The run](https://github.com/ascribed-dev/ascribe/actions/runs/51949157488)\n",
+        "body": "## Ascribe report\n\n0 errors, 0 warnings, 1 advice.\n\n### External links\n\nChecked 48 addresses, asking about each. Nothing is remembered from an earlier run, so every failure is reported.\n\n1 link to look at:\n\n- `content/writing/directives.md:451`: [ASC169] `https://www.rfc-editor.org/rfc/rfc6901` moved permanently to `https://www.rfc-editor.org/info/rfc6901/`; link to the new address\n\n### Delivery\n\nThe delivery spec's checks on `https://ascribed-dev.com/docs/`: 26 pass, 1 warn, 1 skip.\n\nNothing for the hosting or Ascribe to change.\n\nAlso failing, about the pages: `page-size-html`. `ascribe check` reports what to change in them.\n[The run](https://github.com/ascribed-dev/ascribe/actions/runs/51974443006)\n",
         "number": 1200,
         "repository": "ascribed-dev/ascribe",
         "title": "Docs report: links and the published site",
@@ -10438,16 +10438,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Support satteri 0.11 (Astro 7.5) in @ascribed/astro",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1417",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1417"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhTR91I",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1541"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Support satteri 0.11 (Astro 7.5) in @ascribed/astro"
     },
     {
@@ -11574,13 +11572,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Daily report: run with an Ascribe built from main, not the last published canary",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1540",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1540"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVT7Gg",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1542"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "Daily report: run with an Ascribe built from main, not the last published canary"
     }
   ]
