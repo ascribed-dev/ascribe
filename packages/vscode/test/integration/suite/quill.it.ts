@@ -1299,14 +1299,30 @@ describe("with the real language server on examples/quill", () => {
     const [problem] = await diagnosticsOf(broken, (all) => all.length > 0);
     assert.ok(problem);
     await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(broken));
-    const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>(
-      "vscode.executeCodeActionProvider",
-      broken,
-      problem.range,
-    );
-    const titles = actions.map((action) => action.title);
+    // Asked until Prompt agent is there: VS Code cancels a request for code
+    // actions when a provider for the document is registered or removed
+    // while it runs, and answers with only the actions that came back before,
+    // which the extension's, over the extension host, may not be among, or
+    // rejects.
+    let titles: string[] = [];
+    const actions = await waitFor("Prompt agent among the actions", async () => {
+      // A request cut short can also reject with `Canceled`: ask again.
+      const found = await vscode.commands
+        .executeCommand<vscode.CodeAction[]>(
+          "vscode.executeCodeActionProvider",
+          broken,
+          problem.range,
+        )
+        .then(
+          (actions) => actions,
+          (): vscode.CodeAction[] => [],
+        );
+      titles = found.map((action) => action.title);
+      return titles.includes("Prompt agent: fix this problem") && found;
+    }).catch((error: unknown) => {
+      throw new Error(`${String(error)}; the actions: ${titles.join(", ")}`);
+    });
     const at = titles.indexOf("Prompt agent: fix this problem");
-    assert.ok(at >= 0, `the actions: ${titles.join(", ")}`);
     const lastFix = actions.findLastIndex((action) => (action.diagnostics?.length ?? 0) > 0);
     assert.ok(lastFix < at, `after the quick fixes: ${titles.join(", ")}`);
     const command = actions[at]?.command;

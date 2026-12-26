@@ -114,3 +114,35 @@ export function shown(entry: Entry): { label: string; description?: string; deta
       };
   }
 }
+
+/**
+ * The code actions VS Code offers, asked for until two answers in a row list
+ * the same ones, at most `most` times. VS Code cancels a request for code
+ * actions when a code action provider for the document is registered or
+ * removed while it runs (#1512). Depending on timing, it then either answers,
+ * without saying so, with only the actions that already came back, which
+ * leaves out the language server's, a round trip away, or rejects with
+ * `Canceled`. The light bulb asks again when the providers change; a bar that
+ * asked once would show what it got. An ask that throws counts as cut short:
+ * it agrees with nothing, so the next one is asked. A second answer like the
+ * first means neither was cut short, but for two registrations in a row, each
+ * as a request ran. Answers that never agree give the one with the most
+ * actions, since a cut-short answer only leaves some out; when every ask
+ * threw, there are none.
+ */
+export async function settled<A>(
+  ask: () => Promise<A[]>,
+  key: (action: A) => string,
+  most = 4,
+): Promise<A[]> {
+  const keys = (answer: A[]): string => JSON.stringify(answer.map(key));
+  let last: A[] | undefined;
+  let fullest: A[] = [];
+  for (let asked = 0; asked < most; asked++) {
+    const next = await ask().catch(() => undefined);
+    if (next !== undefined && last !== undefined && keys(next) === keys(last)) return next;
+    if (next !== undefined && next.length >= fullest.length) fullest = next;
+    last = next;
+  }
+  return fullest;
+}
