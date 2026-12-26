@@ -11629,7 +11629,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY8b8",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "ASC046: a fix that adds an @id, and a baseline message that doesn't suggest the impossible"
     },
     {
@@ -11677,7 +11677,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY8eY",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "ascribe outline: a folder as its argument, and --depth"
     },
     {
