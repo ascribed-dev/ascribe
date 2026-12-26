@@ -2,8 +2,9 @@
 //! `tests/conformance/cases/navigation/`: how `nav-page-unplaced` names a
 //! section, by its label, its folder, or as the root section, that it comes
 //! once a section with every page it leaves out, and that its fix appends
-//! them all. What `ascribe check --fix` does with it is in `ascribe-cli`'s
-//! tests.
+//! them all; and which `folder` that isn't a section is an error and which
+//! is a section left empty, advice that `[checks]` can turn off. What
+//! `ascribe check --fix` does with it is in `ascribe-cli`'s tests.
 
 #![allow(clippy::expect_used, clippy::panic)]
 
@@ -24,7 +25,12 @@ fn page(title: &str) -> String {
 /// A project over pages titled as `pages` names them, with `nav` as its
 /// `ascribe.nav`.
 fn project(pages: &[&str], nav: &str) -> Project {
-    let model = ascribe_model::load_str(MODEL, FileId::new(0)).expect("a model");
+    project_with(MODEL, pages, nav)
+}
+
+/// [`project`], with `model` as its `ascribe.toml`.
+fn project_with(model_text: &str, pages: &[&str], nav: &str) -> Project {
+    let model = ascribe_model::load_str(model_text, FileId::new(0)).expect("a model");
     let mut fs = MemoryFs::new(&Layout::from_model(&model)).with_file("ascribe.nav", nav);
     let mut sources = Vec::new();
     for path in pages {
@@ -38,7 +44,7 @@ fn project(pages: &[&str], nav: &str) -> Project {
             PathBuf::from("/nonexistent-ascribe-project"),
             RelPath::parse("docs").expect("a relative path"),
             model,
-            MODEL.to_owned(),
+            model_text.to_owned(),
             sources,
             Arc::new(fs),
         )
@@ -149,4 +155,58 @@ fn a_section_with_no_label_is_named_by_its_folder_and_each_section_reported_apar
 fn a_section_whose_pages_names_them_all_has_nothing() {
     let nav = "version = 1\n\n[[sections]]\nfolder = \"\"\npages = [\"two.md\", \"core.md\", \"one.md\", \"three.md\"]\n";
     assert!(unplaced(&project(&ROOT_PAGES, nav)).is_empty());
+}
+
+/// The slug, variant-free message, and line of each problem with a listed
+/// `folder`.
+fn folders(project: &Project) -> Vec<(String, String, u32)> {
+    check_files(project)
+        .into_iter()
+        .filter(|d| matches!(d.slug.as_str(), "nav-folder-unknown" | "nav-section-empty"))
+        .map(|d| {
+            let line = project
+                .line_index(d.location.file)
+                .and_then(|index| index.line_col(d.location.span.start()))
+                .map_or(0, |at| at.line + 1);
+            (d.slug.as_str().to_owned(), d.message.clone(), line)
+        })
+        .collect()
+}
+
+const EMPTY_NAV: &str = "version = 1\n\n[[sections]]\nfolder = \"guides/\"\n\n\
+    [[sections]]\nfolder = \"archive/\"\n\n[[sections]]\nfolder = \"guide/\"\n\n\
+    [[sections]]\nfolder = \"_parts/\"\n";
+
+#[test]
+fn a_folder_close_to_a_section_s_is_an_error_and_one_with_no_pages_is_advice() {
+    let p = project(&["index.md", "guides/start.md"], EMPTY_NAV);
+    let found = folders(&p);
+    assert_eq!(
+        found
+            .iter()
+            .map(|(slug, _, line)| (slug.as_str(), *line))
+            .collect::<Vec<_>>(),
+        [
+            ("nav-section-empty", 7),
+            ("nav-folder-unknown", 10),
+            ("nav-folder-unknown", 13),
+        ]
+    );
+    assert!(found[0].1.contains("`archive/` has no pages"), "{}", found[0].1);
+    assert!(found[1].1.contains("did you mean `guides/`?"), "{}", found[1].1);
+    assert!(found[2].1.contains("holds fragments"), "{}", found[2].1);
+    let advice = check_files(&p)
+        .into_iter()
+        .find(|d| d.slug.as_str() == "nav-section-empty")
+        .expect("the advice");
+    assert_eq!(advice.severity, ascribe_check::Severity::Advice);
+    assert!(advice.fixes.is_empty(), "the table is right once a page is added");
+}
+
+#[test]
+fn a_section_left_empty_is_advice_checks_can_turn_off() {
+    let model = format!("{MODEL}[checks]\nnav-section-empty = \"off\"\n");
+    let p = project_with(&model, &["index.md", "guides/start.md"], EMPTY_NAV);
+    let slugs: Vec<String> = folders(&p).into_iter().map(|(slug, _, _)| slug).collect();
+    assert_eq!(slugs, ["nav-folder-unknown", "nav-folder-unknown"]);
 }

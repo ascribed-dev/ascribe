@@ -120,7 +120,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 
 For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 
-295 in all. By severity: 66 advice, 196 error, 33 warning. By level: 264 file, 31 page. By kind of next step: 61 choose, 23 fix, 15 outside, 13 review, 183 write.
+296 in all. By severity: 67 advice, 196 error, 33 warning. By level: 265 file, 31 page. By kind of next step: 61 choose, 23 fix, 15 outside, 13 review, 184 write.
 
 | Code | Name | Severity | Next step | Message |
 |---|---|---|---|---|
@@ -343,7 +343,7 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC229` | `template-section-empty` | advice | write | the template's section `{heading}` is still empty; write it, or remove the heading if this page doesn't need it |
 | `ASC230` | `nav-invalid` | error | write | ascribe.nav can't be read: {detail} |
 | `ASC231` | `nav-page-unknown` | error | choose | `{name}` isn't a page in `{folder}`; its pages are: {values} |
-| `ASC232` | `nav-folder-unknown` | error | choose | `{folder}` isn't a section: no page is in it or in a folder under it |
+| `ASC232` | `nav-folder-unknown` | error | choose | `{folder}` holds fragments, which are no section's pages, so it isn't a section |
 | `ASC233` | `nav-duplicate` | error | fix | the section `{folder}` is listed already, earlier in the file; its first table is the one that counts |
 | `ASC234` | `section-page-both` | error | choose | `{folder}` has this `index.md` and `{page}` beside it, and a section has one own page; keep one of them |
 | `ASC235` | `nav-page-unplaced` | advice | fix | `{folder}`'s `pages` doesn't name {pages}: the sidebar puts the pages it leaves out after those it names, by title |
@@ -419,6 +419,7 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC310` | `model-source-scheme` | error | write | source `{source}` is named like the URL scheme `{source}:`, so a link to `{source}:…` would read both as a URL and as a file through the source; give the source another name |
 | `ASC311` | `model-search-synonym` | error | write | `{key}` is `{word}`, the key itself; every word searches for itself already |
 | `ASC313` | `table-cell-shown-as-text` | warning | outside | the `{column}` of row {row} in `{file}` comes from another repository, so it shows {shown} as text |
+| `ASC319` | `nav-section-empty` | advice | write | `{folder}` has no pages in it or under it, so the sidebar leaves it out until it has one |
 
 ## The VS Code extension
 

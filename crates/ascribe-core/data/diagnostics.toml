@@ -4311,10 +4311,10 @@ next = "choose"
 evidence = []
 spec = "7.8"
 reference = "navigation/index.md#the-file"
-row = "Navigation | A `folder` in `ascribe.nav` that isn't a section"
-message = "`{folder}` isn't a section: no page is in it or in a folder under it"
+row = "Navigation | A `folder` in `ascribe.nav` that isn't a section, when a section's folder is close enough to it to be a misspelling, or when its name or a folder's above it begins with `_`"
+message = "`{folder}` holds fragments, which are no section's pages, so it isn't a section"
 messages.suggestion = "`{folder}` isn't a section; did you mean `{suggestion}`?"
-fix = "Write the path of a folder with a page in it or under it, from the content root, ending in `/`, as it is on disk, case included, or remove the section's table. A folder whose name starts with `_` holds fragments, and isn't a section. The fix offered changes the folder to the closest section's; check it's the one you meant. Until the folder matches a section, its table is passed over."
+fix = "Write the path of a folder with a page in it or under it, from the content root, ending in `/`, as it is on disk, case included, or remove the section's table. A folder whose name starts with `_` holds fragments, and isn't a section. The fix offered changes the folder to the closest section's; check it's the one you meant. Until the folder matches a section, its table is passed over. A folder that isn't close to any section's, such as one whose last page was deleted, is `nav-section-empty`, advice, instead."
 
 [[diagnostic]]
 code = "ASC233"
@@ -5631,3 +5631,19 @@ reference = "writing/directives.md#table"
 row = "`@table` | Markdown cell of a data file from a source in another repository that holds raw HTML, or a link or an image with a scheme other than `http`, `https`, or `mailto` that isn't a link to a file through a source"
 message = "the `{column}` of row {row} in `{file}` comes from another repository, so it shows {shown} as text"
 fix = "The cell shows that HTML, link, or image as text, so nothing another repository wrote can run a script on the page. To show it as written, change the data in its repository and update the source's copy; to show the whole column as literal text, leave it out of `markdown`."
+
+[[diagnostic]]
+code = "ASC319"
+slug = "nav-section-empty"
+severity = "advice"
+level = "file"
+next = "write"
+evidence = []
+spec = "7.8"
+reference = "navigation/index.md#the-file"
+configurable = true
+area = "project"
+when = "A `folder` in `ascribe.nav` isn't a section, because no page is in it or under it, and no section's folder is close enough to it to be a misspelling. One that is close, or whose name begins with `_`, is `nav-folder-unknown`, an error"
+summary = "A `folder` in `ascribe.nav` has no pages in it or under it, and no section's folder is close enough to it to be a misspelling"
+message = "`{folder}` has no pages in it or under it, so the sidebar leaves it out until it has one"
+fix = "Nothing needs fixing while the section is empty on purpose, as when its last page was deleted and another branch adds one: builds leave the section out, and its table counts again once the folder has a page. Remove the table if the section is gone for good, or check the folder's path if you meant another one."

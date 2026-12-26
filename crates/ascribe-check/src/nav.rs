@@ -3,7 +3,8 @@
 //! project has:
 //!
 //! - In the file, at the value each is about: a `folder` that isn't a
-//!   section (`nav-folder-unknown`), a `pages` entry that isn't a page in
+//!   section and is close to one's, or names a folder of fragments
+//!   (`nav-folder-unknown`), a `pages` entry that isn't a page in
 //!   the folder or names its `index.md` (`nav-page-unknown`), each with an
 //!   unsafe fix to the closest name; and a folder listed twice, or a page
 //!   named twice in one `pages`, at the second (`nav-duplicate`), with a
@@ -18,6 +19,10 @@
 //!   navigation has them now, so applying it changes no order a reader
 //!   sees; each `nav-section-unplaced` offers the same fix, which `--fix`
 //!   applies once.
+//! - At a `folder` that isn't a section and isn't close to one's: a
+//!   section left with no pages, which every navigation leaves out
+//!   (`nav-section-empty`), advice without a fix, since the table is
+//!   right again once a page is added there.
 //!
 //! And whether or not there's a file, a folder with an `index.md` and a
 //! page beside it with its name (`section-page-both`), on the `index.md`.
@@ -63,6 +68,7 @@ pub(crate) fn check(
             text: entry.text,
             index,
             sections: sections(&navigation.root),
+            empty: runs(diagnostics::NAV_SECTION_EMPTY),
         };
         checker.file(&mut issues);
         if runs(diagnostics::NAV_PAGE_UNPLACED) {
@@ -133,6 +139,8 @@ struct Checker<'a> {
     text: &'a str,
     index: &'a ascribe_resolve::Project,
     sections: BTreeMap<String, &'a Section>,
+    /// Whether `nav-section-empty` runs.
+    empty: bool,
 }
 
 impl Checker<'_> {
@@ -155,28 +163,40 @@ impl Checker<'_> {
                 continue;
             }
             let Some(section) = self.sections.get(&entry.folder) else {
-                out.push(self.unknown_folder(entry, at));
+                out.extend(self.unknown_folder(entry, at));
                 continue;
             };
             self.pages(entry, section, out);
         }
     }
 
-    /// `nav-folder-unknown` for `entry`, with the closest section's folder.
-    fn unknown_folder(&self, entry: &NavSection, at: Location) -> Issue {
+    /// What a `folder` that isn't a section is: `nav-folder-unknown`, with
+    /// the closest section's folder, when one is close enough to be what
+    /// was meant, or when it names a folder of fragments, which no page
+    /// added would make a section; else `nav-section-empty`, a section left
+    /// with no pages, when that check runs.
+    fn unknown_folder(&self, entry: &NavSection, at: Location) -> Option<Issue> {
         let issue = Issue::new(diagnostics::NAV_FOLDER_UNKNOWN, at)
             .with_arg("folder", entry.folder.clone());
-        match closest(&entry.folder, self.sections.keys().map(String::as_str)) {
-            Some(folder) => issue
-                .with_variant("suggestion")
-                .with_arg("suggestion", folder.to_owned())
-                .with_fix(fix(
-                    format!("Change the folder to `{folder}`"),
-                    vec![TextEdit::replace(entry.folder_span, toml_string(folder))],
-                    Applicability::Unsafe,
-                )),
-            None => issue,
+        if let Some(folder) = closest(&entry.folder, self.sections.keys().map(String::as_str)) {
+            return Some(
+                issue
+                    .with_variant("suggestion")
+                    .with_arg("suggestion", folder.to_owned())
+                    .with_fix(fix(
+                        format!("Change the folder to `{folder}`"),
+                        vec![TextEdit::replace(entry.folder_span, toml_string(folder))],
+                        Applicability::Unsafe,
+                    )),
+            );
         }
+        if entry.folder.split('/').any(|s| s.starts_with('_')) {
+            return Some(issue);
+        }
+        self.empty.then(|| {
+            Issue::new(diagnostics::NAV_SECTION_EMPTY, at)
+                .with_arg("folder", entry.folder.clone())
+        })
     }
 
     /// The problems of a listed section's `pages`.
