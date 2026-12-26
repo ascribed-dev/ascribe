@@ -99,7 +99,7 @@
 
 **Message:** `{url}` answered \{status}, so the link is broken for readers
 
-**Fix:** Open the address. When the page is gone, link to where its content went, or remove the link. A site that turns link checkers away, or one that's down for a while, may be fine as it is: acknowledge the link with `@intended {check=link-external-broken}: <why>` directly above its block, or leave the whole host out with `[checks.links] ignore`. Only `ascribe report links` checks external links; `ascribe check` never reaches the network.
+**Fix:** Open the address. When the page is gone, link to where its content went, or remove the link; a link in a `@table`'s Markdown cell is reported at the `@table`, and is changed in its data file. A site that turns link checkers away, or one that's down for a while, may be fine as it is: acknowledge the link with `@intended {check=link-external-broken}: <why>` directly above its block, or leave the whole host out with `[checks.links] ignore`. Only `ascribe report links` checks external links; `ascribe check` never reaches the network.
 
 **Read more:** [`[checks.links]`](../content-model/checks.md#checkslinks) in the `ascribe.toml` reference.
 
@@ -113,7 +113,7 @@
 
 **Message:** `{url}` moved permanently to `{to}`; link to the new address
 
-**Fix:** Link to the address it redirects to; the fix writes it. Check first that it's the page you meant: some sites send every old address to their home page, and then the link needs a new target, not this one. Only `ascribe report links` checks external links.
+**Fix:** Link to the address it redirects to; the fix writes it. A link in a `@table`'s Markdown cell is reported at the `@table` and has no fix: change it in the data file the message names. Check first that it's the page you meant: some sites send every old address to their home page, and then the link needs a new target, not this one. Only `ascribe report links` checks external links.
 
 **Read more:** [`[checks.links]`](../content-model/checks.md#checkslinks) in the `ascribe.toml` reference.
 

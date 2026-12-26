@@ -999,7 +999,7 @@ fn page_records(project: &Project, names: &[String], not_listed: bool) -> Pages 
 fn links(project: &Project, options: &Options<'_>) -> Ran<Links> {
     let tools = options.tools;
     let history = options.link_history;
-    let found = match links::check(
+    let mut found = match links::check(
         project,
         tools.links,
         tools.links_timeout,
@@ -1011,38 +1011,34 @@ fn links(project: &Project, options: &Options<'_>) -> Ran<Links> {
         Err(e) => return Ran::NotRun(not_run(&e, LYCHEE_HOW)),
     };
     let model = project.model();
-    let leveled = apply_levels(&model.checks, found.diagnostics);
+    let leveled = apply_levels(&model.checks, std::mem::take(&mut found.diagnostics));
+    let observed = found.observed.take();
     let applied = Acknowledgements::of(project).apply_ran(
         model,
         leveled,
         &[diagnostics::LINK_EXTERNAL_BROKEN],
     );
-    let held: BTreeMap<ascribe_core::Location, &links::Unconfirmed> =
-        found.held.iter().map(|u| (u.location, u)).collect();
     let mut unconfirmed = Vec::new();
     let mut reported = Vec::new();
     for d in applied.diagnostics {
-        match held.get(&d.location) {
+        match found.held_for(&d) {
             Some(u) if d.slug == diagnostics::LINK_EXTERNAL_BROKEN => {
-                unconfirmed.push((*u).clone());
+                unconfirmed.push(u.clone());
             }
             _ => reported.push(d),
         }
     }
-    let urls: BTreeSet<&str> = reported
-        .iter()
-        .filter_map(|d| found.urls.get(&d.location).map(String::as_str))
-        .collect();
+    let urls: BTreeSet<&str> = reported.iter().filter_map(|d| found.url(d)).collect();
     let (mut previous_run, mut new, mut resolved) = (None, None, None);
-    if let (Some(history), Some(mut observed)) = (history, found.observed) {
+    if let (Some(history), Some(mut observed)) = (history, observed) {
         if let Some(run) = history.previous_run() {
             let before = history.reported_before();
             previous_run = Some(run);
             new = Some(
                 reported
                     .iter()
-                    .filter_map(|d| found.urls.get(&d.location))
-                    .filter(|url| !before.contains(url.as_str()))
+                    .filter_map(|d| found.url(d))
+                    .filter(|url| !before.contains(*url))
                     .count(),
             );
             resolved = Some(before.iter().filter(|url| !urls.contains(*url)).count());

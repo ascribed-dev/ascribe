@@ -1,0 +1,10 @@
+description: >-
+  `ascribe report links` checks an external link in a `@table`'s Markdown
+  cell as it does one in prose, and reports a broken or moved one at the
+  `@table` directive, since the link is written in the data file.
+spec: ["4.14", "5.2"]
+tags: [links]
+
+diagnostics:
+  - {slug: link-external-broken, file: index.md, line: 7, severity: advice}
+  - {slug: link-external-moved, file: index.md, line: 7, severity: advice}

@@ -1,0 +1,6 @@
+{
+  "mirrors": [
+    {"name": "status", "help": "See [the status page](https://down.test/status)."},
+    {"name": "new", "help": "See [the new host](https://down.test/never)."}
+  ]
+}
