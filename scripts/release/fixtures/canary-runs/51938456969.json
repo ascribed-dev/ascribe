@@ -1,0 +1,98 @@
+{
+  "run_id": 51938456969,
+  "run": {
+    "attempt": 1,
+    "conclusion": "failure",
+    "number": 93
+  },
+  "jobs": [
+    {
+      "name": "catch up next",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "stamp the version",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "JavaScript tests",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "cargo test (windows-2025)",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "cargo test (ubuntu-24.04)",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "build / build (win32-x64)",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "build / build (linux-arm64)",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "build / build (linux-x64)",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "build / build (darwin-arm64)",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "build / pack",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "build / smoke test (linux-arm64)",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "build / smoke test (linux-x64)",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "build / smoke test (win32-x64)",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "build / smoke test (darwin-arm64)",
+      "conclusion": "cancelled",
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    {
+      "name": "publish to npm under next",
+      "conclusion": "skipped",
+      "annotations": []
+    },
+    {
+      "name": "rebuild the docs site",
+      "conclusion": "skipped",
+      "annotations": []
+    },
+    {
+      "name": "open an issue for the failure",
+      "conclusion": "skipped",
+      "annotations": []
+    }
+  ]
+}
