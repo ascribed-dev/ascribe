@@ -1,0 +1,12 @@
+spec = "0.1"
+
+[project]
+content-root = "files"
+
+# `guide` reads `title` as plain text.
+[types.guide.frontmatter]
+level = "string?"
+
+# `reference` reads it with its code spans.
+[types.reference.frontmatter]
+title = { type = "string", inline = "code" }

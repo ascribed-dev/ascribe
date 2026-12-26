@@ -1,0 +1,1 @@
+- **`ascribe check --fix` takes a heading with code marks as the title when `title` reads them.** Otherwise, and for emphasis or a link, the problem says why the heading has no fix. See [Bring existing docs to Ascribe](docs/content/existing-docs.md).

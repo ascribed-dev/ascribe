@@ -355,7 +355,7 @@
 
 **Message:** the required field `{field}` is missing; the content type `{type}` needs it
 
-**Fix:** Add the field to the page's frontmatter, or give it a default in the page type. A page with no `title` that opens with a level-1 heading has a fix that makes the heading its title.
+**Fix:** Add the field to the page's frontmatter, or give it a default in the page type. A page with no `title` that opens with a level-1 heading has a fix that makes the heading its title; a heading with code marks has it only when `title` reads them (`inline = "code"`), and one with emphasis or a link has none.
 
 **Read more:** [Frontmatter values](../content-model/index.md#42-frontmatter-values) in the `ascribe.toml` reference.
 
