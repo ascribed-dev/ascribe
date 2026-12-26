@@ -147,10 +147,12 @@ impl Ctx<'_> {
                 }
                 _ => {
                     // Markup no title holds is the reason ahead of code
-                    // spans, which `inline = "code"` would let in.
+                    // spans, which `inline = "code"` would let in, and
+                    // which aren't a reason where `title` reads them.
                     let why = heading
                         .inlines
                         .iter()
+                        .filter(|i| !(code && matches!(i.kind, InlineKind::Code(_))))
                         .filter_map(|i| unheld(&i.kind))
                         .max_by_key(|(blocks, _)| *blocks)
                         .map(|(_, why)| why);

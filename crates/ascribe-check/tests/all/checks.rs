@@ -1072,6 +1072,12 @@ title = { type = "string", inline = "code" }
         assert!(text.contains(&format!("{value}\n")), "{heading}: {text}");
     }
 
+    // A line break in a setext heading needs no word, and code spans are
+    // no reason where `title` reads them.
+    let (fix, note) = missing("reference", "The `quill`\n`run` command\n=====");
+    assert_eq!(fix, None);
+    assert_eq!(note, None);
+
     // Read as plain text, `title` can't hold the code marks.
     let (fix, note) = missing("guide", "# The `quill run` command");
     assert_eq!(fix, None);
