@@ -11437,16 +11437,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "VS Code: a code action request cancelled when a provider registers drops the server's fixes in the quill test and the actions bar",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1523",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1523"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVJm6o",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1528"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "VS Code: a code action request cancelled when a provider registers drops the server's fixes in the quill test and the actions bar"
     },
     {
@@ -11496,7 +11494,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVJvxk",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "Tables: how far to trust Markdown cells from another repository’s data"
     },
     {
@@ -11512,7 +11510,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVJvyg",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "ascribe search: rank \"pages\" for \"page\", with a stemmer or a list of exceptions"
     },
     {
