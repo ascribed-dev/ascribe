@@ -153,7 +153,7 @@ description = "A `@table` whose Markdown column holds links, beside a literal co
 [[fixture]]
 name = "table-sourced"
 covers = ["table-from-data", "table-sourced"]
-description = "Two `@table`s with the same Markdown column. `input.md` is the tables of the site outputs of conformance cases `directives/table/sourced-cells-as-text` and `directives/table/project-cells-as-prose` (their `site` snapshots), copied. From another repository's data, raw HTML is text and a `javascript:` or `data:` link or image is its text, while web, mail, page, and heading links stay links, and a tag right after a bare URL, which GFM's autolinks would read up to, is a character reference or follows an empty comment, never HTML; from the project's own data, the same HTML and link pass through."
+description = "Two `@table`s with the same Markdown column. `input.md` is the tables of the site outputs of conformance cases `directives/table/sourced-cells-as-text` and `directives/table/project-cells-as-prose` (their `site` snapshots), copied. From another repository's data, raw HTML is text and a `javascript:` or `data:` link or image is its text, while web, mail, page, and heading links stay links, and a tag right after a bare URL, which GFM's autolinks would read up to, is a character reference or follows an empty comment, never HTML, also after U+0085, which every renderer's autolinks run on through; from the project's own data, the same HTML and link pass through. The case's row with a no-break space after a URL is left out: comrak's autolinks run on through it and remark-gfm's and Sätteri's don't, so the renderers make different links, though in each the tag stays text."
 
 [[fixture]]
 name = "escaped-dashes"

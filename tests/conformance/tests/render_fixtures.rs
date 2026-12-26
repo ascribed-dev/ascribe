@@ -84,7 +84,8 @@ fn the_data_table_fixture_is_the_cases_site_output() {
 
 /// `table-sourced`'s two tables are copied, in order, from the site output
 /// of the cases of a table from another repository's data and of the same
-/// text from the project's own.
+/// text from the project's own. One row of the first is left out, as the
+/// fixture's description says.
 #[test]
 fn the_sourced_table_fixture_is_the_cases_site_output() {
     tables_are_in(
@@ -97,7 +98,8 @@ fn the_sourced_table_fixture_is_the_cases_site_output() {
 }
 
 /// Each table of the fixture's `input.md` is in the `site` snapshot of the
-/// case in the same place in `cases`, word for word.
+/// case in the same place in `cases`, word for word, its header first and
+/// each row in the snapshot's order, though a row may be left out.
 fn tables_are_in(fixture: &str, cases: &[&str]) {
     let input =
         std::fs::read_to_string(repo().join(format!("tests/render/{fixture}/input.md"))).unwrap();
@@ -112,9 +114,15 @@ fn tables_are_in(fixture: &str, cases: &[&str]) {
             "tests/conformance/snapshots/{case}__site__index_md__site.snap"
         )))
         .unwrap();
-        assert!(
-            snapshot.contains(table),
-            "this table in {fixture}/input.md isn't in {case}'s site snapshot:\n{table}"
-        );
+        let mut rest = snapshot.as_str();
+        for line in table.lines() {
+            let Some(at) = rest.find(&format!("{line}\n")) else {
+                panic!(
+                    "this row in {fixture}/input.md isn't in {case}'s site snapshot, \
+                     or not in its order:\n{line}"
+                );
+            };
+            rest = &rest[at + line.len()..];
+        }
     }
 }

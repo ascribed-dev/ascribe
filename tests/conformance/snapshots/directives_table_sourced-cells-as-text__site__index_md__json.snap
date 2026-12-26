@@ -538,6 +538,62 @@ input_file: tests/conformance/cases/directives/table/sourced-cells-as-text/expec
               ]
             }
           ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "www.a.com/ <img src=x onerror=alert(8)>",
+                  "span": [59, 138]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "www.b.com/ ",
+                  "span": [59, 138]
+                },
+                {
+                  "type": "code",
+                  "value": "<img src=x onerror=alert(9)>",
+                  "span": [59, 138]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "header": false,
+          "cells": [
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "www.a.com/<img src=x onerror=alert(10)>",
+                  "span": [59, 138]
+                }
+              ]
+            },
+            {
+              "inlines": [
+                {
+                  "type": "text",
+                  "value": "www.a.com/<img src=x onerror=alert(11)> and www.b.com/",
+                  "span": [59, 138]
+                },
+                {
+                  "type": "code",
+                  "value": "<img src=x onerror=alert(12)>",
+                  "span": [59, 138]
+                }
+              ]
+            }
+          ]
         }
       ],
       "source": {

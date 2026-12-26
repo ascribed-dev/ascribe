@@ -46,6 +46,10 @@
 <td><a href="mailto:x@a.com">x@a.com</a>&lt;b&gt;</td>
 <td><a href="http://www.a.com/*&amp;lt;b%3Ebold&amp;lt;/b%3E">www.a.com/*&amp;lt;b&gt;bold&amp;lt;/b&gt;</a>* and <a href="mailto:a@b.com">a@b.com</a></td>
 </tr>
+<tr>
+<td><a href="http://www.a.com/%C2%85&amp;lt;img">www.a.com/&amp;lt;img</a> src=x onerror=alert(10)&gt;</td>
+<td><a href="http://www.a.com/%C2%85&amp;lt;img">www.a.com/&amp;lt;img</a> src=x onerror=alert(11)&gt; and <a href="http://www.b.com/%C2%85">www.b.com/</a><!-- --><code>&lt;img src=x onerror=alert(12)&gt;</code></td>
+</tr>
 </tbody>
 </table>
 <table>

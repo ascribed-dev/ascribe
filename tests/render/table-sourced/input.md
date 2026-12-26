@@ -10,6 +10,7 @@
 | www.a.com/&lt;img src=x onerror=alert(4)> | www.a.com/&lt;img src=x onerror=alert(5)> |
 | https://a.com/\`&lt;img src=x onerror=alert(6)>\` | https://a.com/<!-- -->`<img src=x onerror=alert(7)>` |
 | x@a.com&lt;b> | www.a.com/*&lt;b>bold&lt;/b>* and [a@b.com](mailto:a@b.com) |
+| www.a.com/&lt;img src=x onerror=alert(10)> | www.a.com/&lt;img src=x onerror=alert(11)> and www.b.com/<!-- -->`<img src=x onerror=alert(12)>` |
 
 | name | help |
 | --- | --- |

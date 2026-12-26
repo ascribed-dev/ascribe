@@ -6,11 +6,14 @@ description: >-
   link to a page, a heading, or a file through a source, and a web or mail
   link, are links as they are in the project's own data. A tag right after
   a bare URL, in a literal cell or a Markdown one, stays text in the site
-  output, though GFM's autolinks would take the backslash that escapes it.
+  output, though GFM's autolinks would take the backslash that escapes it, even
+  after a no-break space or U+0085, which some renderers' autolinks run on
+  through. The plain output, CommonMark, has no autolinks and no HTML.
 spec: ["4.14", "7.4"]
 tags: [check, resolve]
 
 diagnostics:
+  - {slug: table-cell-shown-as-text, file: index.md, line: 9}
   - {slug: table-cell-shown-as-text, file: index.md, line: 9}
   - {slug: table-cell-shown-as-text, file: index.md, line: 9}
   - {slug: table-cell-shown-as-text, file: index.md, line: 9}

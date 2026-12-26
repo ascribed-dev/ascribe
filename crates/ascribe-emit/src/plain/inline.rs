@@ -98,7 +98,6 @@ fn write(
                 if st.code_end == Some(st.out.len()) {
                     st.out.push(' ');
                 }
-                end_autolink(&st.before, &mut st.out);
                 st.out.push_str(&code_span(code));
                 st.code_end = Some(st.out.len());
                 st.line_start = false;
@@ -120,14 +119,8 @@ fn write(
             }
             InlineKind::Emphasis(children) => marked(r, block, children, "*", style, st),
             InlineKind::Strong(children) => marked(r, block, children, "**", style, st),
-            InlineKind::Link(link) => {
-                end_autolink(&st.before, &mut st.out);
-                link_inline(r, block, inline, link, style, st);
-            }
-            InlineKind::Image(image) => {
-                end_autolink(&st.before, &mut st.out);
-                image_inline(r, block, inline, image, st);
-            }
+            InlineKind::Link(link) => link_inline(r, block, inline, link, style, st),
+            InlineKind::Image(image) => image_inline(r, block, inline, image, st),
         }
     }
 }
@@ -477,13 +470,13 @@ pub(crate) fn escape_after(text: &str, mut line_start: bool, before: &str) -> St
 }
 
 /// Whether the word that ends `before` and then `chars`, back to the last
-/// whitespace, could be read as a GFM extended autolink (`www.`, a scheme's
-/// `://`, or an email address's `@`), which runs on up to a `<` or a space,
-/// taking a backslash with it. The renderers of the site output and plain
-/// Markdown turn such a word into a link (comrak, remark-gfm, Sätteri),
-/// though Ascribe reads it as text.
+/// ASCII space or line break ([`ends_word`]), could be read as a GFM
+/// extended autolink (`www.`, a scheme's `://`, or an email address's `@`),
+/// which runs on up to a `<` or a space, taking a backslash with it. The
+/// site output's renderers turn such a word into a link (comrak,
+/// remark-gfm, Sätteri), though Ascribe reads it as text.
 fn after_autolink(before: &str, chars: &[char]) -> bool {
-    let mut word: String = match chars.iter().rposition(|c| c.is_whitespace()) {
+    let mut word: String = match chars.iter().rposition(|&c| ends_word(c)) {
         Some(p) => chars[p + 1..].iter().collect(),
         None => {
             let mut word = last_word(before).to_owned();
@@ -495,27 +488,35 @@ fn after_autolink(before: &str, chars: &[char]) -> bool {
     word.contains("www.") || word.contains("://") || word.contains('@')
 }
 
-/// The word that ends `text`, back to the last whitespace: all of it when
-/// it has none, and nothing when it ends in whitespace.
+/// Whether `c` ends a word GFM reads as an autolink in every renderer: an
+/// ASCII space, tab, or line break. comrak runs on through a no-break space,
+/// U+3000, and the rest of what Rust calls whitespace, and remark-gfm and
+/// Sätteri through U+0085, so a word is read as running on through them.
+fn ends_word(c: char) -> bool {
+    matches!(c, ' ' | '\t' | '\r' | '\n')
+}
+
+/// The word that ends `text`, back to the last ASCII space or line break
+/// ([`ends_word`]): all of it when it has none, and nothing when it ends in
+/// one.
 pub(crate) fn last_word(text: &str) -> &str {
     let start = text
         .char_indices()
         .rev()
-        .find(|(_, c)| c.is_whitespace())
+        .find(|&(_, c)| ends_word(c))
         .map_or(0, |(p, c)| p + c.len_utf8());
     &text[start..]
 }
 
 /// Ends a word GFM would read as an autolink before a code span, a link, or
-/// an image is written after it: the autolink would take the code span's
+/// an image is written after it, in the site output, whose renderers read
+/// GFM (plain Markdown is CommonMark, which has no such autolinks, and no
+/// HTML): the autolink would take the code span's
 /// backticks or the link's brackets, and leave a `<` in them to start
 /// HTML. An empty HTML comment ends it, and shows nothing.
 pub(crate) fn end_autolink(before: &str, out: &mut String) {
     let written = format!("{before}{}", last_word(out));
-    if !written.is_empty()
-        && !written.ends_with(char::is_whitespace)
-        && after_autolink(&written, &[])
-    {
+    if !written.is_empty() && !written.ends_with(ends_word) && after_autolink(&written, &[]) {
         out.push_str("<!-- -->");
     }
 }
@@ -549,6 +550,16 @@ mod tests {
         // A space ends the autolink, so a backslash escapes `<` after it.
         assert_eq!(escape("www.a.com/ <b>", false), "www.a.com/ \\<b>");
         assert_eq!(escape("a.com/<b>", false), "a.com/\\<b>");
+        // Only an ASCII space or line break ends it in every renderer.
+        assert_eq!(
+            escape("www.a.com/\u{a0}<b>", false),
+            "www.a.com/\u{a0}&lt;b>"
+        );
+        assert_eq!(
+            escape("www.a.com/\u{85}<b>", false),
+            "www.a.com/\u{85}&lt;b>"
+        );
+        assert_eq!(escape("www.a.com/\t<b>", false), "www.a.com/\t\\<b>");
     }
 
     #[test]
