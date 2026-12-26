@@ -1,1 +1,1 @@
-- **Fixed:** a `<` written as text right after a bare URL, such as `www.example.com/<b>`, no longer becomes HTML on the site, whose autolinks read the URL up to it.
+- **Fixed:** a `<` right after a bare URL in text no longer becomes HTML on the site. The site's autolinks read a URL such as `www.example.com/<b>` up to the `<`, and took the escape with it.
