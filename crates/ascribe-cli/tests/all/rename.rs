@@ -526,8 +526,7 @@ fn links_in_a_data_file_are_left_and_each_table_is_warned_about() {
         json["unchanged_links"],
         serde_json::json!([{
             "data": "data/rows.json",
-            "file": "docs/install.md",
-            "line": 7,
+            "tables": [{"file": "docs/install.md", "line": 7}],
             "links": ["keys.md#rotate-keys", "keys.md"],
         }])
     );

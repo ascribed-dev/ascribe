@@ -51,8 +51,7 @@ fn table(f: &Fixture, links: &[&str]) -> LinksLeft {
     LinksLeft {
         data: f.path("data/rows.json"),
         repository: None,
-        page: f.path("docs/index.md"),
-        line: 7,
+        tables: vec![(f.path("docs/index.md"), 7)],
         links: links.iter().map(|l| (*l).to_owned()).collect(),
     }
 }
@@ -232,6 +231,87 @@ fn a_file_that_moves_in_the_editor_says_which_links_it_leaves() {
         client.messages,
         [
             "The rename doesn't change links in data files. Change them by hand: `guide/keys.md#rotate-keys`, `guide/keys.md`, and `guide/keys.md#revoke-keys` in data/rows.json, which the @table at index.md:7 reads."
+        ]
+    );
+}
+
+#[test]
+fn a_folder_that_moves_with_the_table_and_its_target_says_nothing() {
+    let index = INDEX.replace("data:rows.json", "data:near.json");
+    let near = "{\"rows\": [{\"name\": \"k\", \"help\": \"See [k](keys.md#rotate-keys).\"}]}\n";
+    let f = Fixture::new(
+        &format!("{MODEL}{DATA}"),
+        &[
+            ("docs/guide/index.md", index.as_str()),
+            ("docs/guide/keys.md", KEYS),
+            ("data/near.json", near),
+        ],
+    );
+    let mut client = Client::start(&f.root());
+    client.settle();
+    client
+        .request(
+            "workspace/willRenameFiles",
+            json!({ "files": [{
+                "oldUri": uri(&f.path("docs/guide")).as_str(),
+                "newUri": uri(&f.path("docs/how-to")).as_str(),
+            }] }),
+        )
+        .response_result
+        .expect("a rename");
+    client.pump();
+    assert_eq!(client.messages, Vec::<String>::new());
+    // Renamed by name, the page alone breaks the link.
+    let moved = Renaming::File {
+        from: path("guide/index.md"),
+        to: path("index.md"),
+    };
+    assert_eq!(left(&f, &moved).len(), 1);
+}
+
+#[test]
+fn two_tables_that_read_one_data_file_are_named_once_for_it() {
+    let index = format!(
+        "{INDEX}\nAgain:\n\n@table {{columns=\"name, help\", markdown=help}}: data:rows.json#/rows\n"
+    );
+    let f = Fixture::new(
+        &format!("{MODEL}{DATA}"),
+        &[
+            ("docs/index.md", index.as_str()),
+            ("docs/guide/keys.md", KEYS),
+            ("data/rows.json", ROWS),
+        ],
+    );
+    let renaming = Renaming::Id {
+        file: path("guide/keys.md"),
+        id: "rotate-keys".to_owned(),
+        new: "rotate".to_owned(),
+    };
+    assert_eq!(
+        left(&f, &renaming),
+        [LinksLeft {
+            tables: vec![(f.path("docs/index.md"), 7), (f.path("docs/index.md"), 11)],
+            ..table(&f, &["guide/keys.md#rotate-keys"])
+        }]
+    );
+    let mut client = Client::start(&f.root());
+    client.settle();
+    client
+        .request(
+            "textDocument/rename",
+            json!({
+                "textDocument": { "uri": uri(&f.path("docs/guide/keys.md")).as_str() },
+                "position": at(KEYS, "@id: rotate-keys", 6),
+                "newName": "rotate",
+            }),
+        )
+        .response_result
+        .expect("a rename");
+    client.pump();
+    assert_eq!(
+        client.messages,
+        [
+            "The rename doesn't change links in data files. Change them by hand: `guide/keys.md#rotate-keys` in data/rows.json, which the @tables at index.md:7 and index.md:11 read."
         ]
     );
 }

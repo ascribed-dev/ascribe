@@ -71,14 +71,14 @@ pub struct Renamed {
     /// The file that moves, absolute: where it is, and where it goes. Its
     /// changes, if any, are in `files` under where it is.
     pub moved: Option<(PathBuf, PathBuf)>,
-    /// The `@table`s whose Markdown cells link to what's renamed, which the
-    /// rename leaves as they are: they're written in data files, which it
-    /// doesn't change (SPEC §4.14).
+    /// The data files whose links, in `@table`s' Markdown cells, name
+    /// what's renamed, which the rename leaves as they are: it doesn't
+    /// change data files (SPEC §4.14).
     pub left: Vec<LinksLeft>,
 }
 
-/// A `@table` whose Markdown cells link to what a rename renames, and the
-/// links it leaves.
+/// A data file whose links, in the Markdown cells of the `@table`s that
+/// read it, name what a rename renames, and which it leaves.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LinksLeft {
     /// The data file the links are written in, absolute: under
@@ -87,11 +87,10 @@ pub struct LinksLeft {
     /// The repository the data file is a copy from, when its source is in
     /// another repository: where it's changed.
     pub repository: Option<String>,
-    /// The page or fragment the `@table` is written in, absolute.
-    pub page: PathBuf,
-    /// The `@table`'s line, from 1.
-    pub line: usize,
-    /// Each link's destination as the cell writes it, once each.
+    /// Each `@table` that reads it with such a link: the page or fragment
+    /// it's written in, absolute, and its line, from 1.
+    pub tables: Vec<(PathBuf, usize)>,
+    /// Each link's destination as the data file writes it, once each.
     pub links: Vec<String>,
 }
 
@@ -167,8 +166,11 @@ pub fn rename(config: &Path, renaming: &Renaming) -> Result<Renamed, RenameError
         .map(|left| LinksLeft {
             data: normalize(&root.join(left.data.as_str())),
             repository: left.repository,
-            page: normalize(&ctx.content_dir.join(left.page.as_str())),
-            line: left.line,
+            tables: left
+                .tables
+                .into_iter()
+                .map(|(page, line)| (normalize(&ctx.content_dir.join(page.as_str())), line))
+                .collect(),
             links: left.links,
         })
         .collect();

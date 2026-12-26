@@ -60,21 +60,31 @@
       ],
       "type": "object"
     },
+    "TableJson": {
+      "description": "A `@table`, where it's written.",
+      "properties": {
+        "file": {
+          "description": "The page or fragment it's in, from the current folder.",
+          "type": "string"
+        },
+        "line": {
+          "description": "Its line, from 1.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "file",
+        "line"
+      ],
+      "type": "object"
+    },
     "UnchangedJson": {
-      "description": "A `@table` whose Markdown cells link to what's renamed, and the links\nthe rename leaves as they are.",
+      "description": "A data file whose links, in `@table`s' Markdown cells, name what's\nrenamed, and which the rename leaves as they are.",
       "properties": {
         "data": {
           "description": "The data file the links are written in, from the current folder.",
           "type": "string"
-        },
-        "file": {
-          "description": "The page or fragment the `@table` is in, from the current folder.",
-          "type": "string"
-        },
-        "line": {
-          "description": "The `@table`'s line, from 1.",
-          "minimum": 0,
-          "type": "integer"
         },
         "links": {
           "description": "Each link's destination as the data file writes it, once each.",
@@ -89,12 +99,18 @@
             "string",
             "null"
           ]
+        },
+        "tables": {
+          "description": "Each `@table` that reads the data file with such a link, in path\norder, then line order.",
+          "items": {
+            "$ref": "#/$defs/TableJson"
+          },
+          "type": "array"
         }
       },
       "required": [
         "data",
-        "file",
-        "line",
+        "tables",
         "links"
       ],
       "type": "object"
@@ -139,7 +155,7 @@
       "type": "integer"
     },
     "unchanged_links": {
-      "description": "The links in `@table`s' Markdown cells to what's renamed, which the\nrename leaves as they are, by the `@table` that shows them: they're\nwritten in data files, which a rename doesn't change. `ascribe check`\nreports each that no longer names anything.",
+      "description": "The links in `@table`s' Markdown cells to what's renamed, which the\nrename leaves as they are, by the data file they're written in: a\nrename doesn't change data files. `ascribe check` reports each that\nno longer names anything.",
       "items": {
         "$ref": "#/$defs/UnchangedJson"
       },

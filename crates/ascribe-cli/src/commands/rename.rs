@@ -115,8 +115,8 @@ fn rename(global: &Global, args: &Args, out: &mut dyn Write, err: &mut dyn Write
     code
 }
 
-/// What's said of a `@table`'s links that the rename leaves: the links, the
-/// data file they're written in, and the `@table` that reads it.
+/// What's said of a data file's links that the rename leaves: the links,
+/// the data file, and the `@table`s that read it.
 fn left_warning(left: &LinksLeft, dry_run: bool) -> String {
     let leaves = if dry_run { "would leave" } else { "left" };
     let it = if left.links.len() == 1 { "it" } else { "them" };
@@ -124,12 +124,16 @@ fn left_warning(left: &LinksLeft, dry_run: bool) -> String {
         Some(repository) => format!("change {it} in {repository}, which it's a copy of"),
         None => format!("change {it} by hand"),
     };
+    let tables: Vec<String> = left
+        .tables
+        .iter()
+        .map(|(page, line)| format!("{}:{line}", answer::path_from_here(page)))
+        .collect();
     format!(
-        "{leaves} {} as written in {}, which the @table at {}:{} reads: rename doesn't change data files, so {change}",
+        "{leaves} {} as written in {}, which {}: rename doesn't change data files, so {change}",
         ascribe_edit::refactor::tables::listed(&left.links),
         answer::path_from_here(&left.data),
-        answer::path_from_here(&left.page),
-        left.line,
+        ascribe_edit::refactor::tables::read_by(&tables),
     )
 }
 
@@ -271,8 +275,14 @@ pub(crate) fn answer(
             .map(|left| UnchangedJson {
                 data: answer::path_from_here(&left.data),
                 repository: left.repository.clone(),
-                file: answer::path_from_here(&left.page),
-                line: left.line,
+                tables: left
+                    .tables
+                    .iter()
+                    .map(|(page, line)| TableJson {
+                        file: answer::path_from_here(page),
+                        line: *line,
+                    })
+                    .collect(),
                 links: left.links.clone(),
             })
             .collect(),
@@ -327,9 +337,9 @@ pub(crate) struct RenameJson {
     /// `ascribe.addresses`.
     recorded: Vec<MoveJson>,
     /// The links in `@table`s' Markdown cells to what's renamed, which the
-    /// rename leaves as they are, by the `@table` that shows them: they're
-    /// written in data files, which a rename doesn't change. `ascribe check`
-    /// reports each that no longer names anything.
+    /// rename leaves as they are, by the data file they're written in: a
+    /// rename doesn't change data files. `ascribe check` reports each that
+    /// no longer names anything.
     unchanged_links: Vec<UnchangedJson>,
     /// Whether the files were written and the file moved: `--dry-run`, and
     /// the MCP server's `ascribe_rename`, write nothing, and give the
@@ -349,8 +359,8 @@ struct FileJson {
     edits: usize,
 }
 
-/// A `@table` whose Markdown cells link to what's renamed, and the links
-/// the rename leaves as they are.
+/// A data file whose links, in `@table`s' Markdown cells, name what's
+/// renamed, and which the rename leaves as they are.
 #[derive(Debug, Serialize)]
 #[cfg_attr(test, derive(schemars::JsonSchema))]
 struct UnchangedJson {
@@ -360,12 +370,21 @@ struct UnchangedJson {
     /// another repository: where it's changed.
     #[serde(skip_serializing_if = "Option::is_none")]
     repository: Option<String>,
-    /// The page or fragment the `@table` is in, from the current folder.
-    file: String,
-    /// The `@table`'s line, from 1.
-    line: usize,
+    /// Each `@table` that reads the data file with such a link, in path
+    /// order, then line order.
+    tables: Vec<TableJson>,
     /// Each link's destination as the data file writes it, once each.
     links: Vec<String>,
+}
+
+/// A `@table`, where it's written.
+#[derive(Debug, Serialize)]
+#[cfg_attr(test, derive(schemars::JsonSchema))]
+struct TableJson {
+    /// The page or fragment it's in, from the current folder.
+    file: String,
+    /// Its line, from 1.
+    line: usize,
 }
 
 /// The file a rename moves.

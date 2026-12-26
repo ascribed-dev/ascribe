@@ -15,8 +15,8 @@ use ascribe_resolve::{FileIndex, Local, Target};
 use super::{destination_path, remap};
 use crate::nav::Ctx;
 
-/// One `@table`'s Markdown cells' links to what a rename renames, which it
-/// leaves as they are.
+/// A data file whose links, in the Markdown cells of the `@table`s that
+/// read it, name what a rename renames, and which it leaves as they are.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TableLinksLeft {
     /// The data file, from the project root: under `sources/<name>/` for a
@@ -25,12 +25,12 @@ pub struct TableLinksLeft {
     /// The repository the data file is a copy from, when its source is in
     /// another repository: where it's changed.
     pub repository: Option<String>,
-    /// The page or fragment the `@table` is written in, as a content path.
-    pub page: RelPath,
-    /// The `@table`'s line, from 1.
-    pub line: usize,
-    /// Each link's destination as the cell writes it, once each, in the
-    /// order the table shows them.
+    /// Each `@table` that reads it with such a link: the page or fragment
+    /// it's written in, as a content path, and its line, from 1. In path
+    /// order, then line order.
+    pub tables: Vec<(RelPath, usize)>,
+    /// Each link's destination as the data file writes it, once each, in
+    /// the order the tables show them.
     pub links: Vec<String>,
 }
 
@@ -42,15 +42,14 @@ pub fn moved(ctx: &Ctx, mappings: &[(RelPath, RelPath)]) -> Vec<TableLinksLeft> 
         let Some(target) = &local.path else {
             return false;
         };
+        // The path from where the page is to where the target is, against
+        // the path from where each goes: a folder that moves with both
+        // breaks no relative link.
         let new_target = remap(target, mappings);
-        if new_target != *target {
-            return true;
-        }
         let new_owner = remap(&file.path, mappings);
         let root_relative = local.written.starts_with('/');
-        new_owner != file.path
-            && destination_path(root_relative, &file.path, target)
-                != destination_path(root_relative, &new_owner, &new_target)
+        destination_path(root_relative, &file.path, target)
+            != destination_path(root_relative, &new_owner, &new_target)
     })
 }
 
@@ -79,7 +78,7 @@ pub fn to_ids(ctx: &Ctx, target: &RelPath, ids: &[&str]) -> Vec<TableLinksLeft> 
 }
 
 /// The tables' links for which `names` says the rename leaves them, by the
-/// `@table` that shows them, in path order and then line order.
+/// data file they're written in, in path order.
 fn left_by(ctx: &Ctx, mut names: impl FnMut(&FileIndex, &Local) -> bool) -> Vec<TableLinksLeft> {
     let mut out: Vec<TableLinksLeft> = Vec::new();
     for file in ctx.snapshot.files() {
@@ -104,32 +103,39 @@ fn left_by(ctx: &Ctx, mut names: impl FnMut(&FileIndex, &Local) -> bool) -> Vec<
                 .get_or_insert_with(|| LineIndex::new(&file.source))
                 .line_col(span.start())
                 .map_or(1, |at| at.line as usize + 1);
+            let at = (file.path.clone(), line);
             let destination = &link.reference.destination;
-            if let Some(left) = out
-                .iter_mut()
-                .find(|left| left.page == file.path && left.line == line)
-            {
-                if !left.links.contains(destination) {
-                    left.links.push(destination.clone());
+            let left = match out.iter().position(|left| left.data == table.path) {
+                Some(found) => &mut out[found],
+                None => {
+                    let repository = table
+                        .address
+                        .split_once(':')
+                        .and_then(|(source, _)| ctx.model.source(source))
+                        .and_then(|source| source.git.as_ref())
+                        .map(|git| git.url.clone());
+                    out.push(TableLinksLeft {
+                        data: table.path.clone(),
+                        repository,
+                        tables: Vec::new(),
+                        links: Vec::new(),
+                    });
+                    let last = out.len() - 1;
+                    &mut out[last]
                 }
-                continue;
+            };
+            if !left.tables.contains(&at) {
+                left.tables.push(at);
             }
-            let repository = table
-                .address
-                .split_once(':')
-                .and_then(|(source, _)| ctx.model.source(source))
-                .and_then(|source| source.git.as_ref())
-                .map(|git| git.url.clone());
-            out.push(TableLinksLeft {
-                data: table.path.clone(),
-                repository,
-                page: file.path.clone(),
-                line,
-                links: vec![destination.clone()],
-            });
+            if !left.links.contains(destination) {
+                left.links.push(destination.clone());
+            }
         }
     }
-    out.sort_by(|a, b| (&a.page, a.line).cmp(&(&b.page, b.line)));
+    for left in &mut out {
+        left.tables.sort();
+    }
+    out.sort_by(|a, b| a.data.cmp(&b.data));
     out
 }
 
@@ -147,11 +153,15 @@ pub fn message(left: &[TableLinksLeft]) -> Option<String> {
                 Some(repository) => format!("{} (from {repository})", left.data),
                 None => left.data.to_string(),
             };
+            let tables: Vec<String> = left
+                .tables
+                .iter()
+                .map(|(page, line)| format!("{page}:{line}"))
+                .collect();
             format!(
-                "{} in {place}, which the @table at {}:{} reads",
+                "{} in {place}, which {}",
                 listed(&left.links),
-                left.page,
-                left.line
+                read_by(&tables)
             )
         })
         .collect();
@@ -170,5 +180,22 @@ pub fn listed(items: &[String]) -> String {
         [one] => one.clone(),
         [one, two] => format!("{one} and {two}"),
         [rest @ .., last] => format!("{}, and {last}", rest.join(", ")),
+    }
+}
+
+/// The tables at `places`, each `page:line`, as the subject that reads a
+/// data file: `the @table at a.md:7 reads`, or `the @tables at a.md:7 and
+/// b.md:3 read`.
+pub fn read_by(places: &[String]) -> String {
+    let list = match places {
+        [] => String::new(),
+        [one] => one.clone(),
+        [one, two] => format!("{one} and {two}"),
+        [rest @ .., last] => format!("{}, and {last}", rest.join(", ")),
+    };
+    if places.len() == 1 {
+        format!("the @table at {list} reads")
+    } else {
+        format!("the @tables at {list} read")
     }
 }
