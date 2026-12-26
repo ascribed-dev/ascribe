@@ -7,7 +7,7 @@ import * as vscode from "vscode";
 import type { RunRecord } from "../../../src/actions/run.js";
 import type { Scripted } from "../../../src/actions/steps.js";
 import type { AscribeApi } from "../../../src/extension.js";
-import { activated, diagnosticsOf, uriOf, waitFor, workspace } from "./helpers.js";
+import { activated, codeActions, diagnosticsOf, uriOf, waitFor, workspace } from "./helpers.js";
 
 // The editor's actions, run through their commands with scripted answers to
 // their wizards, on a copy of examples/quill against the real `ascribe lsp`.
@@ -595,8 +595,7 @@ describe("the editor's actions", () => {
   it("offers its rewrites in the lightbulb once the cursor's context is known", async () => {
     const editor = await open("quickstart.md", 11, 4);
     const titles = await waitFor("the lightbulb's actions", async () => {
-      const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>(
-        "vscode.executeCodeActionProvider",
+      const actions = await codeActions(
         editor.document.uri,
         editor.selection,
         vscode.CodeActionKind.RefactorRewrite.value,
