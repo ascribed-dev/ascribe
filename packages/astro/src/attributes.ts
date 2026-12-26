@@ -1,7 +1,7 @@
 // The site output's attribute marker (`<ascribe-attributes>`) and source
 // anchors (`<!--ascribe-anchor …-->`), found and applied on a hast tree.
 //
-// Both markdown processors Astro 7.3 can run hand a user plugin the same tree
+// Both markdown processors Astro 7.5 can run hand a user plugin the same tree
 // at the same point: after markdown became hast, before Astro's own image and
 // heading-id passes. A marker is then two adjacent `raw` nodes (an open tag and
 // a close tag), and the elements it applies to are `<h1>`–`<h6>`, `<img>`,

@@ -1,5 +1,5 @@
 // @ascribed/astro: the Astro integration for Ascribe. Written against Astro
-// 7.3.5.
+// 7.5.
 //
 //   // astro.config.mjs
 //   import ascribe from "@ascribed/astro";
@@ -347,7 +347,7 @@ export default function ascribe(options: AscribeOptions): AstroIntegration {
               : entries[0];
         }
 
-        // Where a markdown plugin goes depends on the processor Astro 7.3 runs.
+        // Where a markdown plugin goes depends on the processor Astro 7.5 runs.
         const processor = config.markdown.processor;
         const pluginLists = processor.options as {
           rehypePlugins?: unknown[];
