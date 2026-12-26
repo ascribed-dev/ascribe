@@ -54,7 +54,9 @@ function project(copies: number): { config: string; pages: number; folder: strin
   const entries = readdirSync(content);
   for (let n = 1; n <= copies; n++) {
     for (const entry of entries) {
-      cpSync(path.join(content, entry), path.join(content, `copy-${n}`, entry), { recursive: true });
+      cpSync(path.join(content, entry), path.join(content, `copy-${n}`, entry), {
+        recursive: true,
+      });
     }
   }
   const pages = (readdirSync(content, { recursive: true }) as string[]).filter((f) =>

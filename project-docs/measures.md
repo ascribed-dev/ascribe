@@ -444,3 +444,37 @@ Right page listed: 33 of 33. First: 26 of 33. In the first five: 30 of 33.
 | `change a phrase name everywhere` | `command/references.md` | 129 | 3 |  | yes |
 
 Right page listed: 63 of 63. First: 41 of 63. In the first five: 57 of 63.
+
+## Search: time and memory on a large project
+
+How long `ascribe search` takes, and its peak memory, on a project of about 5,000 pages: Ascribe's docs, with their content copied 15 times into folders beside it (5,024 pages), run by `node scripts/search-quality/speed.ts` ([tests/search-quality/README.md](../tests/search-quality/README.md#how-fast-it-is)). Each query is a plain one, `sidebar configuration`, and the same misspelt, `configuraiton of the sidebar`, which reads the vocabulary for the nearest words (#1479).
+
+### Loading, reading, and ranking on every core, #1531, 2026-12-26
+
+`main` at 17601a1 and the branch, each a release build, measured one after the other on the same machine: a cloud container with 4 cores. The machine's speed varied by 10 to 30 percent over the day, so both were measured twice, alternately, 3 or 5 runs each; these are the medians of the last pair.
+
+| Query | `main` | Branch | `main`'s peak memory | Branch's peak memory |
+|---|---|---|---|---|
+| `sidebar configuration` | 6.76 s | 1.62 s | 2.81 GB | 1.11 GB |
+| `configuraiton of the sidebar` | 9.01 s | 1.72 s | 2.81 GB | 1.11 GB |
+
+In the first pair, `main` took 6.08 s and 8.47 s, and the branch 1.58 s and 1.61 s. The review of #1479 measured `main` at 5.6 to 6.2 s on its machine.
+
+**A search is about four times as fast, and takes 40 percent of the memory.** The bar was under 1.5 s for the plain query: on this machine the branch's median is 1.6 s, its fastest run 1.46 s. A misspelling adds 0.03 to 0.1 s, under the bar of 0.5 s, since the vocabulary is counted only when a word is in no section, and its words are numbers, not strings. Memory is 1.11 GB, below half of 2.81 GB.
+
+Where the time goes, from timings printed at each step in a build made for it and taken out before merging. `main`'s are a release build's; the branch's a build without link-time optimization, which is a little slower than the release, so its steps add up to more than the release's total:
+
+| Step | `main` | Branch |
+|---|---|---|
+| Load: read, parse, and index every file | 1.37 s | 0.46 to 0.82 s, the files parsed on every core |
+| Read every page as the build publishes it | 3.16 s | 0.68 to 0.87 s, on every core, a few pages at a time, sharing what links need of the pages they lead to |
+| Read each section's words | 0.65 s | 0.19 s, on every core, each word once |
+| Count the vocabulary, for a misspelt word | 0.45 s | none for a plain query; 0.06 s misspelt |
+| Score the sections | 0.12 s | 0.01 s |
+| Find the sections only path order matches | 0.23 s | 0.05 s, on every core |
+| List the places, and write the JSON | about 0.4 s | 0.08 s |
+| Free the project's memory at the end | about 0.5 s | none: the command exits with it |
+
+Half the time on `main` was reading the pages on one core, with the glossary's terms tried one by one at each word of each page. The memory was mostly every page resolved and kept at once, beside its reading, a piece of each reading for every word and every space (12.1 million pieces, now 1.9 million, the same bytes), and the parser's lists of inlines, which kept the room a vector doubles to (load took 776 MB, now 481 MB).
+
+Every answer is the same: each question of both sets, with and without a typo, in text, JSON, `--summary`, `--order path`, and `--word --case`, 1,194 searches of Ascribe's docs, and 28 of the large project, give the same output, errors, and exit code as `main`, byte for byte, so both sets' numbers above are `main`'s.

@@ -270,7 +270,10 @@ impl SharedTargets {
         path: &RelPath,
         work_out: impl FnOnce() -> T,
     ) -> T {
-        let lock = || map.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let lock = || {
+            map.lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+        };
         if let Some(hit) = lock().get(path) {
             return hit.clone();
         }
@@ -434,7 +437,9 @@ impl<'p> BuildResolver<'p> {
             return table.get(&(file, span)).cloned();
         }
         let table = match self.shared {
-            Some(shared) => SharedTargets::known(&shared.headings, page, || self.heading_table(page)),
+            Some(shared) => {
+                SharedTargets::known(&shared.headings, page, || self.heading_table(page))
+            }
             None => self.heading_table(page),
         }?;
         let found = table.get(&(file, span)).cloned();

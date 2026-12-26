@@ -14,11 +14,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 ///
 /// `work` takes a run of up to `each` items and gives a result for each, in
 /// order, so a run can share what its items have in common.
-pub fn map_runs<T, R>(
-    items: &[T],
-    each: usize,
-    work: impl Fn(&[T]) -> Vec<R> + Sync,
-) -> Vec<R>
+pub fn map_runs<T, R>(items: &[T], each: usize, work: impl Fn(&[T]) -> Vec<R> + Sync) -> Vec<R>
 where
     T: Sync,
     R: Send,

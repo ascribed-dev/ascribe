@@ -12,8 +12,8 @@ use ascribe_check::{Project, Scope, select_builds};
 use ascribe_core::RelPath;
 use ascribe_core::{LineIndex, WideEncoding};
 use ascribe_model::Build;
-use ascribe_resolve::reading::{self, At, In, Nothing, Query, ReadBlock, Reading, Through};
 use ascribe_resolve::build::SharedTargets;
+use ascribe_resolve::reading::{self, At, In, Nothing, Query, ReadBlock, Reading, Through};
 use ascribe_resolve::{AstroRouter, Usable};
 use serde::Serialize;
 
@@ -706,7 +706,12 @@ fn page_sections<'r>(
         out.push(SectionRead {
             section,
             empty,
-            fields: [title_words.clone(), description_words.clone(), heading, text],
+            fields: [
+                title_words.clone(),
+                description_words.clone(),
+                heading,
+                text,
+            ],
             texts: [title_text, description_text, heading_text, body],
         });
     }
@@ -732,22 +737,7 @@ fn ranked(
     // The sections path order's matching finds that the scorer doesn't, as
     // where `rule` is only inside "rules", come after, in path order.
     let ranked: HashSet<usize> = scored.iter().map(|s| s.section).collect();
-    let unranked: Vec<usize> = (0..sections.len())
-        .filter(|i| !ranked.contains(i))
-        .collect();
-    let matched = ascribe_core::parallel::map_runs(&unranked, SECTIONS_A_RUN, |run| {
-        run.iter()
-            .map(|&i| {
-                sections.get(i).is_some_and(|section| {
-                    section
-                        .blocks
-                        .iter()
-                        .any(|block| parsed.find_in(&block.text).is_some())
-                })
-            })
-            .collect()
-    });
-    for (&i, _) in unranked.iter().zip(matched).filter(|(_, matched)| *matched) {
+    for i in path_order_only(&sections, &ranked, parsed) {
         scored.push(rank::Scored {
             section: i,
             score: 0.0,
@@ -809,9 +799,7 @@ fn ranked(
             place.builds.clear();
             place
         };
-        let anchor = section
-            .heading
-            .or_else(|| section.blocks.first().copied());
+        let anchor = section.heading.or_else(|| section.blocks.first().copied());
         let line = anchor.map_or(1, |b| place(b, 0..0).line);
         let written = |t: &Term| t.written.clone();
         listed.push(SearchSection {
@@ -881,6 +869,35 @@ fn ranked(
         nothing: None,
         unranked: false,
     })
+}
+
+/// The sections, by their place in `sections`, that aren't `ranked` and
+/// that path order's matching finds, in order, worked out on every core.
+fn path_order_only(
+    sections: &[Section<'_>],
+    ranked: &HashSet<usize>,
+    parsed: &Query,
+) -> Vec<usize> {
+    let unranked: Vec<usize> = (0..sections.len())
+        .filter(|i| !ranked.contains(i))
+        .collect();
+    let matched = ascribe_core::parallel::map_runs(&unranked, SECTIONS_A_RUN, |run| {
+        run.iter()
+            .map(|&i| {
+                sections.get(i).is_some_and(|section| {
+                    section
+                        .blocks
+                        .iter()
+                        .any(|block| parsed.find_in(&block.text).is_some())
+                })
+            })
+            .collect()
+    });
+    unranked
+        .into_iter()
+        .zip(matched)
+        .filter_map(|(i, matched)| matched.then_some(i))
+        .collect()
 }
 
 /// How many sections a core works out before it takes the next ones.
