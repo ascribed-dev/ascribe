@@ -30,7 +30,7 @@ const HEADER: &str = "@memo: Generated from the help text in crates/ascribe-cli/
 /// release has yet is `ascribe planned`. Remove an entry when a release ships
 /// it, since before 1.0 the docs don't say which release a feature arrived in
 /// (decision #973), or when the option's command section says the same.
-const AVAILABLE: &[(&str, &str, &str)] = &[];
+const AVAILABLE: &[(&str, &str, &str)] = &[("outline", "depth", "ascribe planned")];
 
 fn repo() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")

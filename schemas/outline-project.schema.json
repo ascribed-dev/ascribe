@@ -207,7 +207,7 @@
       ]
     },
     "pages": {
-      "description": "Each page's outline, as `ascribe outline <PAGE>` writes it, in the\nnavigation's reading order: `ascribe.nav`'s order over the default.\nFragments aren't listed; with `--build`, nor are the pages it\ndoesn't publish.",
+      "description": "Each page's outline, as `ascribe outline <PAGE>` writes it, in the\nnavigation's reading order: `ascribe.nav`'s order over the default.\nFragments aren't listed; with `--build`, nor are the pages it\ndoesn't publish; with a folder, nor are the pages outside it.",
       "items": {
         "$ref": "#/$defs/Outline"
       },

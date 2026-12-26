@@ -4,7 +4,9 @@
 //! ([`Project::link_headings`]): the page's own and those that arrive
 //! through the fragments it includes. The page and each heading list the
 //! memo files about them (SPEC §7.7), placed or outdated. The project's
-//! outline is every page's, in the order its readers meet them.
+//! outline is every page's, in the order its readers meet them, or those of
+//! one folder's pages; a depth cuts any of them down to the headings at its
+//! levels.
 
 use std::collections::HashSet;
 
@@ -64,7 +66,7 @@ pub struct ProjectOutline {
     /// Each page's outline, as `ascribe outline <PAGE>` writes it, in the
     /// navigation's reading order: `ascribe.nav`'s order over the default.
     /// Fragments aren't listed; with `--build`, nor are the pages it
-    /// doesn't publish.
+    /// doesn't publish; with a folder, nor are the pages outside it.
     pub pages: Vec<Outline>,
 }
 
@@ -153,8 +155,29 @@ fn listed(placed: &[(Usable, &MemoFile, MemoState)], target: &Usable) -> Vec<Out
         .collect()
 }
 
+/// How much of an outline to show.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct OutlineDepth(Option<u8>);
+
+impl OutlineDepth {
+    /// Every heading.
+    pub const ALL: OutlineDepth = OutlineDepth(None);
+
+    /// The headings at level `depth` and above: 1 is the title alone, and
+    /// 2 adds the `##` headings.
+    pub fn to(depth: u8) -> OutlineDepth {
+        OutlineDepth(Some(depth))
+    }
+
+    /// Whether a heading at `level` is shown.
+    fn shows(self, level: u8) -> bool {
+        self.0.is_none_or(|depth| level <= depth)
+    }
+}
+
 /// The outline of a source file, at content path `path`, with the memos of
-/// `memos` about it; with `build`, only the headings that build publishes.
+/// `memos` about it; with `build`, only the headings that build publishes,
+/// and only those `depth` shows.
 ///
 /// # Errors
 ///
@@ -163,17 +186,31 @@ pub fn outline(
     project: &Project,
     path: &RelPath,
     build: Option<&Build>,
+    depth: OutlineDepth,
     memos: &[MemoFile],
 ) -> Result<Outline, QueryError> {
-    page_outline(project, path, build, &placed_memos(project, memos))
+    page_outline(project, path, build, depth, &placed_memos(project, memos))
 }
 
-/// The outline of every page of the project, in the navigation's reading
-/// order (SPEC §7.8), with the memos of `memos` about each; with `build`,
-/// only the pages it publishes, each with the headings it publishes.
+/// Whether `folder`, a content path, is a folder of the project with a
+/// source file in it or in a folder under it. The content root is one.
+pub fn is_folder(project: &Project, folder: &RelPath) -> bool {
+    folder.is_root()
+        || project
+            .files()
+            .any(|file| file.path != *folder && file.path.starts_with(folder))
+}
+
+/// The outline of every page in `folder` and the folders under it, the
+/// content root for the whole project, in the navigation's reading order
+/// (SPEC §7.8), with the memos of `memos` about each; with `build`, only
+/// the pages it publishes, each with the headings it publishes; and only
+/// the headings `depth` shows.
 pub fn project_outline(
     project: &Project,
+    folder: &RelPath,
     build: Option<&Build>,
+    depth: OutlineDepth,
     memos: &[MemoFile],
 ) -> ProjectOutline {
     let placed = placed_memos(project, memos);
@@ -182,8 +219,9 @@ pub fn project_outline(
         .root
         .reading_order()
         .into_iter()
+        .filter(|path| folder.is_root() || path.starts_with(folder))
         .filter(|path| build.is_none_or(|build| project.dropped(path, build).is_none()))
-        .filter_map(|path| page_outline(project, path, build, &placed).ok())
+        .filter_map(|path| page_outline(project, path, build, depth, &placed).ok())
         .collect();
     ProjectOutline {
         schema_version: SCHEMA_VERSION,
@@ -198,6 +236,7 @@ fn page_outline(
     project: &Project,
     path: &RelPath,
     build: Option<&Build>,
+    depth: OutlineDepth,
     placed: &[(Usable, &MemoFile, MemoState)],
 ) -> Result<Outline, QueryError> {
     let file = project.file(path).ok_or_else(|| QueryError::NotASource {
@@ -247,7 +286,7 @@ fn page_outline(
     let mut lines = Lines::new(project);
     for (written_in, heading) in project.link_headings(file) {
         let at = (written_in.clone(), heading.span.start());
-        if kept.as_ref().is_some_and(|kept| !kept.contains(&at)) {
+        if !depth.shows(heading.level) || kept.as_ref().is_some_and(|kept| !kept.contains(&at)) {
             continue;
         }
         let (line, _) = lines.at(&written_in, heading.span.start());

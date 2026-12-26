@@ -54,8 +54,8 @@ pub use model::{
     navigation, navigation_summary, summary, terms,
 };
 pub use outline::{
-    Outline, OutlineHeading, OutlineMemo, OutlineMemoState, ProjectOutline, outline,
-    project_outline,
+    Outline, OutlineDepth, OutlineHeading, OutlineMemo, OutlineMemoState, ProjectOutline,
+    is_folder, outline, project_outline,
 };
 pub use permalinks::{NamePlace, PermalinksAnswer, Retire, RetireAnswer, SyncAnswer, VerifyAnswer};
 pub use refs::{Asked, Place, Refs, TargetKind, image_refs, refs, release_refs, release_target};

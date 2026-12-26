@@ -66,7 +66,7 @@ The rest of `ascribe.toml` is there too, a section of settings for each of its t
 @id {permalink=true}: cli-outline
 
 @summary
-Shows a page's title and type, and the headings a link to it can name, with the ids links write after `#`: the page's own headings and those that come from the fragments it includes. They're the headings the editor offers after `page.md#`. With no page, it shows every page's outline, in the navigation's order.
+Shows a page's title and type, and the headings a link to it can name, with the ids links write after `#`: the page's own headings and those that come from the fragments it includes. They're the headings the editor offers after `page.md#`. With a folder, it shows the outlines of the pages in it, and with no page, every page's, in the navigation's order. `--depth` cuts any of them down.
 
 @include: ../_generated/cli-outline-options.md
 
@@ -80,7 +80,7 @@ Under the page, and under each heading, a line lists each [memo file](../writing
 |---|---|
 | `0` | It showed the outline |
 | `1` | With `--build`: the build doesn't publish the page |
-| `2` | It couldn't run: no `ascribe.toml`, one with errors, a path that isn't a page or fragment of the project, or an unknown build |
+| `2` | It couldn't run: no `ascribe.toml`, one with errors, a path that isn't a page, fragment, or folder of the project, an unknown build, or a `--depth` outside 1 to 6 |
 
 With `--format json`, the document is:
 
@@ -99,6 +99,16 @@ With no page, `ascribe outline` shows every page of the project in the order its
 With `--build`, it lists only the pages that build publishes, each with the headings the build publishes, and exits with `0`. Run it from the project's folder, or name the project with `--config`.
 
 With `--format json`, the document has `build` and `pages`, a list of the documents `ascribe outline <page>` writes, in the same order. The [schema](../contracts/json-reports/questions.md#ascribe-outline-with-no-page) has the fields. The text leaves out the memo files; the JSON has them.
+
+### A folder, and a depth
+@available: ascribe planned
+
+A large project's outline is long. Two options cut it down, alone or together:
+
+- **A folder** in place of the page, such as `ascribe outline guides/`, lists the pages in that folder and in the folders under it, in the navigation's order, as the whole project's outline does. The content root's folder is the whole project.
+- **`--depth <n>`** lists the headings down to level `n`: `1` is each page's title alone, and `2` adds its `##` headings. It works with a page, a folder, or no page.
+
+With `--format json`, a folder's document is the whole project's, and `--depth` leaves a page's document as it is, with fewer entries: nothing is added to either.
 
 ## `ascribe resolve`
 @id {permalink=true}: cli-resolve

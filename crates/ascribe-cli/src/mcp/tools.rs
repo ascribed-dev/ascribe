@@ -154,12 +154,24 @@ pub const TOOLS: &[Spec] = &[
             changing it. Example: {\"page\": \"docs/keys.md\"} returns `headings` such as \
             `{\"text\": \"Rotate keys\", \"id\": \"rotate-keys\", \"line\": 11}`. With no \
             page, `pages` lists every page's outline in the navigation's order, to plan where \
-            a page goes.",
+            a page goes; with a folder as `page`, the pages in it. `depth` 2 keeps each page's \
+            `##` headings only.",
         input: || {
             json!({
                 "type": "object",
                 "properties": {
-                    "page": page(),
+                    "page": {
+                        "type": "string",
+                        "description": "The page or fragment, or a folder for the pages in it: \
+                            a path from the server's working directory, or from the content root.",
+                    },
+                    "depth": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 6,
+                        "description": "Headings down to this level only: 1 is each page's \
+                            title alone, 2 adds its `##` headings.",
+                    },
                     "project": {
                         "type": "string",
                         "description": "With no `page`, a file or folder in the project. By \
@@ -675,15 +687,6 @@ fn builds() -> Value {
     })
 }
 
-/// `page`.
-fn page() -> Value {
-    json!({
-        "type": "string",
-        "description": "The page or fragment: a path from the server's working directory, \
-            or from the content root.",
-    })
-}
-
 /// A call's arguments, checked against the tool's input schema's property
 /// names.
 pub struct Arguments<'a> {
@@ -766,6 +769,19 @@ impl<'a> Arguments<'a> {
                 .and_then(|n| usize::try_from(n).ok())
                 .map(Some)
                 .ok_or_else(|| self.wrong(name, "a whole number, 0 or more")),
+        }
+    }
+
+    /// A heading level, 1 to 6.
+    fn depth(&self, name: &str) -> Result<Option<u8>, String> {
+        match self.map.get(name) {
+            None | Some(Value::Null) => Ok(None),
+            Some(v) => v
+                .as_u64()
+                .and_then(|n| u8::try_from(n).ok())
+                .filter(|n| (1..=6).contains(n))
+                .map(Some)
+                .ok_or_else(|| self.wrong(name, "a whole number from 1 to 6")),
         }
     }
 
@@ -926,6 +942,7 @@ fn call_outline(server: &Server, a: &Arguments<'_>) -> Result<ToolResult, String
     let global = global_at(a.path("project")?.as_deref())?;
     let args = outline::Args {
         page: a.path("page")?,
+        depth: a.depth("depth")?,
         build: a.string("build")?,
         format: Format::Json,
     };
