@@ -2,7 +2,7 @@
 // the docs. The measurement itself is run by hand: tests/search-quality/README.md.
 import { existsSync } from "node:fs";
 import { expect, test } from "vitest";
-import { QUESTIONS, order, questions, score, totals } from "./measure.ts";
+import { QUESTIONS, order, questions, score, totals, typo } from "./measure.ts";
 
 test("a ranked answer's pages are its sections' pages, best first, each once", () => {
   const report = {
@@ -34,6 +34,13 @@ test("the first right page's place counts, from 1", () => {
 test("the totals count listed, first, and in the first five", () => {
   const scores = [1, 3, 5, 6, null].map((position) => ({ listed: 9, position }));
   expect(totals(scores)).toEqual({ listed: 4, first: 1, firstFive: 3 });
+});
+
+test("a typo swaps a pair of letters from the middle of the longest word", () => {
+  expect(typo("brew")).toBe("berw");
+  expect(typo("install windows")).toBe("intsall windows");
+  expect(typo("deploy to github pages")).toBe("delpoy to github pages");
+  expect(typo("a bee")).toBe("a bee");
 });
 
 test.each(QUESTIONS)("each question's right pages in %s are pages of the docs", (file) => {

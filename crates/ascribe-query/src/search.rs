@@ -130,6 +130,10 @@ pub struct Searched {
     /// covering the words it has, with how many it `has` and what it
     /// `lacks`. Empty when something matched.
     pub partial_places: Vec<PartialPlace>,
+    /// In `relevance` order, the query's words that no section has and
+    /// that were read as typos, each with the words searched for in its
+    /// place, in the query's order; empty in `path` order.
+    pub corrected: Vec<Corrected>,
     /// When nothing matched, what the source says: `None` when something
     /// did.
     #[serde(skip)]
@@ -138,6 +142,18 @@ pub struct Searched {
     /// answer is in path order.
     #[serde(skip)]
     pub unranked: bool,
+}
+
+/// A word of the query that no section has, read as a typo.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+#[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
+pub struct Corrected {
+    /// The word, as the query writes it.
+    pub word: String,
+    /// The words searched for in its place, as the pages first write them:
+    /// at most three, those in the most sections first, each within one
+    /// edit of it, or two from eight characters.
+    pub read_as: Vec<String>,
 }
 
 /// A section that matches: a page's text under one heading, or before its
@@ -492,6 +508,7 @@ pub fn search(
         not_searched_builds,
         stop_words: parsed.stop_words(),
         partial_places,
+        corrected: Vec::new(),
         nothing,
         unranked: asked.order == Order::Relevance,
     })
@@ -628,8 +645,9 @@ fn ranked(
     asked: &Search<'_>,
 ) -> Option<Searched> {
     let case = parsed.case();
-    let terms = rank::terms(&parsed.words(), case);
+    let mut terms = rank::terms(&parsed.words(), case);
     let (sections, mut ranking) = sections(index, read, asked, case);
+    ranking.correct(&mut terms, case);
     let mut scored = ranking.score(&terms);
     // The sections path order's matching finds that the scorer doesn't, as
     // where `rule` is only inside "rules", come after, in path order.
@@ -666,22 +684,23 @@ fn ranked(
             continue;
         };
         // The section's line names its title and heading, and the text
-        // its description: a place is in the rest.
-        let matched: Vec<(&ReadBlock, Range<usize>)> = section
+        // its description: a place is in the rest. Each with how many of
+        // the words it needs it has.
+        let matched: Vec<(&ReadBlock, Range<usize>, usize)> = section
             .blocks
             .iter()
             .filter(|(block, _)| !matches!(block.kind, In::Title | In::Description | In::Heading))
             .filter_map(|(block, tokens)| {
                 let at = rank::found(&block.text, tokens, &terms);
-                let ranges = at
+                let found: Vec<(usize, Range<usize>)> = at
                     .iter()
                     .filter(|(t, _)| terms.get(**t).is_some_and(|t| t.needed))
-                    .flat_map(|(_, r)| r.iter().cloned())
+                    .flat_map(|(t, r)| r.iter().map(|r| (*t, r.clone())))
                     // Where path order matches it, too.
-                    .chain(parsed.find_in(&block.text));
-                let start = ranges.clone().map(|r| r.start).min()?;
-                let end = ranges.map(|r| r.end).max()?;
-                Some((*block, start..end))
+                    .chain(parsed.find_in(&block.text).map(|r| (terms.len(), r)))
+                    .collect();
+                let (range, has) = best_part(&block.text, &found)?;
+                Some((*block, range, has))
             })
             .collect();
         let page = project_path(index, &section.reading.page);
@@ -742,10 +761,9 @@ fn ranked(
                 .map(|(t, _)| written(t))
                 .collect(),
             places_total: matched.len(),
-            places: matched
+            places: best_places(&matched)
                 .into_iter()
-                .take(SECTION_PLACES)
-                .map(|(block, range)| place(block, range))
+                .map(|i| place(matched[i].0, matched[i].1.clone()))
                 .collect(),
             builds: section.builds.clone(),
         });
@@ -775,9 +793,81 @@ fn ranked(
         not_searched_builds: Vec::new(),
         stop_words: parsed.stop_words(),
         partial_places: Vec::new(),
+        corrected: corrected(&terms),
         nothing: None,
         unranked: false,
     })
+}
+
+/// The words of `terms` read as typos, each with the words read in its
+/// place.
+fn corrected(terms: &[Term]) -> Vec<Corrected> {
+    terms
+        .iter()
+        .filter(|t| !t.near.is_empty())
+        .map(|t| Corrected {
+            word: t.written.clone(),
+            read_as: t.near.iter().map(|n| n.written.clone()).collect(),
+        })
+        .collect()
+}
+
+/// Which of a section's places it shows, `matched` each with how many of
+/// the words it has: the [`SECTION_PLACES`] with the most, in the page's
+/// order.
+fn best_places<B, R>(matched: &[(B, R, usize)]) -> Vec<usize> {
+    let mut best: Vec<usize> = (0..matched.len()).collect();
+    best.sort_by_key(|&i| std::cmp::Reverse(matched.get(i).map_or(0, |m| m.2)));
+    best.truncate(SECTION_PLACES);
+    best.sort_unstable();
+    best
+}
+
+/// The part of `text` a section's place shows, from `found`, each word of
+/// the query it has by its term and where it is: the run of them with the
+/// most different words in [`EXCERPT`]'s first three quarters, the part
+/// an excerpt shows after the match's first character, or, when the whole
+/// text is shown, from the first to the last. With how many different
+/// words the text has. `None` when it has none.
+fn best_part(text: &str, found: &[(usize, Range<usize>)]) -> Option<(Range<usize>, usize)> {
+    let first = found.iter().map(|(_, r)| r.start).min()?;
+    let last = found.iter().map(|(_, r)| r.end).max()?;
+    let mut has: Vec<usize> = found.iter().map(|(t, _)| *t).collect();
+    has.sort_unstable();
+    has.dedup();
+    if text.chars().count() <= EXCERPT {
+        return Some((first..last, has.len()));
+    }
+    let mut found = found.to_vec();
+    found.sort_by_key(|(_, r)| (r.start, r.end));
+    // Each byte's character, from 0.
+    let mut at = vec![0; text.len() + 1];
+    for (n, (byte, c)) in text.char_indices().enumerate() {
+        for slot in at.iter_mut().skip(byte).take(c.len_utf8()) {
+            *slot = n;
+        }
+    }
+    at[text.len()] = text.chars().count();
+    let chars = |byte: usize| at.get(byte).copied().unwrap_or(0);
+    let mut best = (0, first..first);
+    for (i, (_, start)) in found.iter().enumerate() {
+        let from = chars(start.start);
+        let mut words: Vec<usize> = Vec::new();
+        let mut end = start.end;
+        for (t, range) in &found[i..] {
+            if chars(range.end) - from > EXCERPT * 3 / 4 {
+                break;
+            }
+            if !words.contains(t) {
+                words.push(*t);
+            }
+            end = end.max(range.end);
+        }
+        if words.len() > best.0 {
+            best = (words.len(), start.start..end);
+        }
+    }
+    Some((best.1, has.len()))
 }
 
 /// `text` cut to about `width` characters around `matched`'s first
@@ -1860,6 +1950,84 @@ mod tests {
         assert_eq!(pages[0].page, "docs/keys.md");
         assert_eq!(pages.len(), found.pages_matched);
         assert!(found.sections.is_empty());
+    }
+
+    #[test]
+    fn a_misspelt_word_finds_the_sections_of_the_word_it_s_near() {
+        let found = ranked("webhoks");
+        assert_eq!(
+            found.corrected,
+            [Corrected {
+                word: "webhoks".to_owned(),
+                read_as: vec!["webhook".to_owned()],
+            }]
+        );
+        assert!(
+            found.sections.iter().any(|s| s.page == "webhooks.md"),
+            "{:?}",
+            found.sections
+        );
+        assert_eq!(found.sections[0].has, ["webhoks"]);
+        // Its places show the word it's read as.
+        let place = &found.sections[0].places[0];
+        let shown: String = place
+            .text
+            .chars()
+            .skip(place.matched[0])
+            .take(place.matched[1] - place.matched[0])
+            .collect();
+        assert!(shown.to_lowercase().starts_with("webhook"), "{shown}");
+    }
+
+    #[test]
+    fn a_word_the_sections_have_is_never_read_as_another() {
+        assert!(ranked("agent").corrected.is_empty());
+        assert!(ranked("agents keys").corrected.is_empty());
+        let misspelt = ranked("agnet");
+        assert_eq!(misspelt.corrected[0].read_as, ["agent"]);
+        assert_eq!(
+            ranked("agent").sections.len(),
+            misspelt.sections.len(),
+            "the same sections"
+        );
+        // Three letters are too few to read as a typo.
+        assert!(ranked("kye").corrected.is_empty());
+        // Path order reads no typo.
+        let project = quill();
+        let path = search(
+            &project,
+            project.index(),
+            &Readings::default(),
+            &asked("agnet", &[], 50),
+        )
+        .unwrap();
+        assert!(path.corrected.is_empty());
+        assert!(path.places.is_empty());
+    }
+
+    #[test]
+    fn a_long_block_s_part_is_where_most_of_the_words_are_together() {
+        let filler = "lorem ipsum dolor sit amet ".repeat(20);
+        let text = format!("install first. {filler} on windows, install it with the installer.");
+        let at = |word: &str, from: usize| {
+            let start = text[from..].find(word).unwrap() + from;
+            start..start + word.len()
+        };
+        let late = text.find("on windows").unwrap();
+        let found = [
+            (0, at("install", 0)),
+            (1, at("windows", 0)),
+            (0, at("install", late)),
+        ];
+        let (range, has) = best_part(&text, &found).unwrap();
+        assert_eq!(has, 2);
+        assert_eq!(&text[range], "windows, install");
+        // A block short enough to show whole is marked from the first to the
+        // last.
+        let short = "install on windows";
+        let found = [(0, 0..7), (1, 11..18)];
+        assert_eq!(best_part(short, &found), Some((0..18, 2)));
+        assert_eq!(best_part(short, &[]), None);
     }
 
     #[test]

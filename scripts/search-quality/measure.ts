@@ -6,6 +6,7 @@
 //   node scripts/search-quality/measure.ts                  build the debug binary, then measure
 //   node scripts/search-quality/measure.ts --binary <path>  measure that binary instead
 //   node scripts/search-quality/measure.ts --order path     measure path order, the baseline
+//   node scripts/search-quality/measure.ts --typos          measure each question with a typo (#1479)
 //
 // It prints, for each set of questions, a Markdown table, one row a
 // question, and the totals.
@@ -65,6 +66,30 @@ export function order(stdout: string): string[] {
     for (const { page } of place.pages) add(page);
   }
   return pages;
+}
+
+/**
+ * The question with a typo: in its longest word, when it has four or more
+ * letters, the first pair from the middle whose letters differ swapped
+ * (`berw` for `brew`), as the comparison of search libraries made them.
+ */
+export function typo(query: string): string {
+  const words = query.split(/\s+/).filter((w) => w !== "");
+  let longest = 0;
+  words.forEach((w, i) => {
+    if (Array.from(w).length > Array.from(words[longest] ?? "").length) longest = i;
+  });
+  const letters = Array.from(words[longest] ?? "");
+  if (letters.length >= 4) {
+    for (let j = Math.floor(letters.length / 2); j < letters.length - 1; j++) {
+      if (letters[j] !== letters[j - 1]) {
+        [letters[j - 1], letters[j]] = [letters[j] ?? "", letters[j - 1] ?? ""];
+        break;
+      }
+    }
+  }
+  words[longest] = letters.join("");
+  return words.join(" ");
 }
 
 export interface Score {
@@ -135,15 +160,16 @@ function ask(binary: string, query: string, sort: string): string[] {
 }
 
 /** The table and totals of one set of questions. */
-function measure(binary: string, file: string, sort: string): string[] {
+function measure(binary: string, file: string, sort: string, typos: boolean): string[] {
   const lines = [
-    `### \`${file}\``,
+    `### \`${file}\`${typos ? ", with a typo" : ""}`,
     "",
     "| Question | Right page | Pages listed | Its place | First | In the first five |",
     "|---|---|---|---|---|---|",
   ];
   const scores: Score[] = [];
-  for (const question of questions(file)) {
+  for (const asked of questions(file)) {
+    const question = typos ? { ...asked, query: typo(asked.query) } : asked;
     const pages = ask(binary, question.query, sort);
     const s = score(pages, question.pages);
     scores.push(s);
@@ -164,10 +190,14 @@ function measure(binary: string, file: string, sort: string): string[] {
 
 function main(): void {
   const { values } = parseArgs({
-    options: { binary: { type: "string" }, order: { type: "string", default: "relevance" } },
+    options: {
+      binary: { type: "string" },
+      order: { type: "string", default: "relevance" },
+      typos: { type: "boolean", default: false },
+    },
   });
   const binary = values.binary ?? build();
-  const lines = QUESTIONS.flatMap((file) => measure(binary, file, values.order));
+  const lines = QUESTIONS.flatMap((file) => measure(binary, file, values.order, values.typos));
   process.stdout.write(`${lines.join("\n")}`);
 }
 

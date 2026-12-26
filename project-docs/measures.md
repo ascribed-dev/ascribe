@@ -198,3 +198,126 @@ Right page listed: 33 of 33. First: 22 of 33. In the first five: 27 of 33.
 | `change a phrase name everywhere` | `command/references.md` | 129 | 2 |  | yes |
 
 Right page listed: 61 of 63. First: 37 of 63. In the first five: 47 of 63.
+
+### Typos and the best places, #1479, 2026-12-26
+
+A word no section has is read as the words the sections have that are nearest it (decision [#1479](decisions/1479-search-typos.md)). Measured on the branch, from `main` at c885383, against `main` itself, with `node scripts/search-quality/measure.ts` and, for the typo sets, `--typos`, which swaps two letters in the middle of each question's longest word, as the comparison of search libraries did (`berw` for `brew`).
+
+| Set | `main`: first | Branch: first | `main`: first five | Branch: first five | `main`: listed | Branch: listed |
+|---|---|---|---|---|---|---|
+| 33 questions | 22 | 22 | 27 | 27 | 33 | 33 |
+| 63 held out | 37 | 37 | 47 | 47 | 61 | 61 |
+| 33, with a typo | 14 | **23** | 23 | **27** | 32 | 33 |
+| 63 held out, with a typo | 18 | **35** | 34 | **47** | 53 | 60 |
+
+**A question without a typo keeps its right page's place, question by question.** Two have a word no section has, and so list more pages: `require a frontmatter field`, since the docs write "required" and "requires", whose endings come off to `requir`, lists 94 pages, not 86, and `lint the writing style`, since no page says "lint", lists 139, not 124; each right page's place is the same. **With a typo, the right page is first about as often as without one:** 23 of 33 against 22, and 35 of 63 against 37. `berw` listed no page on `main` and lists `install.md` first, and `prveiew a page in vscode` moves from 31st to first. A word with a digit is never read as a typo, so `what does AS0C36 mean` stays where `main` puts it.
+
+#### `tests/search-quality/questions.toml`, with a typo
+
+| Question | Right page | Pages listed | Its place | First | In the first five |
+|---|---|---|---|---|---|
+| `reanme a page` | `command/references.md` | 136 | 1 | yes | yes |
+| `intsall windows` | `install.md` | 87 | 1 | yes | yes |
+| `what an erorr code means` | `checks/diagnostics.md` | 128 | 10 |  |  |
+| `format mardkown files` | `checks/check.md` | 131 | 1 | yes | yes |
+| `find broken extrenal links` | `checks/external-links.md` | 124 | 1 | yes | yes |
+| `start a new prjoect` | `command/init.md` | 133 | 8 |  |  |
+| `copmare output with main` | `review/diff.md` | 115 | 1 | yes | yes |
+| `ignore exitsing warnings` | `checks/baseline.md` | 91 | 5 |  | yes |
+| `wihch pages link here` | `command/references.md` | 138 | 7 |  |  |
+| `run checks in github acitons` | `checks/ci.md` | 136 | 1 | yes | yes |
+| `require a fronmtatter field` | `content-model/page-types.md` | 94 | 1 | yes | yes |
+| `reuse a pargaraph` | `writing/write-it-once.md` | 44 | 22 |  |  |
+| `product name varaible` | `writing/write-it-once.md` | 121 | 7 |  |  |
+| `difefrent content per platform` | `writing/variants.md` | 120 | 1 | yes | yes |
+| `turn off a cehck` | `checks/diagnostics/content-checks.md` | 133 | 1 | yes | yes |
+| `deifne a term` | `content-model/glossary.md` | 44 | 3 |  | yes |
+| `page owner reivew date` | `content-model/keep-current.md` | 137 | 1 | yes | yes |
+| `collpasible section` | `writing/write-a-page.md` | 89 | 1 | yes | yes |
+| `code sapmle from source file` | `examples/snippets.md` | 134 | 1 | yes | yes |
+| `delpoy to github pages` | `astro/deploy.md` | 120 | 1 | yes | yes |
+| `redriect a moved page` | `publishing/redirects.md` | 137 | 1 | yes | yes |
+| `genreate llms.txt` | `astro/agents.md` | 57 | 2 |  | yes |
+| `docs for each vesrion` | `versions/index.md` | 138 | 1 | yes | yes |
+| `sietmap and robots` | `publishing/site.md` | 17 | 1 | yes | yes |
+| `docs under a supbath` | `astro/more-than-docs.md` | 123 | 1 | yes | yes |
+| `change siedbar order` | `navigation/order.md` | 123 | 1 | yes | yes |
+| `lnik from my app to the docs` | `permalinks/index.md` | 128 | 3 |  | yes |
+| `prveiew a page in vscode` | `editor/preview.md` | 137 | 1 | yes | yes |
+| `nevoim setup` | `editor/language-server.md` | 33 | 1 | yes | yes |
+| `quick fix a prbolem` | `editor/problems.md` | 110 | 1 | yes | yes |
+| `editor autocmoplete` | `editor/writing.md` | 93 | 11 |  |  |
+| `review a pull reuqest` | `review/index.md` | 80 | 1 | yes | yes |
+| `use with cluade` | `agents/claude-code.md` | 97 | 1 | yes | yes |
+
+Right page listed: 33 of 33. First: 23 of 33. In the first five: 27 of 33.
+
+#### `tests/search-quality/questions-2.toml`, with a typo
+
+| Question | Right page | Pages listed | Its place | First | In the first five |
+|---|---|---|---|---|---|
+| `set up on a mac` | `install.md` | 114 | 25 |  |  |
+| `berw` | `install.md` | 3 | 1 | yes | yes |
+| `command not found after instlaling` | `install.md` | 135 | 1 | yes | yes |
+| `gilbc error on linux` | `troubleshooting.md` | 99 | 1 | yes | yes |
+| `my frist doc page` | `getting-started.md` | 137 | 3 |  | yes |
+| `migrate mardkown folder` | `existing-docs.md` | 126 | 1 | yes | yes |
+| `too many old warinngs` | `checks/baseline.md` | 112 | 6 |  |  |
+| `dead links to other webistes` | `checks/external-links.md` | 130 | 1 | yes | yes |
+| `lint the wrtiing style` | `checks/vale.md` | 139 | 1 | yes | yes |
+| `fail the build on warinngs` | `checks/check.md` | 126 | 1 | yes | yes |
+| `what does AS0C36 mean` | `checks/diagnostics.md` | 77 | 21 |  |  |
+| `turn off a cehck` | `checks/diagnostics/content-checks.md` | 133 | 1 | yes | yes |
+| `pages noobdy links to` | `checks/diagnostics/project-checks.md` | 130 | 38 |  |  |
+| `helath of the docs` | `checks/report-command.md` | 102 | 1 | yes | yes |
+| `reuasble snippet of text across pages` | `writing/write-it-once.md` | 133 | 40 |  |  |
+| `varaible for the product name` | `writing/write-it-once.md` | 121 | 11 |  |  |
+| `wanring callout box` | `writing/directives.md` | 86 | 3 |  | yes |
+| `tbas for npm and yarn` | `writing/directives.md` | 38 | 15 |  |  |
+| `show difefrent text per operating system` | `writing/variants.md` | 130 | 7 |  |  |
+| `collpasible section` | `writing/write-a-page.md` | 89 | 1 | yes | yes |
+| `numebred steps` | `writing/write-a-page.md` | 91 | 2 |  | yes |
+| `custom anchor for a hedaing` | `writing/inline.md` | 96 | 14 |  |  |
+| `yaml hedaer fields` | `content-model/page-types.md` | 90 | 12 |  |  |
+| `manadtory metadata` | `content-model/page-types.md` | 0 | not listed |  |  |
+| `comemnt for the next editor` | `writing/memos.md` | 118 | 13 |  |  |
+| `deifne terms` | `glossary.md` | 44 | 1 | yes | yes |
+| `stale pages reivew date` | `content-model/keep-current.md` | 127 | 1 | yes | yes |
+| `siedbar order` | `navigation/index.md` | 89 | 2 |  | yes |
+| `page temlpate for a tutorial` | `templates/command.md` | 136 | 1 | yes | yes |
+| `code sapmle from the repo` | `examples/snippets.md` | 114 | 3 |  | yes |
+| `exapmles out of date with code` | `examples/index.md` | 135 | 2 |  | yes |
+| `code lives in a sepraate repo` | `examples/docs-repository.md` | 116 | 2 |  | yes |
+| `deploy to neltify` | `astro/deploy.md` | 26 | 1 | yes | yes |
+| `github pages hotsing` | `astro/deploy.md` | 124 | 1 | yes | yes |
+| `docs under /docs path of marekting site` | `astro/more-than-docs.md` | 138 | 1 | yes | yes |
+| `llm.stxt` | `publishing/index.md` | 53 | 1 | yes | yes |
+| `theme colors css varaibles` | `astro/elements.md` | 20 | 1 | yes | yes |
+| `sietmap and robots` | `publishing/site.md` | 17 | 1 | yes | yes |
+| `page mvoed old url 404` | `publishing/redirects.md` | 137 | 1 | yes | yes |
+| `dcos for v2 and v3 side by side` | `versions/index.md`, `versions/lines.md` | 20 | not listed |  |  |
+| `freeze docs for an old reelase` | `versions/archive.md` | 120 | 10 |  |  |
+| `cut a reelase` | `versions/release.md` | 81 | 3 |  | yes |
+| `stable links from error mesasges in the app` | `permalinks/index.md` | 126 | 1 | yes | yes |
+| `tolotip help in the ui` | `permalinks/in-your-product.md` | 34 | 1 | yes | yes |
+| `swgager` | `openapi/index.md` | 4 | 2 |  | yes |
+| `endopints without docs` | `openapi/coverage.md` | 129 | 4 |  | yes |
+| `valdiate request body example` | `openapi/examples.md` | 102 | 1 | yes | yes |
+| `vsocde plugin` | `editor/index.md` | 14 | 2 |  | yes |
+| `nevoim` | `editor/language-server.md` | 1 | 1 | yes | yes |
+| `autocmoplete` | `editor/writing.md` | 0 | not listed |  |  |
+| `live prveiew while typing` | `editor/preview.md` | 101 | 1 | yes | yes |
+| `see what a reveiwer sees in a PR` | `review/index.md` | 106 | 1 | yes | yes |
+| `html preview artfiact in ci` | `review/ci-report.md` | 98 | 1 | yes | yes |
+| `what chnaged since last tag` | `review/diff.md` | 131 | 16 |  |  |
+| `cluade code setup` | `agents/claude-code.md` | 119 | 1 | yes | yes |
+| `coiplot` | `agents/copilot.md` | 12 | 1 | yes | yes |
+| `cusror ai` | `agents/index.md` | 34 | 1 | yes | yes |
+| `mcp tolos` | `agents/commands.md` | 116 | 1 | yes | yes |
+| `AGETNS.md file` | `agents/product-index.md` | 134 | 1 | yes | yes |
+| `prviacy does it send my data` | `agents/whats-sent.md` | 56 | 1 | yes | yes |
+| `json schema of comamnd output` | `contracts/json-reports.md` | 129 | 1 | yes | yes |
+| `what files to gitginore` | `command/project-files.md` | 104 | 1 | yes | yes |
+| `change a phrase name everwyhere` | `command/references.md` | 129 | 2 |  | yes |
+
+Right page listed: 60 of 63. First: 35 of 63. In the first five: 47 of 63.
