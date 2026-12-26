@@ -39,7 +39,7 @@ Each command links to its section, with its options, output, and exit codes, on 
 | [`ascribe rename`](references.md#cli-rename) | Renames a phrase, a dimension's value, a heading's id, or a page, and changes everything that uses it. |
 | [`ascribe report`](../checks/report-command.md#cli-report) | Reports what state a project is in, section by section. |
 | [`ascribe resolve`](questions.md#cli-resolve) | Resolves a page for one build and writes it as a reader of that build sees it. [A page in the site output](site-output.md) says what `--emit site` writes. |
-| [`ascribe search`](questions.md#cli-search) | Finds the sections about a subject, best first, as their readers read them, and names the line to edit. |
+| [`ascribe search`](search.md#cli-search) | Finds the sections about a subject, best first, as their readers read them, and names the line to edit. |
 | [`ascribe sources`](../examples/sources.md#cli-sources) | Copies code from other repositories, pins it in `ascribe.lock`, and says what changed when the pin moves. |
 | [`ascribe templates`](../templates/command.md#cli-templates) | Writes the page templates into a project, and says what's changed in them. |
 | [`ascribe vale`](../checks/vale-command.md#cli-vale) | Writes Vale's preset out as the project's own configuration. |

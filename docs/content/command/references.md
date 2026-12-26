@@ -4,7 +4,7 @@ title: "`ascribe link`, `refs`, and `rename`"
 description: "Check a link before writing it, list where a page, a heading, or a phrase is used, and rename one with everything that uses it."
 ---
 
-`ascribe link` and `ascribe refs` answer questions about what a page links to, without changing anything, and `ascribe rename` changes a name and every reference to it. The other commands that answer questions, such as `ascribe outline` and `ascribe search`, are in [Questions about a project](questions.md).
+`ascribe link` and `ascribe refs` answer questions about what a page links to, without changing anything, and `ascribe rename` changes a name and every reference to it. The other commands that answer questions are [`ascribe search`](search.md) and those in [Questions about a project](questions.md), such as `ascribe outline`.
 
 @include: ../_fragments/command-options.md
 

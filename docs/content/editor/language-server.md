@@ -284,7 +284,7 @@ The document can be any of the project's files. `kind` is `fixAll`, every safe f
 { "textDocument": { "uri": "file:///…/ascribe.toml" }, "query": "\"sign in to quill cloud\"", "build": "site" }
 ```
 
-The document can be any of the project's files. `query` is a query as [`ascribe search`](../command/questions.md#cli-search) takes it, and `build` is optional: without it, every build is searched.
+The document can be any of the project's files. `query` is a query as [`ascribe search`](../command/search.md#cli-search) takes it, and `build` is optional: without it, every build is searched.
 
 ### `ascribe/agentPrompt`
 
