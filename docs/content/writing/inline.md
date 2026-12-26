@@ -107,6 +107,8 @@ A published site does this with `@ascribed/elements`' script, which `@ascribed/a
 
 Every heading has an id: its [`@id`](directives.md#id) if it has one, and otherwise a slug of its text, computed the way the site's slugger computes it (GitHub's, for Astro). Links and includes name headings by these ids. Ascribe warns about a heading whose id could change without the heading being edited (its text has a phrase, or duplicates another heading's) and about a heading whose slug is empty; add `@id` to fix each.
 
+For a heading that repeats another's, such as a `### Notes` under each `## …`, `ascribe check --fix` writes the `@id`: its parent heading's slug and its own, such as `beta-notes` under `## Beta`, or the next ancestor's too when that id is taken. The first heading with the slug keeps its id. A heading with an `@id` leaves the numbering, so the numbered ids after it can move, such as `#notes-2` becoming `#notes-1`. When a link or an include names an id that would move, the fix is left for you to choose, in the editor or with `ascribe check`, and says which.
+
 ## Glossary terms
 
 ([SPEC §5.4]({repo}/blob/main/SPEC.md#54-glossary-terms))
