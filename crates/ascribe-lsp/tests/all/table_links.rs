@@ -99,6 +99,21 @@ fn a_page_with_a_table_that_moves_lists_the_relative_links_it_breaks() {
         to: path("more/index.md"),
     };
     assert_eq!(left(&f, &moved).len(), 1);
+    // A link to a heading on the page itself, `#options`, still works.
+    let here = ROWS.replace("(https://example.com)", "(#options)");
+    f.write("data/rows.json", &here);
+    f.write(
+        "docs/index.md",
+        &INDEX.replace("The options.", "The options.\n\n## Options\n"),
+    );
+    assert_eq!(
+        left(&f, &moved)[0].links,
+        [
+            "guide/keys.md#rotate-keys",
+            "guide/keys.md",
+            "guide/keys.md#revoke-keys"
+        ]
+    );
     // Moving it in its own folder changes no path.
     let renamed = Renaming::File {
         from: path("index.md"),

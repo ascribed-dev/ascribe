@@ -42,6 +42,10 @@ pub fn moved(ctx: &Ctx, mappings: &[(RelPath, RelPath)]) -> Vec<TableLinksLeft> 
         let Some(target) = &local.path else {
             return false;
         };
+        // `#id` alone names the page it's on, wherever that goes.
+        if local.written.split('?').next().is_none_or(str::is_empty) {
+            return false;
+        }
         // The path from where the page is to where the target is, against
         // the path from where each goes: a folder that moves with both
         // breaks no relative link.
