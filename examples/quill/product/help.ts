@@ -11,7 +11,8 @@
 // https://docs.quill.dev/3.4/go/, it fetches the entry from the docs first,
 // and uses the bundled file offline, on any error, or when the docs no longer
 // publish its line. A name neither has exits 1, so a product's CI fails on a
-// link the docs no longer have.
+// link the docs no longer have. It waits 2 seconds for the docs, or as many
+// milliseconds as QUILL_HELP_TIMEOUT_MS says, when that's a whole number.
 // :snippet-start: help
 import { readFileSync } from "node:fs";
 
@@ -38,6 +39,10 @@ if (file === undefined || name === undefined || (at !== -1 && choose?.length !==
   console.error("Usage: node help.ts <help.json> <name> [<folder>] [--choose <dimension>=<value>]");
   process.exit(2);
 }
+// How long to wait for the docs before using the bundled entry: 2 seconds,
+// unless QUILL_HELP_TIMEOUT_MS gives a whole number of milliseconds.
+const wait = Number(process.env.QUILL_HELP_TIMEOUT_MS);
+const timeout = Number.isInteger(wait) && wait > 0 && wait < 2 ** 32 ? wait : 2000;
 const bundled = JSON.parse(readFileSync(file, "utf8")) as Help;
 if (bundled.version !== 1) {
   throw new Error(`help.json version ${bundled.version} isn't one this product reads`);
@@ -47,7 +52,7 @@ if (bundled.version !== 1) {
 async function fetched(folder: string, name: string): Promise<Entry | undefined> {
   try {
     const response = await fetch(new URL(`${name}.json`, folder), {
-      signal: AbortSignal.timeout(2000),
+      signal: AbortSignal.timeout(timeout),
     });
     if (!response.ok) return undefined;
     const help = (await response.json()) as Help;
