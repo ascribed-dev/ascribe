@@ -1,12 +1,12 @@
 // Runs every fixture in tests/render/ through both markdown processors Astro
-// 7.3 can use, each with the plugin where Astro puts it (tests/render/README.md):
+// 7.5 can use, each with the plugin where Astro puts it (tests/render/README.md):
 // the unified pipeline with `rehypeAscribeAttributes`, and Sätteri with
 // `satteriAscribeAttributes`. Not a full Astro build, whose image
 // optimization would replace every `src`.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Element, ElementContent, Root } from "hast";
-import { markdownToHtml, type HastNode as SatteriNode, type HastVisitorInstance } from "satteri";
+import { markdownToHtml, type HastNode as SatteriNode, type HastPluginDefinition } from "satteri";
 import rehypeRaw from "rehype-raw";
 import rehypeStringify from "rehype-stringify";
 import remarkGfm from "remark-gfm";
@@ -74,7 +74,7 @@ function rehypeHighlighting() {
   };
 }
 
-function satteriHighlighting(): HastVisitorInstance & { name: string } {
+function satteriHighlighting(): HastPluginDefinition {
   return {
     name: "highlighting",
     before(root, ctx) {

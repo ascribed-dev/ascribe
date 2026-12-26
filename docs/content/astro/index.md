@@ -7,7 +7,7 @@ permalink: astro-guide
 
 `@ascribed/astro` publishes an Ascribe project as an [Astro](https://astro.build) site. It runs `ascribe build --emit site` before Astro loads content, and gives you a content collection of the built pages, with a schema generated from `ascribe.toml`. It applies heading ids and image attributes in Astro's own Markdown pipeline, so Astro's table of contents and image processing still work, loads the element library, and serves the files pages link to. In `astro dev`, it rebuilds as you edit.
 
-It supports Astro 7.3.5 and later 7.x releases.
+It supports Astro 7.5 and later 7.x releases.
 
 This guide sets a site up, in an Astro project you have. [The `@ascribed/astro` reference](reference.md) has its options, its components, and everything it does in `astro build` and `astro dev`.
 

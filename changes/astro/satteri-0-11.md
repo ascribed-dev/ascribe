@@ -1,0 +1,1 @@
+- **Behavior change: `@ascribed/astro` needs Astro 7.5 and `satteri` 0.11.** A site on satteri 0.10 or an earlier Astro must upgrade both; the Sätteri plugin's type is now satteri 0.11's `HastPluginDefinition`. See [the `@ascribed/astro` reference](docs/content/astro/reference.md).

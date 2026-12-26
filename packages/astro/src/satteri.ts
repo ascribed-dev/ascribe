@@ -1,5 +1,5 @@
 // The attribute marker and source anchors as a Sätteri hast plugin, for Astro
-// 7.3's default markdown processor (`@astrojs/markdown-satteri`).
+// 7.5's default markdown processor (`@astrojs/markdown-satteri`).
 //
 // Astro runs that processor's hast plugins in this order: highlighting, the
 // user's plugins, its image marker (which reads an `<img>`'s properties), and
@@ -8,11 +8,11 @@
 // unified processor's plugin does, and an anchor comment as a `raw` node. The
 // rules are `findEdits`'s and `findAnchors`'s.
 
-import type { HastNode as SatteriNode, HastVisitorInstance } from "satteri";
+import type { HastPluginDefinition, HastNode as SatteriNode } from "satteri";
 import { findAnchors, findEdits, toProperty, type HastNode } from "./attributes.js";
 
 /** Applies the site output's attribute markers (`ascribe-attributes`) and source anchors. */
-export function satteriAscribeAttributes(): HastVisitorInstance & { name: string } {
+export function satteriAscribeAttributes(): HastPluginDefinition {
   return {
     // The plugin's own name, shown in Astro's errors; it's spelled like the
     // marker (ELEMENT_ATTRIBUTES) but isn't it, so it stays a literal.
