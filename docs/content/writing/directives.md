@@ -448,7 +448,7 @@ Shows a table of rows from a JSON file outside the content: one row for each obj
 @table {columns="name: Option, default: Default, help: What it does", code=name|default, markdown=help}: code:data/options.json#/commands/build/options
 ```
 
-- **The address** is a [snippet's](#snippet), `<source>:<path>`, then `#` and a [JSON Pointer](https://www.rfc-editor.org/rfc/rfc6901) to the array of rows: `#/commands/build/options` is the `options` of `build` in `commands`. Without a pointer, the whole file is the array. In a key, write `~1` for `/` and `~0` for `~`.
+- **The address** is a [snippet's](#snippet), `<source>:<path>`, then `#` and a [JSON Pointer](https://www.rfc-editor.org/info/rfc6901/) to the array of rows: `#/commands/build/options` is the `options` of `build` in `commands`. Without a pointer, the whole file is the array. In a key, write `~1` for `/` and `~0` for `~`.
 - The file must be JSON, with a name that ends in `.json`, and the source's `include` must take it in. Data a command prints has to be saved to a file first.
 - **Point at names, not positions.** A step such as `#/commands/3/options` takes the fourth command, so a command added above it makes the page show another command's options, and every check still passes. `ascribe check` reports a step by position as advice. Key the data by name, as `"commands": {"build": {...}}`, and name it in the pointer.
 - **Attributes:**
