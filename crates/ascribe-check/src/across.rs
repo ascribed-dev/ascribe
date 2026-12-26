@@ -695,7 +695,11 @@ fn listed_image(
 /// matches none of the files that would be sources without it, reported at
 /// the pattern. The content root is listed again only when there's a
 /// pattern to match.
-fn unmatched_excludes(project: &Project, index: &ascribe_resolve::Project, issues: &mut Vec<Issue>) {
+fn unmatched_excludes(
+    project: &Project,
+    index: &ascribe_resolve::Project,
+    issues: &mut Vec<Issue>,
+) {
     let exclude = &project.model().project.exclude;
     if exclude.is_empty() {
         return;
@@ -708,7 +712,10 @@ fn unmatched_excludes(project: &Project, index: &ascribe_resolve::Project, issue
         .filter(|path| !ascribe_resolve::in_nested_project(path, nested))
         .collect();
     for excluded in exclude {
-        if !candidates.iter().any(|path| excluded.pattern.matches(path.as_str())) {
+        if !candidates
+            .iter()
+            .any(|path| excluded.pattern.matches(path.as_str()))
+        {
             issues.push(
                 Issue::new(
                     diagnostics::PROJECT_EXCLUDE_UNMATCHED,

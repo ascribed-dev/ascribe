@@ -918,7 +918,10 @@ fn excluded_files_get_nothing_and_a_changed_exclude_reloads() {
     let f = Fixture::new(
         &excluding,
         &[
-            ("docs/index.md", "---\ntitle: Home\n---\n[o](archive/old.md)\n"),
+            (
+                "docs/index.md",
+                "---\ntitle: Home\n---\n[o](archive/old.md)\n",
+            ),
             ("docs/archive/old.md", BROKEN),
         ],
     );

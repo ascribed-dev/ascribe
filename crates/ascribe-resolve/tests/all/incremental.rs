@@ -868,7 +868,8 @@ fn a_batch_is_taken_by_its_net_effect() {
 
 /// A model that leaves out `archive/**`, with or without the pattern.
 fn excluding(exclude: &str) -> Arc<ascribe_model::ContentModel> {
-    let text = format!("spec = \"0.1\"\n[project]\ncontent-root = \"docs\"\nexclude = [{exclude}]\n");
+    let text =
+        format!("spec = \"0.1\"\n[project]\ncontent-root = \"docs\"\nexclude = [{exclude}]\n");
     Arc::new(ascribe_model::load_str(&text, FileId::new(0)).expect("a model"))
 }
 

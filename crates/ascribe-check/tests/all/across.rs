@@ -384,7 +384,10 @@ fn excluded_files_are_not_checked_and_a_pattern_matching_none_is_advice() {
     );
     let files = [
         ("index.md", "---\ntitle: Home\n---\n\nText.\n"),
-        ("archive/old.md", "---\ntitle: Old\n---\n\n[Gone](gone.md)\n"),
+        (
+            "archive/old.md",
+            "---\ntitle: Old\n---\n\n[Gone](gone.md)\n",
+        ),
     ];
     let images = [("docs/archive/old.png", 600_000)];
     let p = project_with(&model, &files, &images);
@@ -395,7 +398,10 @@ fn excluded_files_are_not_checked_and_a_pattern_matching_none_is_advice() {
         .iter()
         .filter_map(|d| p.display_path(d.location.file))
         .collect();
-    assert!(paths.iter().all(|path| !path.contains("archive")), "{paths:?}");
+    assert!(
+        paths.iter().all(|path| !path.contains("archive")),
+        "{paths:?}"
+    );
     // The misspelled pattern matches nothing, and is reported at itself.
     let unmatched: Vec<&Diagnostic> = all
         .iter()
@@ -412,7 +418,10 @@ fn excluded_files_are_not_checked_and_a_pattern_matching_none_is_advice() {
     let model = format!("{model}\n[checks]\nproject-exclude-unmatched = \"off\"\n");
     let p = project_with(&model, &files, &images);
     let all = check_all_builds(&p);
-    assert!(all.iter().all(|d| d.slug.as_str() != "project-exclude-unmatched"));
+    assert!(
+        all.iter()
+            .all(|d| d.slug.as_str() != "project-exclude-unmatched")
+    );
 }
 
 #[test]
