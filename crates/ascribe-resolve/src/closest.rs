@@ -330,8 +330,9 @@ fn word_matches(word: &str, other: &str) -> bool {
 
 /// The pages a link to the missing page `written`, with the heading `id`,
 /// most likely meant: a file whose name differs only in case first, then
-/// pages with a heading whose id is `id`, then pages [`near_enough`] to the
-/// path or to its file name. Each keeps the `#id` when it has the heading.
+/// pages with a heading whose id is `id`, then pages whose file name is
+/// [`near_enough`] to the written one's, closest path first. Each keeps the
+/// `#id` when it has the heading.
 ///
 /// A page that's only somewhat like the path isn't offered: a fix an agent
 /// may apply without reading it is right when it's there, so none is better
@@ -350,32 +351,22 @@ fn closest_pages(
         .unwrap_or_default();
     let has_heading = |path: &RelPath| headed.contains(path);
     let written_name = name(written);
-    // The most edits each comparison allows: a third of what's compared.
-    let path_bound = written.chars().count() / 3;
+    // The most edits the file name may be from the one written: a third of
+    // its length.
     let name_bound = written_name.chars().count() / 3;
-    // Every page but the case twin, scored by how far its path, or its file
-    // name, is from the one written. A page without the heading is only
-    // offered when it's near enough, so its distance isn't worked out
-    // further.
+    // Every page but the case twin whose file name is near enough, or that
+    // has the heading, ranked by how far its path is from the one written.
+    // A sibling in the same folder is near by path however unlike its name
+    // is, so the name decides which pages are offered.
     let mut scored: Vec<(usize, &RelPath)> = project
         .pages()
         .filter(|f| f.kind == FileKind::Page && Some(&f.path) != actual)
         .filter_map(|f| {
             let candidate = link_path(&f.path, from);
-            let (path_bound, name_bound) = if has_heading(&f.path) {
-                (usize::MAX, usize::MAX)
-            } else {
-                (path_bound, name_bound)
-            };
-            let distance = edit_distance_within(written, &candidate, path_bound)
-                .into_iter()
-                .chain(edit_distance_within(
-                    &written_name,
-                    &name(&candidate),
-                    name_bound,
-                ))
-                .min()?;
-            Some((distance, &f.path))
+            if !has_heading(&f.path) {
+                edit_distance_within(&written_name, &name(&candidate), name_bound)?;
+            }
+            Some((edit_distance(written, &candidate), &f.path))
         })
         .collect();
     scored.sort();

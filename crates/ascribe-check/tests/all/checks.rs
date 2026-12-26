@@ -551,7 +551,7 @@ fn on_disk(dir: &std::path::Path, extra: &str, files: &[(&str, &str)]) -> Projec
 fn a_link_into_a_nested_project_says_whose_file_it_is() {
     let dir = tempfile::tempdir().expect("a temporary directory");
     let (start, home, editor) = (
-        page("[a](../editor/docs/index.md) [b](../editor/docs/)"),
+        page("[a](../editor/docs/index.md#use) [b](../editor/docs/)"),
         page("Home."),
         page("The editor."),
     );
@@ -574,10 +574,9 @@ fn a_link_into_a_nested_project_says_whose_file_it_is() {
             "`../editor/docs/` is in another project, `docs/editor`, so it can't be linked to",
         ]
     );
-    assert!(
-        all.iter()
-            .all(|d| d.slug.as_str() == "link-target-missing" && d.fixes.is_empty())
-    );
+    // A route-like link gets the route warning, as SPEC §5.2 says.
+    assert_eq!(slugs(&p), ["link-target-missing", "link-route"]);
+    assert!(all.iter().all(|d| d.fixes.is_empty()));
 
     let dir = tempfile::tempdir().expect("a temporary directory");
     let p = on_disk(
@@ -589,7 +588,7 @@ fn a_link_into_a_nested_project_says_whose_file_it_is() {
     assert_eq!(
         all[0].message,
         "`../editor/docs/index.md` is in another project, `docs/editor`, so it can't be linked to; \
-         name it through a source instead: `editor:docs/index.md`"
+         name it through a source instead: `editor:docs/index.md#use`"
     );
     assert!(all[0].fixes.is_empty());
 }
@@ -667,6 +666,31 @@ fn a_link_to_a_missing_page_is_offered_no_unrelated_page() {
     assert!(all[0].fixes.is_empty(), "{:#?}", all[0].fixes);
     assert!(all[1].fixes.is_empty(), "{:#?}", all[1].fixes);
     assert_eq!(all[2].fixes.len(), 1);
+}
+
+/// In a deep folder, a page beside the missing one is near by path however
+/// unlike its name is, so it isn't offered; the page whose name is near is.
+#[test]
+fn a_sibling_with_an_unlike_name_is_not_offered() {
+    let p = project(&[
+        (
+            "guides/advanced/start.md",
+            &page("[a](configure.md) [b](instal.md)"),
+        ),
+        ("guides/advanced/install.md", &page("Install.")),
+        ("guides/advanced/upgrade.md", &page("Upgrade.")),
+    ]);
+    let all = check_files(&p);
+    let messages: Vec<&str> = all.iter().map(|d| d.message.as_str()).collect();
+    assert_eq!(
+        messages,
+        [
+            "`configure.md` doesn't exist",
+            "`instal.md` doesn't exist; did you mean `install.md`?",
+        ]
+    );
+    assert!(all[0].fixes.is_empty(), "{:#?}", all[0].fixes);
+    assert_eq!(all[1].fixes.len(), 1);
 }
 
 #[test]

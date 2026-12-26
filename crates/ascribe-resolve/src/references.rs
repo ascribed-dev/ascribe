@@ -346,7 +346,7 @@ pub fn resolve_reference(
     // A page or folder of a project nested in the content root: its files
     // aren't this project's, so a link can't reach them.
     if (local.source || local.route_like) && in_nested_project(path, sources.nested_projects()) {
-        return nested(model, layout, path, sources.nested_projects());
+        return nested(model, layout, local, path, sources.nested_projects());
     }
     if local.source {
         return if sources.contains(path) {
@@ -432,7 +432,13 @@ pub fn resolve_reference(
 /// What a link to a page or folder of a project nested in the content root
 /// names: the other project, and the same file through a source in this
 /// repository whose folder holds it and that reads it, when one does.
-fn nested(model: &ContentModel, layout: &Layout, path: &RelPath, nested: &[RelPath]) -> Resolution {
+fn nested(
+    model: &ContentModel,
+    layout: &Layout,
+    local: &Local,
+    path: &RelPath,
+    nested: &[RelPath],
+) -> Resolution {
     let project = nested
         .iter()
         .filter(|dir| path.starts_with(dir))
@@ -448,8 +454,12 @@ fn nested(model: &ContentModel, layout: &Layout, path: &RelPath, nested: &[RelPa
                 .find_map(|source| {
                     let folder = RelPath::parse(&source.path).ok()?;
                     let rest = in_project.relative_to(&folder)?;
-                    (!rest.is_root() && rest.is_inside() && source.reads(rest.as_str()))
-                        .then(|| format!("{}:{rest}", source.name))
+                    (!rest.is_root() && rest.is_inside() && source.reads(rest.as_str())).then(
+                        || match &local.fragment {
+                            Some(id) => format!("{}:{rest}#{id}", source.name),
+                            None => format!("{}:{rest}", source.name),
+                        },
+                    )
                 })
         })
         .flatten();
@@ -699,6 +709,16 @@ pub fn reference_issue(
                 ));
             }
             Some(issue)
+        }
+        // SPEC §5.2: a route-like link that names no file of the project
+        // gets the route warning, not a missing-file error.
+        Resolution::Nested { project, .. } if matches!(target, Target::Local(l) if l.route_like && !l.source) => {
+            Some(
+                Issue::new(diagnostics::LINK_ROUTE, here)
+                    .with_variant("nested")
+                    .with_arg("path", written)
+                    .with_arg("project", project.to_string()),
+            )
         }
         Resolution::Nested { project, address } => {
             let issue = Issue::new(missing_slug, here)
