@@ -11059,16 +11059,17 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Link checks: say when a target is in another project or is a folder, and drop unrelated suggestions",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1470",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1470"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVGVH4",
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1520"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Link checks: say when a target is in another project or is a folder, and drop unrelated suggestions"
     },
     {
@@ -11246,8 +11247,11 @@
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1521"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "In review",
       "title": "ascribe search: a typo fallback, and excerpts that show the best match"
     },
     {
@@ -11316,16 +11320,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Windows: output::help_in_a_product fails now and then, printing the bundled entry instead of the served one",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1505",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1505"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVHyLQ",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1514"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Windows: output::help_in_a_product fails now and then, printing the bundled entry instead of the served one"
     },
     {
@@ -11357,8 +11359,11 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVH0HQ",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1522"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Published sites: open a picture fitted to the window, and one ascribe.toml setting to turn it off"
     },
     {
@@ -11394,7 +11399,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1518"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "In review",
       "title": "VS Code: the glossary test fails now and then, the language server’s quick fix missing from the code actions"
     },
     {
@@ -11404,16 +11409,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe rename: say which links in table cells it left unchanged",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1515",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1515"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVI77I",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1519"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "ascribe rename: say which links in table cells it left unchanged"
     },
     {
@@ -11432,6 +11435,86 @@
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "Done",
       "title": "ascribe agents sync: warn of each project’s [checks] mistake, naming the project"
+    },
+    {
+      "content": {
+        "body": "Found while fixing #1512 (PR #1518).\n\nVS Code's `getCodeActions` cancels a request for code actions when a code action provider for the document is registered or removed while it runs. It then answers with only the actions that already came back, without throwing. The language server's actions come back last, after a round trip to the server, so they're the ones left out. In #1512 this dropped the glossary quick fix in about 1 run in 8 locally. The light bulb isn't affected, because it asks again when the providers change.\n\nTwo other places ask once and can get the same partial answer:\n\n- `packages/vscode/test/integration/suite/quill.it.ts:1303`, \"offers Prompt agent on a problem after its quick fixes\": it asks once and checks that Prompt agent comes after the quick fixes. A cancelled request can leave out the server's fixes (the order check then passes vacuously), or Prompt agent itself.\n- `packages/vscode/src/actions/barPick.ts`, `codeFixes`: it asks once, so the actions bar can miss the server's fixes when a provider registers at that moment. That's product code, so a reader could see it.\n\n**Done looks like:**\n\n- The quill test waits for the actions it checks, the way `glossary.it.ts` now does with `waitFor`.\n- `codeFixes` doesn't show a partial list when the request was cancelled this way, for example by asking again when the provider set changed, with a test.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1523,
+        "repository": "ascribed-dev/ascribe",
+        "title": "VS Code: a code action request cancelled when a provider registers drops the server's fixes in the quill test and the actions bar",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1523",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVJm6o",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Ready",
+      "title": "VS Code: a code action request cancelled when a provider registers drops the server's fixes in the quill test and the actions bar"
+    },
+    {
+      "content": {
+        "body": "A follow-up to #1461 (PR 1513), from its review, approved by Kyle on 26 December 2026.\n\n`ascribe report`'s external link check (`external_links` in `crates/ascribe-report/src/links.rs`) walks each file's `file.references`. Since #1461, a link in a `@table`'s Markdown cell is resolved too, but it lives in `Project::table_links(path)` (`crates/ascribe-resolve/src/project.rs`), so an external link in a cell is never checked. A dead URL in a data file goes unreported.\n\n**Done looks like:**\n\n- `external_links` also takes each file's `table_links` whose resolution is `External`, with a host. Each is reported at the `@table` directive's line, since the link is in the data file and has no destination span of its own.\n- Anything in the report that uses a link's destination span, such as a suggested replacement for a redirect, handles a cell link without one. It names the data file to change instead of offering an edit to the page.\n- A test in `crates/ascribe-report/` with a dead and a live URL in a cell, and the same URL in prose and in a cell checked once.\n- The `ascribe report` page says cell links are checked, and there's a changelog entry.\n\nTouches: crates/ascribe-report/src/links.rs\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1524,
+        "repository": "ascribed-dev/ascribe",
+        "title": "ascribe report: check external links in table cells",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1524",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVJviw",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Ready",
+      "title": "ascribe report: check external links in table cells"
+    },
+    {
+      "content": {
+        "body": "Approved by Kyle on 26 December 2026.\n\n`docs/content/command/questions.md` (\"`ascribe explain`, `model`, `outline`, `resolve`, and `search`\") passed the 50,000 characters an agent reads in one go (`page-size`) once ranked search was documented in PR 1503. PR 1521 (#1479, typos and excerpts) may add more. `ascribe search` has the most to say of the five, so it gets a page of its own.\n\n**Done looks like:**\n\n- `ascribe search` moves to its own page, `docs/content/command/search.md`, listed in `docs/ascribe.nav` beside the others. `questions.md` keeps the other four commands, and its title drops `search`.\n- Every link to the search section, in the docs, in `crates/ascribe-cli` help text that links to the docs, and in the agents' files `ascribe agents sync` writes, points at the new page. Its permalink and any redirect follow the docs' rules for a moved section.\n- Neither page is over the limit: `cargo run -q -p ascribe-cli -- check --config docs` has no `page-size` problem for them.\n- The sidebar fixture is re-blessed (`ASCRIBE_BLESS=1 cargo test -p ascribe-emit --test all site_sidebar`).\n- No change to the command itself. This is docs only.\n\nStart it after PR 1521 (#1479) merges, since both change the search section.\n\nTouches: docs/content/command/questions.md, docs/content/command/search.md (new), docs/ascribe.nav, site/test/fixtures/sidebar.json\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1525,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Docs: give ascribe search a page of its own",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1525",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVJvkI",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Ready",
+      "title": "Docs: give ascribe search a page of its own"
+    },
+    {
+      "content": {
+        "body": "A design question, from the review of PR 1513 (#1461), filed at Kyle's word on 26 December 2026.\n\nSince #1421, a `@table`'s Markdown cells render as Markdown, and raw HTML in them passes through to the site output and the HTML export as it does in page text. So does a link with any scheme. A `<script>`, an `onerror=` attribute, or `[x](javascript:…)` in a cell reaches the reader's browser exactly as it would if written in a page.\n\nFor the project's own pages that's by design (SPEC's \"HTML passthrough\"). The difference with tables is where the text comes from. A table's data file can come through a source from another repository (§7). That's the one way another repository's text becomes rendered Markdown in a page: a source's files can be snippets (rendered as code) and tables, but not included prose. The copies are committed and pinned, so an author does see the text change when they update the source. But a data file is easy to skim, and a dependency's maintainer, not the author, wrote it.\n\n**Question for Kyle: how much should Ascribe trust a table's data from a source?**\n\n- **A. As much as page text (today).** Document in SPEC §4.14 and on the `@table` page that sourced cells are rendered like prose, raw HTML included, and that updating a source should be reviewed like a change to a page.\n- **B. Less than page text: sourced cells don't render raw HTML or script links.** **Recommended.** In a cell from a sourced data file, raw HTML is shown as its text, and a link whose scheme isn't `http`, `https`, or `mailto` (or a project path) renders as its text, with a warning from `ascribe check` naming the cell. The project's own data files keep rendering like prose. It removes the one path where another repository's HTML reaches readers, and it costs little, since tables rarely need raw HTML.\n- **C. The same for every cell.** As B, for the project's own data files too. Simpler to explain, but it changes what existing tables render.\n- **D. A setting on the source,** such as `trusted = true`, with B as the default for sources that don't set it.\n\nWhatever's chosen is a change to SPEC §4.14 with a decision recorded. B, C, and D change both renderers' output (`tests/render/` fixtures for both), with a conformance case.\n\nTouches: SPEC.md §4.14, crates/ascribe-emit/src/render/, crates/ascribe-emit/src/site/, packages/astro/, crates/ascribe-check/src/checks/tables.rs, tests/render/\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1526,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Tables: how far to trust Markdown cells from another repository’s data",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1526",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVJvxk",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "Tables: how far to trust Markdown cells from another repository’s data"
+    },
+    {
+      "content": {
+        "body": "Approved by Kyle on 26 December 2026, from the work on #1479.\n\n`ascribe search` (`crates/ascribe-query/src/search.rs`, after #1465) folds a few word endings (-ing, -ed, -es, -s). A search for `page` still doesn't count \"pages\" toward a section's rank, and similar pairs miss too. The #1479 implementor tried two small fixes, and both made the held-out questions (`tests/search-quality/`, 63 questions) worse:\n\n- Also removing a final \"e\": right page first fell from 37 to 30.\n- Removing only \"-s\": it fell to 32.\n\nSo it needs a proper stemmer, or a list of exceptions to the current endings.\n\n**Question for Kyle: may search add a stemmer library?**\n\n- **A. `rust-stemmers`** (the Snowball stemmers; MIT or BSD-3-Clause; no required dependencies, serde optional), English only, used in place of the hand-written endings. **Recommended:** it's the standard algorithm, and an exceptions list grows with every miss. The PR keeps it only if the measurement shows no loss.\n- **B. No new dependency:** a short list of exceptions in `search.rs`, measured the same way.\n\n**Done looks like, once that's answered:**\n\n- `page` and `pages` (and the other pairs the PR names) rank the same sections.\n- #1464's measurement, both question sets, is recorded in the PR with no loss on the held-out set against `main`, beside #1479's numbers.\n- With A, the crate is allowed in `.cargo/deny.toml`, and `cargo deny` and `cargo machete` pass.\n- Excerpts (#1479) still highlight the words as the reader typed them.\n\nIt changes `search.rs`, so it starts after #1479 and #1497.\n\nTouches: crates/ascribe-query/src/search.rs, Cargo.toml, .cargo/deny.toml with A\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1527,
+        "repository": "ascribed-dev/ascribe",
+        "title": "ascribe search: rank \"pages\" for \"page\", with a stemmer or a list of exceptions",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1527",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVJvyg",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "ascribe search: rank \"pages\" for \"page\", with a stemmer or a list of exceptions"
     }
   ]
 }
