@@ -1,0 +1,12 @@
+description: >-
+  A key of `[search] synonyms` is one word a reader searches for, and its
+  value the words or phrases the pages use for it. A word that is the key
+  itself, compared without case, a key with no words, and a key that isn't
+  one word are errors.
+spec: ["7.2"]
+tags: [model]
+
+diagnostics:
+  - {slug: model-search-synonym, file: ascribe.toml, line: 5}
+  - {slug: model-search-synonym, file: ascribe.toml, line: 6}
+  - {slug: model-search-synonym, file: ascribe.toml, line: 7}

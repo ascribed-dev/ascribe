@@ -647,6 +647,7 @@ fn ranked(
     let case = parsed.case();
     let mut terms = rank::terms(&parsed.words(), case);
     let (sections, mut ranking) = sections(index, read, asked, case);
+    rank::synonyms(&mut terms, &index.model().search.synonyms, case);
     ranking.correct(&mut terms, case);
     let mut scored = ranking.score(&terms);
     // The sections path order's matching finds that the scorer doesn't, as

@@ -433,6 +433,7 @@ impl<'s> Loader<'s> {
         self.set_aside.append(&mut set_aside);
         let intended = self.intended(root.get("intended"), &phrases, &features);
         let crawlers = self.crawlers(root.get("crawlers"));
+        let search = self.search(root.get("search"));
         let listing = self.listing(root.get("listing"), &types, &project.value.content_root);
 
         Some(ContentModel {
@@ -461,6 +462,7 @@ impl<'s> Loader<'s> {
             checks,
             intended,
             crawlers,
+            search,
             listing,
             taken,
             warnings: Vec::new(),

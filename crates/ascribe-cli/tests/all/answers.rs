@@ -2299,3 +2299,31 @@ fn search_says_which_words_it_read_as_typos() {
         "{text}"
     );
 }
+
+#[test]
+fn search_reads_a_readers_word_as_the_words_the_project_lists_for_it() {
+    let dir = tempfile::tempdir().unwrap();
+    write(
+        &dir.path().join("ascribe.toml"),
+        "spec = \"0.1\"\n\n[search.synonyms]\nswagger = [\"openapi\"]\n",
+    );
+    write(
+        &dir.path().join("docs/api.md"),
+        "---\ntitle: API reference\n---\n\nPages from an OpenAPI spec.\n",
+    );
+    write(
+        &dir.path().join("docs/install.md"),
+        "---\ntitle: Install\n---\n\nRun the installer.\n",
+    );
+    let found = json(dir.path(), &["search", "Swagger"], 0);
+    let pages: Vec<&str> = found["sections"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| s["page"].as_str().unwrap())
+        .collect();
+    assert_eq!(pages, ["api.md"], "{found}");
+    assert_eq!(found["sections"][0]["has"], serde_json::json!(["Swagger"]));
+    // A word with synonyms isn't read as a typo.
+    assert_eq!(found["corrected"], serde_json::json!([]), "{found}");
+}

@@ -1,0 +1,1 @@
+- **`ascribe search` reads a reader's word as the words a project lists for it in `[search] synonyms`.** A word listed there, such as `swagger = ["openapi"]`, also finds the project's own words. See [`ascribe search`](docs/content/command/search.md).

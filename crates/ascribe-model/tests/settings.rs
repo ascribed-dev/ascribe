@@ -83,7 +83,7 @@ fn host(table: &str, key: &str) -> Host {
         // A site, since `agents` defaults to `true` only with one.
         "consumer" => ("", "[consumer]", &[("site", "\"https://example.com\"")]),
         "project" | "fragments" | "versions" | "glossary" | "images" | "editor" | "checks"
-        | "checks.links" | "crawlers" | "listing" => {
+        | "checks.links" | "crawlers" | "listing" | "search" => {
             let header = Box::leak(format!("[{table}]").into_boxed_str());
             ("", header, &[])
         }
