@@ -2274,3 +2274,28 @@ fn concise_is_text_where_an_answer_has_no_one_line_form() {
         assert_eq!(concise, text, "{args:?}");
     }
 }
+
+#[test]
+fn search_says_which_words_it_read_as_typos() {
+    let root = repository_root();
+    let text = stdout(&run(
+        &root,
+        &["search", "webhoks agnet", "--config", "examples/quill"],
+        0,
+    ));
+    assert!(
+        text.contains("No section has webhoks: searched for webhook in its place.\n")
+            && text.contains("No section has agnet: searched for agent in its place.\n"),
+        "{text}"
+    );
+    // Three words it's read as are listed as a list is written.
+    let text = stdout(&run(
+        &root,
+        &["search", "mave", "--config", "examples/quill"],
+        0,
+    ));
+    assert!(
+        text.contains("No section has mave: searched for make, have, or save in its place.\n"),
+        "{text}"
+    );
+}

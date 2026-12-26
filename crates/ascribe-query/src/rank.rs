@@ -250,8 +250,10 @@ impl Index {
                 continue;
             };
             let length = word.chars().count();
+            // A number or a code one digit off is another, not a typo.
             if term.phrase.is_some()
                 || length < TYPO_SHORTEST
+                || word.chars().any(|c| c.is_numeric())
                 || vocabulary.contains_key(word.as_str())
             {
                 continue;
@@ -263,7 +265,12 @@ impl Index {
                 .iter()
                 .filter(|(v, _)| v.chars().count().abs_diff(length) <= most)
                 .filter_map(|(v, n)| {
-                    let distance = strsim::damerau_levenshtein(word, v);
+                    // Under `--case`, a difference of case isn't an edit.
+                    let distance = if case {
+                        strsim::damerau_levenshtein(&word.to_lowercase(), &v.to_lowercase())
+                    } else {
+                        strsim::damerau_levenshtein(word, v)
+                    };
                     (distance <= most).then_some((*v, *n, distance))
                 })
                 .collect();
@@ -566,7 +573,7 @@ mod tests {
             ["Bred", "", "", "bred"],
             ["Configuration", "", "", "configuration"],
         ]);
-        let mut terms = query("berw brew bre configuraiton confguraiton");
+        let mut terms = query("berw brew bre configuraiton confguraiton asc999 2031");
         idx.correct(&mut terms, false);
         let near =
             |t: usize| -> Vec<&str> { terms[t].near.iter().map(|n| n.written.as_str()).collect() };
@@ -575,10 +582,29 @@ mod tests {
         assert!(near(2).is_empty(), "three letters stay");
         assert_eq!(near(3), ["configuration"]);
         assert_eq!(near(4), ["configuration"], "two edits from eight letters");
+        assert!(near(5).is_empty(), "a word with a digit stays");
+        assert!(near(6).is_empty(), "a number stays");
         let mut terms = query("brex");
         idx.correct(&mut terms, false);
         let near: Vec<&str> = terms[0].near.iter().map(|n| n.word.as_str()).collect();
         assert_eq!(near, ["brew", "bred"], "the most common first");
+        // Under `--case`, a difference of case isn't an edit.
+        let mut cased = Index::new();
+        for s in [["Brew", "", "", "Brew"], ["Drew", "", "", "drew"]] {
+            cased.add(
+                s.map(|t| tokens(t, true).into_iter().map(|t| t.word).collect()),
+                s.map(|t| vec![t.to_owned()]),
+            );
+        }
+        let q = Query::parse("brew").unwrap().matching_case(true);
+        let mut cased_terms = super::terms(&q.words(), true);
+        cased.correct(&mut cased_terms, true);
+        let near: Vec<&str> = cased_terms[0]
+            .near
+            .iter()
+            .map(|n| n.written.as_str())
+            .collect();
+        assert_eq!(near[0], "Brew", "the nearest first: no edit");
     }
 
     #[test]
