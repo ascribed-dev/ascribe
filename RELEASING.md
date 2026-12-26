@@ -145,7 +145,7 @@ Reread the sources of the crawlers Ascribe knows, by purpose, in `crates/ascribe
 
 A release doesn't check the page templates' pin, `scripts/templates/upstream.toml`: it ships the set as `main` has it. The [Templates workflow](.github/workflows/templates.yml) checks their repository every week and opens a pull request when The Good Docs Project releases, and a person reads their words before merging it. If that pull request is open, merge it before the release or leave it for the next one; either is fine.
 
-Reread the landing page's "Where it's going" (`site/home/content/index.md`): an item the release ships, or a plan that was dropped, comes off the list, and nothing checks it but you. Its claims' availability marks are checked: `ascribe check` on `site/home` reports `availability-left-behind` once the docs' release tables move past them.
+Reread what the site's pages say Ascribe doesn't do yet: the "For now" list under "What it doesn't do" in `site/home/content/why.md`. A limitation the release lifts comes off the list, and nothing checks it but you. The landing page, `site/home/content/index.md`, has no list of plans: its "Where it's going" went when 0.4.1 shipped the last item on it. The site's claims' availability marks are checked: `ascribe check` on `site/home` reports `availability-left-behind` once the docs' release tables move past them.
 
 ### 2. Set the version
 
