@@ -67,6 +67,10 @@
   --ascribe-tab-hover-background: #e1ebf1;
   /* End of generated tabs. */
 
+  /* The overlay a picture opens larger in: the page's own colors. */
+  --ascribe-enlarged-background: Canvas;
+  --ascribe-enlarged-color: CanvasText;
+
   /* The copy button on code blocks: `none` leaves it out. */
   --ascribe-copy-display: block;
   /* Generated from design/tokens.toml by scripts/design/tokens.ts: copy, light. */
@@ -542,6 +546,101 @@ ascribe-group {
 
 @media print {
   .ascribe-copy {
+    display: none;
+  }
+}
+
+/* Opening a picture larger (CONTRACT.md §13) ---------------------------- */
+
+/* A marked picture the overlay would show noticeably larger, which the
+   script has put in a link to its file. */
+.ascribe-enlarge {
+  cursor: zoom-in;
+}
+
+/* The overlay the script opens a linked picture in: the file, over the page,
+   as large as the window allows and no larger than the file. Its padding is
+   what the script leaves the picture's room for: one --ascribe-space at the
+   sides and the bottom, three at the top, where the close button is. */
+.ascribe-enlarged {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: calc(var(--ascribe-space) * 3) var(--ascribe-space) var(--ascribe-space);
+  border: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--ascribe-enlarged-background);
+  color: var(--ascribe-enlarged-color);
+  cursor: zoom-out;
+}
+
+.ascribe-enlarged[open] {
+  display: grid;
+  place-items: center;
+}
+
+/* A picture taller than the window: as wide as the window allows, at the
+   top, and the overlay scrolls, without scrolling the page behind it. */
+.ascribe-enlarged-tall[open] {
+  place-items: start center;
+}
+
+.ascribe-enlarged-open {
+  overflow: hidden;
+}
+
+.ascribe-enlarged::backdrop {
+  background: transparent;
+}
+
+.ascribe-enlarged img {
+  max-width: 100%;
+  height: auto;
+  /* The window's height, less the overlay's padding; on a phone, the
+     height left by the address bar. */
+  max-height: calc(100vh - var(--ascribe-space) * 4);
+  max-height: calc(100dvh - var(--ascribe-space) * 4);
+  object-fit: contain;
+  cursor: default;
+}
+
+.ascribe-enlarged-tall img {
+  max-height: none;
+}
+
+/* The close button, in the copy button's colors. */
+.ascribe-enlarged-close {
+  position: fixed;
+  inset-block-start: var(--ascribe-space-small);
+  inset-inline-end: var(--ascribe-space-small);
+  padding: var(--ascribe-space-small) var(--ascribe-space);
+  border: var(--ascribe-border-width) solid var(--ascribe-border-color);
+  border-radius: var(--ascribe-radius);
+  background: var(--ascribe-copy-background);
+  color: var(--ascribe-copy-color);
+  font-family: var(--ascribe-font-family);
+  font-size: var(--ascribe-font-size-small);
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.ascribe-enlarged-close:hover {
+  background: var(--ascribe-copy-hover-background);
+}
+
+.ascribe-enlarged-close:focus-visible {
+  outline: 2px solid var(--ascribe-copy-focus-color);
+  outline-offset: 1px;
+}
+
+@media print {
+  .ascribe-enlarged[open] {
     display: none;
   }
 }

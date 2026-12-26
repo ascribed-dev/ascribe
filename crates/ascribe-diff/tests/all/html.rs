@@ -309,6 +309,10 @@ pub fn assert_no_requests(html: &str) {
     }
     assert!(!lower.contains("<link"), "a linked file");
     for (i, _) in lower.match_indices("url(") {
+        // A script's `new URL(…)`, which reads an address, loads nothing.
+        if lower[..i].ends_with("new ") {
+            continue;
+        }
         let value = lower[i + 4..].trim_start_matches(['"', '\'', ' ']);
         assert!(
             value.starts_with("data:") || value.starts_with('#'),

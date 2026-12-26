@@ -62,6 +62,34 @@ export const DATA_COPY = "data-ascribe-copy";
 export const CLASS_COPY_STATUS = "ascribe-copy-status";
 
 /**
+ * On the link the element library's script puts a picture in when a
+ * reader can open it larger (packages/elements/CONTRACT.md §13).
+ */
+export const CLASS_ENLARGE = "ascribe-enlarge";
+
+/**
+ * The `<dialog>` a picture opens in, over the page
+ * (packages/elements/CONTRACT.md §13).
+ */
+export const CLASS_ENLARGED = "ascribe-enlarged";
+
+/** The close button of that `<dialog>`. */
+export const CLASS_ENLARGED_CLOSE = "ascribe-enlarged-close";
+
+/**
+ * On that `<dialog>` while its picture, fitted to the window's height,
+ * would be narrower than the page shows it, so it's fitted to the
+ * window's width and scrolls.
+ */
+export const CLASS_ENLARGED_TALL = "ascribe-enlarged-tall";
+
+/**
+ * On the page's root element while a picture is open over it, so the
+ * page behind doesn't scroll.
+ */
+export const CLASS_ENLARGED_OPEN = "ascribe-enlarged-open";
+
+/**
  * `<ascribe-operation>`: an operation of a declared API, from `@operation`
  * (packages/elements/CONTRACT.md §11).
  */
@@ -99,6 +127,12 @@ export const DATA_TERM = "data-ascribe-term";
 
 /** The line a link out of a line leads to, on its link (packages/elements/CONTRACT.md §10). */
 export const DATA_RELEASE_LINE = "data-ascribe-release-line";
+
+/**
+ * On a picture a reader can open larger, fitted to the window, with
+ * `[images] enlarge` on (packages/elements/CONTRACT.md §13).
+ */
+export const DATA_ENLARGE = "data-ascribe-enlarge";
 
 /** The element the report draws into. */
 export const ID_REPORT = "ascribe-review";

@@ -42,7 +42,7 @@ All in `packages/`, a pnpm workspace with `examples/astro-site` and `tests/zod`.
 | [`@ascribed/elements`](packages/elements) | The custom elements the site output uses, to the letter of [CONTRACT.md](packages/elements/CONTRACT.md). |
 | [`@ascribed/review`](packages/review) | Reviewing pages as readers see them: marking changed blocks, and placing a pull request's review threads beside them. |
 | [Ascribe for VS Code](packages/vscode) (`ascribe-vscode`) | The editor extension: a client of the language server, the page preview, and review in the editor. |
-| [`@ascribed/archive`](packages/archive) | An archive's search script and the full-size links of its pictures, which `ascribe versions export`, `ascribe export`, and `ascribe preview` write from the binary's copy. Private: it isn't published. |
+| [`@ascribed/archive`](packages/archive) | An archive's search script and its larger pictures, the element library's own, which `ascribe versions export`, `ascribe export`, and `ascribe preview` write from the binary's copy. Private: it isn't published. |
 
 ### Everything else
 

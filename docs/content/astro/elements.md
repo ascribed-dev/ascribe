@@ -5,7 +5,7 @@ description: "`@ascribed/elements`: the custom elements the site output uses, th
 permalink: elements
 ---
 
-The site output writes Ascribe's constructs as custom elements, such as `<ascribe-note>` for a note. `@ascribed/elements` is the library that draws them: a stylesheet for every element, and a small script for `<ascribe-tabs>`, the only one with behavior, which also adds a [copy button](#copy-buttons) to each code block. This page lists the elements and the CSS custom properties a site sets to theme them, and shows how to style what the library doesn't know, such as a project's own note types.
+The site output writes Ascribe's constructs as custom elements, such as `<ascribe-note>` for a note. `@ascribed/elements` is the library that draws them: a stylesheet for every element, and a small script for `<ascribe-tabs>`, the only one with behavior, which also adds a [copy button](#copy-buttons) to each code block and lets a reader open a [picture larger](#larger-pictures). This page lists the elements and the CSS custom properties a site sets to theme them, and shows how to style what the library doesn't know, such as a project's own note types.
 
 The [element contract]({repo}/blob/v{version}/packages/elements/CONTRACT.md) defines each element exactly: its attributes, its children, and how it renders with and without the script. It's in the package, as `CONTRACT.md`.
 
@@ -14,14 +14,14 @@ The [element contract]({repo}/blob/v{version}/packages/elements/CONTRACT.md) def
 A site built with [`@ascribed/astro`](index.md) has the library already: its `<Elements />` component loads the stylesheet and the script. Any other site imports them:
 
 ```js
-// Registers <ascribe-tabs>, <ascribe-tab>, and <ascribe-group>, and adds
-// the copy buttons.
+// Registers <ascribe-tabs>, <ascribe-tab>, and <ascribe-group>, adds the
+// copy buttons, and opens a marked picture larger.
 import "@ascribed/elements";
 // The styles. Import this alone to style the elements without the script.
 import "@ascribed/elements/style.css";
 ```
 
-The elements render into the page, with no shadow DOM, so the site's own styles apply to them too. The stylesheet works with no script at all: without it, every tab of a group shows, one after another, each with its label, nothing is hidden, and code blocks have no copy button.
+The elements render into the page, with no shadow DOM, so the site's own styles apply to them too. The stylesheet works with no script at all: without it, every tab of a group shows, one after another, each with its label, nothing is hidden, code blocks have no copy button, and pictures are left as they are.
 
 ## The elements
 
@@ -38,7 +38,7 @@ The elements render into the page, with no shadow DOM, so the site's own styles 
 | `<ascribe-availability-target>` | One target of `<ascribe-availability>`. Its `states` attribute lists its lifecycle states, and the last one styles the badge. | [§4]({repo}/blob/v{version}/packages/elements/CONTRACT.md#4-ascribe-availability-and-ascribe-availability-target) |
 | `<ascribe-operation>` | An [`@operation`](../openapi/operation.md): an operation of a declared API, as a line linking to it in the reference, with its `method`, `path`, and `deprecated` as attributes to style it by. | [§11]({repo}/blob/v{version}/packages/elements/CONTRACT.md#11-ascribe-operation) |
 | `<ascribe-group>` | A group of a project widget's arms, so the project's styles or script can find them together. The library gives it `display: block` and nothing else. | [§6]({repo}/blob/v{version}/packages/elements/CONTRACT.md#6-project-widgets) |
-| `<ascribe-attributes>` | A marker, empty, after a heading, an image, or a glossary term's link, carrying the attributes for the element before it: a heading's id, an image's `width`, a term's `data-ascribe-term`. The site's Markdown processor moves them onto that element and removes the marker, as `@ascribed/astro`'s plugin does, so the library has no style for it; a site without the plugin shows it as an empty element, which is invisible. | [Site-render contract §1](../contracts/site-render.md#1-the-attribute-marker) |
+| `<ascribe-attributes>` | A marker, empty, after a heading, an image, or a glossary term's link, carrying the attributes for the element before it: a heading's id, an image's `width` and `data-ascribe-enlarge`, a term's `data-ascribe-term`. The site's Markdown processor moves them onto that element and removes the marker, as `@ascribed/astro`'s plugin does, so the library has no style for it; a site without the plugin shows it as an empty element, which is invisible. | [Site-render contract §1](../contracts/site-render.md#1-the-attribute-marker) |
 | `<ascribe-for-agents>` | The pointer to `llms.txt` at the top of each page, when the build publishes the outputs for agents (on by default with a `[consumer] site`). The library hides it from sight, not from the page's text. | [§8]({repo}/blob/v{version}/packages/elements/CONTRACT.md#8-ascribe-for-agents) |
 
 A `@details` block is HTML's own `<details>`, and a glossary term an ordinary link marked with `data-ascribe-term`, so neither has an element. The library underlines a term's link with dots; restyle it by selecting `a[data-ascribe-term]`. A project's own widget is an element named after it, which the project implements.
@@ -131,6 +131,16 @@ Restyle it with `--ascribe-copy-color`, `--ascribe-copy-background`, `--ascribe-
   content: "Échec de la copie";
 }
 ```
+
+## Larger pictures
+
+@available: ascribe planned
+
+The site output marks each picture written in Markdown with an empty `data-ascribe-enlarge`, unless the project sets `[images] enlarge = false` ([A picture shown smaller than its file](../writing/inline.md#a-picture-shown-smaller-than-its-file)). Once a marked picture has loaded, the script puts it in a link to its file, `<a class="ascribe-enlarge">`, when the window could show it at least a quarter wider than the page does, and takes it out again when the window no longer could. A click on the link, or Enter, opens the picture over the page in a `<dialog class="ascribe-enlarged">`, as large as the window allows and never larger than its file, with a **Close** button; Escape, the button, or a click beside the picture closes it, and focus goes back to the link. A click with a modifier key follows the link. With scripts off there's no link ([§13]({repo}/blob/v{version}/packages/elements/CONTRACT.md#13-a-picture-opened-larger)).
+
+The overlay takes the page's own colors, `Canvas` and `CanvasText`; set `--ascribe-enlarged-background` and `--ascribe-enlarged-color` to change them. Its close button has the copy button's colors. A picture the script linked has the zoom-in pointer, from `.ascribe-enlarge`.
+
+The script requests nothing but the picture's own file, from the page's origin, as the `<img>` already did, so a site's content security policy needs no new source for it.
 
 ## Choosing a tab from a script
 

@@ -6,7 +6,8 @@
 // `search.js` is `src/index.ts` bundled, and every archive an Ascribe version
 // writes carries it; `reload.js` is `src/reload.ts` bundled, and only
 // `ascribe preview`'s pages load it; `images.js` is `src/images.ts` bundled,
-// and every page of an archive, an export, and a preview loads it. Run it
+// the element library's larger pictures, and every page of an archive, an
+// export, and a preview loads it, unless the project turns it off. Run it
 // after changing `src/`: `test/embedded.test.ts` fails while a crate's copy
 // differs.
 import { writeFileSync } from "node:fs";
@@ -39,11 +40,11 @@ export const reload: Script = {
   what: "The reload script of the pages `ascribe preview` writes",
 };
 
-/** The full-size links of pictures, which every archive, export, and preview has. */
+/** The larger pictures, which every archive, export, and preview has, unless the project turns them off. */
 export const images: Script = {
   entry: here("src/images.ts"),
   target: here("../../crates/ascribe-emit/src/archive/images.js"),
-  what: "The full-size links of the pictures of an archive's pages",
+  what: "The larger pictures of an archive's pages",
 };
 
 /** Every script the crate embeds. */

@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+// The element library's larger pictures (packages/elements/src/enlarge.ts),
+// which the archive bundles as images.js, tested here in jsdom; the element
+// library's browser suite tests them laid out, on a site's page.
 // jsdom lays nothing out, so each picture is given the width of its file and
 // the width it's shown at.
 import { afterEach, describe, expect, it } from "vitest";
@@ -19,7 +22,7 @@ import {
   roomFor,
   start,
   tooTall,
-} from "../src/images.js";
+} from "../../elements/src/enlarge.js";
 
 /**
  * Gives `img` a file `natural` pixels wide, and `tall` high, shown `shown`
@@ -72,7 +75,7 @@ function switchScheme(dark: boolean): void {
   for (const listener of scheme.listeners) listener();
 }
 
-const DARK_PICTURE = `<picture><source media="(prefers-color-scheme: dark)" srcset="window-dark.png"><img src="window.png" alt="The window"></picture>`;
+const DARK_PICTURE = `<picture><source media="(prefers-color-scheme: dark)" srcset="window-dark.png"><img data-ascribe-enlarge="" src="window.png" alt="The window"></picture>`;
 
 const file = (name: string): string => new URL(name, document.baseURI).href;
 
@@ -88,20 +91,20 @@ describe("which pictures are linked", () => {
   const room = { width: 1248, height: 736 };
 
   it("links one the overlay would show at least a quarter wider", () => {
-    main(`<p><img src="playground.png" alt="The playground"></p>`);
+    main(`<p><img data-ascribe-enlarge="" src="playground.png" alt="The playground"></p>`);
     size(img(), 1200, 600, true, 720);
     expect(opensLarger(img(), room)).toBe(true);
   });
 
   it("leaves one shown at its own size", () => {
-    main(`<p><img src="checklist.png" alt="A checklist"></p>`);
+    main(`<p><img data-ascribe-enlarge="" src="checklist.png" alt="A checklist"></p>`);
     size(img(), 560, 560);
     expect(opensLarger(img(), room)).toBe(false);
   });
 
   it("leaves one only a little narrower than its file", () => {
     // 700 shown at 640 would grow by a tenth.
-    main(`<p><img src="dialog.png" alt="A dialog"></p>`);
+    main(`<p><img data-ascribe-enlarge="" src="dialog.png" alt="A dialog"></p>`);
     size(img(), 700, 640, true, 400);
     expect(opensLarger(img(), room)).toBe(false);
     size(img(), 800, 640, true, 400);
@@ -111,7 +114,7 @@ describe("which pictures are linked", () => {
   it("leaves a wide one the window has no more room for than the page", () => {
     // 3,000 by 2,000 shown 704 wide: fitted to 736 high it's 1,104 wide,
     // but in a window of 800 by 600 it's 768 wide, under 704 × 1.25.
-    main(`<p><img src="map.png" alt="A map"></p>`);
+    main(`<p><img data-ascribe-enlarge="" src="map.png" alt="A map"></p>`);
     size(img(), 3000, 704, true, 2000);
     expect(opensLarger(img(), room)).toBe(true);
     expect(opensLarger(img(), { width: 768, height: 536 })).toBe(false);
@@ -120,7 +123,7 @@ describe("which pictures are linked", () => {
   it("links a picture taller than the window, which the overlay fits to its width", () => {
     // 900×5000 shown 600 wide: fitted to the height it would be 132 wide,
     // so it's drawn 900 wide and scrolls. Shown 760 wide, 900 isn't enough.
-    main(`<p><img src="long.png" alt="A long page"></p>`);
+    main(`<p><img data-ascribe-enlarge="" src="long.png" alt="A long page"></p>`);
     size(img(), 900, 600, true, 5000);
     expect(overlayWidth({ width: 900, height: 5000 }, 600, room)).toBe(900);
     expect(opensLarger(img(), room)).toBe(true);
@@ -134,7 +137,9 @@ describe("which pictures are linked", () => {
   });
 
   it("leaves one already in a link with its link", () => {
-    main(`<p><a href="https://example.com/"><img src="logo.png" alt="Example"></a></p>`);
+    main(
+      `<p><a href="https://example.com/"><img data-ascribe-enlarge="" src="logo.png" alt="Example"></a></p>`,
+    );
     size(img(), 1200, 600);
     expect(opensLarger(img(), room)).toBe(false);
     expect(linkAll(document.body, room)).toBe(0);
@@ -142,7 +147,7 @@ describe("which pictures are linked", () => {
   });
 
   it("leaves one not loaded yet, or that didn't load", () => {
-    main(`<p><img src="a.png" alt="A"></p>`);
+    main(`<p><img data-ascribe-enlarge="" src="a.png" alt="A"></p>`);
     size(img(), 1200, 600, false);
     expect(opensLarger(img(), room)).toBe(false);
     size(img(), 0, 600);
@@ -150,13 +155,15 @@ describe("which pictures are linked", () => {
   });
 
   it("leaves one that isn't shown, as in a closed section", () => {
-    main(`<details><summary>More</summary><img src="a.png" alt="A"></details>`);
+    main(
+      `<details><summary>More</summary><img data-ascribe-enlarge="" src="a.png" alt="A"></details>`,
+    );
     size(img(), 1200, 0);
     expect(opensLarger(img(), room)).toBe(false);
   });
 
   it("takes one out of its link when the window no longer has room to show it larger, and back", () => {
-    main(`<p><img src="playground.png" alt="The playground"></p>`);
+    main(`<p><img data-ascribe-enlarge="" src="playground.png" alt="The playground"></p>`);
     size(img(), 1200, 600, true, 720);
     expect(linkAll(document.body, room)).toBe(1);
     expect(img().closest("a")?.className).toBe(LINK_CLASS);
@@ -176,7 +183,7 @@ describe("which pictures are linked", () => {
 
 describe("the link", () => {
   it("leads to the picture's file, in the same tab, named by the picture", () => {
-    main(`<p><img src="images/playground.png" alt="The playground"></p>`);
+    main(`<p><img data-ascribe-enlarge="" src="images/playground.png" alt="The playground"></p>`);
     const a = link(size(img(), 1200, 600));
     expect(a.className).toBe(LINK_CLASS);
     expect(a.getAttribute("href")).toBe(new URL("images/playground.png", document.baseURI).href);
@@ -187,12 +194,14 @@ describe("the link", () => {
   });
 
   it("is named by the file when the picture has no text", () => {
-    main(`<p><img src="images/settings%20window.png" alt=""></p>`);
+    main(`<p><img data-ascribe-enlarge="" src="images/settings%20window.png" alt=""></p>`);
     expect(link(size(img(), 1200, 600)).getAttribute("aria-label")).toBe("settings window.png");
   });
 
   it("goes around a <picture>", () => {
-    main(`<picture><source srcset="wide.webp"><img src="wide.png" alt="Wide"></picture>`);
+    main(
+      `<picture><source srcset="wide.webp"><img data-ascribe-enlarge="" src="wide.png" alt="Wide"></picture>`,
+    );
     const a = link(size(img(), 1200, 600));
     expect(a.firstElementChild?.tagName).toBe("PICTURE");
     expect(a.parentElement?.tagName).toBe("MAIN");
@@ -202,7 +211,7 @@ describe("the link", () => {
 describe("on the page", () => {
   it("links each picture shown smaller once it loads, and leaves the rest", () => {
     const page = main(
-      `<p><img id="big" src="big.png" alt="Big"></p><p><img id="small" src="small.png" alt="Small"></p>`,
+      `<p><img data-ascribe-enlarge="" id="big" src="big.png" alt="Big"></p><p><img data-ascribe-enlarge="" id="small" src="small.png" alt="Small"></p>`,
     );
     size(img("#big"), 1200, 600, false);
     size(img("#small"), 300, 300);
@@ -215,7 +224,9 @@ describe("on the page", () => {
   });
 
   it("links a picture in a section once the section is opened", () => {
-    main(`<details><summary>More</summary><img src="a.png" alt="A"></details>`);
+    main(
+      `<details><summary>More</summary><img data-ascribe-enlarge="" src="a.png" alt="A"></details>`,
+    );
     size(img(), 1200, 0);
     start(document);
     expect(img().closest("a")).toBeNull();
@@ -224,8 +235,31 @@ describe("on the page", () => {
     expect(img().closest("a")?.className).toBe(LINK_CLASS);
   });
 
-  it("links each picture once", () => {
+  it("leaves a picture the site output didn't mark, as with [images] enlarge = false", () => {
     main(`<p><img src="a.png" alt="A"></p>`);
+    size(img(), 1200, 600);
+    start(document);
+    expect(linkAll(document.body)).toBe(0);
+    expect(img().closest("a")).toBeNull();
+  });
+
+  it("links a marked picture added to the page later, once it loads", async () => {
+    main("");
+    start(document);
+    const added = document.createElement("img");
+    added.setAttribute("data-ascribe-enlarge", "");
+    added.alt = "Added";
+    size(added, 1200, 600, false);
+    document.querySelector("main")?.append(added);
+    // The observer is told after this task.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    size(added, 1200, 600);
+    added.dispatchEvent(new Event("load"));
+    expect(added.closest("a")?.className).toBe(LINK_CLASS);
+  });
+
+  it("links each picture once", () => {
+    main(`<p><img data-ascribe-enlarge="" src="a.png" alt="A"></p>`);
     size(img(), 1200, 600);
     expect(linkAll(document.body)).toBe(1);
     expect(linkAll(document.body)).toBe(0);
@@ -252,7 +286,7 @@ describe("the file for the reader's color scheme", () => {
   });
 
   it("is the file shown, for a picture outside a <picture>", () => {
-    main(`<p><img src="images/playground.png" alt="The playground"></p>`);
+    main(`<p><img data-ascribe-enlarge="" src="images/playground.png" alt="The playground"></p>`);
     expect(fileFor(img())).toBe(file("images/playground.png"));
   });
 
@@ -274,7 +308,7 @@ describe("the file for the reader's color scheme", () => {
 describe("the overlay", () => {
   /** A page with one linked picture, its script started, and the link. */
   function page(
-    html = `<p><img src="playground.png" alt="The playground"></p>`,
+    html = `<p><img data-ascribe-enlarge="" src="playground.png" alt="The playground"></p>`,
   ): HTMLAnchorElement {
     main(html);
     size(img(), 1200, 600);
@@ -318,7 +352,7 @@ describe("the overlay", () => {
   });
 
   it("is named by the file when the picture has no text", () => {
-    const a = page(`<p><img src="settings%20window.png" alt=""></p>`);
+    const a = page(`<p><img data-ascribe-enlarge="" src="settings%20window.png" alt=""></p>`);
     a.click();
     expect(overlay()?.getAttribute("aria-label")).toBe("settings window.png");
   });
@@ -357,7 +391,7 @@ describe("the overlay", () => {
 
   it("is one per page, opened again for each picture", () => {
     main(
-      `<p><img id="one" src="one.png" alt="One"></p><p><img id="two" src="two.png" alt="Two"></p>`,
+      `<p><img data-ascribe-enlarge="" id="one" src="one.png" alt="One"></p><p><img data-ascribe-enlarge="" id="two" src="two.png" alt="Two"></p>`,
     );
     size(img("#one"), 1200, 600);
     size(img("#two"), 1200, 600);
@@ -373,7 +407,7 @@ describe("the overlay", () => {
   });
 
   it("is opened only from a full-size link", () => {
-    main(`<p><img src="a.png" alt="A"></p>`);
+    main(`<p><img data-ascribe-enlarge="" src="a.png" alt="A"></p>`);
     expect(openOverlay(document.createElement("a"))).toBeNull();
     expect(overlay()).toBeNull();
   });
@@ -396,7 +430,7 @@ describe("a picture taller than the window", () => {
   });
 
   it("marks the overlay so it scrolls from the top, and keeps the page from scrolling while it's open", () => {
-    main(`<p><img src="long.png" alt="A long settings page"></p>`);
+    main(`<p><img data-ascribe-enlarge="" src="long.png" alt="A long settings page"></p>`);
     size(img(), 900, 704);
     Object.defineProperty(img(), "naturalHeight", { configurable: true, get: () => 5000 });
     start(document);

@@ -1,0 +1,10 @@
+spec = "0.1"
+
+[project]
+content-root = "files"
+
+[images]
+enlarge = false
+
+[images.attributes]
+width = "number"

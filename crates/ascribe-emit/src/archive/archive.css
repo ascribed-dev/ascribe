@@ -93,80 +93,12 @@ img {
   height: auto;
 }
 
-/* A picture shown narrower than its file, linked to it by images.js. */
-.archive-full-size {
-  cursor: zoom-in;
-}
-
-/* The overlay images.js opens a linked picture in: the file, over the page,
-   as large as the window allows and no larger than the file. */
-.archive-overlay {
-  position: fixed;
-  inset: 0;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  margin: 0;
-  padding: calc(var(--a-space) * 3) var(--a-space) var(--a-space);
-  border: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  background: var(--a-page);
-  color: var(--a-ink);
-  cursor: zoom-out;
-}
-
-.archive-overlay[open] {
-  display: grid;
-  place-items: center;
-}
-
-/* A picture taller than the window: as wide as the window allows, at the
-   top, and the overlay scrolls, without scrolling the page behind it. */
-.archive-overlay-tall[open] {
-  place-items: start center;
-}
-
-.archive-overlay-open {
-  overflow: hidden;
-}
-
-.archive-overlay::backdrop {
-  background: transparent;
-}
-
-.archive-overlay img {
-  max-width: 100%;
-  /* The window's height, less the overlay's padding; on a phone, the
-     height left by the address bar. */
-  max-height: calc(100vh - var(--a-space) * 4);
-  max-height: calc(100dvh - var(--a-space) * 4);
-  object-fit: contain;
-  cursor: default;
-}
-
-.archive-overlay-tall img {
-  max-height: none;
-}
-
-.archive-overlay-close {
-  position: fixed;
-  top: var(--a-space-small);
-  right: var(--a-space-small);
-  padding: var(--a-space-small) var(--a-space);
-  border: 1px solid var(--a-line);
-  border-radius: var(--a-radius);
-  background: var(--a-side);
-  color: var(--a-ink);
-  font: var(--a-small) var(--a-ui);
-  cursor: pointer;
-}
-
-.archive-overlay-close:focus-visible {
-  outline: 2px solid var(--a-focus);
-  outline-offset: 1px;
+/* The overlay a picture opens larger in (images.js, the element library's
+   own): the archive's page colors. Its other styles are the element
+   library's. */
+:root {
+  --ascribe-enlarged-background: var(--a-page);
+  --ascribe-enlarged-color: var(--a-ink);
 }
 
 table {
@@ -403,8 +335,7 @@ td {
   .archive-search,
   .archive-current,
   .archive-pager,
-  .archive-all-link,
-  .archive-overlay[open] {
+  .archive-all-link {
     display: none;
   }
 
@@ -439,8 +370,8 @@ td {
     break-inside: avoid;
   }
 
-  .archive-page a[href]:not([href^="#"], .archive-full-size)::after,
-  .archive-all a[href]:not([href^="#"], .archive-full-size)::after {
+  .archive-page a[href]:not([href^="#"], .ascribe-enlarge)::after,
+  .archive-all a[href]:not([href^="#"], .ascribe-enlarge)::after {
     content: " (" attr(href) ")";
     font-size: 0.875em;
   }

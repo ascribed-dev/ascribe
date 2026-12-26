@@ -100,7 +100,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 | `[notes.<type>]` | Note types (SPEC §4.5), the values of `@note`'s `type` attribute. | §6 |
 | `[phrases]` | The phrases registry (SPEC §5.1). | §7 |
 | `[glossary]` | The glossary (SPEC §5.4): the pages that hold its terms, and how occurrences are matched. | §8 |
-| `[images]` | Image attributes (SPEC §5.3): which keys may appear in an attribute block after an image, and their types. | §9 |
+| `[images]` | Image attributes (SPEC §5.3), which keys may appear in an attribute block after an image and their types, and `enlarge`, whether a reader can open a picture larger, fitted to the window. | §9 |
 | `[widgets.<name>]` | Project widgets (SPEC §6): directives a documentation set defines. | §10 |
 | `[dimensions.<name>]` | A **dimension** is an axis content varies along (SPEC §4.3), and whose values are availability targets (SPEC §4.4). | §11 |
 | `[versions]` | How versions in availability specs are compared (SPEC §4.4). | §12 |
@@ -783,6 +783,8 @@ CSS properties a site can set:
 | `--ascribe-copy-display` |
 | `--ascribe-copy-focus-color` |
 | `--ascribe-copy-hover-background` |
+| `--ascribe-enlarged-background` |
+| `--ascribe-enlarged-color` |
 | `--ascribe-font-family` |
 | `--ascribe-font-size-small` |
 | `--ascribe-font-weight-strong` |

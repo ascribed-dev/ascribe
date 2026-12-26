@@ -392,24 +392,33 @@ impl Loader<'_> {
 
     // ---- images and widgets --------------------------------------------------------
 
-    pub fn images(&mut self, v: Option<&V<'_>>) -> Vec<AttributeSchema> {
-        let Some(v) = v else { return Vec::new() };
+    /// `[images]`: the attributes an image accepts, and whether a reader can
+    /// open a picture larger (`enlarge`).
+    pub fn images(&mut self, v: Option<&V<'_>>) -> (Vec<AttributeSchema>, bool) {
+        let default = settings::default_switch("images", "enlarge");
+        let Some(v) = v else {
+            return (Vec::new(), default);
+        };
         let Some(t) = self.as_table("images", v) else {
-            return Vec::new();
+            return (Vec::new(), default);
         };
         self.check_table("images", t, "images");
+        let enlarge = t.get("enlarge").map_or(default, |e| {
+            self.boolean("images.enlarge", e).unwrap_or(default)
+        });
         let Some(a) = t.get("attributes") else {
-            return Vec::new();
+            return (Vec::new(), enlarge);
         };
         let Some(at) = self.as_table("images.attributes", a) else {
-            return Vec::new();
+            return (Vec::new(), enlarge);
         };
-        self.attribute_table(
+        let attributes = self.attribute_table(
             "images.attributes",
             at,
             &reserved::is_reserved_image_attribute,
             None,
-        )
+        );
+        (attributes, enlarge)
     }
 
     pub fn widgets(&mut self, v: Option<&V<'_>>) -> Vec<Widget> {

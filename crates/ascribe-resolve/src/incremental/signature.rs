@@ -233,6 +233,7 @@ impl Fingerprints {
             phrases,
             glossary,
             image_attributes,
+            enlarge_images,
             widgets,
             consumer,
             builds,
@@ -335,7 +336,7 @@ impl Fingerprints {
                 ),
                 (
                     (glossary.match_mode, glossary.case_sensitive, glossary_pages),
-                    image_attributes,
+                    (image_attributes, enlarge_images),
                     widgets,
                     consumer,
                     builds,

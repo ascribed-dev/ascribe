@@ -122,8 +122,8 @@ fn links_are_astro_routes_and_pages_are_at_their_source_paths() {
         "{page}"
     );
     assert!(out["quickstart.md"].contains("(/install-agent/)"));
-    assert!(out["quickstart.md"].contains("![The Quill playground](./playground.png)<ascribe-attributes width=\"600\"></ascribe-attributes>"));
-    assert!(page.contains("![Checklist of prerequisites](./_fragments/prerequisites.png)"));
+    assert!(out["quickstart.md"].contains("![The Quill playground](./playground.png)<ascribe-attributes width=\"600\" data-ascribe-enlarge=\"\"></ascribe-attributes>"));
+    assert!(page.contains("![Checklist of prerequisites](./_fragments/prerequisites.png)<ascribe-attributes data-ascribe-enlarge=\"\"></ascribe-attributes>"));
 }
 
 /// The elements and attributes `packages/elements/CONTRACT.md` defines, in
@@ -144,6 +144,7 @@ const CONTRACT: &[(&str, &[&str])] = &[
             "id",
             "width",
             "height",
+            "data-ascribe-enlarge",
             "data-ascribe-term",
             "data-ascribe-release-line",
         ],

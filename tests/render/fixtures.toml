@@ -36,6 +36,16 @@ covers = ["image-inline", "image-title"]
 description = "Inline images followed by markers, one with a title."
 
 [[fixture]]
+name = "image-enlarge"
+covers = ["image-enlarge"]
+description = "With [images] enlarge on, each image's marker ends with an empty data-ascribe-enlarge, alone, after other attributes, and on an image inside a link, and the <img> carries it."
+
+[[fixture]]
+name = "image-enlarge-off"
+covers = ["image-enlarge-off"]
+description = "With [images] enlarge = false, the same images have no data-ascribe-enlarge: one with no other attributes has no marker, and the <img>s are as written."
+
+[[fixture]]
 name = "image-reference"
 covers = ["image-reference-full", "image-reference-collapsed", "image-reference-shortcut", "image-title"]
 description = "Full, collapsed, and shortcut reference images followed by markers."

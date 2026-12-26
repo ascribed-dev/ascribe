@@ -19,7 +19,7 @@ Before you install the agent, make sure you have:
 - A docs repository that Quill can read.
 
 <!--ascribe-anchor tag="p" source="_fragments/prerequisites.md:6-6" via="install-agent.md:17"-->
-![Checklist of prerequisites](./_fragments/prerequisites.png)
+![Checklist of prerequisites](./_fragments/prerequisites.png)<ascribe-attributes data-ascribe-enlarge=""></ascribe-attributes>
 
 <!--ascribe-anchor tag="h2" source="install-agent.md:19-19"-->
 ## Install the agent <ascribe-attributes id="install-agent"></ascribe-attributes>

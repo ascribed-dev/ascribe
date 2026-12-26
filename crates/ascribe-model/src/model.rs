@@ -59,6 +59,9 @@ pub struct ContentModel {
     pub glossary: Glossary,
     /// `[images.attributes]`, in declaration order.
     pub image_attributes: Vec<AttributeSchema>,
+    /// `[images] enlarge`: whether a reader can open a picture larger,
+    /// fitted to the window. `true` by default.
+    pub enlarge_images: bool,
     /// `[widgets.<name>]`.
     pub widgets: Vec<Widget>,
     /// `[consumer]`.

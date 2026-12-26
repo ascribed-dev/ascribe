@@ -74,6 +74,20 @@ const CODE = `
 <pre id="not-code">An ASCII drawing, not code.</pre>
 `;
 
+/** A picture `width` by `height` pixels, as a data URL. */
+const picture = (width: number, height: number): string =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="${width}" height="${height}" fill="gray"/></svg>`,
+  )}`;
+
+/** Marked pictures, as the site output renders them, shown smaller and at their own size, and one unmarked. */
+const PICTURES = `
+<p><img id="big" src="${picture(1200, 600)}" alt="The settings window" width="400" data-ascribe-enlarge=""></p>
+<p><img id="own" src="${picture(300, 150)}" alt="A button" data-ascribe-enlarge=""></p>
+<p><img id="unmarked" src="${picture(1200, 600)}" alt="A logo" width="400"></p>
+<p><a href="/elsewhere"><img id="linked" src="${picture(1200, 600)}" alt="A link" width="400" data-ascribe-enlarge=""></a></p>
+`;
+
 const ALL = `<h1>Page</h1>${NOTE}${STEPS}${AVAILABILITY}${TABS}${CODE}
 <ascribe-group widget="quill-thing"><p>Grouped.</p></ascribe-group>`;
 
@@ -746,6 +760,86 @@ export function suiteFor(engine: Engine): void {
     });
   });
 
+  describe("pictures", () => {
+    /** The ids of the pictures the script put in a link of its own. */
+    const linked = (page: Page) =>
+      page
+        .locator("img")
+        .evaluateAll((all) =>
+          all.filter((img) => img.parentElement?.matches("a.ascribe-enlarge")).map((img) => img.id),
+        );
+
+    /** Waits for every picture of the page to load. */
+    const loaded = (page: Page) =>
+      page.waitForFunction(() => [...document.images].every((img) => img.complete));
+
+    it("links only a marked picture the overlay would show noticeably larger", async () => {
+      const page = await fresh(PICTURES);
+      await loaded(page);
+      await expect.poll(() => linked(page)).toEqual(["big"]);
+      const link = page.locator("a.ascribe-enlarge");
+      await expect(link.evaluate((a) => getComputedStyle(a).cursor)).resolves.toBe("zoom-in");
+      // A link of the page's own stays as it is.
+      await expect(
+        page.locator("#linked").evaluate((img) => img.closest("a")?.getAttribute("href")),
+      ).resolves.toBe("/elsewhere");
+      await context.close();
+    });
+
+    it("links none without the script", async () => {
+      const page = await fresh(PICTURES, { script: false });
+      await loaded(page);
+      expect(await linked(page)).toEqual([]);
+      await context.close();
+    });
+
+    it("opens the picture fitted to the window from the keyboard, and closes with Escape", async () => {
+      const page = await fresh(PICTURES);
+      await loaded(page);
+      const link = page.locator("a.ascribe-enlarge");
+      await link.waitFor();
+      const url = page.url();
+      await link.focus();
+      await page.keyboard.press("Enter");
+      const overlay = page.getByRole("dialog", { name: "The settings window" });
+      await overlay.waitFor();
+      expect(page.url()).toBe(url);
+      const drawn = await overlay
+        .locator("img")
+        .evaluate((img: HTMLImageElement) => img.decode().then(() => img.getBoundingClientRect()));
+      // Larger than the page's 400, never past its own 1,200, and inside the window.
+      expect(drawn.width).toBeGreaterThan(500);
+      expect(drawn.width).toBeLessThanOrEqual(1200);
+      expect(drawn.bottom).toBeLessThanOrEqual(720);
+      const close = overlay.getByRole("button", { name: "Close" });
+      await expect(close.evaluate((b) => b === document.activeElement)).resolves.toBe(true);
+      await page.keyboard.press("Escape");
+      await overlay.waitFor({ state: "hidden" });
+      await expect(link.evaluate((a) => a === document.activeElement)).resolves.toBe(true);
+      await context.close();
+    });
+
+    it("fits the picture to a narrow window", async () => {
+      context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const page = await open(context, PICTURES.replaceAll('width="400"', 'width="200"'));
+      await loaded(page);
+      const link = page.locator("a.ascribe-enlarge").first();
+      await link.waitFor();
+      await link.click();
+      const overlay = page.getByRole("dialog");
+      await overlay.waitFor();
+      const drawn = await overlay
+        .locator("img")
+        .evaluate((img: HTMLImageElement) => img.decode().then(() => img.getBoundingClientRect()));
+      expect(drawn.left).toBeGreaterThanOrEqual(0);
+      expect(drawn.right).toBeLessThanOrEqual(390);
+      expect(drawn.width).toBeGreaterThan(250);
+      await page.mouse.click(5, 800);
+      await overlay.waitFor({ state: "hidden" });
+      await context.close();
+    });
+  });
+
   describe("accessibility", () => {
     async function audit(page: Page) {
       await page.addScriptTag({ content: axeSource });
@@ -764,6 +858,16 @@ export function suiteFor(engine: Engine): void {
       expect(await audit(page)).toEqual([]);
       await page.locator("#plain + button").click();
       await expect.poll(() => page.getByRole("status").textContent()).toBe("Copied");
+      expect(await audit(page)).toEqual([]);
+      await context.close();
+    });
+
+    it("has no violations with a picture open over the page", async () => {
+      const page = await fresh(PICTURES);
+      const link = page.locator("a.ascribe-enlarge");
+      await link.waitFor();
+      await link.click();
+      await page.getByRole("dialog").waitFor();
       expect(await audit(page)).toEqual([]);
       await context.close();
     });

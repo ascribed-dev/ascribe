@@ -7,8 +7,9 @@ The custom elements [Ascribe](https://github.com/ascribed-dev/ascribe)'s site ou
 
 - Elements render into the light DOM and are styled by CSS.
 - Only `<ascribe-tabs>` uses JavaScript, and the script adds a copy button to
-  each code block. Without the script, every tab shows with its label, nothing
-  is hidden, and there's no copy button.
+  each code block and lets a reader open a picture larger, fitted to the
+  window. Without the script, every tab shows with its label, nothing is
+  hidden, there's no copy button, and pictures are left as they are.
 
 An Astro site gets them through `@ascribed/astro`, whose `<Elements />`
 component loads the stylesheet and the script.
@@ -16,8 +17,8 @@ component loads the stylesheet and the script.
 ## Using it
 
 ```js
-// Registers <ascribe-tabs>, <ascribe-tab>, and <ascribe-group>, and adds
-// the copy buttons.
+// Registers <ascribe-tabs>, <ascribe-tab>, and <ascribe-group>, adds the
+// copy buttons, and opens a marked picture larger.
 import "@ascribed/elements";
 // The styles. Import this alone to style the elements without the script.
 import "@ascribed/elements/style.css";

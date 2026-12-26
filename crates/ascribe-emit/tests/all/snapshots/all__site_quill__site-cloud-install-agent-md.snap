@@ -37,7 +37,7 @@ Before you install the agent, make sure you have:
 - Node.js 20 or later.
 - A docs repository that Quill can read.
 
-![Checklist of prerequisites](./_fragments/prerequisites.png)
+![Checklist of prerequisites](./_fragments/prerequisites.png)<ascribe-attributes data-ascribe-enlarge=""></ascribe-attributes>
 
 ## Install the agent <ascribe-attributes id="install-agent"></ascribe-attributes>
 

@@ -1,0 +1,12 @@
+---
+source: tests/conformance/src/runner.rs
+expression: output
+input_file: tests/conformance/cases/images/enlarge-on/expect.yaml
+---
+# Settings
+
+Open the settings page.
+
+![The settings page](./settings.png)
+
+![The save button](./save.png)

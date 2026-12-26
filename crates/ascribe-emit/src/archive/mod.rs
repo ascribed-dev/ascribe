@@ -13,8 +13,8 @@
 //! places them, the stylesheet (the element library's, then the archive's
 //! own), a contents page, every page in one document for printing
 //! (`all.html`), a `robots.txt`, the search: its script and its index
-//! ([`search`]), and the script that links each picture shown narrower than
-//! its file to the file, [`IMAGES_SCRIPT`].
+//! ([`search`]), and, unless the project sets `[images] enlarge = false`,
+//! the script that lets a reader open a picture larger, [`IMAGES_SCRIPT`].
 //!
 //! Every link between pages is relative, so the folder works from a disk
 //! and at any address. A link out of the line, and a link to an address
@@ -73,11 +73,13 @@ pub const RELOAD_STAMP: &str = "reload-stamp.txt";
 /// --filter @ascribed/archive embed`.
 const RELOAD_JS: &str = include_str!("reload.js");
 
-/// The script that links each picture shown narrower than its file to the
-/// file, at the top of the folder: every archive, export, and preview has it.
+/// The script that lets a reader open a picture larger, fitted to the
+/// window, at the top of the folder: every archive, export, and preview has
+/// it, unless the project sets `[images] enlarge = false`.
 pub const IMAGES_SCRIPT: &str = "images.js";
-/// That script, from `packages/archive`'s `src/images.ts` by `pnpm --filter
-/// @ascribed/archive embed`.
+/// That script, the element library's `src/enlarge.ts` bundled from
+/// `packages/archive`'s `src/images.ts` by `pnpm --filter @ascribed/archive
+/// embed`.
 const IMAGES_JS: &str = include_str!("images.js");
 
 /// The id of each page's `<main>`, which the skip link leads to: prefixed,
@@ -531,6 +533,8 @@ struct ArchiveEmitter {
     /// written to.
     routes: BTreeMap<String, RelPath>,
     statement: Statement,
+    /// Whether each page loads [`IMAGES_SCRIPT`]: `[images] enlarge`.
+    enlarge: bool,
     /// The links written as their text, gathered as pages are rendered.
     unlinked: Mutex<BTreeSet<Unlinked>>,
 }
@@ -557,6 +561,7 @@ impl ArchiveEmitter {
             nav: Nav::new(project, build),
             routes,
             statement,
+            enlarge: project.model().enlarge_images,
             unlinked: Mutex::new(BTreeSet::new()),
         }
     }
@@ -741,11 +746,14 @@ impl ArchiveEmitter {
             "<meta http-equiv=\"Content-Security-Policy\" content=\"script-src 'self' file:\">\n",
         );
         let file = |name: &str| RelPath::parse(name).unwrap_or_else(|_| RelPath::root());
-        // Each picture shown narrower than its file, linked to the file.
-        out.push_str(&format!(
-            "<script src=\"{}\" defer></script>\n",
-            encode(&relative(dir, &file(IMAGES_SCRIPT))),
-        ));
+        // Each picture a reader can open larger, linked to its file, with
+        // `[images] enlarge` on.
+        if self.enlarge {
+            out.push_str(&format!(
+                "<script src=\"{}\" defer></script>\n",
+                encode(&relative(dir, &file(IMAGES_SCRIPT))),
+            ));
+        }
         if self.statement.reload {
             out.push_str(&format!(
                 "<script src=\"{}\" data-stamp=\"{}\" defer></script>\n",
@@ -967,8 +975,10 @@ impl Emitter for ArchiveEmitter {
             generated(ARCHIVE_ALL, self.all_html(cx, build))?,
             generated(SEARCH_SCRIPT, search::SCRIPT.to_owned())?,
             generated(SEARCH_INDEX, self.search_index(build))?,
-            generated(IMAGES_SCRIPT, IMAGES_JS.to_owned())?,
         ];
+        if self.enlarge {
+            files.push(generated(IMAGES_SCRIPT, IMAGES_JS.to_owned())?);
+        }
         if self.statement.reload {
             files.push(generated(RELOAD_SCRIPT, RELOAD_JS.to_owned())?);
         }

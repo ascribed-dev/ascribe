@@ -15,6 +15,6 @@ Try Quill on a page of your own docs before you install anything.
 
 Open the playground at play.quill.dev and paste a page of your docs.
 
-![The Quill playground](./playground.png)<ascribe-attributes width="600"></ascribe-attributes>
+![The Quill playground](./playground.png)<ascribe-attributes width="600" data-ascribe-enlarge=""></ascribe-attributes>
 
 To keep your changes, [install the agent](/3.4/install-agent/).

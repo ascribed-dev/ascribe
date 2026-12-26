@@ -216,6 +216,50 @@ fn an_export_is_the_archive_with_no_statement_and_the_docs_name() {
     }
 }
 
+/// With `[images] enlarge = false`, no page loads the pictures' script, the
+/// folder doesn't have it, and no picture is marked for it: pictures are
+/// left as written. Everything else is as it was.
+#[test]
+fn with_enlarge_off_an_archive_has_no_pictures_script() {
+    let root = quill();
+    let line = ascribe_model::named_line("self-managed 3.4")
+        .expect("a line")
+        .1;
+    let archive_with = |enlarge: bool| {
+        let project = load_changed(&root, |model| model.enlarge_images = enlarge);
+        let build = project
+            .model()
+            .line_build("site", &line)
+            .expect("the line's build");
+        let options = ArchiveOptions { current: None };
+        archive(&project, &root, &build, &options).expect("archived")
+    };
+    let on = texts(&archive_with(true));
+    let off = texts(&archive_with(false));
+    assert!(on.contains_key(IMAGES_SCRIPT));
+    assert!(!off.contains_key(IMAGES_SCRIPT));
+    let mut pictures = 0;
+    for (path, html) in off.iter().filter(|(p, _)| p.ends_with(".html")) {
+        assert!(!html.contains(IMAGES_SCRIPT), "{path}");
+        assert!(!html.contains("data-ascribe-enlarge"), "{path}");
+        pictures += html.matches("<img ").count();
+        let with = on.get(path).expect("the same page with it on");
+        let script = "<script src=\"";
+        let unmarked = with
+            .lines()
+            .filter(|line| !(line.starts_with(script) && line.contains(IMAGES_SCRIPT)))
+            .collect::<Vec<_>>()
+            .join("\n")
+            .replace(" data-ascribe-enlarge=\"\"", "");
+        assert_eq!(
+            unmarked,
+            html.lines().collect::<Vec<_>>().join("\n"),
+            "{path}"
+        );
+    }
+    assert!(pictures > 0, "the line's pages have no picture to check");
+}
+
 /// The reload script is the preview's alone: no page of an archive loads
 /// it, and the archive's folder doesn't have it or its stamp.
 #[test]
@@ -342,8 +386,8 @@ fn every_page_says_what_it_is_keeps_crawlers_out_and_runs_only_its_own_scripts()
             0 => "./".to_owned(),
             depth => "../".repeat(depth),
         };
-        // Each picture shown narrower than its file, linked to the file, in
-        // every page's head.
+        // The script that opens a picture larger, in every page's head,
+        // with `[images] enlarge` on, as it is by default.
         let images = format!("<script src=\"{root}{IMAGES_SCRIPT}\" defer></script>\n<title>");
         assert!(html.contains(&images), "{path}");
         let scripts = html.matches("<script").count();
