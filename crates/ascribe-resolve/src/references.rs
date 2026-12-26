@@ -19,13 +19,14 @@
 //! the source index's ([`crate::Project::problems`]).
 
 use ascribe_core::{
-    Applicability, Fix, Issue, Location, RelPath, Span, TextEdit, diagnostics, percent_decode,
+    Applicability, FileId, Fix, Issue, Location, RelPath, Span, TextEdit, diagnostics,
+    percent_decode,
 };
 use ascribe_model::{ContentModel, edit_distance, edit_distance_within};
 use ascribe_syntax::{Inline, LinkDefinition, LinkForm, Phrase};
 
 use crate::astro::AstroRouter;
-use crate::fs::{FileSystem, Probe};
+use crate::fs::{FileSystem, Probe, in_nested_project};
 use crate::index::{Local, RefKind, Target};
 use crate::layout::Layout;
 use crate::links::{encode_destination, link_path};
@@ -46,6 +47,13 @@ pub trait SourceSet {
     /// found by the conventional mapping alone.
     fn pages(&self) -> Vec<RelPath> {
         Vec::new()
+    }
+
+    /// The folders of other projects nested in the content root, as content
+    /// paths ([`crate::Project::nested_projects`]). A set that doesn't know
+    /// has none.
+    fn nested_projects(&self) -> &[RelPath] {
+        &[]
     }
 }
 
@@ -335,6 +343,11 @@ pub fn resolve_reference(
             };
         }
     }
+    // A page or folder of a project nested in the content root: its files
+    // aren't this project's, so a link can't reach them.
+    if (local.source || local.route_like) && in_nested_project(path, sources.nested_projects()) {
+        return nested(model, layout, path, sources.nested_projects());
+    }
     if local.source {
         return if sources.contains(path) {
             Resolution::Source {
@@ -388,9 +401,59 @@ pub fn resolve_reference(
     };
     // A file under `.git` is reported as such, not guessed to be a route.
     if local.route_like && !matches!(missing, Missing::Case(_) | Missing::Git) {
-        return route(model, local, path, written_in, sources);
+        let route = route(model, local, path, written_in, sources);
+        // A folder that's there is what the link names, unless it has no
+        // `index.md` and the route is a page's.
+        if missing == Missing::Absent && !path.is_root() && fs.is_folder(&layout.project_path(path))
+        {
+            let index = path.join("index.md").unwrap_or_else(|_| path.clone());
+            let page_exists = sources.contains(&index);
+            if page_exists
+                || !matches!(
+                    route,
+                    Resolution::Route {
+                        page_exists: true,
+                        ..
+                    }
+                )
+            {
+                return Resolution::Folder {
+                    suggestion: file_link(local, &index, written_in),
+                    page: index.to_string(),
+                    page_exists,
+                };
+            }
+        }
+        return route;
     }
     Resolution::AssetMissing(missing)
+}
+
+/// What a link to a page or folder of a project nested in the content root
+/// names: the other project, and the same file through a source in this
+/// repository whose folder holds it and that reads it, when one does.
+fn nested(model: &ContentModel, layout: &Layout, path: &RelPath, nested: &[RelPath]) -> Resolution {
+    let project = nested
+        .iter()
+        .filter(|dir| path.starts_with(dir))
+        .max_by_key(|dir| dir.segments().count())
+        .map_or_else(|| layout.project_path(path), |dir| layout.project_path(dir));
+    let in_project = layout.project_path(path);
+    let address = (path.extension() == Some("md"))
+        .then(|| {
+            model
+                .sources
+                .iter()
+                .filter(|s| s.git.is_none())
+                .find_map(|source| {
+                    let folder = RelPath::parse(&source.path).ok()?;
+                    let rest = in_project.relative_to(&folder)?;
+                    (!rest.is_root() && rest.is_inside() && source.reads(rest.as_str()))
+                        .then(|| format!("{}:{rest}", source.name))
+                })
+        })
+        .flatten();
+    Resolution::Nested { project, address }
 }
 
 /// The operation a target names, when it's a link to a declared spec with
@@ -455,6 +518,17 @@ fn route(
         .cloned()
         .or_else(|| page_of_route(model, local, path, sources))
         .map_or((as_file.clone(), false), |p| (p, true));
+    Resolution::Route {
+        suggestion: file_link(local, &page, written_in),
+        page: page.to_string(),
+        page_exists,
+    }
+}
+
+/// The link to write in place of `local` to name the source file `page`:
+/// from the content root when `local` is written from it, otherwise
+/// relative to the file it's in, keeping its `#id`.
+fn file_link(local: &Local, page: &RelPath, written_in: &RelPath) -> String {
     let suggestion = if local.written.starts_with('/') {
         format!("/{page}")
     } else {
@@ -473,14 +547,9 @@ fn route(
             format!("{}{page}", "../".repeat(from.segments().count()))
         }
     };
-    let suggestion = match &local.fragment {
+    match &local.fragment {
         Some(id) => format!("{suggestion}#{id}"),
         None => suggestion,
-    };
-    Resolution::Route {
-        page: page.to_string(),
-        suggestion,
-        page_exists,
     }
 }
 
@@ -622,20 +691,45 @@ pub fn reference_issue(
                 .with_arg("page", page.clone())
                 .with_arg("suggestion", suggestion.clone());
             if let (true, Some(span)) = (*page_exists, destination) {
-                let new_text = if suggestion.contains([' ', '(', ')']) {
-                    format!("<{suggestion}>")
-                } else {
-                    suggestion.clone()
-                };
-                issue = issue.with_fix(Fix {
-                    title: "Link to the page's file instead of its route".into(),
-                    file: at.file,
-                    edits: vec![TextEdit::replace(span, new_text)],
-                    // The same page, named by its file instead of its route.
-                    applicability: Applicability::Safe,
-                });
+                issue = issue.with_fix(page_fix(
+                    "Link to the page's file instead of its route",
+                    suggestion,
+                    at.file,
+                    span,
+                ));
             }
             Some(issue)
+        }
+        Resolution::Nested { project, address } => {
+            let issue = Issue::new(missing_slug, here)
+                .with_arg("path", written)
+                .with_arg("project", project.to_string());
+            Some(match address {
+                Some(address) => issue
+                    .with_variant("nested-source")
+                    .with_arg("address", address.clone()),
+                None => issue.with_variant("nested"),
+            })
+        }
+        Resolution::Folder {
+            page,
+            suggestion,
+            page_exists,
+        } => {
+            let issue = Issue::new(diagnostics::LINK_ROUTE, here)
+                .with_arg("path", written)
+                .with_arg("page", page.clone())
+                .with_arg("suggestion", suggestion.clone());
+            Some(match (*page_exists, destination) {
+                (true, Some(span)) => issue.with_variant("folder-index").with_fix(page_fix(
+                    "Link to the folder's `index.md`",
+                    suggestion,
+                    at.file,
+                    span,
+                )),
+                (true, None) => issue.with_variant("folder-index"),
+                (false, _) => issue.with_variant("folder"),
+            })
         }
         Resolution::Source { fragment, .. } => {
             // SPEC §5.2: a `#id` alone in a fragment names a
@@ -645,6 +739,23 @@ pub fn reference_issue(
             (*fragment && !names_itself)
                 .then(|| Issue::new(diagnostics::LINK_TO_FRAGMENT, here).with_arg("path", written))
         }
+    }
+}
+
+/// The fix that replaces a route's or a folder's destination at `span` with
+/// the link to its page's file, `suggestion`.
+fn page_fix(title: &str, suggestion: &str, file: FileId, span: Span) -> Fix {
+    let new_text = if suggestion.contains([' ', '(', ')']) {
+        format!("<{suggestion}>")
+    } else {
+        suggestion.to_owned()
+    };
+    Fix {
+        title: title.into(),
+        file,
+        edits: vec![TextEdit::replace(span, new_text)],
+        // The same page, named by its file instead of its route or folder.
+        applicability: Applicability::Safe,
     }
 }
 

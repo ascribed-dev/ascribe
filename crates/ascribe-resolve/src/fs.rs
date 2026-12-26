@@ -126,6 +126,14 @@ pub trait FileSystem {
         Vec::new()
     }
 
+    /// Whether there's a folder at a path relative to the project root,
+    /// named with exactly this case: what a link to a folder names, which no
+    /// output can link to. A file system that can't tell answers by whether
+    /// [`FileSystem::files_in`] lists anything in it.
+    fn is_folder(&self, project_path: &RelPath) -> bool {
+        !self.files_in(project_path).is_empty()
+    }
+
     /// Every file named `name` in a folder and the folders in it that
     /// `enter` takes, as paths relative to the project root, in path order.
     /// `enter` is asked of each folder below `project_dir`, by its path
@@ -353,6 +361,23 @@ impl FileSystem for DiskFs {
         } else {
             Probe::File
         }
+    }
+
+    fn is_folder(&self, project_path: &RelPath) -> bool {
+        // Each segment as the listing spells it, so `Images/` isn't
+        // `images/` on a file system that ignores case.
+        let mut dir = self.project_root.clone();
+        for segment in project_path.segments() {
+            if segment != ".."
+                && !self
+                    .list(&dir)
+                    .is_some_and(|names| names.iter().any(|n| n == segment))
+            {
+                return false;
+            }
+            dir.push(segment);
+        }
+        dir.is_dir()
     }
 
     fn read_file(&self, project_path: &RelPath) -> io::Result<Vec<u8>> {

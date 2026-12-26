@@ -611,6 +611,10 @@ impl SourceSet for Project {
     fn pages(&self) -> Vec<RelPath> {
         self.snapshot.pages()
     }
+
+    fn nested_projects(&self) -> &[RelPath] {
+        SourceSet::nested_projects(&self.snapshot)
+    }
 }
 
 /// Adds the values each `@variant` arm in `blocks` gives its dimensions to

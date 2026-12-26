@@ -1,0 +1,11 @@
+description: >-
+  A folder below the content root that holds an `ascribe.toml` is another
+  project's, and none of its files is a source of this one, so a link to a
+  page in it, or to the folder, names no file of this project: a
+  missing-file error, not a route.
+spec: ["2", "5.2", "8.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: link-target-missing, file: index.md, line: 5}
+  - {slug: link-target-missing, file: index.md, line: 7}

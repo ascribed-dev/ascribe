@@ -22,6 +22,14 @@
       "message": "`{path}` is in `.git`, the repository's own folder, which is never copied into the output"
     },
     {
+      "name": "nested",
+      "message": "`{path}` is in another project, `{project}`, so it can't be linked to"
+    },
+    {
+      "name": "nested-source",
+      "message": "`{path}` is in another project, `{project}`, so it can't be linked to; name it through a source instead: `{address}`"
+    },
+    {
       "name": "outside",
       "message": "`{path}` is outside the project, so it can't be copied into the output"
     }

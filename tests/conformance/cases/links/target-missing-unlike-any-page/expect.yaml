@@ -1,0 +1,9 @@
+description: >-
+  A link to a file that doesn't exist is an error, whatever pages the
+  project has besides.
+spec: ["5.2", "8.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: link-target-missing, file: index.md, line: 5}
+  - {slug: link-target-missing, file: index.md, line: 7}

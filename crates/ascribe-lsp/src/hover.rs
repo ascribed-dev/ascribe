@@ -327,6 +327,25 @@ fn describe_resolution(ctx: &Ctx, resolution: &Resolution, destination: &str) ->
         Resolution::SpecOutside { api } => format!(
             "The spec of API `{api}`, outside the project's folder: link to one of its operations"
         ),
+        Resolution::Nested { project, address } => match address {
+            Some(address) => format!(
+                "**In another project:** `{destination}` is in `{project}`. Name it through a source instead: `{address}`."
+            ),
+            None => format!("**In another project:** `{destination}` is in `{project}`."),
+        },
+        Resolution::Folder {
+            suggestion,
+            page_exists,
+            ..
+        } => {
+            if *page_exists {
+                format!(
+                    "`{destination}` is a folder. Link to its `index.md` instead: `{suggestion}`."
+                )
+            } else {
+                format!("`{destination}` is a folder, and has no `index.md` to link to.")
+            }
+        }
         Resolution::Route {
             suggestion,
             page_exists,

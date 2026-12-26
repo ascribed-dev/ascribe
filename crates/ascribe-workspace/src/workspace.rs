@@ -1053,6 +1053,10 @@ impl SourceSet for WorkspaceSnapshot {
         pages.sort();
         pages
     }
+
+    fn nested_projects(&self) -> &[RelPath] {
+        self.index().nested_projects()
+    }
 }
 
 /// The files of a project as its source index reads them: the source texts
@@ -1206,6 +1210,10 @@ impl FileSystem for Texts {
 
     fn files_in(&self, project_dir: &RelPath) -> Vec<RelPath> {
         self.base.files_in(project_dir)
+    }
+
+    fn is_folder(&self, project_path: &RelPath) -> bool {
+        self.base.is_folder(project_path)
     }
 
     fn files_named(

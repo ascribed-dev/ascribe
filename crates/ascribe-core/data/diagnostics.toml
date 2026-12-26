@@ -1021,6 +1021,8 @@ messages.case = "`{path}` doesn't exist; `{actual}` differs only in case, and pa
 messages.outside = "`{path}` is outside the project, so it can't be copied into the output"
 messages.git = "`{path}` is in `.git`, the repository's own folder, which is never copied into the output"
 messages.closest = "`{path}` doesn't exist; did you mean `{closest}`?"
+messages.nested = "`{path}` is in another project, `{project}`, so it can't be linked to"
+messages.nested-source = "`{path}` is in another project, `{project}`, so it can't be linked to; name it through a source instead: `{address}`"
 fix = "Fix the path, or create the file. Names must match exactly, including case, and the file must be inside the project."
 example.wrong = '''
 ---
@@ -1136,6 +1138,8 @@ spec = "5.2"
 reference = "writing/inline.md#links"
 row = "Links | Destination is a route rather than a file path"
 message = "this looks like the published route of `{page}`; link to the file instead: `{suggestion}`"
+messages.folder = "`{path}` is a folder, which a link can't name, and it has no `index.md` to link to instead"
+messages.folder-index = "`{path}` is a folder, which a link can't name; link to its `index.md` instead: `{suggestion}`"
 fix = "Link to the page's file, not its URL: Ascribe writes each output's URLs. The editor's quick fix makes the change."
 example.wrong = '''
 ---

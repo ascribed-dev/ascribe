@@ -330,9 +330,12 @@ fn word_matches(word: &str, other: &str) -> bool {
 
 /// The pages a link to the missing page `written`, with the heading `id`,
 /// most likely meant: a file whose name differs only in case first, then
-/// pages with a heading whose id is `id`, then pages within a few edits of
-/// the path or of its file name. Each keeps the `#id` when it has the
-/// heading.
+/// pages with a heading whose id is `id`, then pages [`near_enough`] to the
+/// path or to its file name. Each keeps the `#id` when it has the heading.
+///
+/// A page that's only somewhat like the path isn't offered: a fix an agent
+/// may apply without reading it is right when it's there, so none is better
+/// than an unrelated page.
 fn closest_pages(
     project: &Project,
     from: &RelPath,
@@ -342,31 +345,34 @@ fn closest_pages(
 ) -> Ranked {
     let written = written.trim_start_matches("./");
     let name = |path: &str| path.rsplit('/').next().unwrap_or(path).to_owned();
-    let limit = (written.chars().count() / 3).max(3);
     let headed = id
         .map(|id| pages_with_heading(project, id))
         .unwrap_or_default();
     let has_heading = |path: &RelPath| headed.contains(path);
     let written_name = name(written);
-    // Every page but the case twin, scored by how far its path is from the
-    // one written. A page without the heading is only offered within the
-    // limit, so its distance isn't worked out further.
+    // The most edits each comparison allows: a third of what's compared.
+    let path_bound = written.chars().count() / 3;
+    let name_bound = written_name.chars().count() / 3;
+    // Every page but the case twin, scored by how far its path, or its file
+    // name, is from the one written. A page without the heading is only
+    // offered when it's near enough, so its distance isn't worked out
+    // further.
     let mut scored: Vec<(usize, &RelPath)> = project
         .pages()
         .filter(|f| f.kind == FileKind::Page && Some(&f.path) != actual)
         .filter_map(|f| {
             let candidate = link_path(&f.path, from);
-            let bound = if has_heading(&f.path) {
-                usize::MAX
+            let (path_bound, name_bound) = if has_heading(&f.path) {
+                (usize::MAX, usize::MAX)
             } else {
-                limit
+                (path_bound, name_bound)
             };
-            let distance = edit_distance_within(written, &candidate, bound)
+            let distance = edit_distance_within(written, &candidate, path_bound)
                 .into_iter()
                 .chain(edit_distance_within(
                     &written_name,
                     &name(&candidate),
-                    bound,
+                    name_bound,
                 ))
                 .min()?;
             Some((distance, &f.path))
@@ -379,16 +385,13 @@ fn closest_pages(
         .map(|(_, path)| *path);
     let near = scored
         .iter()
-        .filter(|(distance, path)| *distance <= limit && !has_heading(path))
+        .filter(|(_, path)| !has_heading(path))
         .map(|(_, path)| *path);
     // The first clearly wins when it's the case twin, the only page with the
-    // heading, or, with none, the only page near, and near enough.
+    // heading, or, with none, the only page near.
     let clear = actual.is_some()
         || match with_heading.clone().count() {
-            0 => match scored.as_slice() {
-                [(distance, _)] => near_enough(*distance, &written_name),
-                _ => false,
-            },
+            0 => scored.len() == 1,
             count => count == 1,
         };
     let targets = actual
