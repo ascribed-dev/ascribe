@@ -141,13 +141,24 @@ describe("a glossary's terms, with the real language server on the Lantern docs"
         (d) => (typeof d.code === "object" ? d.code.value : d.code) === "ASC242",
       );
       assert.ok(problem);
-      const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>(
-        "vscode.executeCodeActionProvider",
-        terms,
-        problem.range,
-      );
-      const fix = actions.find((a) => a.title === "List `guides/terms.md` in `[glossary] pages`");
-      assert.ok(fix?.edit, actions.map((a) => a.title).join(", "));
+      // Asked until it's there: VS Code cancels a request for code actions
+      // when a provider for the document is registered or removed while it
+      // runs, which happens now and then soon after the window opens, and
+      // answers with only the actions that came back before, which the
+      // server's, a round trip away, may not be among.
+      let titles: string[] = [];
+      const fix = await waitFor("the quick fix that lists the page", async () => {
+        const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>(
+          "vscode.executeCodeActionProvider",
+          terms,
+          problem.range,
+        );
+        titles = actions.map((a) => a.title);
+        return actions.find((a) => a.title === "List `guides/terms.md` in `[glossary] pages`");
+      }).catch((error: unknown) => {
+        throw new Error(`${String(error)}; the actions: ${titles.join(", ")}`);
+      });
+      assert.ok(fix.edit, titles.join(", "));
       assert.ok(await vscode.workspace.applyEdit(fix.edit));
       // The edit leaves `ascribe.toml` changed in the editor, to save.
       assert.ok(await (await vscode.workspace.openTextDocument(vscode.Uri.file(config))).save());
