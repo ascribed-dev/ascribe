@@ -16,12 +16,13 @@ The site output (SPEC §9.4) is markdown plus custom elements. This contract is 
 | A link out of a line of a versioned build | [An ordinary link](#10-a-link-out-of-a-line), marked with `data-ascribe-release-line` | Optional CSS |
 | `@operation` | [`<ascribe-operation>`](#11-ascribe-operation) | CSS only |
 | A code block | [A copy button after its `<pre>`](#12-a-code-blocks-copy-button), which the script adds | JavaScript and CSS |
+| An image, with `[images] enlarge` on | [`data-ascribe-enlarge` on its `<img>`](#13-a-picture-opened-larger), and a link and an overlay the script adds | JavaScript and CSS |
 
 A change to this contract changes the site emitter (`crates/ascribe-emit`), the element library, and the site-render fixtures (`tests/render/`) together.
 
 ## 0. Rules for every element
 
-**Light DOM, CSS, no behavior.** Elements render into the light DOM, so site styles apply and content stays visible to search engines and assistive technology (SPEC §9.7). They're styled with CSS and themed with custom properties whose names start with `--ascribe-`; the package README lists them. The names are part of this contract; their default values aren't, and a release may change them, noting it in the changelog. Only `<ascribe-tabs>`, and the copy button the script adds to code blocks (§12), run JavaScript. Everything else must render meaningfully with the library's CSS and no script, and must stay readable with neither.
+**Light DOM, CSS, no behavior.** Elements render into the light DOM, so site styles apply and content stays visible to search engines and assistive technology (SPEC §9.7). They're styled with CSS and themed with custom properties whose names start with `--ascribe-`; the package README lists them. The names are part of this contract; their default values aren't, and a release may change them, noting it in the changelog. Only `<ascribe-tabs>`, the copy button the script adds to code blocks (§12), and a picture opened larger (§13) run JavaScript. Everything else must render meaningfully with the library's CSS and no script, and must stay readable with neither.
 
 **How the emitter writes elements.** Custom elements are raw HTML blocks in CommonMark, so the layout matters:
 
@@ -336,3 +337,26 @@ There's no element for a code block, and the emitter writes nothing for this: th
 **Without JavaScript** there's no button, and the page reads as it does with no element library: the script adds the button, and the stylesheet doesn't. **Without a clipboard,** on a page that isn't a secure context, the script adds none either.
 
 **Theming:** `--ascribe-copy-display` is the button's `display`, `block` by default; a site sets it to `none` to leave the button out, on `:root` or on any element around the blocks it means. Its colors are `--ascribe-copy-color`, `--ascribe-copy-background`, `--ascribe-copy-hover-background`, and `--ascribe-copy-focus-color`. Its words are generated content, `.ascribe-copy::before`, and `.ascribe-copy[data-ascribe-copy="copied"]::before` and `[data-ascribe-copy="failed"]` for its two states, so a site restyles or translates them once, as it does "Available:", and the button's name and the live region follow. It isn't printed.
+
+## 13. A picture opened larger
+
+There's no element for a picture either. With `[images] enlarge` on, as it is by default (docs/content/contracts/content-model/content.md §9), each image the site output writes as Markdown has an empty `data-ascribe-enlarge` as the last attribute of its marker (docs/content/contracts/site-render.md §4), which the renderer puts on its `<img>`. With `[images] enlarge = false` no image has it, and an image with no other attribute has no marker ([decision #1431](../../project-docs/decisions/1431-full-size-pictures.md)).
+
+```markdown
+![The Quill settings page](./settings.png)<ascribe-attributes width="600" data-ascribe-enlarge=""></ascribe-attributes>
+```
+
+```html
+<img src="./settings.png" alt="The Quill settings page" width="600" data-ascribe-enlarge="" />
+```
+
+The library's script reads it:
+
+- **Which pictures:** an `<img data-ascribe-enlarge>` that has loaded and is shown, not inside a link or a button of the page's own, which the overlay would draw at least 1.25 times as wide as the page shows it. The overlay draws a picture as large as the window allows, less its padding, and never larger than its file; a picture that, fitted to the window's height, would be narrower than the page shows it is fitted to the window's width alone. It's worked out when the picture loads, when the window is resized, and when a `<details>` is opened, and for pictures added to the page later.
+- **The link:** such a picture is put in an `<a class="ascribe-enlarge">` to its file, around its `<picture>` when it has one, and taken out of it again once it no longer qualifies. Its name is the picture's alt text, or its file's name, as `aria-label`, when that's empty.
+- **The overlay:** a plain click on the link, or Enter, opens the file over the page in a modal `<dialog class="ascribe-enlarged">`, named like the link, holding a `<button class="ascribe-enlarged-close">` that says **Close** and the picture. Focus moves to the button; Escape, the button, or a click outside the picture closes it, and focus goes back to the link. While it's open, the page's root has the class `ascribe-enlarged-open` and doesn't scroll, and a picture fitted to the window's width has the dialog's class `ascribe-enlarged-tall`, from the top, and the dialog scrolls. A click with a modifier key follows the link. The file is the one for the color scheme the reader has when they open it: the first `<source>` of the picture's `<picture>` whose `media` matches then, or else the `<img>`'s own.
+- **Nothing else:** it requests nothing but the picture's own file and stores nothing.
+
+**Without JavaScript** there's no link and no overlay, and the picture is as written.
+
+**Theming:** `--ascribe-enlarged-background` and `--ascribe-enlarged-color` are the overlay's colors, `Canvas` and `CanvasText` by default; its close button has the copy button's (§12). A linked picture has the zoom-in pointer, from `.ascribe-enlarge`. The overlay isn't printed.

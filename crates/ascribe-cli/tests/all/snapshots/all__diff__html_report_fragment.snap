@@ -154,7 +154,7 @@ expression: "serde_json::to_string_pretty(&data).expect(\"JSON\")"
   },
   "pages": {
     "p1": {
-      "html": "<h1 data-ascribe-source=\"guide.md:1-1\" id=\"guide\">Guide</h1>\n<p data-ascribe-source=\"_fragments/prereqs.md:1-1\" data-ascribe-via=\"guide.md:3\">You need agent 2.4 or later.</p>\n<p data-ascribe-source=\"_fragments/prereqs.md:3-3\" data-ascribe-via=\"guide.md:3\"><img src=\"./logo.png\" alt=\"Logo\" /></p>\n",
+      "html": "<h1 data-ascribe-source=\"guide.md:1-1\" id=\"guide\">Guide</h1>\n<p data-ascribe-source=\"_fragments/prereqs.md:1-1\" data-ascribe-via=\"guide.md:3\">You need agent 2.4 or later.</p>\n<p data-ascribe-source=\"_fragments/prereqs.md:3-3\" data-ascribe-via=\"guide.md:3\"><img src=\"./logo.png\" alt=\"Logo\" data-ascribe-enlarge=\"\" /></p>\n",
       "images": {
         "./logo.png": {
           "image": "i1",
@@ -167,7 +167,7 @@ expression: "serde_json::to_string_pretty(&data).expect(\"JSON\")"
       "images": {}
     },
     "p3": {
-      "html": "<h1 data-ascribe-source=\"install.md:5-5\" id=\"install\">Install</h1>\n<p data-ascribe-source=\"install.md:7-7\">Intro for Quill.</p>\n<p data-ascribe-source=\"_fragments/prereqs.md:1-1\" data-ascribe-via=\"install.md:9\">You need agent 2.4 or later.</p>\n<p data-ascribe-source=\"_fragments/prereqs.md:3-3\" data-ascribe-via=\"install.md:9\"><img src=\"./logo.png\" alt=\"Logo\" /></p>\n<p data-ascribe-source=\"install.md:11-11\">The end.</p>\n",
+      "html": "<h1 data-ascribe-source=\"install.md:5-5\" id=\"install\">Install</h1>\n<p data-ascribe-source=\"install.md:7-7\">Intro for Quill.</p>\n<p data-ascribe-source=\"_fragments/prereqs.md:1-1\" data-ascribe-via=\"install.md:9\">You need agent 2.4 or later.</p>\n<p data-ascribe-source=\"_fragments/prereqs.md:3-3\" data-ascribe-via=\"install.md:9\"><img src=\"./logo.png\" alt=\"Logo\" data-ascribe-enlarge=\"\" /></p>\n<p data-ascribe-source=\"install.md:11-11\">The end.</p>\n",
       "images": {
         "./logo.png": {
           "image": "i1",

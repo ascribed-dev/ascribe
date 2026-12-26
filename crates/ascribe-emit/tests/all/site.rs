@@ -394,14 +394,35 @@ fn images_carry_their_attributes_and_the_models_defaults() {
     );
     let out = strip_frontmatter(&site(&project, "site", "index.md"));
     // Canonical order is the model's: width, height, loading, theme. The
-    // default `loading` applies to every image.
+    // default `loading` applies to every image. Last, with `[images]
+    // enlarge` on, as it is by default, the mark that lets a reader open
+    // the picture larger.
     assert_eq!(
         out,
-        "![Shot](./shot.png \"T\")<ascribe-attributes width=\"600\" loading=\"lazy\" theme=\"dark light\"></ascribe-attributes>\n\n\
-         ![Plain](./plain.png)<ascribe-attributes loading=\"lazy\"></ascribe-attributes>\n"
+        "![Shot](./shot.png \"T\")<ascribe-attributes width=\"600\" loading=\"lazy\" theme=\"dark light\" data-ascribe-enlarge=\"\"></ascribe-attributes>\n\n\
+         ![Plain](./plain.png)<ascribe-attributes loading=\"lazy\" data-ascribe-enlarge=\"\"></ascribe-attributes>\n"
     );
     let html = render_site_html(&out);
-    assert!(html.contains("<img src=\"./shot.png\" alt=\"Shot\" title=\"T\" width=\"600\" loading=\"lazy\" theme=\"dark light\" />"), "{html}");
+    assert!(html.contains("<img src=\"./shot.png\" alt=\"Shot\" title=\"T\" width=\"600\" loading=\"lazy\" theme=\"dark light\" data-ascribe-enlarge=\"\" />"), "{html}");
+}
+
+#[test]
+fn with_enlarge_off_images_are_left_as_written() {
+    let model =
+        "spec = \"0.1\"\n\n[images]\nenlarge = false\n\n[images.attributes]\nwidth = \"number\"\n";
+    let project = memory_project_with_files(
+        model,
+        &[(
+            "index.md",
+            &page("![Shot](shot.png){width=600}\n\n![Plain](plain.png)\n"),
+        )],
+        &[("docs/shot.png", "x"), ("docs/plain.png", "y")],
+    );
+    let out = strip_frontmatter(&site(&project, "site", "index.md"));
+    assert_eq!(
+        out,
+        "![Shot](./shot.png)<ascribe-attributes width=\"600\"></ascribe-attributes>\n\n![Plain](./plain.png)\n"
+    );
 }
 
 #[test]

@@ -261,6 +261,8 @@ test("the public custom properties keep their names", () => {
     "--ascribe-copy-display",
     "--ascribe-copy-focus-color",
     "--ascribe-copy-hover-background",
+    "--ascribe-enlarged-background",
+    "--ascribe-enlarged-color",
     "--ascribe-font-family",
     "--ascribe-font-size-small",
     "--ascribe-font-weight-strong",

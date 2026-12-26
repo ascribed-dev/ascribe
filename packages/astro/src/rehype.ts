@@ -40,7 +40,7 @@ export default function rehypeAscribeAttributes(this: unknown): (tree: Root) => 
     for (const edit of edits) {
       const properties = (edit.target.properties ??= {});
       for (const attribute of edit.attributes) {
-        const [name, value] = toProperty(attribute);
+        const [name, value] = toProperty(attribute, edit.target.tagName);
         properties[name] = value;
       }
       for (const node of edit.remove) removed.add(node);

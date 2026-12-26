@@ -31,7 +31,7 @@ let x = 1;
 >
 > Twice
 
-![A cat](https://example.com/cat.png)<ascribe-attributes loading="lazy"></ascribe-attributes>
+![A cat](https://example.com/cat.png)<ascribe-attributes loading="lazy" data-ascribe-enlarge=""></ascribe-attributes>
 
 ---
 

@@ -199,7 +199,7 @@ describe("searching an archive opened from a disk", () => {
   it("links a picture shown narrower than its file to the file, and opens it over the page from the keyboard", async () => {
     // playground.png is 1,200 pixels wide, shown at 600.
     const page = await open("quickstart.html");
-    const link = page.locator("a.archive-full-size");
+    const link = page.locator("a.ascribe-enlarge");
     await link.waitFor();
     await expect(link.count()).resolves.toBe(1);
     expect(await link.locator("img").getAttribute("src")).toBe("./playground.png");
@@ -237,7 +237,7 @@ describe("searching an archive opened from a disk", () => {
     // 300 high it would be under 400 wide.
     const page = await open("quickstart.html");
     await page.setViewportSize({ width: 1280, height: 300 });
-    const link = page.locator("a.archive-full-size");
+    const link = page.locator("a.ascribe-enlarge");
     await link.waitFor();
     const shown = await link.locator("img").evaluate((img) => img.getBoundingClientRect().width);
     await link.click();
@@ -262,7 +262,7 @@ describe("searching an archive opened from a disk", () => {
 
   it("takes a picture out of its link when the window has no room to show it larger, and links it again", async () => {
     const page = await open("quickstart.html");
-    const link = page.locator("a.archive-full-size");
+    const link = page.locator("a.ascribe-enlarge");
     await link.waitFor();
     // In a window 700 wide the column shows it nearly as wide as the overlay could.
     await page.setViewportSize({ width: 700, height: 800 });
@@ -287,10 +287,10 @@ describe("searching an archive opened from a disk", () => {
 
   it("links no picture with scripts off, and prints a picture's link without its address", async () => {
     const off = await open("quickstart.html", "screen", false);
-    await expect(off.locator("a.archive-full-size").count()).resolves.toBe(0);
+    await expect(off.locator("a.ascribe-enlarge").count()).resolves.toBe(0);
     await off.context().close();
     const print = await open("quickstart.html", "print");
-    const link = print.locator("a.archive-full-size");
+    const link = print.locator("a.ascribe-enlarge");
     await link.waitFor({ state: "attached" });
     await expect(link.evaluate((a) => getComputedStyle(a, "::after").content)).resolves.toBe("none");
     await print.context().close();
@@ -344,7 +344,7 @@ describe("an archive's accessibility", () => {
   for (const scheme of ["light", "dark"] as const) {
     it(`finds nothing with a picture open over the page, in ${scheme}`, async () => {
       const page = await open("quickstart.html", "screen", true, scheme);
-      const link = page.locator("a.archive-full-size");
+      const link = page.locator("a.ascribe-enlarge");
       await link.waitFor();
       await link.click();
       await page.getByRole("dialog").waitFor();

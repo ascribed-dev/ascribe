@@ -284,7 +284,9 @@ test("every link in the pillars is a permalink that lands on its page", async ()
   const page = await open("/");
   const site = await siteAddress();
   const hrefs = await page
-    .locator("article > :is(pillar-proof, proof-example) a")
+    // Not the link the element library puts around a screenshot that opens larger
+    // (a.ascribe-enlarge), which leads to the picture's own file.
+    .locator("article > :is(pillar-proof, proof-example) a:not(.ascribe-enlarge)")
     .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
   expect(hrefs.length).toBeGreaterThan(15);
   const names = new Set<string>();

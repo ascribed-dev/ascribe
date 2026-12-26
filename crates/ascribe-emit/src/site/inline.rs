@@ -242,8 +242,12 @@ fn image_inline(
         title(image.title.as_deref())
     ));
     // Directly after the image, with nothing between: the marker that gives
-    // the `<img>` its attributes.
-    let attributes = image_attributes(r, image);
+    // the `<img>` its attributes, and with `[images] enlarge` on, the one
+    // that lets a reader open it larger (element contract §13).
+    let mut attributes = image_attributes(r, image);
+    if r.model.enlarge_images {
+        attributes.push((names::DATA_ENLARGE.to_owned(), String::new()));
+    }
     if !attributes.is_empty() {
         st.out.push_str(&marker(&attributes));
     }

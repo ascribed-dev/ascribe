@@ -21,7 +21,7 @@ export function satteriAscribeAttributes(): HastVisitorInstance & { name: string
       for (const edit of findEdits(root as HastNode)) {
         const target = edit.target as unknown as SatteriNode;
         for (const attribute of edit.attributes) {
-          const [name, value] = toProperty(attribute);
+          const [name, value] = toProperty(attribute, edit.target.tagName);
           ctx.setProperty(target, name, value);
         }
         for (const node of edit.remove) ctx.removeNode(node as unknown as SatteriNode);

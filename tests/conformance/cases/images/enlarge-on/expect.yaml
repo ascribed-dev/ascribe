@@ -1,0 +1,15 @@
+description: >-
+  With `[images] enlarge` on, as it is by default, every image in the site
+  output carries an empty `data-ascribe-enlarge`, the last attribute of its
+  marker, so a reader can open it larger; an image with no other attribute
+  gets a marker for it alone. The plain output is unchanged.
+spec: ["5.3", "9.4"]
+tags: [resolve]
+
+builds:
+  site:
+    pages:
+      index.md:
+        outputs:
+          site: snapshot
+          plain: snapshot

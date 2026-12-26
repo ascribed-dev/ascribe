@@ -114,6 +114,7 @@ describe("the built site", () => {
       width: element.getAttribute("width"),
       height: element.getAttribute("height"),
       loading: element.getAttribute("loading"),
+      enlarge: element.getAttribute("data-ascribe-enlarge"),
     }));
     // Astro replaced the mirrored `../_fragments/requirements.png` with a hashed, optimized file
     // under `<base>/_astro/`, and kept `width=300` from the marker (the image is 64 by 40).
@@ -121,6 +122,10 @@ describe("the built site", () => {
     expect(attributes.width).toBe("300");
     expect(attributes.height).toBe("188");
     expect(attributes.loading).toBe("lazy");
+    // The mark that lets a reader open it larger reaches the optimized image too, and
+    // the element library leaves it unlinked: its file is no larger than the page shows it.
+    expect(attributes.enlarge).toBe("");
+    await expect(image.evaluate((element) => element.closest("a"))).resolves.toBeNull();
     await page.close();
   });
 

@@ -1,0 +1,1 @@
+- **A picture that would look much larger opens over the page on published sites too.** It's fitted to the window; `[images] enlarge = false` in `ascribe.toml` leaves every picture as written, on sites, previews, and exports. See [Images](docs/content/writing/inline.md#a-picture-shown-smaller-than-its-file).

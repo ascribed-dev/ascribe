@@ -20,7 +20,7 @@ The options `loom.yaml` takes, grouped by what they configure.
 
 To use them, follow [the weave configuration section](/docs/guides/my-setup#weave-config) of the setup guide.
 
-![The weave diagram](./weave.png)<ascribe-attributes width="120"></ascribe-attributes>
+![The weave diagram](./weave.png)<ascribe-attributes width="120" data-ascribe-enlarge=""></ascribe-attributes>
 
 ```yaml title="loom.yaml"
 weave:

@@ -1,9 +1,11 @@
-// @ascribed/elements: registers Ascribe's custom elements, and adds a copy
-// button to each code block. Only <ascribe-tabs> and the copy buttons have
-// behavior; the rest are styled by the CSS file
-// (`@ascribed/elements/style.css`), which works without this script.
+// @ascribed/elements: registers Ascribe's custom elements, adds a copy
+// button to each code block, and lets a reader open a marked picture larger.
+// Only <ascribe-tabs>, the copy buttons, and the pictures have behavior; the
+// rest are styled by the CSS file (`@ascribed/elements/style.css`), which
+// works without this script.
 
 import { startCopyButtons } from "./copy.js";
+import { start as startPictures } from "./enlarge.js";
 import { AscribeGroup } from "./group.js";
 import { AscribeTab, AscribeTabs, choose } from "./tabs.js";
 import { ELEMENT_GROUP, ELEMENT_TAB, ELEMENT_TABS } from "./names.js";
@@ -24,3 +26,4 @@ for (const [name, constructor] of registry) {
 }
 
 startCopyButtons();
+startPictures(document);

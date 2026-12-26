@@ -407,6 +407,10 @@ fn html_report_loads_nothing_from_the_network() {
     }
     assert!(!rest.contains("<link"));
     for (i, _) in rest.match_indices("url(") {
+        // A script's `new URL(…)`, which reads an address, loads nothing.
+        if rest[..i].ends_with("new ") {
+            continue;
+        }
         let value = rest[i + 4..].trim_start_matches(['"', '\'', ' ']);
         assert!(value.starts_with("data:") || value.starts_with('#'));
     }

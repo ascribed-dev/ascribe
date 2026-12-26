@@ -9,7 +9,13 @@
   var CLASS_COPY = "ascribe-copy";
   var DATA_COPY = "data-ascribe-copy";
   var CLASS_COPY_STATUS = "ascribe-copy-status";
+  var CLASS_ENLARGE = "ascribe-enlarge";
+  var CLASS_ENLARGED = "ascribe-enlarged";
+  var CLASS_ENLARGED_CLOSE = "ascribe-enlarged-close";
+  var CLASS_ENLARGED_TALL = "ascribe-enlarged-tall";
+  var CLASS_ENLARGED_OPEN = "ascribe-enlarged-open";
   var ELEMENT_GROUP = "ascribe-group";
+  var DATA_ENLARGE = "data-ascribe-enlarge";
 
   // ../elements/src/copy.ts
   var SHOWN_MS = 2e3;
@@ -116,6 +122,249 @@
     } else {
       setup();
     }
+  }
+
+  // ../elements/src/enlarge.ts
+  var LINK_CLASS = CLASS_ENLARGE;
+  var GROWTH = 1.25;
+  function roomFor(doc) {
+    const win = doc.defaultView;
+    const root = doc.documentElement;
+    const space = Number.parseFloat(win?.getComputedStyle(root).fontSize ?? "") || 16;
+    const width = root.clientWidth || win?.innerWidth || 0;
+    const height = root.clientHeight || win?.innerHeight || 0;
+    return { width: width - space * 2, height: height - space * 4 };
+  }
+  function tooTall(natural, shown, room) {
+    if (natural.width === 0 || natural.height === 0) return false;
+    const fitted = Math.min(
+      natural.width,
+      room.width,
+      room.height * natural.width / natural.height
+    );
+    return fitted < Math.min(shown, natural.width, room.width);
+  }
+  function overlayWidth(natural, shown, room) {
+    const wide = Math.min(natural.width, room.width);
+    if (natural.height === 0 || tooTall(natural, shown, room)) return wide;
+    return Math.min(wide, room.height * natural.width / natural.height);
+  }
+  function opensLarger(img, room = roomFor(img.ownerDocument)) {
+    if (!img.complete || img.naturalWidth === 0) return false;
+    const around = img.closest("a, button");
+    if (around !== null && !around.classList.contains(LINK_CLASS)) return false;
+    const shown = img.getBoundingClientRect().width;
+    if (shown === 0) return false;
+    const natural = { width: img.naturalWidth, height: img.naturalHeight };
+    return overlayWidth(natural, shown, room) >= shown * GROWTH;
+  }
+  function unlink(a) {
+    a.replaceWith(...a.childNodes);
+  }
+  function link(img) {
+    const doc = img.ownerDocument;
+    const a = doc.createElement("a");
+    a.className = LINK_CLASS;
+    a.href = fileFor(img);
+    if ((img.getAttribute("alt") ?? "").trim() === "") {
+      const name = new URL(a.href).pathname.split("/").pop() ?? "";
+      let file = name;
+      try {
+        file = decodeURIComponent(name);
+      } catch {
+      }
+      a.setAttribute("aria-label", file === "" ? "The picture at full size" : file);
+    }
+    const parent = img.parentElement;
+    const wrapped = parent instanceof HTMLPictureElement ? parent : img;
+    wrapped.replaceWith(a);
+    a.append(wrapped);
+    return a;
+  }
+  function largest(srcset) {
+    let best = "";
+    let bestSize = -1;
+    for (const candidate of srcset.split(/,\s+/)) {
+      const [url = "", descriptor = ""] = candidate.trim().split(/\s+/);
+      if (url === "") continue;
+      const size = Number.parseFloat(descriptor) || 1;
+      if (size > bestSize) {
+        best = url.replace(/,$/, "");
+        bestSize = size;
+      }
+    }
+    return best;
+  }
+  function fileFor(img) {
+    const doc = img.ownerDocument;
+    const picture = img.parentElement;
+    if (!(picture instanceof HTMLPictureElement)) return img.currentSrc || img.src;
+    const win = doc.defaultView;
+    const matches = (media) => win !== null && typeof win.matchMedia === "function" && win.matchMedia(media).matches;
+    for (const source of picture.querySelectorAll(":scope > source")) {
+      const media = (source.getAttribute("media") ?? "").trim();
+      if (media !== "" && !matches(media)) continue;
+      const type = source.getAttribute("type") ?? "";
+      if (type !== "" && !type.startsWith("image/")) continue;
+      const file = largest(source.getAttribute("srcset") ?? "");
+      if (file !== "") return new URL(file, doc.baseURI).href;
+    }
+    const own = largest(img.getAttribute("srcset") ?? "");
+    return own !== "" ? new URL(own, doc.baseURI).href : img.src;
+  }
+  var OVERLAY_CLASS = CLASS_ENLARGED;
+  var TALL_CLASS = CLASS_ENLARGED_TALL;
+  var OPEN_CLASS = CLASS_ENLARGED_OPEN;
+  function roomOf(dialog) {
+    const style = dialog.ownerDocument.defaultView?.getComputedStyle(dialog);
+    const px = (value) => Number.parseFloat(value ?? "") || 0;
+    return {
+      width: dialog.clientWidth - px(style?.paddingLeft) - px(style?.paddingRight),
+      height: dialog.clientHeight - px(style?.paddingTop) - px(style?.paddingBottom)
+    };
+  }
+  function nameOf(a, img) {
+    const alt = (img.getAttribute("alt") ?? "").trim();
+    return alt !== "" ? alt : a.getAttribute("aria-label") ?? "The picture at full size";
+  }
+  function overlayOf(doc) {
+    const found = doc.querySelector(`dialog.${OVERLAY_CLASS}`);
+    if (found !== null) return found;
+    const dialog = doc.createElement("dialog");
+    dialog.className = OVERLAY_CLASS;
+    const close = doc.createElement("button");
+    close.type = "button";
+    close.className = CLASS_ENLARGED_CLOSE;
+    close.textContent = "Close";
+    const picture = doc.createElement("img");
+    picture.alt = "";
+    dialog.append(close, picture);
+    close.addEventListener("click", () => closeOverlay(doc));
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) closeOverlay(doc);
+    });
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      closeOverlay(doc);
+    });
+    dialog.addEventListener("close", () => returnFocus(dialog));
+    doc.body.append(dialog);
+    return dialog;
+  }
+  var opener = /* @__PURE__ */ new WeakMap();
+  function returnFocus(dialog) {
+    dialog.ownerDocument.documentElement.classList.remove(OPEN_CLASS);
+    const a = opener.get(dialog);
+    opener.delete(dialog);
+    a?.focus();
+  }
+  function openOverlay(a) {
+    const img = a.querySelector("img");
+    if (img === null) return null;
+    const doc = a.ownerDocument;
+    const file = fileFor(img);
+    a.href = file;
+    const dialog = overlayOf(doc);
+    dialog.setAttribute("aria-label", nameOf(a, img));
+    const picture = dialog.querySelector("img");
+    if (picture !== null) {
+      picture.src = file;
+      picture.alt = (img.getAttribute("alt") ?? "").trim();
+    }
+    opener.set(dialog, a);
+    if (!dialog.hasAttribute("open")) {
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+    }
+    doc.documentElement.classList.add(OPEN_CLASS);
+    const shown = img.getBoundingClientRect().width;
+    const natural = { width: img.naturalWidth, height: img.naturalHeight };
+    dialog.classList.toggle(TALL_CLASS, tooTall(natural, shown, roomOf(dialog)));
+    dialog.scrollTop = 0;
+    dialog.querySelector("button")?.focus();
+    return dialog;
+  }
+  function closeOverlay(doc) {
+    const dialog = doc.querySelector(`dialog.${OVERLAY_CLASS}`);
+    if (dialog === null || !dialog.hasAttribute("open")) return;
+    if (typeof dialog.close === "function") dialog.close();
+    else dialog.removeAttribute("open");
+    returnFocus(dialog);
+  }
+  function onClick2(event) {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const a = target.closest(`a.${LINK_CLASS}`);
+    if (a === null) return;
+    if (openOverlay(a) !== null) event.preventDefault();
+  }
+  var MARKED = `img[${DATA_ENLARGE}]`;
+  function linkAll(root, room, pictures = MARKED) {
+    let linked = 0;
+    for (const img of root.querySelectorAll(pictures)) {
+      const ours = img.closest(`a.${LINK_CLASS}`);
+      if (ours === null && img.closest("a, button") !== null) continue;
+      if (img.getBoundingClientRect().width === 0) continue;
+      const larger = opensLarger(img, room ?? roomFor(img.ownerDocument));
+      if (larger && ours === null) {
+        link(img);
+        linked++;
+      } else if (!larger && ours !== null) unlink(ours);
+    }
+    return linked;
+  }
+  function start(doc, pictures = MARKED) {
+    const win = doc.defaultView;
+    let frame = 0;
+    const again = () => {
+      if (win === null || typeof win.requestAnimationFrame !== "function") {
+        void linkAll(doc, void 0, pictures);
+        return;
+      }
+      win.cancelAnimationFrame(frame);
+      frame = win.requestAnimationFrame(() => void linkAll(doc, void 0, pictures));
+    };
+    const loaded = (img) => () => {
+      if (img.closest(`a.${LINK_CLASS}`) === null && opensLarger(img)) link(img);
+    };
+    const watch = (root) => {
+      const own = root instanceof Element && root.matches(pictures) ? [root] : [];
+      for (const img of [...own, ...root.querySelectorAll(pictures)]) {
+        if (img instanceof HTMLImageElement && !img.complete)
+          img.addEventListener("load", loaded(img), { once: true });
+      }
+    };
+    watch(doc);
+    void linkAll(doc, void 0, pictures);
+    if (typeof MutationObserver === "function") {
+      new MutationObserver((records) => {
+        let added = false;
+        for (const record of records) {
+          for (const node of record.addedNodes) {
+            if (!(node instanceof Element) || node.classList.contains(LINK_CLASS)) continue;
+            if (node.matches(pictures) || node.querySelector(pictures) !== null) {
+              added = true;
+              watch(node);
+            }
+          }
+        }
+        if (added) again();
+      }).observe(doc, { childList: true, subtree: true });
+    }
+    doc.addEventListener("click", onClick2);
+    doc.addEventListener("toggle", () => void linkAll(doc, void 0, pictures), true);
+    if (win === null) return;
+    win.addEventListener("resize", again);
+    if (typeof win.matchMedia !== "function") return;
+    win.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      for (const a of doc.querySelectorAll(`a.${LINK_CLASS}`)) {
+        const img = a.querySelector("img");
+        if (img !== null) a.href = fileFor(img);
+      }
+    });
   }
 
   // ../elements/src/group.ts
@@ -292,6 +541,7 @@
     if (!customElements.get(name)) customElements.define(name, constructor);
   }
   startCopyButtons();
+  start(document);
 
   // src/names.ts
   var ELEMENT_TAB2 = "ascribe-tab";
@@ -552,9 +802,9 @@
     walk(element);
     return { text: chars, at };
   }
-  function wrapRange(map, start2, end, make) {
+  function wrapRange(map, start3, end, make) {
     const parts = [];
-    for (let i = start2; i < end; i++) {
+    for (let i = start3; i < end; i++) {
       const at = map.at[i];
       if (!at) continue;
       const width = charWidth(at);
@@ -597,16 +847,16 @@
     const wasChars = Array.from(words.was_text);
     const insertions = [];
     let removedBefore = 0;
-    for (const [start2, end] of words.was) {
-      const unchangedBefore = start2 - removedBefore;
+    for (const [start3, end] of words.was) {
+      const unchangedBefore = start3 - removedBefore;
       insertions.push({
         at: nowPosition(words.now, unchangedBefore),
-        text: wasChars.slice(start2, end).join("")
+        text: wasChars.slice(start3, end).join("")
       });
-      removedBefore += end - start2;
+      removedBefore += end - start3;
     }
     const edits = [
-      ...words.now.map(([start2, end]) => ({ at: start2, kind: "ins", end })),
+      ...words.now.map(([start3, end]) => ({ at: start3, kind: "ins", end })),
       ...insertions.map((i) => ({ at: i.at, kind: "del", text: i.text }))
     ];
     edits.sort((a, b) => b.at - a.at || (a.kind === "del" ? -1 : 1));
@@ -624,8 +874,8 @@
   }
   function nowPosition(ranges, unchanged) {
     let position = unchanged;
-    for (const [start2, end] of ranges) {
-      if (start2 < position) position += end - start2;
+    for (const [start3, end] of ranges) {
+      if (start3 < position) position += end - start3;
       else break;
     }
     return position;
@@ -729,9 +979,9 @@
             if (change.was) holder.setAttribute(DATA_WAS_SOURCE, change.was.source);
             const note = ui(doc, "span", CLASS_MOVE_NOTE);
             note.append(doc.createTextNode(`A ${blockWord(element)} moved from here `));
-            const link = ui(doc, "a", CLASS_MOVE_LINK);
-            link.href = `#${id}`;
-            note.append(link);
+            const link2 = ui(doc, "a", CLASS_MOVE_LINK);
+            link2.href = `#${id}`;
+            note.append(link2);
             holder.append(note);
             const copy2 = ui(doc, "div", CLASS_WAS_COPY);
             copy2.setAttribute(DATA_WAS_ONLY, "");
@@ -761,9 +1011,9 @@
             holder.append(back);
             element.after(holder);
           }
-          for (const link of [back, forward]) {
-            link?.addEventListener("click", (event) => {
-              const target = doc.getElementById(link.hash.slice(1));
+          for (const link2 of [back, forward]) {
+            link2?.addEventListener("click", (event) => {
+              const target = doc.getElementById(link2.hash.slice(1));
               if (!target || !root.contains(target)) return;
               event.preventDefault();
               goTo(target);
@@ -954,9 +1204,9 @@
     for (const child of children) if (child !== null) el.append(child);
     return el;
   }
-  function button(text, className, onClick2, attributes = {}) {
+  function button(text, className, onClick3, attributes = {}) {
     const el = h("button", { type: "button", class: className, ...attributes }, [text]);
-    el.addEventListener("click", onClick2);
+    el.addEventListener("click", onClick3);
     return el;
   }
   async function copyText(text) {
@@ -1108,7 +1358,7 @@
     disarm(fragment);
     return fragment;
   }
-  function start(root, data2) {
+  function start2(root, data2) {
     const builds = listBuilds(data2.builds);
     const state = {
       build: 0,
@@ -1249,7 +1499,7 @@
         const page = first(listed);
         if (!page || !included.includes(listed)) return;
         const lines = linesNote(build, listed);
-        const link = h("a", { href: hashOf(state.build, i, lineOf(listed, state.line)) ?? "#" }, [
+        const link2 = h("a", { href: hashOf(state.build, i, lineOf(listed, state.line)) ?? "#" }, [
           h(
             "span",
             { class: "r-page-title" },
@@ -1260,12 +1510,12 @@
           lines === "" ? null : h("span", { class: "r-page-lines" }, [lines]),
           !page.own_file_changed && causesText(page) !== "" ? h("span", { class: "r-page-via" }, [causesText(page, "via")]) : null
         ]);
-        if (i === state.page) link.setAttribute("aria-current", "page");
-        link.addEventListener("click", (event) => {
+        if (i === state.page) link2.setAttribute("aria-current", "page");
+        link2.addEventListener("click", (event) => {
           event.preventDefault();
           open(state.build, i);
         });
-        list.append(h("li", {}, [link]));
+        list.append(h("li", {}, [link2]));
       });
       side.append(list);
       if (omitted.length > 0) {
@@ -1470,5 +1720,5 @@
   }
   var data = document.getElementById(ID_REPORT_DATA);
   var app = document.getElementById(ID_REPORT);
-  if (data && app) start(app, JSON.parse(data.textContent ?? "{}"));
+  if (data && app) start2(app, JSON.parse(data.textContent ?? "{}"));
 })();

@@ -188,7 +188,9 @@ fn without_anchors_the_output_is_unchanged() {
         assert_eq!(default, off, "{build}");
         for (path, text) in &default {
             assert!(
-                !text.contains("ascribe-anchor") && !text.contains("data-ascribe-"),
+                !text.contains("ascribe-anchor")
+                    && !text.contains("data-ascribe-source")
+                    && !text.contains("data-ascribe-via"),
                 "{build}/{path} has an anchor"
             );
         }

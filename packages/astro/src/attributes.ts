@@ -139,9 +139,14 @@ function visitParents(node: HastNode, visit: (parent: HastNode) => void): void {
 
 /**
  * A marker attribute as a hast property: the property name hast and Astro use
- * (`class` is `className`) and a value of the shape that property has.
+ * (`class` is `className`) and a value of the shape that property has. On an
+ * `<img>`, a `data-` attribute keeps its own name: Astro's image step writes
+ * each property of an image it optimizes back as an attribute by its key, so
+ * `dataAscribeEnlarge` would reach the page as `dataascribeenlarge`, while
+ * hast serializes either key as `data-ascribe-enlarge`.
  */
-export function toProperty([name, value]: Attribute): [string, string | string[]] {
+export function toProperty([name, value]: Attribute, tag?: string): [string, string | string[]] {
+  if (tag === "img" && name.startsWith("data-")) return [name, value];
   const info = find(html, name);
   if (info.spaceSeparated) return [info.property, value.split(/\s+/).filter((s) => s !== "")];
   if (info.commaSeparated) return [info.property, value.split(/\s*,\s*/)];

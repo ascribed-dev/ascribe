@@ -30,7 +30,7 @@ The site output's elements are custom elements that `@ascribed/elements` defines
 
 - **`<ascribe-for-agents>` is the site's note for agents, not the page's text.** It opens each page, when the build publishes the outputs for agents, and points to `llms.txt` and the page's Markdown; the element library hides it from sight.
 - **Tabs hold every panel,** as a page without JavaScript shows them. A reader of the site sees one `<ascribe-tab>` at a time, chosen by its `<ascribe-tabs>`'s `sync` dimension.
-- **An attribute marker isn't content.** `<ascribe-attributes id="connect"></ascribe-attributes>` after a heading or an image carries its attributes for the site to apply; the heading's text ends before it.
+- **An attribute marker isn't content.** `<ascribe-attributes id="connect"></ascribe-attributes>` after a heading or an image carries its attributes for the site to apply; the heading's text ends before it. Every image's marker ends with an empty `data-ascribe-enlarge`, unless the project sets `[images] enlarge = false`: it lets the element library's script open the picture larger, fitted to the window ([A picture shown smaller than its file](../writing/inline.md#a-picture-shown-smaller-than-its-file)).
 - **A glossary link's `title` is the term's definition,** written so a reader sees it on hover, beside a marker naming the term:
 
   @snippet {lang=markdown}: code:crates/ascribe-cli/tests/output/resolve-site-glossary.txt

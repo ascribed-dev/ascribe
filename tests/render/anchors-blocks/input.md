@@ -47,7 +47,7 @@ let x = 1;
 > Twice
 
 <!--ascribe-anchor tag="p" source="index.md:38-38"-->
-![A cat](https://example.com/cat.png)<ascribe-attributes loading="lazy"></ascribe-attributes>
+![A cat](https://example.com/cat.png)<ascribe-attributes loading="lazy" data-ascribe-enlarge=""></ascribe-attributes>
 
 <!--ascribe-anchor tag="hr" source="index.md:40-40"-->
 ---

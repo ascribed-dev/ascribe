@@ -414,7 +414,7 @@ impl<'s> Loader<'s> {
         let frontmatter = self.shared_frontmatter(root.get("frontmatter"));
         let types = self.types(root.get("types"), &frontmatter);
         let glossary = self.glossary(root.get("glossary"), &fragments);
-        let image_attributes = self.images(root.get("images"));
+        let (image_attributes, enlarge_images) = self.images(root.get("images"));
         let widgets = self.widgets(root.get("widgets"));
         let consumer = self.consumer(root.get("consumer"));
         let (releases, planned_label) = self.releases(root.get("releases"), &dimensions);
@@ -451,6 +451,7 @@ impl<'s> Loader<'s> {
             phrases,
             glossary,
             image_attributes,
+            enlarge_images,
             widgets,
             consumer,
             builds,

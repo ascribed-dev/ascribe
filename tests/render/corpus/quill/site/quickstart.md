@@ -8,7 +8,7 @@ Try Quill on a page of your own docs before you install anything.
 Open the playground at play.quill.dev and paste a page of your docs.
 
 <!--ascribe-anchor tag="p" source="quickstart.md:14-14"-->
-![The Quill playground](./playground.png)<ascribe-attributes width="600"></ascribe-attributes>
+![The Quill playground](./playground.png)<ascribe-attributes width="600" data-ascribe-enlarge=""></ascribe-attributes>
 
 <!--ascribe-anchor tag="p" source="quickstart.md:16-16"-->
 To keep your changes, [install the agent](/install-agent/).

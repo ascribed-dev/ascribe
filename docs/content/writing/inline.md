@@ -90,15 +90,20 @@ Images are CommonMark images. Attributes, such as a width, go in a block directl
 
 @available: ascribe planned
 
-In the pages of [`ascribe preview`](../checks/check.md#cli-preview), [`ascribe export`](../checks/check.md#cli-export), and [`ascribe versions export`](../versions/release.md#cli-versions-export), a picture the reader would see noticeably larger, such as a screenshot 1,600 pixels wide in a column of 700, is a link: a click, or Enter, opens it over the page, as large as the window allows and never larger than its file. A picture taller than the window, such as a long screenshot, fills the window's width and scrolls. Escape, the **Close** button, or a click beside the picture closes it, and focus goes back to the picture. A picture with a dark version in a `<picture>` opens the file for the color scheme the reader has when they open it. A click with a modifier key, such as Ctrl or Command, follows the link to the file instead, and with scripts off the picture isn't a link. The page needs nothing written for it.
+On a published site, and in the pages of [`ascribe preview`](../checks/check.md#cli-preview), [`ascribe export`](../checks/check.md#cli-export), and [`ascribe versions export`](../versions/release.md#cli-versions-export), a picture the reader would see noticeably larger, such as a screenshot 1,600 pixels wide in a column of 700, is a link: a click, or Enter, opens it over the page, as large as the window allows and never larger than its file. A picture taller than the window, such as a long screenshot, fills the window's width and scrolls. Escape, the **Close** button, or a click beside the picture closes it, and focus goes back to the picture. The page needs nothing written for it.
 
-A picture opens only when the overlay would show it at least a quarter wider than the page does, so one shown at its own size, or a little under it, isn't a link and has no zoom pointer; that's worked out again when the window changes size. A picture that's already inside a link keeps that link.
+A picture with a dark version in a `<picture>` opens the file for the color scheme the reader has when they open it. A click with a modifier key, such as Ctrl or Command, follows the link to the file instead, and with scripts off the picture isn't a link.
 
-The published site doesn't do this. There, put the picture in a link to its own file:
+A picture opens only when the overlay would show it at least a quarter wider than the page does, so one shown at its own size, or a little under it, isn't a link and has no zoom pointer; that's worked out again when the window changes size. A picture that's already inside a link keeps that link. On a published site, a picture written as raw HTML is left as it is, since only the pictures Ascribe writes are marked for it.
 
-```markdown
-[![The Quill settings page](settings.png)](settings.png)
+To leave every picture of a project as it's written, with no link and no overlay, turn it off in `ascribe.toml`:
+
+```toml
+[images]
+enlarge = false
 ```
+
+A published site does this with `@ascribed/elements`' script, which `@ascribed/astro`'s `<Elements />` loads; see [Larger pictures](../astro/elements.md#larger-pictures).
 
 ## Heading ids
 

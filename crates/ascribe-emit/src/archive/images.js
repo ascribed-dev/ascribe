@@ -1,9 +1,17 @@
-/* The full-size links of the pictures of an archive's pages, generated from
+/* The larger pictures of an archive's pages, generated from
    packages/archive by `pnpm --filter @ascribed/archive embed`. Don't edit it. */
 "use strict";
 (() => {
-  // src/images.ts
-  var LINK_CLASS = "archive-full-size";
+  // ../elements/src/names.ts
+  var CLASS_ENLARGE = "ascribe-enlarge";
+  var CLASS_ENLARGED = "ascribe-enlarged";
+  var CLASS_ENLARGED_CLOSE = "ascribe-enlarged-close";
+  var CLASS_ENLARGED_TALL = "ascribe-enlarged-tall";
+  var CLASS_ENLARGED_OPEN = "ascribe-enlarged-open";
+  var DATA_ENLARGE = "data-ascribe-enlarge";
+
+  // ../elements/src/enlarge.ts
+  var LINK_CLASS = CLASS_ENLARGE;
   var GROWTH = 1.25;
   function roomFor(doc) {
     const win = doc.defaultView;
@@ -90,9 +98,9 @@
     const own = largest(img.getAttribute("srcset") ?? "");
     return own !== "" ? new URL(own, doc.baseURI).href : img.src;
   }
-  var OVERLAY_CLASS = "archive-overlay";
-  var TALL_CLASS = "archive-overlay-tall";
-  var OPEN_CLASS = "archive-overlay-open";
+  var OVERLAY_CLASS = CLASS_ENLARGED;
+  var TALL_CLASS = CLASS_ENLARGED_TALL;
+  var OPEN_CLASS = CLASS_ENLARGED_OPEN;
   function roomOf(dialog) {
     const style = dialog.ownerDocument.defaultView?.getComputedStyle(dialog);
     const px = (value) => Number.parseFloat(value ?? "") || 0;
@@ -112,7 +120,7 @@
     dialog.className = OVERLAY_CLASS;
     const close = doc.createElement("button");
     close.type = "button";
-    close.className = `${OVERLAY_CLASS}-close`;
+    close.className = CLASS_ENLARGED_CLOSE;
     close.textContent = "Close";
     const picture = doc.createElement("img");
     picture.alt = "";
@@ -179,9 +187,10 @@
     if (a === null) return;
     if (openOverlay(a) !== null) event.preventDefault();
   }
-  function linkAll(root, room) {
+  var MARKED = `img[${DATA_ENLARGE}]`;
+  function linkAll(root, room, pictures = MARKED) {
     let linked = 0;
-    for (const img of root.querySelectorAll("img")) {
+    for (const img of root.querySelectorAll(pictures)) {
       const ours = img.closest(`a.${LINK_CLASS}`);
       if (ours === null && img.closest("a, button") !== null) continue;
       if (img.getBoundingClientRect().width === 0) continue;
@@ -193,30 +202,57 @@
     }
     return linked;
   }
-  function start(doc) {
-    const main = doc.querySelector("main") ?? doc.body;
-    const again = () => void linkAll(main);
-    for (const img of main.querySelectorAll("img")) {
-      if (!img.complete)
-        img.addEventListener("load", () => opensLarger(img) && link(img), { once: true });
-    }
-    again();
+  function start(doc, pictures = MARKED) {
     const win = doc.defaultView;
-    if (win === null) return;
     let frame = 0;
-    win.addEventListener("resize", () => {
+    const again = () => {
+      if (win === null || typeof win.requestAnimationFrame !== "function") {
+        void linkAll(doc, void 0, pictures);
+        return;
+      }
       win.cancelAnimationFrame(frame);
-      frame = win.requestAnimationFrame(again);
-    });
-    doc.addEventListener("toggle", again, true);
+      frame = win.requestAnimationFrame(() => void linkAll(doc, void 0, pictures));
+    };
+    const loaded = (img) => () => {
+      if (img.closest(`a.${LINK_CLASS}`) === null && opensLarger(img)) link(img);
+    };
+    const watch = (root) => {
+      const own = root instanceof Element && root.matches(pictures) ? [root] : [];
+      for (const img of [...own, ...root.querySelectorAll(pictures)]) {
+        if (img instanceof HTMLImageElement && !img.complete)
+          img.addEventListener("load", loaded(img), { once: true });
+      }
+    };
+    watch(doc);
+    void linkAll(doc, void 0, pictures);
+    if (typeof MutationObserver === "function") {
+      new MutationObserver((records) => {
+        let added = false;
+        for (const record of records) {
+          for (const node of record.addedNodes) {
+            if (!(node instanceof Element) || node.classList.contains(LINK_CLASS)) continue;
+            if (node.matches(pictures) || node.querySelector(pictures) !== null) {
+              added = true;
+              watch(node);
+            }
+          }
+        }
+        if (added) again();
+      }).observe(doc, { childList: true, subtree: true });
+    }
     doc.addEventListener("click", onClick);
+    doc.addEventListener("toggle", () => void linkAll(doc, void 0, pictures), true);
+    if (win === null) return;
+    win.addEventListener("resize", again);
     if (typeof win.matchMedia !== "function") return;
     win.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-      for (const a of main.querySelectorAll(`a.${LINK_CLASS}`)) {
+      for (const a of doc.querySelectorAll(`a.${LINK_CLASS}`)) {
         const img = a.querySelector("img");
         if (img !== null) a.href = fileFor(img);
       }
     });
   }
-  if (typeof document !== "undefined") start(document);
+
+  // src/images.ts
+  if (typeof document !== "undefined") start(document, "main img");
 })();

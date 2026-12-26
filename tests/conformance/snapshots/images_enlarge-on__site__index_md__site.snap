@@ -1,0 +1,15 @@
+---
+source: tests/conformance/src/runner.rs
+expression: output
+input_file: tests/conformance/cases/images/enlarge-on/expect.yaml
+---
+---
+title: Settings
+source: index.md
+---
+
+Open the settings page.
+
+![The settings page](./settings.png)<ascribe-attributes width="600" data-ascribe-enlarge=""></ascribe-attributes>
+
+![The save button](./save.png)<ascribe-attributes data-ascribe-enlarge=""></ascribe-attributes>

@@ -1,0 +1,13 @@
+description: >-
+  With `[images] enlarge = false`, the site output leaves images as written:
+  no `data-ascribe-enlarge`, and an image with no other attribute has no
+  marker.
+spec: ["5.3", "9.4"]
+tags: [resolve]
+
+builds:
+  site:
+    pages:
+      index.md:
+        outputs:
+          site: snapshot
