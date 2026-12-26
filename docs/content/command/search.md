@@ -16,6 +16,8 @@ Finds the sections about a subject, best first, as their readers read them, and 
 
 A text search reads the source, where a page says `Sign in to {cloud}`; `ascribe search` reads each page as every build publishes it, where it says "Sign in to Quill Cloud", and says which line wrote that, and through which phrase.
 
+It reads the pages on every core of the computer at once, so a project of thousands of pages is searched in a second or two.
+
 @include: ../_generated/cli-search-options.md
 
 ### Sections, best first

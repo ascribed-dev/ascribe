@@ -83,6 +83,19 @@ pub struct Token {
 /// case unless `case`, with its ending taken off.
 pub fn tokens(text: &str, case: bool) -> Vec<Token> {
     let mut out = Vec::new();
+    each_word(text, case, |word, range| {
+        out.push(Token {
+            word: word.to_owned(),
+            range,
+        });
+    });
+    out
+}
+
+/// Calls `found` with each word of `text`, as [`tokens`] reads it, and its
+/// bytes in the text, without a string of its own for each.
+fn each_word(text: &str, case: bool, mut found: impl FnMut(&str, Range<usize>)) {
+    let mut folded = String::new();
     let mut start = None;
     for (i, c) in text
         .char_indices()
@@ -93,20 +106,24 @@ pub fn tokens(text: &str, case: bool) -> Vec<Token> {
             (false, Some(s)) => {
                 let raw = &text[s..i];
                 let word = if case {
-                    raw.to_owned()
+                    raw
+                } else if raw.is_ascii() {
+                    folded.clear();
+                    folded.push_str(raw);
+                    folded.make_ascii_lowercase();
+                    folded.as_str()
                 } else {
-                    raw.to_lowercase()
+                    // Lower case that depends on where a letter is, as a
+                    // final sigma's, is the whole word's.
+                    folded = raw.to_lowercase();
+                    folded.as_str()
                 };
-                out.push(Token {
-                    word: stem(&word).to_owned(),
-                    range: s..i,
-                });
+                found(stem(word), s..i);
                 start = None;
             }
             _ => {}
         }
     }
-    out
 }
 
 /// `word` with a simple English ending taken off: `-ing`, `-ed`, `-es`, or
@@ -268,27 +285,100 @@ pub struct Scored {
     pub has: Vec<bool>,
 }
 
+/// Words, each numbered the first time it's met: a project's sections
+/// write the same few thousand words again and again, so each is kept once.
+#[derive(Debug, Default)]
+pub struct Vocabulary {
+    /// Each word, once, by its number.
+    words: Vec<String>,
+    /// Each word's number in `words`.
+    numbers: HashMap<String, u32>,
+}
+
+impl Vocabulary {
+    /// The words of `text`, as [`tokens`] reads them, each by its number.
+    pub fn words(&mut self, text: &str, case: bool) -> Vec<u32> {
+        let mut out = Vec::new();
+        each_word(text, case, |word, _| out.push(self.number(word)));
+        out
+    }
+
+    /// The number of `word`, given it if it has none yet.
+    fn number(&mut self, word: &str) -> u32 {
+        if let Some(&n) = self.numbers.get(word) {
+            return n;
+        }
+        // A project has fewer than 2^32 different words.
+        #[allow(clippy::cast_possible_truncation)]
+        let n = self.words.len() as u32;
+        self.words.push(word.to_owned());
+        self.numbers.insert(word.to_owned(), n);
+        n
+    }
+
+    /// The number of `word`, if it has one.
+    fn known(&self, word: &str) -> Option<u32> {
+        self.numbers.get(word).copied()
+    }
+}
+
 /// The sections, read for ranking.
 #[derive(Debug, Default)]
-pub struct Index {
-    /// Each section's fields' words, in [`WEIGHTS`]' order.
-    sections: Vec<[Vec<String>; 4]>,
+pub struct Index<'t> {
+    /// Every word of the sections, numbered.
+    vocabulary: Vocabulary,
+    /// Each section's fields' words, by number, in [`WEIGHTS`]' order.
+    sections: Vec<[Vec<u32>; 4]>,
+    /// Whether a section has each word, by its number: a word can be
+    /// numbered and in no section, read in a page none of whose text is one.
+    present: Vec<bool>,
     /// Each section's fields' texts, a block each, in [`WEIGHTS`]' order:
     /// where a phrase is looked for.
-    texts: Vec<[Vec<String>; 4]>,
+    texts: Vec<[Vec<&'t str>; 4]>,
     /// Each field's average length, in words.
     average: [f64; 4],
 }
 
-impl Index {
+impl<'t> Index<'t> {
     /// An index of no sections.
-    pub fn new() -> Index {
+    pub fn new() -> Index<'t> {
         Index::default()
     }
 
-    /// Adds a section, its fields' words and their texts, a block each, in
-    /// [`WEIGHTS`]' order, and says its place.
-    pub fn add(&mut self, fields: [Vec<String>; 4], texts: [Vec<String>; 4]) -> usize {
+    /// The words of `text`, as [`tokens`] reads them, each by its number
+    /// in the index, for [`Index::add`].
+    #[cfg(test)]
+    pub fn words(&mut self, text: &str, case: bool) -> Vec<u32> {
+        self.vocabulary.words(text, case)
+    }
+
+    /// The index's number for each of `other`'s words, by `other`'s number:
+    /// words read apart, as on another thread, numbered for [`Index::add`].
+    pub fn absorb(&mut self, other: &Vocabulary) -> Vec<u32> {
+        other
+            .words
+            .iter()
+            .map(|word| self.vocabulary.number(word))
+            .collect()
+    }
+
+    /// The number of `word`, if a text has it.
+    fn known(&self, word: &str) -> Option<u32> {
+        self.vocabulary.known(word)
+    }
+
+    /// Adds a section, its fields' words, numbered by [`Index::words`], and
+    /// their texts, a block each, in [`WEIGHTS`]' order, and says its place.
+    pub fn add(&mut self, fields: [Vec<u32>; 4], texts: [Vec<&'t str>; 4]) -> usize {
+        for &n in fields.iter().flatten() {
+            let n = n as usize;
+            if n >= self.present.len() {
+                self.present.resize(n + 1, false);
+            }
+            if let Some(present) = self.present.get_mut(n) {
+                *present = true;
+            }
+        }
         self.sections.push(fields);
         self.texts.push(texts);
         self.sections.len() - 1
@@ -299,29 +389,57 @@ impl Index {
     /// setting its [`Term::near`]. A word with synonyms is never read as a
     /// typo. `case` is whether case is matched.
     pub fn correct(&self, terms: &mut [Term], case: bool) {
-        let mut vocabulary: HashMap<&str, usize> = HashMap::new();
+        let has = |word: &str| {
+            self.known(word)
+                .and_then(|n| self.present.get(n as usize))
+                .is_some_and(|present| *present)
+        };
+        // A word to read as a typo: one word, not a phrase, with no
+        // synonyms, long enough, with no digit, and in no section. A number
+        // or a code one digit off is another, not a typo.
+        let typo = |term: &Term| match term.words.as_slice() {
+            [word] => {
+                term.phrase.is_none()
+                    && term.also.is_empty()
+                    && word.chars().count() >= TYPO_SHORTEST
+                    && !word.chars().any(|c| c.is_numeric())
+                    && !has(word)
+            }
+            _ => false,
+        };
+        if !terms.iter().any(typo) {
+            return;
+        }
+        // How many sections have each word, by its number.
+        let mut sections = vec![0usize; self.vocabulary.words.len()];
+        let mut seen: Vec<u32> = Vec::new();
         for fields in &self.sections {
-            let mut seen: Vec<&str> = fields.iter().flatten().map(String::as_str).collect();
+            seen.clear();
+            seen.extend(fields.iter().flatten());
             seen.sort_unstable();
             seen.dedup();
-            for word in seen {
-                *vocabulary.entry(word).or_default() += 1;
+            for &n in &seen {
+                if let Some(count) = sections.get_mut(n as usize) {
+                    *count += 1;
+                }
             }
         }
+        let vocabulary: Vec<(&str, usize)> = self
+            .vocabulary
+            .words
+            .iter()
+            .zip(&sections)
+            .filter(|(_, n)| **n > 0)
+            .map(|(word, n)| (word.as_str(), *n))
+            .collect();
         for term in terms.iter_mut() {
+            if !typo(term) {
+                continue;
+            }
             let [word] = term.words.as_slice() else {
                 continue;
             };
             let length = word.chars().count();
-            // A number or a code one digit off is another, not a typo.
-            if term.phrase.is_some()
-                || !term.also.is_empty()
-                || length < TYPO_SHORTEST
-                || word.chars().any(|c| c.is_numeric())
-                || vocabulary.contains_key(word.as_str())
-            {
-                continue;
-            }
             let most = if length >= TYPO_LONG { 2 } else { 1 };
             // The nearest words, most common first, then nearest, then in
             // alphabetical order, so the same words come every time.
@@ -385,18 +503,24 @@ impl Index {
         }
         // What is looked for: each term's words, or the words it's read as,
         // and its synonyms, each with its term and its weight.
-        let mut sought: Vec<(usize, Vec<String>, Option<&Query>, f64)> = Vec::new();
+        let mut sought: Vec<(usize, &[String], Option<&Query>, f64)> = Vec::new();
         for (t, term) in terms.iter().enumerate() {
             if term.near.is_empty() {
-                sought.push((t, term.words.clone(), term.phrase.as_ref(), 1.0));
+                sought.push((t, &term.words, term.phrase.as_ref(), 1.0));
             }
             for near in &term.near {
-                sought.push((t, vec![near.word.clone()], None, TYPO_WEIGHT));
+                sought.push((t, std::slice::from_ref(&near.word), None, TYPO_WEIGHT));
             }
             for also in &term.also {
-                sought.push((t, also.words.clone(), None, SYNONYM_WEIGHT));
+                sought.push((t, &also.words, None, SYNONYM_WEIGHT));
             }
         }
+        // Each one's words by number; `None` when a word is in no text, so
+        // no section has it.
+        let numbered: Vec<Option<Vec<u32>>> = sought
+            .iter()
+            .map(|(_, words, _, _)| words.iter().map(|w| self.known(w)).collect())
+            .collect();
         // How often each is in each field of each section.
         let counts: Vec<Vec<[usize; 4]>> = self
             .sections
@@ -405,14 +529,16 @@ impl Index {
             .map(|(fields, texts)| {
                 sought
                     .iter()
-                    .map(|(_, words, phrase, _)| {
+                    .zip(&numbered)
+                    .map(|((_, _, phrase, _), words)| {
                         let mut c = [0; 4];
                         for f in 0..4 {
-                            c[f] = match phrase {
-                                Some(phrase) => {
+                            c[f] = match (phrase, words) {
+                                (Some(phrase), _) => {
                                     texts[f].iter().map(|t| matches(phrase, t).len()).sum()
                                 }
-                                None => occurrences(&fields[f], words),
+                                (None, Some(words)) => occurrences(&fields[f], words),
+                                (None, None) => 0,
                             };
                         }
                         c
@@ -475,7 +601,7 @@ impl Index {
 }
 
 /// How many times `phrase`'s words come in order in `words`.
-fn occurrences(words: &[String], phrase: &[String]) -> usize {
+fn occurrences(words: &[u32], phrase: &[u32]) -> usize {
     match phrase {
         [] => 0,
         [one] => words.iter().filter(|w| *w == one).count(),
@@ -593,10 +719,11 @@ mod tests {
         assert_eq!(phrase[1].words, ["rate"]);
     }
 
-    fn index(sections: &[[&str; 4]]) -> Index {
+    fn index<'t>(sections: &[[&'t str; 4]]) -> Index<'t> {
         let mut index = Index::new();
         for s in sections {
-            index.add(s.map(words), s.map(|t| vec![t.to_owned()]));
+            let fields = s.map(|t| index.words(t, false));
+            index.add(fields, s.map(|t| vec![t]));
         }
         index
     }
@@ -668,10 +795,8 @@ mod tests {
         // Under `--case`, a difference of case isn't an edit.
         let mut cased = Index::new();
         for s in [["Brew", "", "", "Brew"], ["Drew", "", "", "drew"]] {
-            cased.add(
-                s.map(|t| tokens(t, true).into_iter().map(|t| t.word).collect()),
-                s.map(|t| vec![t.to_owned()]),
-            );
+            let fields = s.map(|t| cased.words(t, true));
+            cased.add(fields, s.map(|t| vec![t]));
         }
         let q = Query::parse("brew").unwrap().matching_case(true);
         let mut cased_terms = super::terms(&q.words(), true);

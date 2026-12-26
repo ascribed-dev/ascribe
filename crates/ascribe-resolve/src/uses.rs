@@ -500,7 +500,7 @@ fn term_links(project: &Project, terms: &[&Term], file: &FileIndex, f: &mut dyn 
 /// The occurrences of glossary terms in the prose of `file`: paragraphs,
 /// table cells, and the text primaries of directive lines, outside links,
 /// images, and code, as the build links them.
-fn term_uses(terms: &Terms, file: &FileIndex, f: &mut dyn FnMut(&str, Span)) {
+fn term_uses(terms: &Terms<'_>, file: &FileIndex, f: &mut dyn FnMut(&str, Span)) {
     walk_blocks(&file.document.blocks, &mut |block: &Block| {
         for list in prose_lists(&block.kind) {
             prose_terms(terms, list, &file.source, f);
@@ -508,7 +508,7 @@ fn term_uses(terms: &Terms, file: &FileIndex, f: &mut dyn FnMut(&str, Span)) {
     });
 }
 
-fn prose_terms(terms: &Terms, inlines: &[Inline], source: &str, f: &mut dyn FnMut(&str, Span)) {
+fn prose_terms(terms: &Terms<'_>, inlines: &[Inline], source: &str, f: &mut dyn FnMut(&str, Span)) {
     for inline in inlines {
         match &inline.kind {
             InlineKind::Text(text) => {
@@ -523,7 +523,7 @@ fn prose_terms(terms: &Terms, inlines: &[Inline], source: &str, f: &mut dyn FnMu
                     } else {
                         inline.span
                     };
-                    f(&candidate.term, span);
+                    f(candidate.term, span);
                 }
             }
             InlineKind::Emphasis(children) | InlineKind::Strong(children) => {

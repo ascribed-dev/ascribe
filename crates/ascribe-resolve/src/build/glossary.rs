@@ -31,7 +31,7 @@
 //! A linked occurrence becomes an ordinary link, and each use is listed in
 //! [`ResolvedBlock::glossary`] with the term's definition.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use ascribe_core::RelPath;
 use ascribe_model::{ContentModel, GlossaryMatch};
@@ -174,36 +174,64 @@ fn collapse(text: &str) -> String {
 }
 
 /// The glossary's terms and aliases, ready to be found in text.
-pub(crate) struct Terms {
+pub(crate) struct Terms<'a> {
     /// Longest first, so that where terms overlap the longest wins.
-    candidates: Vec<Candidate>,
+    candidates: Vec<Candidate<'a>>,
+    /// The candidates of two or more characters that can match where the
+    /// text starts with two characters, by those characters in lower case,
+    /// longest first: a candidate's own first two must be the same, case or
+    /// no case, so the rest needn't be tried. A glossary of many terms is
+    /// then a lookup at each word.
+    by_start: HashMap<(char, char), Vec<usize>>,
+    /// The candidates of one character, by it in lower case.
+    single: HashMap<char, Vec<usize>>,
+    /// The candidates with no text, which sort last and match anywhere.
+    empty: Vec<usize>,
 }
 
 /// A term, or one of its aliases.
-pub(crate) struct Candidate {
-    text: String,
+pub(crate) struct Candidate<'a> {
+    text: &'a str,
     /// The term's id.
-    pub(crate) term: String,
+    pub(crate) term: &'a str,
     case_sensitive: bool,
     first_only: bool,
 }
 
-impl Terms {
+impl<'a> Terms<'a> {
     /// The terms' texts and aliases, matched as each term's settings say.
-    pub(crate) fn new<'a>(terms: impl IntoIterator<Item = &'a Term>) -> Terms {
+    pub(crate) fn new(terms: impl IntoIterator<Item = &'a Term>) -> Terms<'a> {
         let mut candidates: Vec<Candidate> = Vec::new();
         for term in terms {
             for text in term.texts() {
                 candidates.push(Candidate {
-                    text: text.to_owned(),
-                    term: term.id.clone(),
+                    text,
+                    term: &term.id,
                     case_sensitive: term.case_sensitive,
                     first_only: term.match_mode == GlossaryMatch::First,
                 });
             }
         }
         candidates.sort_by_key(|c| std::cmp::Reverse(c.text.chars().count()));
-        Terms { candidates }
+        let mut by_start: HashMap<(char, char), Vec<usize>> = HashMap::new();
+        let mut single: HashMap<char, Vec<usize>> = HashMap::new();
+        let mut empty = Vec::new();
+        for (i, candidate) in candidates.iter().enumerate() {
+            let mut chars = candidate.text.chars().map(lower_first);
+            match (chars.next(), chars.next()) {
+                (Some(first), Some(second)) => {
+                    by_start.entry((first, second)).or_default().push(i);
+                }
+                (Some(first), None) => single.entry(first).or_default().push(i),
+                (None, _) => empty.push(i),
+            }
+        }
+        Terms {
+            candidates,
+            by_start,
+            single,
+            empty,
+        }
     }
 
     /// The first occurrence at or after byte offset `at`, as its start, its
@@ -212,7 +240,7 @@ impl Terms {
         &self,
         text: &str,
         mut at: usize,
-    ) -> Option<(usize, usize, &Candidate)> {
+    ) -> Option<(usize, usize, &Candidate<'a>)> {
         while at < text.len() {
             if let Some((len, candidate)) = self.match_at(text, at) {
                 return Some((at, at + len, candidate));
@@ -224,13 +252,25 @@ impl Terms {
 
     /// The longest candidate that matches as a whole word at byte offset
     /// `at`, and its length in `text`.
-    fn match_at(&self, text: &str, at: usize) -> Option<(usize, &Candidate)> {
+    fn match_at(&self, text: &str, at: usize) -> Option<(usize, &Candidate<'a>)> {
         let before = text[..at].chars().next_back();
         if before.is_some_and(is_word) {
             return None;
         }
-        self.candidates.iter().find_map(|c| {
-            let len = prefix_len(&text[at..], &c.text, c.case_sensitive)?;
+        // Longest first: two characters or more, then one, then none.
+        let mut chars = text[at..].chars().map(lower_first);
+        let (first, second) = (chars.next(), chars.next());
+        let longer = first
+            .zip(second)
+            .and_then(|start| self.by_start.get(&start));
+        let single = first.and_then(|first| self.single.get(&first));
+        let tried = longer
+            .into_iter()
+            .flatten()
+            .chain(single.into_iter().flatten())
+            .chain(&self.empty);
+        tried.filter_map(|&i| self.candidates.get(i)).find_map(|c| {
+            let len = prefix_len(&text[at..], c.text, c.case_sensitive)?;
             let after = text[at + len..].chars().next();
             (!after.is_some_and(is_word)).then_some((len, c))
         })
@@ -239,7 +279,7 @@ impl Terms {
 
 struct Linker<'a, 'p> {
     resolver: &'a BuildResolver<'p>,
-    terms: Terms,
+    terms: Terms<'a>,
     /// The terms this page links, by id.
     by_id: BTreeMap<&'a str, &'a BuildTerm>,
     /// The terms this page may use: those it doesn't show.
@@ -350,7 +390,7 @@ impl Linker<'_, '_> {
         let mut at = 0;
         while let Some((start, end, candidate)) = self.terms.next_match(text, at) {
             at = end;
-            let term = candidate.term.clone();
+            let term = candidate.term.to_owned();
             if candidate.first_only && self.linked.contains(&term) {
                 continue;
             }
@@ -420,6 +460,13 @@ fn is_word(c: char) -> bool {
 
 /// The byte length of the prefix of `text` that equals `term`, comparing
 /// case-insensitively unless `case_sensitive`.
+/// The first character of `c` in lower case: the same for two characters
+/// [`prefix_len`] takes as the same, with case or without, since it
+/// compares a character at a time.
+fn lower_first(c: char) -> char {
+    c.to_lowercase().next().unwrap_or(c)
+}
+
 fn prefix_len(text: &str, term: &str, case_sensitive: bool) -> Option<usize> {
     let mut chars = text.char_indices();
     for expected in term.chars() {

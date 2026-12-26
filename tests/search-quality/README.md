@@ -19,6 +19,16 @@ It builds the debug binary first, and takes about five minutes with it. `--binar
 
 Paste the table and the totals into `project-docs/measures.md`, under a heading of their own with the commit measured, beside the baseline.
 
+## How fast it is
+
+[`scripts/search-quality/speed.ts`](../../scripts/search-quality/speed.ts) times `ascribe search` on a project of about 5,000 pages: the docs, with their content copied 15 times into folders beside it (#1531). It runs a plain query and the same query misspelt, which reads the vocabulary for the nearest words, three times each, and prints each one's median, fastest, and slowest time, and its peak memory where `/proc` has it (Linux). It measures and fails nothing.
+
+```sh
+node scripts/search-quality/speed.ts
+```
+
+It builds the release binary first. `--binary <path>` measures another binary instead, such as `main`'s, `--copies <n>` makes the project larger or smaller, and `--runs <n>` runs each query more times. Times depend on the machine and its cores: measure `main` and the branch on the same machine, one after the other, and record both in `project-docs/measures.md`.
+
 ## Changing what it measures
 
 - **A new order or command.** `command` and `order` in `measure.ts` are the command run and how its answer's pages are read in order, and nothing else reads the answer. Another order, or a command of its own, changes those two.

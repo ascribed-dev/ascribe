@@ -381,6 +381,9 @@ impl Clone for Project {
     }
 }
 
+/// How many files a core parses before it takes the next ones.
+const FILES_A_RUN: usize = 16;
+
 impl Project {
     /// Indexes every `.md` file under the content root.
     ///
@@ -415,19 +418,29 @@ impl Project {
         let mut nested = found.nested;
         nested.sort();
         nested.dedup();
+        let mut read = Vec::new();
         for path in paths {
             match fs.read(&path) {
                 Ok(text) => {
                     let id = ids.assign(&path);
-                    let index = index_file(id, &path, &text, &model, slugger.as_ref());
-                    by_id.insert(id, path.clone());
-                    files.insert(path, Arc::new(index));
+                    read.push((id, path, text));
                 }
                 Err(err) => unreadable.push(Unreadable {
                     path,
                     reason: err.to_string(),
                 }),
             }
+        }
+        // Each file is parsed and indexed on its own, so a large project's
+        // are shared among the cores.
+        let indexed = ascribe_core::parallel::map_runs(&read, FILES_A_RUN, |run| {
+            run.iter()
+                .map(|(id, path, text)| index_file(*id, path, text, &model, slugger.as_ref()))
+                .collect()
+        });
+        for ((id, path, _), index) in read.into_iter().zip(indexed) {
+            by_id.insert(id, path.clone());
+            files.insert(path, Arc::new(index));
         }
         let folders = Folders {
             nested,

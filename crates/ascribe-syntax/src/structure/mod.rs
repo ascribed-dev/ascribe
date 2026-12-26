@@ -124,7 +124,9 @@ impl<'a> Pass<'a> {
     fn scope(&mut self, blocks: Vec<Block>, scope: Scope) -> Vec<Block> {
         let blocks = self.attach_titles(blocks);
         let mut frames: Vec<nest::Frame> = Vec::new();
-        let mut root: Vec<Block> = Vec::new();
+        // At most as many as came in: room for those, and not the doubling
+        // a vector grows by, which a large project's pages would keep.
+        let mut root: Vec<Block> = Vec::with_capacity(blocks.len());
         for block in blocks {
             let Block { span, kind } = block;
             match kind {

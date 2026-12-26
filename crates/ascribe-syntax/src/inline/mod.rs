@@ -132,6 +132,10 @@ impl Pass<'_> {
     /// Walks a run of inlines, in place.
     fn inlines(&mut self, inlines: &mut Vec<Inline>) {
         let old = std::mem::take(inlines);
+        // Most runs come out as long as they went in: room for that, and
+        // not the doubling a vector grows by, which a large project's
+        // pages would keep (#1531).
+        inlines.reserve_exact(old.len());
         for mut inline in old {
             match &mut inline.kind {
                 InlineKind::Text(_) => {
