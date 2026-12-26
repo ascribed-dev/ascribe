@@ -135,6 +135,16 @@ impl FileSystem for LayerFs {
         files
     }
 
+    /// The disk's folders, and one an open file that isn't saved yet is in.
+    fn is_folder(&self, project_path: &RelPath) -> bool {
+        self.disk.is_folder(project_path) || {
+            let buffers = self.buffers.read().unwrap_or_else(PoisonError::into_inner);
+            buffers
+                .keys()
+                .any(|path| path.starts_with(project_path) && path != project_path)
+        }
+    }
+
     /// The disk's files: an open file that isn't saved yet is looked for by
     /// name only when it's asked about, as `ascribe.examples.toml` is.
     fn files_named(

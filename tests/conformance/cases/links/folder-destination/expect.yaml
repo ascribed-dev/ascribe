@@ -1,0 +1,12 @@
+description: >-
+  A destination that names a folder, which no output can link to, looks
+  like a route when its last segment has no extension or it ends in `/`,
+  so it draws the route warning, whether or not the folder has an
+  `index.md`.
+spec: ["5.2", "8.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: link-route, file: index.md, line: 5}
+  - {slug: link-route, file: index.md, line: 7}
+  - {slug: link-route, file: index.md, line: 9}

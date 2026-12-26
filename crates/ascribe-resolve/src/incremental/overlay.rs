@@ -69,6 +69,10 @@ impl FileSystem for Overlay {
         self.base.files_in(project_dir)
     }
 
+    fn is_folder(&self, project_path: &RelPath) -> bool {
+        self.base.is_folder(project_path)
+    }
+
     fn files_named(
         &self,
         project_dir: &RelPath,

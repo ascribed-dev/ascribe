@@ -278,20 +278,19 @@ pub fn link(
                 _ => format!("`{written}` doesn't exist"),
             });
         }
+        Resolution::Nested { project, address } => {
+            answer.problem = Some(nested_problem(&written, &project, address.as_deref()));
+        }
+        Resolution::Folder {
+            page, page_exists, ..
+        } => folder_answer(project, &mut answer, from, &written, &page, page_exists),
         Resolution::Route {
             page, page_exists, ..
         } => {
             answer.problem = Some(format!(
                 "this looks like the published route of `{page}`; link to the file instead"
             ));
-            if page_exists && let Ok(page) = RelPath::parse(&page) {
-                let closest = Closest {
-                    href: link_href(from, &page, None),
-                    path: page,
-                    id: None,
-                };
-                answer.closest.push(suggested(project, closest));
-            }
+            offer_page(project, &mut answer, from, &page, page_exists);
         }
     }
     answer
@@ -307,6 +306,56 @@ pub fn link(
         answer.lines = lines(project, &path);
     }
     Ok(answer)
+}
+
+/// Why a link to a page or folder of a project nested in the content root
+/// doesn't work, as `ascribe check` says it.
+fn nested_problem(written: &str, project: &RelPath, address: Option<&str>) -> String {
+    match address {
+        Some(address) => format!(
+            "`{written}` is in another project, `{project}`, so it can't be linked to; name it through a source instead: `{address}`"
+        ),
+        None => format!("`{written}` is in another project, `{project}`, so it can't be linked to"),
+    }
+}
+
+/// Why a link to a folder doesn't work, and its `index.md`, `page`, as the
+/// target to link to when it's there.
+fn folder_answer(
+    project: &Project,
+    answer: &mut LinkAnswer,
+    from: &RelPath,
+    written: &str,
+    page: &str,
+    page_exists: bool,
+) {
+    answer.problem = Some(if page_exists {
+        format!("`{written}` is a folder, which a link can't name; link to its `index.md` instead")
+    } else {
+        format!(
+            "`{written}` is a folder, which a link can't name, and it has no `index.md` to link to instead"
+        )
+    });
+    offer_page(project, answer, from, page, page_exists);
+}
+
+/// Offers the page at the content path `page`, when it exists, as the
+/// target to link to: a route's or a folder's page, named by its file.
+fn offer_page(
+    project: &Project,
+    answer: &mut LinkAnswer,
+    from: &RelPath,
+    page: &str,
+    exists: bool,
+) {
+    if exists && let Ok(page) = RelPath::parse(page) {
+        let closest = Closest {
+            href: link_href(from, &page, None),
+            path: page,
+            id: None,
+        };
+        answer.closest.push(suggested(project, closest));
+    }
 }
 
 /// The answer for a link to a file through a source (SPEC §5.2), which the

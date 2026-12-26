@@ -20,7 +20,7 @@
 //! | Change | Invalidated |
 //! |---|---|
 //! | **A source file's contents** | That file's parse and index. Every page that includes it, directly or through other files ([`Affected::re_resolve`]). If what others see of it changed (its frontmatter, headings, directives; see below), also the pages that link to it or to a page that includes it (their link targets, page ids, and empty-text link titles), and the re-check of those files, of the files that include it, and of the pages that include a fragment that links to it. If it is a glossary target, or a glossary target includes it and the glossary's terms or definitions read differently, every page. |
-//! | **A file created, deleted, or renamed** | The same as a content change of that file, and every reference that resolves, or used to resolve, to that path: links, a `@table`'s links in its Markdown cells, images, includes, route-like links (which look for `route.md` and `route/index.md`), and case-differing names, found through an index from each file to the paths its references can depend on. A rename is a deletion and a creation. |
+//! | **A file created, deleted, or renamed** | The same as a content change of that file, and every reference that resolves, or used to resolve, to that path: links, a `@table`'s links in its Markdown cells, images, includes, route-like links (which look for `route.md` and `route/index.md`, and at the folder `route`, which a file in it makes), and case-differing names, found through an index from each file to the paths its references can depend on. A rename is a deletion and a creation. |
 //! | **A source file that can't be read** ([`Change::Unreadable`]) | The same as deleting it: it leaves the index. It is listed in [`Project::unreadable`] (and [`Affected::unreadable`]) until a later change to its path, as a file that can't be read at load is. |
 //! | **A non-source file created or deleted** ([`Change::AssetCreated`]) | The references to it (the resolution of each changes between an asset and a missing file), and so the pages that contain them. |
 //! | **A file a `@snippet` or a `@table` reads, created, changed, or deleted** ([`Change::AssetCreated`], [`Change::AssetDeleted`]) | The snippets and tables of the files that show it, read again: the code or data file itself, or, for a snippet, its source's `ascribe.examples.toml` or observations. A table's links in its Markdown cells are resolved again, with their edges (SPEC §4.14). Those files are checked again, and every page that is one or includes one is re-resolved. A file that links to it through a source (SPEC §5.2) is checked again too: what the link becomes doesn't depend on the file, but whether it's there and has the heading does. |
@@ -1112,13 +1112,22 @@ impl IncrementalProject {
 
         // Which files' references must be resolved again: those re-indexed, and
         // those with a reference that looks at a path where a file appeared or
-        // disappeared. (Every file, when the model changed beyond warnings.)
+        // disappeared, or at a folder it's in, which a file appearing can
+        // make and one disappearing can empty (a route-like link names a
+        // folder that's there). (Every file, when the model changed beyond
+        // warnings.)
         let mut keys: BTreeSet<String> = BTreeSet::new();
-        for path in created.keys().chain(&gone) {
-            keys.insert(fold(&layout.project_path(path)));
-        }
-        for path in file_changes.keys() {
-            keys.insert(fold(path));
+        let project_paths = created
+            .keys()
+            .chain(&gone)
+            .map(|path| layout.project_path(path))
+            .chain(file_changes.keys().cloned());
+        for path in project_paths {
+            let mut at = Some(path);
+            while let Some(path) = at.filter(|p| !p.is_root()) {
+                keys.insert(fold(&path));
+                at = path.parent();
+            }
         }
         let mut resolve_set: BTreeSet<RelPath> = new_indexes.keys().cloned().collect();
         for key in &keys {

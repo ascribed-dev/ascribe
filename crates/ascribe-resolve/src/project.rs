@@ -104,6 +104,27 @@ pub enum Resolution {
         /// The heading id after `#`, if any.
         id: Option<String>,
     },
+    /// A link to a page or folder of another project nested in the content
+    /// root ([`Project::nested_projects`]), none of whose files is this
+    /// project's.
+    Nested {
+        /// The other project's folder, relative to the project root.
+        project: RelPath,
+        /// The same file through a source the content model declares,
+        /// `<source>:<path>`, when a source in this repository reads it.
+        address: Option<String>,
+    },
+    /// A link to a folder that exists, which no output can link to (SPEC
+    /// §5.2).
+    Folder {
+        /// Its `index.md`, as a content path.
+        page: String,
+        /// The link to its `index.md` to write instead.
+        suggestion: String,
+        /// Whether the folder has an `index.md` that is a source file of the
+        /// project, so the suggestion can be offered as a fix.
+        page_exists: bool,
+    },
 }
 
 /// Why a local file isn't found.
@@ -1272,6 +1293,10 @@ impl SourceSet for Project {
         let mut pages: Vec<RelPath> = self.files.keys().cloned().collect();
         pages.sort();
         pages
+    }
+
+    fn nested_projects(&self) -> &[RelPath] {
+        &self.nested
     }
 }
 
