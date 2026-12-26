@@ -11239,9 +11239,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe search: a typo fallback, and excerpts that show the best match",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1479",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1479"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVGZWs",
       "labels": [
@@ -11251,7 +11249,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1521"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "ascribe search: a typo fallback, and excerpts that show the best match"
     },
     {
@@ -11310,7 +11308,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Search synonyms: readers' words a project maps to its own"
     },
     {
@@ -11354,16 +11352,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Published sites: open a picture fitted to the window, and one ascribe.toml setting to turn it off",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1507",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1507"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVH0HQ",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1522"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Published sites: open a picture fitted to the window, and one ascribe.toml setting to turn it off"
     },
     {
@@ -11390,16 +11386,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "VS Code: the glossary test fails now and then, the language server’s quick fix missing from the code actions",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1512",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1512"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVIkoU",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1518"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "VS Code: the glossary test fails now and then, the language server’s quick fix missing from the code actions"
     },
     {
@@ -11448,8 +11442,11 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVJm6o",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1528"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In review",
       "title": "VS Code: a code action request cancelled when a provider registers drops the server's fixes in the quill test and the actions bar"
     },
     {
@@ -11459,13 +11456,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe report: check external links in table cells",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1524",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1524"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVJviw",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1529"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "ascribe report: check external links in table cells"
     },
     {
@@ -11475,13 +11473,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Docs: give ascribe search a page of its own",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1525",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1525"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVJvkI",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1530"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "Docs: give ascribe search a page of its own"
     },
     {
@@ -11515,6 +11514,22 @@
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "Backlog",
       "title": "ascribe search: rank \"pages\" for \"page\", with a stemmer or a list of exceptions"
+    },
+    {
+      "content": {
+        "body": "Filed at Kyle's word, 26 December 2026. The numbers are from the review of PR 1521 (#1479).\n\nOn a 4,976-page project (Ascribe's docs copied 15 times), one `ascribe search` takes **5.6–6.2 s on `main`**, with a **peak memory of 2.85 GB**. A misspelt word adds about 1–1.5 s with #1479's typo fallback. For example, `configuraiton of the sidebar` took 7.0–7.7 s, because the scan over the vocabulary is the cost when a word is two edits from eight letters. On Ascribe's own docs (about 330 pages), a search is well under a second.\n\nSince `main` already takes ~6 s, most of the time is probably spent before ranking: loading and resolving the whole project (`projects.load` in `crates/ascribe-cli/src/commands/search.rs`, then `loaded.index()` and `loaded.readings()`), not the scoring. That's a guess to check first.\n\n**Done looks like:**\n\n- **A measurement anyone can rerun.** A script or ignored test builds the large project (the docs copied N times, as the review did), times a plain query and a misspelt one, and reports peak memory. The PR records where the time goes before and after: load, index, vocabulary, ranking, output.\n- **The bar:** on that ~5,000-page project, a plain search finishes in under 1.5 s and a misspelt one adds under 0.5 s, on the same machine as the before numbers. Peak memory drops well below 2.85 GB, by at least half. If the bar can't be met without keeping an index on disk between runs, stop and ask on this issue. A cache in `.ascribe/` is a design change (invalidation, the preview, the MCP server's own cache).\n- **Results unchanged:** #1464's measurement on both question sets gives the same numbers, and the comparison #1479 used (every page `main` finds is still found) passes. This is a clean-up of output: `node scripts/compare/outputs.ts --base main` shows nothing changed, and the PR carries the `optimization` label.\n- The MCP server's `ascribe_search` gets the same gain, or the PR says why it doesn't need it (it keeps a loaded project).\n\n**Order:** it changes the search code, so it starts after #1497 (in progress). #1527 (a stemmer, waiting on Kyle) can go before or after it, but not at the same time.\n\nTouches: crates/ascribe-query/src/search.rs, crates/ascribe-query/src/rank.rs, crates/ascribe-cli/src/commands/search.rs, and the project load in crates/ascribe-resolve/ if that's where the time goes\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1531,
+        "repository": "ascribed-dev/ascribe",
+        "title": "ascribe search: fast enough on a 5,000-page project",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1531",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVKRmc",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Ready",
+      "title": "ascribe search: fast enough on a 5,000-page project"
     }
   ]
 }
