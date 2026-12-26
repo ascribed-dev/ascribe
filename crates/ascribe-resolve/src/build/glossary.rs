@@ -458,8 +458,6 @@ fn is_word(c: char) -> bool {
     c.is_alphanumeric() || c == '_'
 }
 
-/// The byte length of the prefix of `text` that equals `term`, comparing
-/// case-insensitively unless `case_sensitive`.
 /// The first character of `c` in lower case: the same for two characters
 /// [`prefix_len`] takes as the same, with case or without, since it
 /// compares a character at a time.
@@ -467,6 +465,8 @@ fn lower_first(c: char) -> char {
     c.to_lowercase().next().unwrap_or(c)
 }
 
+/// The byte length of the prefix of `text` that equals `term`, comparing
+/// case-insensitively unless `case_sensitive`.
 fn prefix_len(text: &str, term: &str, case_sensitive: bool) -> Option<usize> {
     let mut chars = text.char_indices();
     for expected in term.chars() {
