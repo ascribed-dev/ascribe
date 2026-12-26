@@ -1820,7 +1820,11 @@ fn resolve_writes_links_to_pages_as_paths() {
         "---\ntitle: Quill\n---\n\nWelcome.\n",
     );
     let section = "docs/guides/keys.md#rotate-keys";
-    let site = stdout(&run(dir.path(), &["resolve", section, "--build", "cloud"], 0));
+    let site = stdout(&run(
+        dir.path(),
+        &["resolve", section, "--build", "cloud"],
+        0,
+    ));
     assert!(
         site.contains("(https://docs.quill.dev/setup/install/#first-run)"),
         "the default is the site's address: {site}"
@@ -1851,14 +1855,28 @@ fn resolve_writes_links_to_pages_as_paths() {
     // The whole page, its JSON, and a permalink's help.
     let page = json(
         dir.path(),
-        &["resolve", "docs/guides/keys.md", "--build", "cloud", "--links", "path"],
+        &[
+            "resolve",
+            "docs/guides/keys.md",
+            "--build",
+            "cloud",
+            "--links",
+            "path",
+        ],
         0,
     );
     let text = page["text"].as_str().expect("text");
     assert!(text.contains("(setup/install.md#first-run)"), "{page}");
     let help = json(
         dir.path(),
-        &["resolve", "go:rotate-keys", "--build", "cloud", "--links", "path"],
+        &[
+            "resolve",
+            "go:rotate-keys",
+            "--build",
+            "cloud",
+            "--links",
+            "path",
+        ],
         0,
     );
     let text = help["text"].as_str().expect("text");

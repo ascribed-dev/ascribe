@@ -446,8 +446,10 @@ mod tests {
             let emitter = SiteEmitter::new(project.model());
             let paths: Vec<RelPath> = index.pages().map(|file| file.path.clone()).collect();
             for path in paths {
-                let whole = resolve(index, &root, &path, build, Emit::Site, true, Links::Site).unwrap();
-                let body = resolve(index, &root, &path, build, Emit::Site, false, Links::Site).unwrap();
+                let whole =
+                    resolve(index, &root, &path, build, Emit::Site, true, Links::Site).unwrap();
+                let body =
+                    resolve(index, &root, &path, build, Emit::Site, false, Links::Site).unwrap();
                 assert_eq!(whole.emit, Emit::Site);
                 if whole.not_published.is_some() {
                     assert!(whole.text.is_empty() && body.text.is_empty());
@@ -509,13 +511,19 @@ mod tests {
         let text = resolve(index, &root, &path, build, Emit::Plain, false, Links::Path)
             .unwrap()
             .text;
-        assert!(text.contains("(<Guides/My Setup.md#weave-config>)"), "{text}");
+        assert!(
+            text.contains("(<Guides/My Setup.md#weave-config>)"),
+            "{text}"
+        );
         assert!(!text.contains("guides/my-setup"), "{text}");
         // Only the link changed: the picture and the pointer to llms.txt
         // keep their addresses.
         assert_eq!(
             text.replace("(<Guides/My Setup.md#weave-config>)", ""),
-            site.replace("(https://docs.example.com/docs/guides/my-setup#weave-config)", ""),
+            site.replace(
+                "(https://docs.example.com/docs/guides/my-setup#weave-config)",
+                ""
+            ),
         );
         let target = RelPath::parse("Guides/My Setup.md").unwrap();
         let section =

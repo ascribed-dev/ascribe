@@ -235,20 +235,25 @@ pub fn answer(projects: &dyn Projects, global: &Global, args: &Args) -> Result<A
         return Ok(Answer::Help {
             name: name.to_owned(),
             build: build.name.clone(),
-            help: ascribe_query::resolve::permalink(loaded.index(), project.root(), name, build, links),
+            help: ascribe_query::resolve::permalink(
+                loaded.index(),
+                project.root(),
+                name,
+                build,
+                links,
+            ),
         });
     }
     let path = answer::source_path(project, &page)?;
     if let Some(id) = id {
-        let section =
-            ascribe_query::resolve_section(
-                loaded.index(),
-                project.root(),
-                &path,
-                id,
-                build,
-                links,
-            )?;
+        let section = ascribe_query::resolve_section(
+            loaded.index(),
+            project.root(),
+            &path,
+            id,
+            build,
+            links,
+        )?;
         return Ok(match section {
             ResolvedSection::Found(resolved) => Answer::Page(resolved),
             ResolvedSection::Missing { closest } => Answer::NoHeading {
