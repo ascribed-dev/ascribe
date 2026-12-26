@@ -240,7 +240,8 @@ pub fn synonyms(terms: &mut [Term], synonyms: &[Synonym], case: bool) {
         let word = stem(&word);
         for (_, synonym) in keyed.iter().filter(|(key, _)| key == word) {
             for written in &synonym.words {
-                let words: Vec<String> = tokens(written, case).into_iter().map(|t| t.word).collect();
+                let words: Vec<String> =
+                    tokens(written, case).into_iter().map(|t| t.word).collect();
                 if words.is_empty()
                     || words == term.words
                     || term.also.iter().any(|a| a.words == words)
@@ -721,7 +722,10 @@ mod tests {
         synonyms(&mut terms, &[synonym("swagger", &["openapi"])], false);
         assert_eq!(terms[0].also[0].words, ["openapi"]);
         idx.correct(&mut terms, false);
-        assert!(terms[0].near.is_empty(), "a word with synonyms isn't a typo");
+        assert!(
+            terms[0].near.is_empty(),
+            "a word with synonyms isn't a typo"
+        );
         let scored = idx.score(&terms);
         assert_eq!(scored.len(), 1);
         assert_eq!(scored[0].has, [true]);
@@ -729,7 +733,7 @@ mod tests {
         // The places show the synonym.
         let text = "From an OpenAPI spec.";
         let at = found(text, &tokens(text, false), &terms);
-        assert_eq!(at[&0], [8..15]);
+        assert_eq!(at[&0], vec![Range { start: 8, end: 15 }]);
     }
 
     #[test]
