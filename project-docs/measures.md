@@ -321,3 +321,126 @@ Right page listed: 33 of 33. First: 23 of 33. In the first five: 27 of 33.
 | `change a phrase name everwyhere` | `command/references.md` | 129 | 2 |  | yes |
 
 Right page listed: 60 of 63. First: 35 of 63. In the first five: 47 of 63.
+
+### Synonyms, #1497, 2026-12-26
+
+A word a project lists in `[search] synonyms` also searches for the words it lists, each weighing 0.7 (decision [#1497](decisions/1497-search-synonyms.md)). Ascribe's docs have no list, so it's measured with one: `tests/search-quality/synonyms.toml`, the list the comparison of search libraries tested, written from the glossary's terms by the person who wrote both question sets, with `node scripts/search-quality/measure.ts --synonyms`, which adds it to a copy of `docs/ascribe.toml`. Without it, the branch answers each question of both sets, with and without a typo, 185 searches, with JSON byte for byte the same as `main` at a46afb4, so `main` is measured on the same commit.
+
+| Set | `main`: first | Synonyms: first | `main`: first five | Synonyms: first five | `main`: listed | Synonyms: listed |
+|---|---|---|---|---|---|---|
+| 33 questions | 22 | **26** | 27 | **30** | 33 | 33 |
+| 63 held out | 37 | **41** | 47 | **57** | 61 | **63** |
+| 33, with a typo | 23 | **24** | 27 | **29** | 33 | 33 |
+| 63 held out, with a typo | 35 | 33 | 47 | **55** | 60 | **62** |
+
+**The list helps most where a reader's word isn't the docs':** `reuse a paragraph` and `pages nobody links to` go from 22nd and 38th to first, and `autocomplete`, which listed nothing, lists `editor/writing.md` first. **It costs a place where a loose synonym brings in another page:** `ai` for `agent` and `stable` and `link` for `permalink` put a page about the synonym before the one about the question. Without a typo, 19 questions move up and 9 down: `which pages link here` (13 to 17), `generate llms.txt` (2 to 3), `warning callout box` (2 to 5), `stale pages review date` (1 to 2), `llms.txt` (1 to 2), `stable links from error messages in the app` (1 to 2), `vscode plugin` (2 to 7), `cursor ai` (1 to 2), `change a phrase name everywhere` (2 to 3). With a typo, 12 move up and 10 down: `wihch pages link here` (8 to 11), `require a fronmtatter field` (1 to 2), `genreate llms.txt` (2 to 3), `pages noobdy links to` (38 to 51), `wanring callout box` (3 to 4), `stale pages reivew date` (1 to 2), `code lives in a sepraate repo` (2 to 4), `llm.stxt` (1 to 2), `stable links from error mesasges in the app` (1 to 2), `cusror ai` (1 to 2); so the held-out set with a typo has two fewer right pages first, and eight more in the first five. The held-out questions weren't written for the list, but the list and the questions have one author, which favors them, as the comparison found; a project's list is worth what its words are, and a short list of the words readers are known to use is safer than a long one of loose synonyms.
+
+#### `tests/search-quality/questions.toml`
+
+| Question | Right page | Pages listed | Its place | First | In the first five |
+|---|---|---|---|---|---|
+| `rename a page` | `command/references.md` | 136 | 1 | yes | yes |
+| `install windows` | `install.md` | 91 | 1 | yes | yes |
+| `what an error code means` | `checks/diagnostics.md` | 132 | 9 |  |  |
+| `format markdown files` | `checks/check.md` | 131 | 1 | yes | yes |
+| `find broken external links` | `checks/external-links.md` | 133 | 1 | yes | yes |
+| `start a new project` | `command/init.md` | 133 | 7 |  |  |
+| `compare output with main` | `review/diff.md` | 133 | 1 | yes | yes |
+| `ignore existing warnings` | `checks/baseline.md` | 83 | 1 | yes | yes |
+| `which pages link here` | `command/references.md` | 135 | 17 |  |  |
+| `run checks in github actions` | `checks/ci.md` | 136 | 1 | yes | yes |
+| `require a frontmatter field` | `content-model/page-types.md` | 94 | 2 |  | yes |
+| `reuse a paragraph` | `writing/write-it-once.md` | 87 | 1 | yes | yes |
+| `product name variable` | `writing/write-it-once.md` | 123 | 1 | yes | yes |
+| `different content per platform` | `writing/variants.md` | 121 | 1 | yes | yes |
+| `turn off a check` | `checks/diagnostics/content-checks.md` | 133 | 1 | yes | yes |
+| `define a term` | `content-model/glossary.md` | 44 | 3 |  | yes |
+| `page owner review date` | `content-model/keep-current.md` | 137 | 1 | yes | yes |
+| `collapsible section` | `writing/write-a-page.md` | 89 | 1 | yes | yes |
+| `code sample from source file` | `examples/snippets.md` | 134 | 1 | yes | yes |
+| `deploy to github pages` | `astro/deploy.md` | 120 | 1 | yes | yes |
+| `redirect a moved page` | `publishing/redirects.md` | 137 | 1 | yes | yes |
+| `generate llms.txt` | `astro/agents.md` | 105 | 3 |  | yes |
+| `docs for each version` | `versions/index.md` | 138 | 1 | yes | yes |
+| `sitemap and robots` | `publishing/site.md` | 17 | 1 | yes | yes |
+| `docs under a subpath` | `astro/more-than-docs.md` | 123 | 1 | yes | yes |
+| `change sidebar order` | `navigation/order.md` | 123 | 1 | yes | yes |
+| `link from my app to the docs` | `permalinks/index.md` | 130 | 3 |  | yes |
+| `preview a page in vscode` | `editor/preview.md` | 137 | 1 | yes | yes |
+| `neovim setup` | `editor/language-server.md` | 33 | 1 | yes | yes |
+| `quick fix a problem` | `editor/problems.md` | 112 | 1 | yes | yes |
+| `editor autocomplete` | `editor/writing.md` | 93 | 1 | yes | yes |
+| `review a pull request` | `review/index.md` | 82 | 1 | yes | yes |
+| `use with claude` | `agents/claude-code.md` | 97 | 1 | yes | yes |
+
+Right page listed: 33 of 33. First: 26 of 33. In the first five: 30 of 33.
+
+#### `tests/search-quality/questions-2.toml`
+
+| Question | Right page | Pages listed | Its place | First | In the first five |
+|---|---|---|---|---|---|
+| `set up on a mac` | `install.md` | 118 | 25 |  |  |
+| `brew` | `install.md` | 7 | 1 | yes | yes |
+| `command not found after installing` | `install.md` | 135 | 1 | yes | yes |
+| `glibc error on linux` | `troubleshooting.md` | 105 | 1 | yes | yes |
+| `my first doc page` | `getting-started.md` | 137 | 1 | yes | yes |
+| `migrate markdown folder` | `existing-docs.md` | 126 | 1 | yes | yes |
+| `too many old warnings` | `checks/baseline.md` | 118 | 1 | yes | yes |
+| `dead links to other websites` | `checks/external-links.md` | 134 | 1 | yes | yes |
+| `lint the writing style` | `checks/vale.md` | 126 | 1 | yes | yes |
+| `fail the build on warnings` | `checks/check.md` | 126 | 1 | yes | yes |
+| `what does ASC036 mean` | `command/questions.md` | 81 | 2 |  | yes |
+| `turn off a check` | `checks/diagnostics/content-checks.md` | 133 | 1 | yes | yes |
+| `pages nobody links to` | `checks/diagnostics/project-checks.md` | 135 | 1 | yes | yes |
+| `health of the docs` | `checks/report-command.md` | 127 | 1 | yes | yes |
+| `reusable snippet of text across pages` | `writing/write-it-once.md` | 135 | 1 | yes | yes |
+| `variable for the product name` | `writing/write-it-once.md` | 123 | 1 | yes | yes |
+| `warning callout box` | `writing/directives.md` | 92 | 5 |  | yes |
+| `tabs for npm and yarn` | `writing/directives.md` | 85 | 8 |  |  |
+| `show different text per operating system` | `writing/variants.md` | 130 | 6 |  |  |
+| `collapsible section` | `writing/write-a-page.md` | 89 | 1 | yes | yes |
+| `numbered steps` | `writing/write-a-page.md` | 91 | 2 |  | yes |
+| `custom anchor for a heading` | `writing/inline.md` | 96 | 10 |  |  |
+| `yaml header fields` | `writing/frontmatter.md` | 107 | 1 | yes | yes |
+| `mandatory metadata` | `content-model/page-types.md` | 87 | 2 |  | yes |
+| `comment for the next editor` | `writing/memos.md` | 120 | 2 |  | yes |
+| `define terms` | `glossary.md` | 44 | 1 | yes | yes |
+| `stale pages review date` | `content-model/keep-current.md` | 127 | 2 |  | yes |
+| `sidebar order` | `navigation/index.md` | 89 | 2 |  | yes |
+| `page template for a tutorial` | `templates/index.md` | 136 | 1 | yes | yes |
+| `code sample from the repo` | `examples/snippets.md` | 126 | 1 | yes | yes |
+| `examples out of date with code` | `examples/index.md` | 137 | 1 | yes | yes |
+| `code lives in a separate repo` | `examples/docs-repository.md` | 126 | 10 |  |  |
+| `deploy to netlify` | `astro/deploy.md` | 26 | 1 | yes | yes |
+| `github pages hosting` | `astro/deploy.md` | 124 | 1 | yes | yes |
+| `docs under /docs path of marketing site` | `astro/more-than-docs.md` | 138 | 1 | yes | yes |
+| `llms.txt` | `publishing/index.md` | 105 | 2 |  | yes |
+| `theme colors css variables` | `astro/elements.md` | 20 | 1 | yes | yes |
+| `sitemap and robots` | `publishing/site.md` | 17 | 1 | yes | yes |
+| `page moved old url 404` | `publishing/redirects.md` | 138 | 1 | yes | yes |
+| `docs for v2 and v3 side by side` | `versions/index.md` | 112 | 2 |  | yes |
+| `freeze docs for an old release` | `versions/archive.md` | 124 | 4 |  | yes |
+| `cut a release` | `versions/release.md` | 81 | 2 |  | yes |
+| `stable links from error messages in the app` | `permalinks/index.md` | 131 | 2 |  | yes |
+| `tooltip help in the ui` | `permalinks/in-your-product.md` | 34 | 1 | yes | yes |
+| `swagger` | `openapi/index.md` | 4 | 2 |  | yes |
+| `endpoints without docs` | `openapi/coverage.md` | 129 | 3 |  | yes |
+| `validate request body example` | `openapi/examples.md` | 101 | 1 | yes | yes |
+| `vscode plugin` | `editor/index.md` | 49 | 7 |  |  |
+| `neovim` | `editor/language-server.md` | 1 | 1 | yes | yes |
+| `autocomplete` | `editor/writing.md` | 10 | 1 | yes | yes |
+| `live preview while typing` | `editor/preview.md` | 108 | 1 | yes | yes |
+| `see what a reviewer sees in a PR` | `review/index.md` | 118 | 1 | yes | yes |
+| `html preview artifact in ci` | `review/ci-report.md` | 104 | 1 | yes | yes |
+| `what changed since last tag` | `review/diff.md` | 132 | 1 | yes | yes |
+| `claude code setup` | `agents/claude-code.md` | 129 | 1 | yes | yes |
+| `copilot` | `agents/copilot.md` | 12 | 1 | yes | yes |
+| `cursor ai` | `agents/index.md` | 101 | 2 |  | yes |
+| `mcp tools` | `agents/commands.md` | 68 | 1 | yes | yes |
+| `AGENTS.md file` | `agents/product-index.md` | 134 | 1 | yes | yes |
+| `privacy does it send my data` | `agents/whats-sent.md` | 58 | 1 | yes | yes |
+| `json schema of command output` | `contracts/json-reports.md` | 137 | 1 | yes | yes |
+| `what files to gitignore` | `command/project-files.md` | 104 | 1 | yes | yes |
+| `change a phrase name everywhere` | `command/references.md` | 129 | 3 |  | yes |
+
+Right page listed: 63 of 63. First: 41 of 63. In the first five: 57 of 63.

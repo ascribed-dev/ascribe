@@ -457,6 +457,22 @@
 
 **Read more:** [`[crawlers]`](../content-model/output.md#18-crawlers) in the `ascribe.toml` reference.
 
+## `[search]`
+
+### ASC311 `model-search-synonym`
+@id {permalink=true}: ASC311
+@summary: A key of `[search] synonyms` isn't one word, lists no words, or lists itself.
+
+[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
+
+**When:** A key of `[search] synonyms` isn't one word, lists no words, or lists itself.
+
+**Message:** `{key}` is `{word}`, the key itself; every word searches for itself already
+
+**Fix:** Make each key of `[search] synonyms` one word a reader searches for, and its value the words or phrases the pages use for it, as in `swagger = ["openapi"]`. Remove a word that is the key itself, and a key with nothing to list.
+
+**Read more:** [`[search]`](../content-model/output.md#181-search) in the `ascribe.toml` reference.
+
 ## `[listing]`
 
 ### ASC185 `model-listing-folder`

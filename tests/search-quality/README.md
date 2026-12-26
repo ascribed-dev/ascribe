@@ -4,6 +4,7 @@ How often `ascribe search` puts the page a question is about first, on Ascribe's
 
 - `questions.toml`: 33 questions, each written as a reader or an agent would ask it, with the page or pages under `docs/content/` that answer it (#1464).
 - `questions-2.toml`: 63 more, held out: written the way someone who hasn't read the docs would ask, and fixed before any ranking ran on them. Its SHA-256 when fixed was `46554959cf87c327e20c9ddf357ce0bec8c753a6a25c35315549e0669d0464d7`; it isn't tuned against.
+- `synonyms.toml`: a `[search] synonyms` list for Ascribe's docs, which the docs don't use, written from the glossary's terms for the comparison of search libraries by the person who wrote the questions (#1497). `measure.ts --synonyms` measures with it.
 - [`scripts/search-quality/measure.ts`](../../scripts/search-quality/measure.ts): runs `ascribe search --config docs --format json` for each question of each set and prints, for the first right page, how many pages the answer lists, the right page's place among them, whether it's first, and whether it's in the first five; then each set's totals. A ranked answer's pages are its sections' pages, best first; `--order path` measures path order, the baseline.
 
 ## Run it
@@ -14,7 +15,7 @@ From the repository's root, after `pnpm install`:
 node scripts/search-quality/measure.ts
 ```
 
-It builds the debug binary first, and takes about five minutes with it. `--binary <path>` measures another binary instead, such as a release build or one from another branch, and `--order path` measures path order.
+It builds the debug binary first, and takes about five minutes with it. `--binary <path>` measures another binary instead, such as a release build or one from another branch, `--order path` measures path order, `--typos` each question with a typo, and `--synonyms` the docs with `synonyms.toml`.
 
 Paste the table and the totals into `project-docs/measures.md`, under a heading of their own with the commit measured, beside the baseline.
 
