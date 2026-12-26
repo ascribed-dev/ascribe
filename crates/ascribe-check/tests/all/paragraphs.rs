@@ -61,7 +61,10 @@ fn long(files: &[(&str, &str)]) -> Vec<String> {
         .filter(|d| d.slug.to_string() == "paragraph-long")
         .map(|d| {
             let file = project.file(d.location.file).expect("the file is known");
-            let path = file.content_path.map(ToString::to_string).unwrap_or_default();
+            let path = file
+                .content_path
+                .map(ToString::to_string)
+                .unwrap_or_default();
             let line = file.text[..d.location.span.start()].matches('\n').count() + 1;
             let words = d.message.split_whitespace().nth(3).unwrap_or("").to_owned();
             format!("{path}:{line} {words}")
@@ -92,7 +95,9 @@ fn the_message_names_the_words_and_the_limit() {
         .collect();
     assert_eq!(
         messages,
-        ["this paragraph is 6 words, over the 5 limit; split it, or make part of it a list or a table"]
+        [
+            "this paragraph is 6 words, over the 5 limit; split it, or make part of it a list or a table"
+        ]
     );
 }
 
