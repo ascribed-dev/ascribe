@@ -11628,6 +11628,9 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY8b8",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1564"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "In progress",
       "title": "ASC046: a fix that adds an @id, and a baseline message that doesn't suggest the impossible"
@@ -11644,8 +11647,11 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY8cg",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1563"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "check --fix: say why a heading with code marks isn't taken as the title, or take it"
     },
     {
@@ -11671,13 +11677,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe outline: a folder as its argument, and --depth",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1555",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1555"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY8eY",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1565"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "ascribe outline: a folder as its argument, and --depth"
     },
     {
@@ -11693,7 +11700,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY8eA",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "ascribe resolve: --links path, for docs read as files"
     },
     {
@@ -11709,7 +11716,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY9DM",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "Leave pages out of a project: [project] exclude?"
     },
     {
@@ -11725,7 +11732,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY9Dw",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "ascribe.nav: place the content root's pages after a top section?"
     },
     {
@@ -11741,7 +11748,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY9EE",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "ascribe search: keep one page from filling the first screen?"
     },
     {
@@ -11757,7 +11764,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY9Ek",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "A paragraph-long check?"
     },
     {
@@ -11773,7 +11780,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY9FM",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "Old docs: check a section named beside a link, and a page's path in code marks?"
     },
     {
@@ -11789,7 +11796,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY9GU",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "ascribe.nav: a listed section with no pages as advice, not an error?"
     }
   ]
