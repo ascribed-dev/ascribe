@@ -104,6 +104,13 @@ fn a_cell_s_links_are_checked_and_reported_at_the_table() {
     );
     assert_eq!(checked.checked, 3);
 
+    // Both share the `@table`'s place, and each keeps its own address.
+    let urls: Vec<_> = checked.diagnostics.iter().map(|d| checked.url(d)).collect();
+    assert_eq!(
+        urls,
+        [Some("https://gone.test/b"), Some("https://moved.test/c")]
+    );
+
     let found: Vec<_> = checked
         .diagnostics
         .iter()

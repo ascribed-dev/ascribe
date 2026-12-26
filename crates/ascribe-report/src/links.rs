@@ -146,12 +146,34 @@ pub struct Checked {
     /// Each link in `diagnostics` that's broken, but answered before, and
     /// isn't to be reported until it has kept failing.
     pub held: Vec<Unconfirmed>,
-    /// The address of each link in `diagnostics`, by its place.
-    pub urls: BTreeMap<Location, String>,
+    /// The address of each link in `diagnostics`, by its place and its
+    /// message: the links in one `@table`'s cells share a place, the
+    /// `@table`, and each message names its address. [`Checked::url`] finds
+    /// a diagnostic's.
+    pub urls: BTreeMap<(Location, String), String>,
     /// What the history is to keep of each address the pages link to, with
     /// none reported yet; `None` when there's no history, or the checker
     /// wasn't run because `[checks]` turns both link checks off.
     pub observed: Option<BTreeMap<String, history::Record>>,
+}
+
+impl Checked {
+    /// The address of the link `d` is about, when it's one of
+    /// `diagnostics`, whatever `[checks]` level was applied to it since.
+    pub fn url(&self, d: &Diagnostic) -> Option<&str> {
+        self.urls
+            .get(&(d.location, d.message.clone()))
+            .map(String::as_str)
+    }
+
+    /// The link `d` is about, when it's held as unconfirmed. Its place
+    /// alone doesn't say: the links in one `@table`'s cells share one.
+    pub fn held_for(&self, d: &Diagnostic) -> Option<&Unconfirmed> {
+        let url = self.url(d)?;
+        self.held
+            .iter()
+            .find(|u| u.location == d.location && u.url == url)
+    }
 }
 
 /// A link that answered before and fails now, not reported until it has
@@ -217,6 +239,8 @@ pub fn external_links(project: &Project) -> Vec<Link> {
                         .map_or(written, |(f, _)| f)
                         .to_owned()
                 });
+            // Each cell link has its `@table`'s span, so one always matches.
+            debug_assert!(table.is_some(), "a cell link's span is its `@table`'s");
             out.push(Link {
                 url: reference.destination.clone(),
                 location: Location::new(source.id, reference.span),
@@ -358,7 +382,8 @@ pub fn check(
                 reported_from: held.reported_from,
             });
         }
-        out.urls.insert(d.location, link.url.clone());
+        out.urls
+            .insert((d.location, d.message.clone()), link.url.clone());
         out.diagnostics.push(d);
     }
     Ok(out)

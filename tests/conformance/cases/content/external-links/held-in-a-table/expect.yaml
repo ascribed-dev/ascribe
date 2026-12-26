@@ -1,0 +1,11 @@
+description: >-
+  Two links in one `@table`'s Markdown cells fail, and both are at the
+  `@table`'s place. The one that answered two days ago is held as
+  unconfirmed; the one the history has never seen answer is reported, not
+  held with it.
+spec: ["4.14", "5.2"]
+tags: [links]
+today: "2026-10-11"
+
+diagnostics:
+  - {slug: link-external-broken, file: index.md, line: 7, severity: advice}
