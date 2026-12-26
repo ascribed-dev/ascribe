@@ -1,0 +1,80 @@
+{
+  "run_id": 51977666529,
+  "workflow": "Release",
+  "run": {
+    "attempt": 1,
+    "conclusion": "cancelled",
+    "number": 38
+  },
+  "jobs": [
+    {
+      "name": "check the version",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "build / build (linux-x64)",
+      "conclusion": "cancelled",
+      "annotations": ["The run was canceled by @KyleBlankRollins.", "The operation was canceled."]
+    },
+    {
+      "name": "build / build (darwin-arm64)",
+      "conclusion": "cancelled",
+      "annotations": [
+        "The run was canceled by @KyleBlankRollins.",
+        "The operation was canceled.",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    {
+      "name": "build / build (linux-arm64)",
+      "conclusion": "cancelled",
+      "annotations": ["The run was canceled by @KyleBlankRollins.", "The operation was canceled."]
+    },
+    {
+      "name": "build / build (win32-x64)",
+      "conclusion": "cancelled",
+      "annotations": ["The run was canceled by @KyleBlankRollins.", "The operation was canceled."]
+    },
+    {
+      "name": "build / pack",
+      "conclusion": "cancelled",
+      "annotations": []
+    },
+    {
+      "name": "build / smoke test (${{ matrix.target }})",
+      "conclusion": "cancelled",
+      "annotations": []
+    },
+    {
+      "name": "publish to npm",
+      "conclusion": "cancelled",
+      "annotations": []
+    },
+    {
+      "name": "write the Homebrew formula (dry run)",
+      "conclusion": "cancelled",
+      "annotations": []
+    },
+    {
+      "name": "publish to the VS Code Marketplace",
+      "conclusion": "cancelled",
+      "annotations": []
+    },
+    {
+      "name": "publish the GitHub release",
+      "conclusion": "cancelled",
+      "annotations": []
+    },
+    {
+      "name": "open the Homebrew tap's pull request",
+      "conclusion": "cancelled",
+      "annotations": []
+    },
+    {
+      "name": "open an issue for the failure",
+      "conclusion": "cancelled",
+      "annotations": []
+    }
+  ]
+}

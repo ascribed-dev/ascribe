@@ -1,0 +1,83 @@
+{
+  "run_id": 42027463475,
+  "run": {
+    "attempt": 1,
+    "conclusion": "failure",
+    "number": 43
+  },
+  "jobs": [
+    {
+      "name": "catch up next",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "stamp the version",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "JavaScript tests",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "cargo test (ubuntu-24.04)",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "cargo test (windows-2025)",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "build / build (darwin-arm64)",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "build / build (win32-x64)",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "build / build (linux-arm64)",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "build / build (linux-x64)",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "build / pack",
+      "conclusion": "failure",
+      "annotations": [
+        "Process completed with exit code 1.",
+        "\"The ubuntu-latest label will migrate to Ubuntu 26 beginning October 19, 2026. For more information, see https://github.com/actions/runner-images/issues/14748\""
+      ]
+    },
+    {
+      "name": "build / smoke test (${{ matrix.target }})",
+      "conclusion": "skipped",
+      "annotations": []
+    },
+    {
+      "name": "publish to npm under next",
+      "conclusion": "skipped",
+      "annotations": []
+    },
+    {
+      "name": "open an issue for the failure",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "rebuild the docs site",
+      "conclusion": "skipped",
+      "annotations": []
+    }
+  ]
+}

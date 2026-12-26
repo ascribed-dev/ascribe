@@ -1,0 +1,111 @@
+name: Canary retry
+
+# Tries a canary again when GitHub found no runner for one of its jobs. GitHub
+# cancels a job no runner picked up after about 15 minutes ("The job was not
+# acquired by Runner of type hosted even after multiple attempts"), most often
+# a macOS one, and the canary then publishes nothing. A cancel isn't a
+# failure, so canary.yml's `notify` job doesn't run either, and nobody hears.
+#
+# When a Canary run fails, `decide` reads its jobs and their annotations
+# (scripts/release/canary-run.ts). If no job failed and every job that didn't
+# succeed was cancelled for want of a runner, `retry` waits, 15 minutes after
+# the first attempt and 30 after the second, then re-runs the run's failed
+# jobs: the cancelled ones and the jobs that depend on them, not those that
+# passed. That re-run ends in Canary again, which starts this again, up to
+# three attempts in all. When they run out, or a job was cancelled for some
+# other reason with none failing, `report` opens canary.yml's "Canary failed"
+# issue, naming the jobs that never got a runner. A run with a failed job, or
+# cancelled by hand, is left alone. RELEASING.md describes it.
+on:
+  workflow_run:
+    workflows: [Canary]
+    types: [completed]
+
+permissions:
+  contents: read
+
+# One decision per run and attempt, and never two re-runs of one run at once.
+concurrency:
+  group: canary-retry-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  decide:
+    name: decide whether to retry
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # The run's jobs, and their annotations, which are check runs'.
+      actions: read
+      checks: read
+    outputs:
+      action: ${{ steps.decide.outputs.action }}
+      wait: ${{ steps.decide.outputs.wait }}
+      attempt: ${{ steps.decide.outputs.attempt }}
+    steps:
+      # The default branch's scripts, as for every workflow_run.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: node scripts/release/canary-run.ts decide --run "$RUN_ID"
+
+  retry:
+    name: re-run the jobs that got no runner
+    needs: decide
+    if: needs.decide.outputs.action == 'retry'
+    runs-on: ubuntu-latest
+    # The longest wait is 30 minutes.
+    timeout-minutes: 45
+    permissions:
+      # Re-running a run's failed jobs; nothing else in this workflow writes.
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ needs.decide.outputs.attempt }}
+          WAIT: ${{ needs.decide.outputs.wait }}
+        run: |
+          sleep $((WAIT * 60))
+          # Only the attempt that was decided on, and only once it's over: a run
+          # someone re-ran meanwhile is theirs.
+          read -r status attempt < <(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq '"\(.status) \(.run_attempt)"')
+          if [ "$status" != completed ] || [ "$attempt" != "$ATTEMPT" ]; then
+            echo "::notice::The run is now attempt $attempt ($status), not attempt $ATTEMPT; leaving it."
+            exit 0
+          fi
+          gh api --method POST "repos/$GH_REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
+          echo "::notice::Re-ran the failed jobs of $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$RUN_ID."
+
+  report:
+    name: open an issue for the failure
+    needs: decide
+    if: needs.decide.outputs.action == 'report'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: node scripts/release/canary-run.ts issue --run "$RUN_ID"

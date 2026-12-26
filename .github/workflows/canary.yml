@@ -13,7 +13,8 @@ name: Canary
 # package is published under `next-pending` first, and `next` moves only when all
 # of them are on npm. A night when npm is slow to show one leaves `next` where it
 # was, on every package, and passes; the next run's `catch-up` moves it, as does
-# running this by hand.
+# running this by hand. A night when GitHub finds no runner for a job (most
+# often a macOS one) is tried again, up to three attempts, by canary-retry.yml.
 # RELEASING.md describes it, and how to deprecate a bad one.
 on:
   schedule:
@@ -258,6 +259,9 @@ jobs:
   # A night that fails opens one issue, or updates the one that's open, so a
   # broken canary is seen by whoever reads the repository's issues and not only
   # by whoever opens the Actions tab. Close the issue once a later night passes.
+  # A job GitHub found no runner for is cancelled, not failed, so this doesn't
+  # run for it: canary-retry.yml tries the run again, and opens the same issue
+  # when its attempts run out (scripts/release/canary-run.ts).
   notify:
     name: open an issue for the failure
     needs: [catch-up, version, build, rust-tests, js-tests, npm, site]
@@ -267,24 +271,14 @@ jobs:
     permissions:
       contents: read
       actions: read
+      checks: read
       issues: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TITLE: Canary failed
-        run: |
-          {
-            echo "The nightly canary failed, so \`next\` stays on the newest canary that passed."
-            echo
-            echo "[The run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) on \`$GITHUB_SHA\`. Failed jobs:"
-            echo
-            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --paginate \
-              --jq '.jobs[] | select(.conclusion == "failure") | "- " + .name'
-          } > failure.md
-          number=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number')
-          if [ -n "$number" ]; then
-            gh issue edit "$number" --body-file failure.md
-          else
-            gh issue create --title "$TITLE" --body-file failure.md
-          fi
+        run: node scripts/release/canary-run.ts issue --run "$GITHUB_RUN_ID"
