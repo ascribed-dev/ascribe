@@ -120,7 +120,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 
 For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 
-294 in all. By severity: 66 advice, 196 error, 32 warning. By level: 263 file, 31 page. By kind of next step: 61 choose, 23 fix, 14 outside, 13 review, 183 write.
+295 in all. By severity: 66 advice, 196 error, 33 warning. By level: 264 file, 31 page. By kind of next step: 61 choose, 23 fix, 15 outside, 13 review, 183 write.
 
 | Code | Name | Severity | Next step | Message |
 |---|---|---|---|---|
@@ -418,6 +418,7 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC309` | `link-source-id-missing` | error | choose | `{path}` in source `{source}` has no heading with the id `{id}`; its headings' ids are: {ids} |
 | `ASC310` | `model-source-scheme` | error | write | source `{source}` is named like the URL scheme `{source}:`, so a link to `{source}:…` would read both as a URL and as a file through the source; give the source another name |
 | `ASC311` | `model-search-synonym` | error | write | `{key}` is `{word}`, the key itself; every word searches for itself already |
+| `ASC313` | `table-cell-shown-as-text` | warning | outside | the `{column}` of row {row} in `{file}` comes from another repository, so it shows {shown} as text |
 
 ## The VS Code extension
 

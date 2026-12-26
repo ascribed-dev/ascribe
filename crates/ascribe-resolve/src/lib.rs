@@ -168,7 +168,7 @@ pub use sourced::{
     sourced_link_issue,
 };
 pub use table::{
-    Cell, CellKind, Column, DataTable, TableAddress, TableReading, TableUse,
+    Cell, CellKind, Column, DataTable, ShownAsText, TableAddress, TableReading, TableUse,
     links_mut as table_links_mut, parse_table_address, read_table, table_target,
 };
 pub use uses::{Usable, Use, UseKind};

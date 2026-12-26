@@ -5618,3 +5618,16 @@ message = "`{key}` is `{word}`, the key itself; every word searches for itself a
 messages.empty = "`{key}` lists no words; list the words the pages use for `{word}`, or remove the key"
 messages.word = "`{key}`: `{word}` isn't one word; a query is matched a word at a time, so a key is letters and digits only"
 fix = "Make each key of `[search] synonyms` one word a reader searches for, and its value the words or phrases the pages use for it, as in `swagger = [\"openapi\"]`. Remove a word that is the key itself, and a key with nothing to list."
+
+[[diagnostic]]
+code = "ASC313"
+slug = "table-cell-shown-as-text"
+severity = "warning"
+level = "file"
+next = "outside"
+evidence = []
+spec = "4.14"
+reference = "writing/directives.md#table"
+row = "`@table` | Markdown cell of a data file from a source in another repository that holds raw HTML, or a link or an image with a scheme other than `http`, `https`, or `mailto` that isn't a link to a file through a source"
+message = "the `{column}` of row {row} in `{file}` comes from another repository, so it shows {shown} as text"
+fix = "The cell shows that HTML, link, or image as text, so nothing another repository wrote can run a script on the page. To show it as written, change the data in its repository and update the source's copy; to show the whole column as literal text, leave it out of `markdown`."
