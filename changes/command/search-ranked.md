@@ -1,1 +1,1 @@
-- **Behavior change: `ascribe search` lists sections best first.** A section with any of the words matches, ranked by where and how often it has them; `--order path` keeps the old order, and the JSON moves to `schema_version` 2. See [`ascribe search`](docs/content/command/questions.md).
+- **Behavior change: `ascribe search` lists sections best first.** A section with any of the words matches, ranked by where and how often it has them; `--order path` keeps the old order, and the JSON moves to `schema_version` 2. See [`ascribe search`](docs/content/command/search.md).
