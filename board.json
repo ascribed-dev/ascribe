@@ -10906,16 +10906,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Resolve and check links in @table markdown cells",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1461",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1461"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVF-e0",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1513"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Resolve and check links in @table markdown cells"
     },
     {
@@ -11070,7 +11068,7 @@
         "enhancement"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Link checks: say when a target is in another project or is a folder, and drop unrelated suggestions"
     },
     {
@@ -11392,8 +11390,11 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVIkoU",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1518"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "VS Code: the glossary test fails now and then, the language server’s quick fix missing from the code actions"
     },
     {
@@ -11408,8 +11409,11 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVI77I",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1519"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "ascribe rename: say which links in table cells it left unchanged"
     },
     {
@@ -11419,13 +11423,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe agents sync: warn of each project’s [checks] mistake, naming the project",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1516",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1516"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVI77Y",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1517"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "ascribe agents sync: warn of each project’s [checks] mistake, naming the project"
     }
   ]
