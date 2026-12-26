@@ -10,6 +10,7 @@ An edit works from a `nav::Ctx`: a snapshot of the project, the content model an
 |---|---|---|
 | `src/rename.rs` | `rename`, `Renaming`, `Renamed`, `RenameError` | `ascribe rename`: a phrase, a dimension's value, a heading's id, or a page that moves, renamed by name, with the edits of `refactor.rs`, and in the projects of the files `[from]` takes from (SPEC §7.9). |
 | `src/refactor.rs`, `src/refactor/values.rs` | `rename`, `rename_model_key`, `will_rename` | The editor's rename at a position, in a page or in `ascribe.toml`, and the edits a page, a fragment, or a folder moving makes, as a `WorkspaceEdit`. |
+| `src/refactor/tables.rs` | `TableLinksLeft`, `moved`, `to_ids`, `message` | The links in `@table`s' Markdown cells that a rename leaves, since they're written in data files: what `ascribe rename` warns about and the editor shows a message for. |
 | `src/release.rs` | `release`, `Releasing`, `Released`, `ReleaseError` | `ascribe versions release`: the edits to `ascribe.toml` and the marks in the sources, and the outputs before and after, built in memory. |
 | `src/retire_line.rs` | `retire_line`, `unused_in`, `RetiringLine`, `RetiredLine`, `RetireError` | `ascribe versions retire`: a line archived, each mark rewritten to the simplest spec that means the same in the lines left, and the content no line has. |
 | `src/model_file.rs` | `ModelFile`, `TakenFile`, `read_taken` | `ascribe.toml` edited as text, with the files `[from]` takes from: an entry goes after the last of its table, and a value is replaced where it's written, so comments, blank lines, and order stay. |
@@ -30,5 +31,5 @@ An edit works from a `nav::Ctx`: a snapshot of the project, the content model an
 ## Tests
 
 - The unit tests beside the code: `model_file.rs`, `navigation.rs`, `nav_file.rs`, `position.rs`, `uri.rs`, `retire_line.rs`, and `src/refactor/values.rs`.
-- Renaming by name is held by `ascribe-lsp`'s tests, which share the server's project fixture: `crates/ascribe-lsp/tests/all/rename.rs` (what only renaming by name does), `model_edits.rs` (the same places the editor's rename changes), and `from.rs` (the projects of the files `[from]` takes from). The editor's rename and file moves are tested there too, over the server.
+- Renaming by name is held by `ascribe-lsp`'s tests, which share the server's project fixture: `crates/ascribe-lsp/tests/all/rename.rs` (what only renaming by name does), `model_edits.rs` (the same places the editor's rename changes), and `from.rs` (the projects of the files `[from]` takes from), and `table_links.rs` (the links in `@table`s' data files a rename leaves, by name and in the editor). The editor's rename and file moves are tested there too, over the server.
 - `ascribe rename` and `ascribe versions` are run as the binary in `crates/ascribe-cli/tests/all/rename.rs` and `versions.rs`.

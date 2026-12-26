@@ -59,6 +59,61 @@
         "to"
       ],
       "type": "object"
+    },
+    "TableJson": {
+      "description": "A `@table`, where it's written.",
+      "properties": {
+        "file": {
+          "description": "The page or fragment it's in, from the current folder.",
+          "type": "string"
+        },
+        "line": {
+          "description": "Its line, from 1.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "file",
+        "line"
+      ],
+      "type": "object"
+    },
+    "UnchangedJson": {
+      "description": "A data file whose links, in `@table`s' Markdown cells, name what's\nrenamed, and which the rename leaves as they are.",
+      "properties": {
+        "data": {
+          "description": "The data file the links are written in, from the current folder.",
+          "type": "string"
+        },
+        "links": {
+          "description": "Each link's destination as the data file writes it, once each.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "repository": {
+          "description": "The repository the data file is a copy from, when its source is in\nanother repository: where it's changed.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tables": {
+          "description": "Each `@table` that reads the data file with such a link, in path\norder, then line order.",
+          "items": {
+            "$ref": "#/$defs/TableJson"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "data",
+        "tables",
+        "links"
+      ],
+      "type": "object"
     }
   },
   "$id": "https://raw.githubusercontent.com/ascribed-dev/ascribe/v0.4.5/schemas/rename.schema.json",
@@ -99,6 +154,13 @@
       "minimum": 0,
       "type": "integer"
     },
+    "unchanged_links": {
+      "description": "The links in `@table`s' Markdown cells to what's renamed, which the\nrename leaves as they are, by the data file they're written in: a\nrename doesn't change data files. `ascribe check` reports each that\nno longer names anything.",
+      "items": {
+        "$ref": "#/$defs/UnchangedJson"
+      },
+      "type": "array"
+    },
     "written": {
       "description": "Whether the files were written and the file moved: `--dry-run`, and\nthe MCP server's `ascribe_rename`, write nothing, and give the\nchanges to make.",
       "type": "boolean"
@@ -109,6 +171,7 @@
     "ascribe_version",
     "files",
     "recorded",
+    "unchanged_links",
     "written"
   ],
   "title": "RenameReport",

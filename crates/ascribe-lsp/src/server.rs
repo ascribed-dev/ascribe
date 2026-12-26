@@ -966,20 +966,15 @@ fn rename_request(shared: &Shared, request: &Request) -> Result<serde_json::Valu
             })
         } else {
             core.nav_target(&uri).and_then(|ctx| {
-                let note = crate::refactor::term_id_note(
-                    &ctx,
-                    params.text_document_position.position,
-                    &params.new_name,
-                );
+                let position = params.text_document_position.position;
+                let note = crate::refactor::term_id_note(&ctx, position, &params.new_name);
+                let left = crate::refactor::rename_left(&ctx, position, &params.new_name);
                 let edit = crate::refactor::rename(&ctx, params)?;
                 if let Some(message) = note {
-                    core.send(Notification::new(
-                        "window/showMessage".to_owned(),
-                        lsp_types::ShowMessageParams {
-                            typ: lsp_types::MessageType::INFO,
-                            message,
-                        },
-                    ));
+                    show_message(&core, lsp_types::MessageType::INFO, message);
+                }
+                if let Some(message) = crate::refactor::tables::message(&left) {
+                    show_message(&core, lsp_types::MessageType::WARNING, message);
                 }
                 Some(edit)
             })
@@ -1042,11 +1037,21 @@ fn prepare_rename_request(
 fn will_rename_request(shared: &Shared, request: &Request) -> Result<serde_json::Value, Response> {
     let params: lsp_types::RenameFilesParams = serde_json::from_value(request.params.clone())
         .map_err(|e| invalid(&request.id, e.to_string()))?;
-    let edit = shared
-        .lock()
+    let core = shared.lock();
+    let edit = core
         .project_nav_target()
-        .and_then(|ctx| crate::refactor::will_rename(&ctx, params))
+        .and_then(|ctx| {
+            let left = crate::refactor::will_rename_left(&ctx, &params);
+            let edit = crate::refactor::will_rename(&ctx, params)?;
+            // The links in data files the move leaves, said once for the
+            // whole move.
+            if let Some(message) = crate::refactor::tables::message(&left) {
+                show_message(&core, lsp_types::MessageType::WARNING, message);
+            }
+            Some(edit)
+        })
         .unwrap_or_default();
+    drop(core);
     serde_json::to_value(edit).map_err(|e| {
         Response::new_err(
             request.id.clone(),
@@ -1054,6 +1059,14 @@ fn will_rename_request(shared: &Shared, request: &Request) -> Result<serde_json:
             e.to_string(),
         )
     })
+}
+
+/// Shows `message` in the editor, as `window/showMessage`.
+fn show_message(core: &Core, typ: lsp_types::MessageType, message: String) {
+    core.send(Notification::new(
+        "window/showMessage".to_owned(),
+        lsp_types::ShowMessageParams { typ, message },
+    ));
 }
 
 /// `ascribe.openFile`, the command a CodeLens carries: asks the client to show

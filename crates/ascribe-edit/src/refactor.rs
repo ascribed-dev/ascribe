@@ -5,8 +5,11 @@
 //! dimension's value (from a `@variant` attribute or the dimension's
 //! `values`, in `refactor/values.rs`), each everywhere it's used.
 //! `textDocument/prepareRename` says what's renamed at a position, or why
-//! nothing is.
+//! nothing is. Neither changes a link in a `@table`'s Markdown cell, which
+//! is written in a data file: `refactor/tables.rs` says which ones a rename
+//! leaves ([`rename_left`], [`will_rename_left`]).
 
+pub mod tables;
 pub mod values;
 
 use std::collections::HashMap;
@@ -19,8 +22,8 @@ use ascribe_resolve::{FileIndex, PhrasePlace, Target, Usable};
 use ascribe_syntax::{Block, BlockKind, InlineKind};
 use lsp_types::{
     FileOperationFilter, FileOperationPattern, FileOperationPatternKind,
-    FileOperationRegistrationOptions, Position, PrepareRenameResponse, RenameFilesParams,
-    RenameParams, TextEdit, Uri, WorkspaceEdit,
+    FileOperationRegistrationOptions, FileRename, Position, PrepareRenameResponse,
+    RenameFilesParams, RenameParams, TextEdit, Uri, WorkspaceEdit,
 };
 
 use crate::model_file;
@@ -87,26 +90,8 @@ pub fn taken(old: &Path, new: &Path) -> bool {
 // a key.
 #[allow(clippy::mutable_key_type)]
 pub fn will_rename(ctx: &Ctx, params: RenameFilesParams) -> Option<WorkspaceEdit> {
-    let mut mappings = Vec::new();
     let root = ctx.config.parent()?;
-    for file in params.files {
-        let old_uri = Uri::from_str(&file.old_uri).ok()?;
-        let new_uri = Uri::from_str(&file.new_uri).ok()?;
-        let old_abs = normalize(&crate::uri::uri_to_path(&old_uri)?);
-        let new_abs = normalize(&crate::uri::uri_to_path(&new_uri)?);
-        if relative_path(root, &old_abs).is_none()
-            || relative_path(root, &new_abs).is_none()
-            || taken(&old_abs, &new_abs)
-        {
-            return Some(WorkspaceEdit::default());
-        }
-        let old = relative_path(&ctx.content_dir, &old_abs)?;
-        let new = relative_path(&ctx.content_dir, &new_abs)?;
-        if !old.is_inside() || !new.is_inside() {
-            return Some(WorkspaceEdit::default());
-        }
-        mappings.push((old, new));
-    }
+    let mappings = mappings(ctx, &params.files)?;
     if mappings.is_empty() {
         return Some(WorkspaceEdit::default());
     }
@@ -238,6 +223,42 @@ pub fn will_rename(ctx: &Ctx, params: RenameFilesParams) -> Option<WorkspaceEdit
     }
     add_project_file_edits(ctx, root, &mappings, &mut result);
     Some(result)
+}
+
+/// The links in `@table`s' Markdown cells that the move [`will_rename`]
+/// edits for leaves naming the old place, since it changes no data file.
+pub fn will_rename_left(ctx: &Ctx, params: &RenameFilesParams) -> Vec<tables::TableLinksLeft> {
+    match mappings(ctx, &params.files) {
+        Some(mappings) if !mappings.is_empty() => tables::moved(ctx, &mappings),
+        _ => Vec::new(),
+    }
+}
+
+/// Each file that moves, as a content path and where it goes. Empty when a
+/// move is one the edits leave alone: out of the project or the content
+/// root, or onto a file that's there.
+fn mappings(ctx: &Ctx, files: &[FileRename]) -> Option<Vec<(RelPath, RelPath)>> {
+    let root = ctx.config.parent()?;
+    let mut mappings = Vec::new();
+    for file in files {
+        let old_uri = Uri::from_str(&file.old_uri).ok()?;
+        let new_uri = Uri::from_str(&file.new_uri).ok()?;
+        let old_abs = normalize(&crate::uri::uri_to_path(&old_uri)?);
+        let new_abs = normalize(&crate::uri::uri_to_path(&new_uri)?);
+        if relative_path(root, &old_abs).is_none()
+            || relative_path(root, &new_abs).is_none()
+            || taken(&old_abs, &new_abs)
+        {
+            return Some(Vec::new());
+        }
+        let old = relative_path(&ctx.content_dir, &old_abs)?;
+        let new = relative_path(&ctx.content_dir, &new_abs)?;
+        if !old.is_inside() || !new.is_inside() {
+            return Some(Vec::new());
+        }
+        mappings.push((old, new));
+    }
+    Some(mappings)
 }
 
 /// Adds to `result` the edits the move makes to the project's own files:
@@ -525,6 +546,49 @@ pub fn rename(ctx: &Ctx, params: RenameParams) -> Option<WorkspaceEdit> {
         return values::rename(ctx, &value, &params.new_name);
     }
     rename_heading(ctx, offset, &params.new_name)
+}
+
+/// The links in `@table`s' Markdown cells that [`rename`] at the same
+/// position leaves naming an id it changes: an `@id`'s, or the ids a
+/// heading's new text changes. Nothing for a phrase or a value, which no
+/// table's link names.
+pub fn rename_left(ctx: &Ctx, position: Position, new_name: &str) -> Vec<tables::TableLinksLeft> {
+    let Some(file) = ctx.file() else {
+        return Vec::new();
+    };
+    let index = LineIndex::new(&file.source);
+    let offset = ctx.encoding.offset_lenient(&index, &file.source, position);
+    if let Some(crate::nav::Hit::Phrase(_)) = hit_at(file, offset) {
+        return Vec::new();
+    }
+    if let Some(directive) = directive_at(&file.document.blocks, offset)
+        && directive.name == "id"
+        && let Some((old, span)) = identifier_primary(directive)
+        && span.start() <= offset
+        && offset <= span.end()
+    {
+        return if old == new_name {
+            Vec::new()
+        } else {
+            tables::to_ids(ctx, &ctx.path, &[old])
+        };
+    }
+    if values::in_page(file, offset).is_some() {
+        return Vec::new();
+    }
+    let Some((heading_span, span)) = heading_text_at(&file.document.blocks, offset, &file.source)
+    else {
+        return Vec::new();
+    };
+    let Some(heading) = file.headings.iter().position(|h| h.span == heading_span) else {
+        return Vec::new();
+    };
+    let edit = ByteEdit::replace(span, new_name.to_owned());
+    let Some(changes) = id_changes(ctx, file, heading, &edit) else {
+        return Vec::new();
+    };
+    let old: Vec<&str> = changes.keys().map(String::as_str).collect();
+    tables::to_ids(ctx, &ctx.path, &old)
 }
 
 /// What a rename at `position` of a page renames: its range and its text,
@@ -894,17 +958,16 @@ pub fn add_id(ctx: &Ctx, heading: usize, new_id: &str) -> Option<WorkspaceEdit> 
     with_id_changes(ctx, file, heading, edit)
 }
 
-/// `edit` to the requested page, which changes the id of its heading at
-/// `heading`, with every link and include that names an id the edit
-/// changes changed to match. `None` when the heading's new id is another
-/// heading's, or the edit adds or removes a heading.
-fn with_id_changes(
+/// The ids `edit` to the requested page changes, each old id and its new
+/// one, when it changes the heading at `heading`. `None` when the heading's
+/// new id is another heading's, or the edit adds or removes a heading.
+fn id_changes(
     ctx: &Ctx,
     file: &FileIndex,
     heading: usize,
-    edit: ByteEdit,
-) -> Option<WorkspaceEdit> {
-    let updated = ascribe_core::apply_edits(&file.source, std::slice::from_ref(&edit)).ok()?;
+    edit: &ByteEdit,
+) -> Option<HashMap<String, String>> {
+    let updated = ascribe_core::apply_edits(&file.source, std::slice::from_ref(edit)).ok()?;
     let slugger = ascribe_resolve::slug::slugger_by_name(&ctx.model.consumer.slugger)
         .unwrap_or_else(ascribe_resolve::slug::default_slugger);
     let indexed = ascribe_resolve::index_file(
@@ -928,12 +991,6 @@ fn with_id_changes(
     {
         return None;
     }
-    let mut edits = HashMap::new();
-    edits
-        .entry(ctx.path.clone())
-        .or_insert_with(Vec::new)
-        .push(edit);
-    let mut phrase_edits = HashMap::new();
     let mut id_changes = HashMap::new();
     for (old, new) in file.headings.iter().zip(&indexed.headings) {
         if old.source_id != new.source_id
@@ -944,6 +1001,26 @@ fn with_id_changes(
             return None;
         }
     }
+    Some(id_changes)
+}
+
+/// `edit` to the requested page, which changes the id of its heading at
+/// `heading`, with every link and include that names an id the edit
+/// changes changed to match. `None` when the heading's new id is another
+/// heading's, or the edit adds or removes a heading.
+fn with_id_changes(
+    ctx: &Ctx,
+    file: &FileIndex,
+    heading: usize,
+    edit: ByteEdit,
+) -> Option<WorkspaceEdit> {
+    let id_changes = id_changes(ctx, file, heading, &edit)?;
+    let mut edits = HashMap::new();
+    edits
+        .entry(ctx.path.clone())
+        .or_insert_with(Vec::new)
+        .push(edit);
+    let mut phrase_edits = HashMap::new();
     let mut memo_edits = Vec::new();
     for (old_id, new_id) in id_changes {
         add_id_reference_edits(

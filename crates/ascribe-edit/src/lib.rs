@@ -29,7 +29,7 @@ pub use release::{
     ChangedOutput, ClearedFile, ClearedMark, MovedFeature, ReleaseError, Released, ReleasedFile,
     Releasing, RewrittenMark, release,
 };
-pub use rename::{RenameError, Renamed, Renaming, Rewritten, rename};
+pub use rename::{LinksLeft, RenameError, Renamed, Renaming, Rewritten, rename};
 pub use retire_line::{
     Redirect, RedirectWhy, RetireError, RetiredLine, RetiringLine, Unused, retire_line, unused_in,
 };
