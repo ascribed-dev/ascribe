@@ -4,7 +4,7 @@ title: Check external links
 description: "Find the links to other sites that broke or moved, with `ascribe report links` and lychee, and fix, acknowledge, or leave out each one."
 ---
 
-`ascribe check` never reaches the network, so it doesn't see a link to another site break or move. `ascribe report links` does: it hands every `http` and `https` address in your sources, once each, to [lychee](https://lychee.cli.rs), and reports each link that fails at its place in the source.
+`ascribe check` never reaches the network, so it doesn't see a link to another site break or move. `ascribe report links` does: it hands every `http` and `https` address in your sources, once each, to [lychee](https://lychee.cli.rs), and reports each link that fails at its place in the source. A link in a [`@table`](../writing/directives.md#table)'s Markdown cell is checked too, and reported at the `@table`, since it's written in the data file.
 
 ## Before you start
 
@@ -21,7 +21,7 @@ Install lychee from [its releases](https://github.com/lycheeverse/lychee/release
 
    lychee runs in the project's folder, the one with `ascribe.toml`, and reads its own `lychee.toml` there, for headers, timeouts, or how often to retry. Ascribe turns lychee's own cache off, whatever `lychee.toml` says, and keeps its own: [What it remembers](#what-it-remembers).
 
-2. Fix each link reported as **moved** (`link-external-moved`). Its address redirects permanently to another one, and the fix writes the new address. Check first that it's the page you meant, since some sites send every old address to their home page.
+2. Fix each link reported as **moved** (`link-external-moved`). Its address redirects permanently to another one, and the fix writes the new address. A link in a table's cell has no fix: the message names the data file to change. Check first that it's the page you meant, since some sites send every old address to their home page.
 
 3. Fix each link reported as **broken** (`link-external-broken`): it answers with an error, doesn't answer in time, or can't be reached. Open it. When the page is gone, link to where its content went, or remove the link. A link whose server failed is reported differently: [A server's error](#a-servers-error).
 

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "run": "2026-10-10",
+  "addresses": {
+    "https://down.test/status": {
+      "answered": "2026-10-09"
+    }
+  }
+}

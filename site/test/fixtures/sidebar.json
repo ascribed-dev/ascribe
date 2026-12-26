@@ -524,7 +524,11 @@
       },
       {
         "href": "/docs/command/questions/",
-        "label": "ascribe explain, model, outline, resolve, and search"
+        "label": "ascribe explain, model, outline, and resolve"
+      },
+      {
+        "href": "/docs/command/search/",
+        "label": "ascribe search"
       },
       {
         "href": "/docs/command/references/",

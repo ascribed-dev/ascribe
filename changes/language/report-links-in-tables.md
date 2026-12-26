@@ -1,0 +1,1 @@
+- **`ascribe report links` checks the links in a `@table`'s Markdown cells.** Each is reported at the `@table`, and a moved one names the data file to change. See [Check external links](docs/content/checks/external-links.md).

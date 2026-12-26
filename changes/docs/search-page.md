@@ -1,0 +1,1 @@
+- **`ascribe search` has a page of its own.** Its reference moved out of the page on `ascribe explain`, `model`, `outline`, and `resolve`, so each page is short enough for an agent to read whole. See [`ascribe search`](docs/content/command/search.md).

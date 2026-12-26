@@ -346,6 +346,52 @@ describe("the editor's actions", () => {
       assert.equal(rows.filter((row) => row === "Mark where it's available").length, 1);
     });
 
+    it("lists the server's fixes when a provider registers as the bar asks for them", async () => {
+      const editor = await open("keys.md", 11, 0);
+      const end = editor.document.lineAt(editor.document.lineCount - 1).range.end;
+      assert.ok(await editor.edit((e) => e.insert(end, "\nA {flush} phrase.\n")));
+      const problem = (
+        await diagnosticsOf(editor.document.uri, (all) =>
+          all.some((d) => d.message.includes("flush")),
+        )
+      ).find((d) => d.message.includes("flush"));
+      assert.ok(problem);
+      const inside = problem.range.start.translate(0, 2);
+      editor.selection = new vscode.Selection(inside, inside);
+      // The first time the bar asks, a provider registers and goes, as
+      // VS Code's own do now and then: VS Code cancels the requests in
+      // flight and answers each with only what came back, which the
+      // server's fixes, a round trip away, aren't among. The light bulb's
+      // requests are automatic, so they leave it armed.
+      let cut = false;
+      const probe = vscode.languages.registerCodeActionsProvider(
+        { language: "markdown", scheme: "file" },
+        {
+          provideCodeActions: (_document, _range, context) => {
+            if (cut || context.triggerKind !== vscode.CodeActionTriggerKind.Invoke) return [];
+            cut = true;
+            vscode.languages
+              .registerCodeActionsProvider(
+                { language: "markdown" },
+                { provideCodeActions: () => [] },
+              )
+              .dispose();
+            return [];
+          },
+        },
+      );
+      try {
+        const rows = await openBar();
+        assert.ok(cut, "the probe wasn't asked");
+        assert.deepEqual(rows.slice(1, rows.indexOf("-- Structure")).sort(), [
+          "Declare phrase in ascribe.toml",
+          "Escape this phrase as literal text",
+        ]);
+      } finally {
+        probe.dispose();
+      }
+    });
+
     it("runs an action without a wizard", async () => {
       const editor = await open("install-agent.md", 11, 4);
       await openBar();
