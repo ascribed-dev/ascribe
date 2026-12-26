@@ -296,3 +296,5 @@
 | [ASC310](../checks/diagnostics/content-model.md#ASC310) | `model-source-scheme` | Error | File | write |
 | [ASC311](../checks/diagnostics/content-model-builds.md#ASC311) | `model-search-synonym` | Error | File | write |
 | [ASC313](../checks/diagnostics/project-files.md#ASC313) | `table-cell-shown-as-text` | Warning | File | outside |
+| [ASC317](../checks/diagnostics/content-checks.md#ASC317) | `code-path-missing` | Advice | File | write |
+| [ASC318](../checks/diagnostics/content-checks.md#ASC318) | `link-section-quoted` | Advice, off by default | File | choose |

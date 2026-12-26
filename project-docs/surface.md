@@ -120,7 +120,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 
 For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 
-295 in all. By severity: 66 advice, 196 error, 33 warning. By level: 264 file, 31 page. By kind of next step: 61 choose, 23 fix, 15 outside, 13 review, 183 write.
+297 in all. By severity: 68 advice, 196 error, 33 warning. By level: 266 file, 31 page. By kind of next step: 62 choose, 23 fix, 15 outside, 13 review, 184 write.
 
 | Code | Name | Severity | Next step | Message |
 |---|---|---|---|---|
@@ -419,6 +419,8 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC310` | `model-source-scheme` | error | write | source `{source}` is named like the URL scheme `{source}:`, so a link to `{source}:…` would read both as a URL and as a file through the source; give the source another name |
 | `ASC311` | `model-search-synonym` | error | write | `{key}` is `{word}`, the key itself; every word searches for itself already |
 | `ASC313` | `table-cell-shown-as-text` | warning | outside | the `{column}` of row {row} in `{file}` comes from another repository, so it shows {shown} as text |
+| `ASC317` | `code-path-missing` | advice | write | `{path}` names a page that isn't there; if it moved, write where it is now, or link to it, so a check sees the next move |
+| `ASC318` | `link-section-quoted` | advice | choose | `{path}` has no heading "{quoted}"; to name a section, link to it with its id, as `{path}#<id>`, so a check sees it |
 
 ## The VS Code extension
 
