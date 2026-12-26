@@ -61,7 +61,7 @@ pub use permalinks::{NamePlace, PermalinksAnswer, Retire, RetireAnswer, SyncAnsw
 pub use refs::{Asked, Place, Refs, TargetKind, image_refs, refs, release_refs, release_target};
 pub use report::{Report, report};
 pub use resolve::{
-    Emit, PermalinkHelp, Resolved, ResolvedPermalink, ResolvedSection, resolve, resolve_section,
+    Emit, Links, PermalinkHelp, Resolved, ResolvedPermalink, ResolvedSection, resolve, resolve_section,
 };
 pub use rules::{pointer, rules};
 pub use search::{

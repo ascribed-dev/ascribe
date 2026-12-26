@@ -48,9 +48,38 @@ pub struct Args {
     #[arg(long)]
     pub frontmatter: bool,
 
+    /// How to write a link to a page of the project: `site` (the default),
+    /// as the page's address on the site, as the build writes it, or
+    /// `path`, as the page's path from the content root and `#` and the
+    /// heading's id, such as `guides/setup.md#install`, for docs read as
+    /// files: `ascribe resolve` takes it back as it is.
+    ///
+    /// A link to a file or out of the project is written as it is either
+    /// way. Not with `--emit site`, which writes what the site gets.
+    #[arg(long, value_enum, value_name = "FORM")]
+    pub links: Option<Links>,
+
     /// How to show the answer.
     #[arg(long, value_enum, default_value_t = Format::Text, value_name = "FORMAT")]
     pub format: Format,
+}
+
+/// How a link to a page is written.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+pub enum Links {
+    /// As the page's address on the site.
+    Site,
+    /// As the page's path from the content root.
+    Path,
+}
+
+impl Links {
+    fn query(self) -> ascribe_query::Links {
+        match self {
+            Links::Site => ascribe_query::Links::Site,
+            Links::Path => ascribe_query::Links::Path,
+        }
+    }
 }
 
 /// An output a page can be written as.
@@ -141,8 +170,8 @@ impl Answer {
 /// retired, or the page has no heading with the id asked for, or the build
 /// leaves the heading out (the reason goes to standard error), 2 when it
 /// couldn't run: no project, a path that isn't a page, no build named where
-/// one is needed, `--emit` with `go:<name>`, or `--emit site` with a
-/// section.
+/// one is needed, `--emit` with `go:<name>`, `--emit site` with a
+/// section, or `--emit site` with `--links path`.
 pub fn run(global: &Global, args: Args) -> ExitCode {
     let stdout = io::stdout();
     let mut out = io::BufWriter::new(stdout.lock());
@@ -192,6 +221,12 @@ pub fn answer(projects: &dyn Projects, global: &Global, args: &Args) -> Result<A
             "a section is written in the plain form; leave out --emit site",
         ));
     }
+    if args.emit == Some(Emit::Site) && args.links == Some(Links::Path) {
+        return Err(Stop::Usage(
+            "the site form's links are the site's; leave out --links path, or --emit site",
+        ));
+    }
+    let links = args.links.map_or_else(Default::default, Links::query);
     // A permalink's project is the current directory's, or `--config`'s.
     let loaded = answer::load(projects, global, name.is_none().then_some(&*page))?;
     let project = &loaded.project;
@@ -200,13 +235,20 @@ pub fn answer(projects: &dyn Projects, global: &Global, args: &Args) -> Result<A
         return Ok(Answer::Help {
             name: name.to_owned(),
             build: build.name.clone(),
-            help: ascribe_query::resolve::permalink(loaded.index(), project.root(), name, build),
+            help: ascribe_query::resolve::permalink(loaded.index(), project.root(), name, build, links),
         });
     }
     let path = answer::source_path(project, &page)?;
     if let Some(id) = id {
         let section =
-            ascribe_query::resolve_section(loaded.index(), project.root(), &path, id, build)?;
+            ascribe_query::resolve_section(
+                loaded.index(),
+                project.root(),
+                &path,
+                id,
+                build,
+                links,
+            )?;
         return Ok(match section {
             ResolvedSection::Found(resolved) => Answer::Page(resolved),
             ResolvedSection::Missing { closest } => Answer::NoHeading {
@@ -223,6 +265,7 @@ pub fn answer(projects: &dyn Projects, global: &Global, args: &Args) -> Result<A
         build,
         args.emit.map_or_else(Default::default, Emit::query),
         args.frontmatter,
+        links,
     )?))
 }
 
