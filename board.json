@@ -11520,13 +11520,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe search: fast enough on a 5,000-page project",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1531",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1531"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVKRmc",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1538"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "ascribe search: fast enough on a 5,000-page project"
     },
     {
