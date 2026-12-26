@@ -23,12 +23,17 @@
 //! most sections have first, each weighing [`TYPO_WEIGHT`] (decision #1479).
 //! A word the sections have is never read as another.
 //!
+//! A word that is a key of the project's `[search] synonyms`, as ranking
+//! reads both, also searches for the words the key lists, each weighing
+//! [`SYNONYM_WEIGHT`], and is never read as a typo (decision #1497).
+//!
 //! This module scores; [`crate::search`] reads the sections and says what
 //! each is.
 
 use std::collections::{BTreeMap, HashMap};
 use std::ops::Range;
 
+use ascribe_model::Synonym;
 use ascribe_resolve::reading::{Query, Word, is_stop_word};
 
 /// How much more a word counts in the title, the description, or the
@@ -50,6 +55,10 @@ pub const TYPO_WEIGHT: f64 = 0.8;
 
 /// How many words a typo is read as, at most.
 pub const TYPO_WORDS: usize = 3;
+
+/// How much a word a project lists for a reader's word counts, against the
+/// word as written.
+pub const SYNONYM_WEIGHT: f64 = 0.7;
 
 /// The fewest characters a word has for it to be read as a typo.
 const TYPO_SHORTEST: usize = 4;
@@ -130,6 +139,19 @@ pub struct Term {
     /// place, each weighing [`TYPO_WEIGHT`], most common first: set by
     /// [`Index::correct`].
     pub near: Vec<Near>,
+    /// When it's a key of `[search] synonyms`, the words or phrases the
+    /// project lists for it, each weighing [`SYNONYM_WEIGHT`]: set by
+    /// [`synonyms`].
+    pub also: Vec<Also>,
+}
+
+/// A word or a phrase a project lists for a reader's word.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Also {
+    /// Its words, as ranking reads them, in order.
+    pub words: Vec<String>,
+    /// As `[search] synonyms` writes it.
+    pub written: String,
 }
 
 /// A word a typo is read as.
@@ -171,6 +193,7 @@ pub fn terms(words: &[Word], case: bool) -> Vec<Term> {
                 phrase: Query::parse(&written).ok().map(|q| q.matching_case(case)),
                 written,
                 near: Vec::new(),
+                also: Vec::new(),
             });
             continue;
         }
@@ -183,6 +206,7 @@ pub fn terms(words: &[Word], case: bool) -> Vec<Term> {
                 words: vec![token.word],
                 phrase: None,
                 near: Vec::new(),
+                also: Vec::new(),
             });
         }
     }
@@ -193,6 +217,44 @@ pub fn terms(words: &[Word], case: bool) -> Vec<Term> {
         }
     }
     out
+}
+
+/// Sets [`Term::also`] for each word of `terms` that is a key of
+/// `synonyms`, both read as ranking reads a word, case folded: `Swagger`
+/// and `swaggers` are the key `swagger`. A phrase in quotes is matched as
+/// written, so it has none. `case` is whether case is matched, which the
+/// listed words are then read with.
+pub fn synonyms(terms: &mut [Term], synonyms: &[Synonym], case: bool) {
+    if synonyms.is_empty() {
+        return;
+    }
+    let keyed: Vec<(String, &Synonym)> = synonyms
+        .iter()
+        .map(|s| (stem(&s.word.to_lowercase()).to_owned(), s))
+        .collect();
+    for term in terms.iter_mut() {
+        if term.phrase.is_some() || term.words.len() != 1 {
+            continue;
+        }
+        let word = term.written.to_lowercase();
+        let word = stem(&word);
+        for (_, synonym) in keyed.iter().filter(|(key, _)| key == word) {
+            for written in &synonym.words {
+                let words: Vec<String> =
+                    tokens(written, case).into_iter().map(|t| t.word).collect();
+                if words.is_empty()
+                    || words == term.words
+                    || term.also.iter().any(|a| a.words == words)
+                {
+                    continue;
+                }
+                term.also.push(Also {
+                    words,
+                    written: written.clone(),
+                });
+            }
+        }
+    }
 }
 
 /// What [`Index::score`] says of a section.
@@ -234,7 +296,8 @@ impl Index {
 
     /// Reads each word of `terms` that no section has, of four or more
     /// characters, as the words the sections have that are nearest it,
-    /// setting its [`Term::near`]. `case` is whether case is matched.
+    /// setting its [`Term::near`]. A word with synonyms is never read as a
+    /// typo. `case` is whether case is matched.
     pub fn correct(&self, terms: &mut [Term], case: bool) {
         let mut vocabulary: HashMap<&str, usize> = HashMap::new();
         for fields in &self.sections {
@@ -252,6 +315,7 @@ impl Index {
             let length = word.chars().count();
             // A number or a code one digit off is another, not a typo.
             if term.phrase.is_some()
+                || !term.also.is_empty()
                 || length < TYPO_SHORTEST
                 || word.chars().any(|c| c.is_numeric())
                 || vocabulary.contains_key(word.as_str())
@@ -305,7 +369,8 @@ impl Index {
 
     /// Each section that has a term it needs, with its score, best first;
     /// sections that score the same keep the order they were added in. A
-    /// term read as a typo scores as the best of the words it's read as.
+    /// term read as a typo scores as the best of the words it's read as,
+    /// and one with synonyms as the best of itself and its synonyms.
     pub fn score(&mut self, terms: &[Term]) -> Vec<Scored> {
         let n = self.sections.len();
         if n == 0 {
@@ -319,7 +384,7 @@ impl Index {
             self.average[field] = if average > 0.0 { average } else { 1.0 };
         }
         // What is looked for: each term's words, or the words it's read as,
-        // each with its term and its weight.
+        // and its synonyms, each with its term and its weight.
         let mut sought: Vec<(usize, Vec<String>, Option<&Query>, f64)> = Vec::new();
         for (t, term) in terms.iter().enumerate() {
             if term.near.is_empty() {
@@ -327,6 +392,9 @@ impl Index {
             }
             for near in &term.near {
                 sought.push((t, vec![near.word.clone()], None, TYPO_WEIGHT));
+            }
+            for also in &term.also {
+                sought.push((t, also.words.clone(), None, SYNONYM_WEIGHT));
             }
         }
         // How often each is in each field of each section.
@@ -441,24 +509,33 @@ pub fn found(text: &str, tokens: &[Token], terms: &[Term]) -> HashMap<usize, Vec
             }
             continue;
         }
-        if !term.near.is_empty() {
-            for token in tokens {
-                if term.near.iter().any(|near| near.word == token.word) {
-                    at.entry(t).or_default().push(token.range.clone());
+        // The words it's read as, or itself and its synonyms.
+        let sought: Vec<&[String]> = if term.near.is_empty() {
+            std::iter::once(term.words.as_slice())
+                .chain(term.also.iter().map(|a| a.words.as_slice()))
+                .collect()
+        } else {
+            term.near
+                .iter()
+                .map(|near| std::slice::from_ref(&near.word))
+                .collect()
+        };
+        let mut ranges = Vec::new();
+        for words in sought {
+            let len = words.len();
+            if len == 0 || tokens.len() < len {
+                continue;
+            }
+            for (i, window) in tokens.windows(len).enumerate() {
+                if window.iter().zip(words).all(|(a, b)| &a.word == b) {
+                    ranges.push(tokens[i].range.start..tokens[i + len - 1].range.end);
                 }
             }
-            continue;
         }
-        let len = term.words.len();
-        if len == 0 || tokens.len() < len {
-            continue;
-        }
-        for (i, window) in tokens.windows(len).enumerate() {
-            if window.iter().zip(&term.words).all(|(a, b)| &a.word == b) {
-                let start = tokens[i].range.start;
-                let end = tokens[i + len - 1].range.end;
-                at.entry(t).or_default().push(start..end);
-            }
+        if !ranges.is_empty() {
+            ranges.sort_by_key(|r| (r.start, r.end));
+            ranges.dedup();
+            at.insert(t, ranges);
         }
     }
     at
@@ -624,6 +701,67 @@ mod tests {
         let at = found(text, &tokens(text, false), &terms);
         assert_eq!(at[&0].first(), Some(&(4..8)));
         assert_eq!(at[&0].len(), 1);
+    }
+
+    fn synonym(word: &str, words: &[&str]) -> Synonym {
+        Synonym {
+            word: word.to_owned(),
+            words: words.iter().map(|w| (*w).to_owned()).collect(),
+            span: ascribe_core::Span::new(0, 0),
+        }
+    }
+
+    #[test]
+    fn a_word_with_synonyms_also_finds_them_weighed_less() {
+        let mut idx = index(&[
+            ["OpenAPI", "", "", "Reference pages from an OpenAPI spec."],
+            ["Install", "", "", "Run the installer."],
+        ]);
+        let exact = idx.score(&query("openapi"));
+        let mut terms = query("Swaggers");
+        synonyms(&mut terms, &[synonym("swagger", &["openapi"])], false);
+        assert_eq!(terms[0].also[0].words, ["openapi"]);
+        idx.correct(&mut terms, false);
+        assert!(
+            terms[0].near.is_empty(),
+            "a word with synonyms isn't a typo"
+        );
+        let scored = idx.score(&terms);
+        assert_eq!(scored.len(), 1);
+        assert_eq!(scored[0].has, [true]);
+        assert!((scored[0].score - exact[0].score * SYNONYM_WEIGHT).abs() < 1e-9);
+        // The places show the synonym.
+        let text = "From an OpenAPI spec.";
+        let at = found(text, &tokens(text, false), &terms);
+        assert_eq!(at[&0], vec![Range { start: 8, end: 15 }]);
+    }
+
+    #[test]
+    fn a_section_with_the_word_itself_comes_before_one_with_its_synonym() {
+        let mut idx = index(&[
+            ["Specs", "", "", "An OpenAPI spec."],
+            ["Specs", "", "", "A Swagger spec."],
+        ]);
+        let mut terms = query("swagger");
+        synonyms(&mut terms, &[synonym("swagger", &["openapi"])], false);
+        let order: Vec<usize> = idx.score(&terms).iter().map(|s| s.section).collect();
+        assert_eq!(order, [1, 0]);
+    }
+
+    #[test]
+    fn a_synonym_can_be_a_phrase_and_a_quoted_phrase_has_none() {
+        let mut idx = index(&[
+            ["Model", "", "", "The content model is ascribe.toml."],
+            ["Content", "", "", "Each page's content and its model."],
+        ]);
+        let mut terms = query("config");
+        synonyms(&mut terms, &[synonym("config", &["content model"])], false);
+        let scored = idx.score(&terms);
+        assert_eq!(scored.len(), 1, "the words in order: {scored:?}");
+        assert_eq!(scored[0].section, 0);
+        let mut quoted = query("\"config\"");
+        synonyms(&mut quoted, &[synonym("config", &["content model"])], false);
+        assert!(quoted[0].also.is_empty());
     }
 
     #[test]

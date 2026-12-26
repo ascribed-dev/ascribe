@@ -2,7 +2,7 @@
 type: reference
 title: "`ascribe.toml` format contract: where pages are published"
 nav-label: "Where pages are published"
-description: "The normative contract for the content model's consumer, builds, listing, crawlers, and permalinks."
+description: "The normative contract for the content model's consumer, builds, listing, crawlers, search, and permalinks."
 ---
 
 Part of the [`ascribe.toml` format contract](../content-model.md), whose [contents](../content-model.md#contents) list every section. What these keys are for, with examples, is in the reference's [where pages are published](../../content-model/output.md).
@@ -56,6 +56,16 @@ Part of the [`ascribe.toml` format contract](../content-model.md), whose [conten
 **Rules** (§25.11): each of `lines` MUST be a string (`model-wrong-type`) of one line (`model-crawlers-line`), not empty (`model-empty-text`). `training`, `search`, and `on-request` MUST each be `"allow"` or `"disallow"` (`model-invalid-value`). A crawler a `User-agent` line of `lines` names, compared without case, MUST NOT be one a disallowed purpose names, nor one an earlier group of `lines` names (`model-crawlers-named-twice`), where consecutive `User-agent` lines open one group and `*` is never counted. The table MUST have no other key (`model-unknown-key`). A line is otherwise not validated: one that isn't a `User-agent`, `Allow`, or `Disallow` line MUST be written as it is, and `ascribe check` reads only the lines it can.
 
 The crawlers of each purpose are data Ascribe ships, each with its operator, the operator's page about it, and the day it was read; a release MAY add to them. A disallowed purpose's group MUST name every one Ascribe knows of it.
+
+---
+
+### 18.1 `[search]`
+
+@include: ../../_fragments/content-model/search.md
+
+**Matching.** A key MUST be matched to a word of a query outside quotes as ranking by relevance reads both: case folded, and a simple English ending taken off. Each of its words MUST then also be searched for, read as ranking reads text, a phrase as its words in order, and score less than the query word itself. A word with synonyms MUST NOT be read as a typo. A phrase in quotes, and path order, MUST NOT read synonyms. A project without the table MUST search as if synonyms weren't there.
+
+**Rules** (§25.14): each key MUST be one word, of letters and digits only, and its value an array of strings (`model-wrong-type`) that isn't empty, none of them the key itself compared without case (`model-search-synonym`), each with a letter or a digit (`model-empty-text`). `[search]` MUST have no other key (`model-unknown-key`).
 
 ---
 

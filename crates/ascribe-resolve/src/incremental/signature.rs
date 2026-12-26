@@ -243,6 +243,9 @@ impl Fingerprints {
             checks,
             intended,
             crawlers,
+            // Read by `ascribe search`; where a key is is read only by the
+            // diagnostics of `ascribe.toml`.
+            search,
             listing,
             // What's taken is in the fields above; where it was taken from
             // is read only by the editor's hover and Go to Definition.
@@ -293,12 +296,18 @@ impl Fingerprints {
             .chain(features.iter().map(|f| f.span))
             .chain(glossary.pages.iter().map(|p| p.span))
             .chain(apis.iter().flat_map(|a| [a.span, a.spec_span]))
+            .chain(search.synonyms.iter().map(|s| s.span))
             .chain(releases.iter().flat_map(|r| {
                 r.lines()
                     .into_iter()
                     .map(|(l, _)| l.span)
                     .chain(r.ends.iter().map(|e| e.line.span))
             }))
+            .collect();
+        let synonyms: Vec<_> = search
+            .synonyms
+            .iter()
+            .map(|s| (&s.word, &s.words))
             .collect();
         let lines: Vec<_> = releases
             .iter()
@@ -345,7 +354,7 @@ impl Fingerprints {
                     checks,
                     intended,
                     crawlers,
-                    (listing, api_specs)
+                    (listing, api_specs, synonyms)
                 ),
             )
         ));

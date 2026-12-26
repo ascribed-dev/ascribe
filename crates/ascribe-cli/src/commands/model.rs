@@ -86,6 +86,8 @@ pub enum Section {
     Checks,
     /// What the site tells crawlers.
     Crawlers,
+    /// Readers' words that search reads as the project's own.
+    Search,
     /// What the site lists for search engines.
     Listing,
     /// The project's sections and pages, in the order the sidebar has.
@@ -118,6 +120,7 @@ impl Section {
             Section::Editor => QuerySection::Editor,
             Section::Checks => QuerySection::Checks,
             Section::Crawlers => QuerySection::Crawlers,
+            Section::Search => QuerySection::Search,
             Section::Listing => QuerySection::Listing,
             Section::Navigation => QuerySection::Navigation,
         }

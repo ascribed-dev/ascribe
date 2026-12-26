@@ -1,0 +1,7 @@
+spec = "0.1"
+
+[search.synonyms]
+swagger = ["openapi"]
+config = ["content model", "Config"]
+vscode = []
+"visual studio" = ["vs code"]

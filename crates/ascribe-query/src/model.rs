@@ -76,6 +76,8 @@ pub enum Section {
     Checks,
     /// `[crawlers]`'s settings.
     Crawlers,
+    /// `[search]`'s settings.
+    Search,
     /// `[listing]`'s settings.
     Listing,
     /// The project's navigation, which its pages and `ascribe.nav` make:
@@ -86,7 +88,7 @@ pub enum Section {
 
 impl Section {
     /// Every section, in the order answers list them.
-    pub const ALL: [Section; 25] = [
+    pub const ALL: [Section; 26] = [
         Section::Types,
         Section::Frontmatter,
         Section::Fragments,
@@ -110,6 +112,7 @@ impl Section {
         Section::Editor,
         Section::Checks,
         Section::Crawlers,
+        Section::Search,
         Section::Listing,
         Section::Navigation,
     ];
@@ -125,6 +128,7 @@ impl Section {
                 | Section::Editor
                 | Section::Checks
                 | Section::Crawlers
+                | Section::Search
                 | Section::Listing
         )
     }
@@ -162,6 +166,7 @@ impl Section {
             Section::Editor => "editor",
             Section::Checks => "checks",
             Section::Crawlers => "crawlers",
+            Section::Search => "search",
             Section::Listing => "listing",
             Section::Navigation => "navigation",
         }
@@ -192,6 +197,7 @@ impl Section {
             Section::Editor => "`[editor]`",
             Section::Checks => "`[checks]`",
             Section::Crawlers => "`[crawlers]`",
+            Section::Search => "`[search]`",
             Section::Listing => "`[listing]`",
             Section::Navigation => "Navigation",
         }
@@ -288,6 +294,9 @@ pub struct ModelReport {
     /// `[crawlers]`: each key, with its value in effect.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub crawlers: Option<Vec<ModelSetting>>,
+    /// `[search]`: each key, with its value in effect.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub search: Option<Vec<ModelSetting>>,
     /// `[listing]`: each key, with its value in effect.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub listing: Option<Vec<ModelSetting>>,
@@ -954,6 +963,7 @@ pub fn model(
         }),
         checks: settings(Section::Checks),
         crawlers: settings(Section::Crawlers),
+        search: settings(Section::Search),
         listing: settings(Section::Listing),
         navigation: None,
     }
@@ -1545,6 +1555,7 @@ fn lines(report: &ModelReport, section: Section) -> Vec<String> {
         Section::Editor => setting_lines(section, &report.editor),
         Section::Checks => setting_lines(section, &report.checks),
         Section::Crawlers => setting_lines(section, &report.crawlers),
+        Section::Search => setting_lines(section, &report.search),
         Section::Listing => setting_lines(section, &report.listing),
         // A nested list, which `navigation_summary` writes.
         Section::Navigation => Vec::new(),

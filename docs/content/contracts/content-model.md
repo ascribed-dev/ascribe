@@ -42,7 +42,7 @@ On this page, what pages are:
 15. [`[consumer]`](content-model/output.md#15-consumer)
 16. [`[builds.<name>]`](content-model/output.md#16-buildsname)
 17. [`[listing]`](content-model/output.md#17-listing)
-18. [`[crawlers]`](content-model/output.md#18-crawlers)
+18. [`[crawlers]`](content-model/output.md#18-crawlers), and [`[search]`](content-model/output.md#181-search)
 19. [`[permalinks]`](content-model/output.md#19-permalinks)
 
 [What pages draw from](content-model/sources.md):
