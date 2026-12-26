@@ -208,9 +208,9 @@ A word no section has is read as the words the sections have that are nearest it
 | 33 questions | 22 | 22 | 27 | 27 | 33 | 33 |
 | 63 held out | 37 | 37 | 47 | 47 | 61 | 61 |
 | 33, with a typo | 14 | **23** | 23 | **27** | 32 | 33 |
-| 63 held out, with a typo | 18 | **35** | 34 | **48** | 53 | 60 |
+| 63 held out, with a typo | 18 | **35** | 34 | **47** | 53 | 60 |
 
-**A question without a typo keeps its right page's place, question by question.** Two have a word no section has, and so list more pages: `require a frontmatter field`, since the docs write "required" and "requires", whose endings come off to `requir`, lists 94 pages, not 86, and `lint the writing style`, since no page says "lint", lists 139, not 124; each right page's place is the same. **With a typo, the right page is first about as often as without one:** 23 of 33 against 22, and 35 of 63 against 37. `berw` listed no page on `main` and lists `install.md` first, and `prveiew a page in vscode` moves from 31st to first.
+**A question without a typo keeps its right page's place, question by question.** Two have a word no section has, and so list more pages: `require a frontmatter field`, since the docs write "required" and "requires", whose endings come off to `requir`, lists 94 pages, not 86, and `lint the writing style`, since no page says "lint", lists 139, not 124; each right page's place is the same. **With a typo, the right page is first about as often as without one:** 23 of 33 against 22, and 35 of 63 against 37. `berw` listed no page on `main` and lists `install.md` first, and `prveiew a page in vscode` moves from 31st to first. A word with a digit is never read as a typo, so `what does AS0C36 mean` stays where `main` puts it.
 
 #### `tests/search-quality/questions.toml`, with a typo
 
@@ -266,7 +266,7 @@ Right page listed: 33 of 33. First: 23 of 33. In the first five: 27 of 33.
 | `dead links to other webistes` | `checks/external-links.md` | 130 | 1 | yes | yes |
 | `lint the wrtiing style` | `checks/vale.md` | 139 | 1 | yes | yes |
 | `fail the build on warinngs` | `checks/check.md` | 126 | 1 | yes | yes |
-| `what does AS0C36 mean` | `command/questions.md` | 81 | 2 |  | yes |
+| `what does AS0C36 mean` | `checks/diagnostics.md` | 77 | 21 |  |  |
 | `turn off a cehck` | `checks/diagnostics/content-checks.md` | 133 | 1 | yes | yes |
 | `pages noobdy links to` | `checks/diagnostics/project-checks.md` | 130 | 38 |  |  |
 | `helath of the docs` | `checks/report-command.md` | 102 | 1 | yes | yes |
@@ -320,4 +320,4 @@ Right page listed: 33 of 33. First: 23 of 33. In the first five: 27 of 33.
 | `what files to gitginore` | `command/project-files.md` | 104 | 1 | yes | yes |
 | `change a phrase name everwyhere` | `command/references.md` | 129 | 2 |  | yes |
 
-Right page listed: 60 of 63. First: 35 of 63. In the first five: 48 of 63.
+Right page listed: 60 of 63. First: 35 of 63. In the first five: 47 of 63.
