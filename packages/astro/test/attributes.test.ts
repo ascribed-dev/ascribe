@@ -78,7 +78,15 @@ describe("findEdits", () => {
     const edits = findEdits({ type: "root", children: [paragraph] });
     expect(edits).toHaveLength(1);
     expect(edits[0]?.target).toBe(link);
-    expect(edits[0]?.attributes.map(toProperty)).toEqual([["dataAscribeTerm", "api-key"]]);
+    expect(edits[0]?.attributes.map((a) => toProperty(a))).toEqual([
+      ["dataAscribeTerm", "api-key"],
+    ]);
+  });
+
+  it("keeps an image's data- attribute by its own name, which Astro's image step writes as the key", () => {
+    expect(toProperty(["data-ascribe-enlarge", ""], "img")).toEqual(["data-ascribe-enlarge", ""]);
+    expect(toProperty(["width", "600"], "img")).toEqual(["width", "600"]);
+    expect(toProperty(["data-ascribe-term", "a"], "a")).toEqual(["dataAscribeTerm", "a"]);
   });
 
   it("removes all the whitespace before a heading's marker, across nodes", () => {

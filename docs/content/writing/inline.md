@@ -91,7 +91,7 @@ On a published site, and in the pages of [`ascribe preview`](../checks/check.md#
 
 A picture with a dark version in a `<picture>` opens the file for the color scheme the reader has when they open it. A click with a modifier key, such as Ctrl or Command, follows the link to the file instead, and with scripts off the picture isn't a link.
 
-A picture opens only when the overlay would show it at least a quarter wider than the page does, so one shown at its own size, or a little under it, isn't a link and has no zoom pointer; that's worked out again when the window changes size. A picture that's already inside a link keeps that link, and a picture written as raw HTML is left as it is.
+A picture opens only when the overlay would show it at least a quarter wider than the page does, so one shown at its own size, or a little under it, isn't a link and has no zoom pointer; that's worked out again when the window changes size. A picture that's already inside a link keeps that link. On a published site, a picture written as raw HTML is left as it is, since only the pictures Ascribe writes are marked for it.
 
 To leave every picture of a project as it's written, with no link and no overlay, turn it off in `ascribe.toml`:
 

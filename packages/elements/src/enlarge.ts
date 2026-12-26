@@ -15,7 +15,7 @@
 //
 // The element library starts it on every page; the archive's pages, which
 // don't load the library's script, load it alone, bundled as `images.js` by
-// `packages/archive`.
+// `packages/archive`, for every picture in their `<main>`, marked or not.
 
 import {
   CLASS_ENLARGE,
@@ -294,17 +294,22 @@ function onClick(event: MouseEvent): void {
   if (openOverlay(a) !== null) event.preventDefault();
 }
 
-/** The pictures a reader may open larger: those the site output marks. */
-const PICTURES = `img[${DATA_ENLARGE}]`;
+/**
+ * The pictures a reader may open larger on a site: those the site output
+ * marks, since the library can't tell the documentation's pictures from the
+ * layout's own. An archive's pages, whose `<main>` is all documentation,
+ * pass `main img` instead, so a picture written as raw HTML opens too.
+ */
+const MARKED = `img[${DATA_ENLARGE}]`;
 
 /**
- * Links each marked picture under `root` that the overlay would show larger,
- * and takes out of its link each one this script linked that it no longer
- * would; returns how many it linked.
+ * Links each picture under `root` that `pictures` selects and the overlay
+ * would show larger, and takes out of its link each one this script linked
+ * that it no longer would; returns how many it linked.
  */
-export function linkAll(root: ParentNode, room?: Size): number {
+export function linkAll(root: ParentNode, room?: Size, pictures = MARKED): number {
   let linked = 0;
-  for (const img of root.querySelectorAll<HTMLImageElement>(PICTURES)) {
+  for (const img of root.querySelectorAll<HTMLImageElement>(pictures)) {
     const ours = img.closest<HTMLAnchorElement>(`a.${LINK_CLASS}`);
     if (ours === null && img.closest("a, button") !== null) continue;
     // Hidden, as in a closed section: left as it is until it's shown.
@@ -319,35 +324,36 @@ export function linkAll(root: ParentNode, room?: Size): number {
 }
 
 /**
- * Links the marked pictures of `doc` as they load, those added later too,
+ * Links the pictures of `doc` that `pictures` selects, the marked ones
+ * unless it says otherwise, as they load, those added later too,
  * decides again when the window is resized or a section opened, and opens a
  * link's picture in the overlay when it's followed.
  */
-export function start(doc: Document): void {
+export function start(doc: Document, pictures = MARKED): void {
   const win = doc.defaultView;
   let frame = 0;
   // Once per frame, however many pictures load or windows resize in it.
   const again = (): void => {
     if (win === null || typeof win.requestAnimationFrame !== "function") {
-      void linkAll(doc);
+      void linkAll(doc, undefined, pictures);
       return;
     }
     win.cancelAnimationFrame(frame);
-    frame = win.requestAnimationFrame(() => void linkAll(doc));
+    frame = win.requestAnimationFrame(() => void linkAll(doc, undefined, pictures));
   };
   // A picture that loads is decided at once, alone.
   const loaded = (img: HTMLImageElement) => (): void => {
     if (img.closest(`a.${LINK_CLASS}`) === null && opensLarger(img)) link(img);
   };
   const watch = (root: ParentNode): void => {
-    const own = root instanceof Element && root.matches(PICTURES) ? [root] : [];
-    for (const img of [...own, ...root.querySelectorAll<HTMLImageElement>(PICTURES)]) {
+    const own = root instanceof Element && root.matches(pictures) ? [root] : [];
+    for (const img of [...own, ...root.querySelectorAll<HTMLImageElement>(pictures)]) {
       if (img instanceof HTMLImageElement && !img.complete)
         img.addEventListener("load", loaded(img), { once: true });
     }
   };
   watch(doc);
-  void linkAll(doc);
+  void linkAll(doc, undefined, pictures);
   // Pictures a script adds, or a page swapped in place, as the editor's
   // preview does.
   if (typeof MutationObserver === "function") {
@@ -357,7 +363,7 @@ export function start(doc: Document): void {
         for (const node of record.addedNodes) {
           // A picture this script put in its link is already decided.
           if (!(node instanceof Element) || node.classList.contains(LINK_CLASS)) continue;
-          if (node.matches(PICTURES) || node.querySelector(PICTURES) !== null) {
+          if (node.matches(pictures) || node.querySelector(pictures) !== null) {
             added = true;
             watch(node);
           }
@@ -368,7 +374,7 @@ export function start(doc: Document): void {
   }
   doc.addEventListener("click", onClick);
   // `toggle` doesn't bubble: a `<details>` opened anywhere on the page.
-  doc.addEventListener("toggle", () => void linkAll(doc), true);
+  doc.addEventListener("toggle", () => void linkAll(doc, undefined, pictures), true);
   if (win === null) return;
   win.addEventListener("resize", again);
   // A link leads to the file for the scheme the reader has now, for a

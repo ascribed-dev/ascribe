@@ -235,12 +235,21 @@ describe("on the page", () => {
     expect(img().closest("a")?.className).toBe(LINK_CLASS);
   });
 
-  it("leaves a picture the site output didn't mark, as with [images] enlarge = false", () => {
+  it("leaves a picture the site output didn't mark, on a site", () => {
     main(`<p><img src="a.png" alt="A"></p>`);
     size(img(), 1200, 600);
     start(document);
     expect(linkAll(document.body)).toBe(0);
     expect(img().closest("a")).toBeNull();
+  });
+
+  it("links an unmarked picture in an archive page's <main>, as one written as raw HTML", () => {
+    document.body.innerHTML = `<header><img id="logo" src="logo.png" alt="Logo"></header><main><p><img id="raw" src="a.png" alt="A"></p></main>`;
+    size(img("#logo"), 1200, 600);
+    size(img("#raw"), 1200, 600);
+    start(document, "main img");
+    expect(img("#raw").closest("a")?.className).toBe(LINK_CLASS);
+    expect(img("#logo").closest("a")).toBeNull();
   });
 
   it("links a marked picture added to the page later, once it loads", async () => {

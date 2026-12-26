@@ -187,10 +187,10 @@
     if (a === null) return;
     if (openOverlay(a) !== null) event.preventDefault();
   }
-  var PICTURES = `img[${DATA_ENLARGE}]`;
-  function linkAll(root, room) {
+  var MARKED = `img[${DATA_ENLARGE}]`;
+  function linkAll(root, room, pictures = MARKED) {
     let linked = 0;
-    for (const img of root.querySelectorAll(PICTURES)) {
+    for (const img of root.querySelectorAll(pictures)) {
       const ours = img.closest(`a.${LINK_CLASS}`);
       if (ours === null && img.closest("a, button") !== null) continue;
       if (img.getBoundingClientRect().width === 0) continue;
@@ -202,36 +202,36 @@
     }
     return linked;
   }
-  function start(doc) {
+  function start(doc, pictures = MARKED) {
     const win = doc.defaultView;
     let frame = 0;
     const again = () => {
       if (win === null || typeof win.requestAnimationFrame !== "function") {
-        void linkAll(doc);
+        void linkAll(doc, void 0, pictures);
         return;
       }
       win.cancelAnimationFrame(frame);
-      frame = win.requestAnimationFrame(() => void linkAll(doc));
+      frame = win.requestAnimationFrame(() => void linkAll(doc, void 0, pictures));
     };
     const loaded = (img) => () => {
       if (img.closest(`a.${LINK_CLASS}`) === null && opensLarger(img)) link(img);
     };
     const watch = (root) => {
-      const own = root instanceof Element && root.matches(PICTURES) ? [root] : [];
-      for (const img of [...own, ...root.querySelectorAll(PICTURES)]) {
+      const own = root instanceof Element && root.matches(pictures) ? [root] : [];
+      for (const img of [...own, ...root.querySelectorAll(pictures)]) {
         if (img instanceof HTMLImageElement && !img.complete)
           img.addEventListener("load", loaded(img), { once: true });
       }
     };
     watch(doc);
-    void linkAll(doc);
+    void linkAll(doc, void 0, pictures);
     if (typeof MutationObserver === "function") {
       new MutationObserver((records) => {
         let added = false;
         for (const record of records) {
           for (const node of record.addedNodes) {
             if (!(node instanceof Element) || node.classList.contains(LINK_CLASS)) continue;
-            if (node.matches(PICTURES) || node.querySelector(PICTURES) !== null) {
+            if (node.matches(pictures) || node.querySelector(pictures) !== null) {
               added = true;
               watch(node);
             }
@@ -241,7 +241,7 @@
       }).observe(doc, { childList: true, subtree: true });
     }
     doc.addEventListener("click", onClick);
-    doc.addEventListener("toggle", () => void linkAll(doc), true);
+    doc.addEventListener("toggle", () => void linkAll(doc, void 0, pictures), true);
     if (win === null) return;
     win.addEventListener("resize", again);
     if (typeof win.matchMedia !== "function") return;
@@ -254,5 +254,5 @@
   }
 
   // src/images.ts
-  if (typeof document !== "undefined") start(document);
+  if (typeof document !== "undefined") start(document, "main img");
 })();
