@@ -1,12 +1,12 @@
 # Written by `ascribe observe`. Don't edit it by hand.
 version = 1
-ascribe = "0.4.5"
+ascribe = "0.5.0"
 command = "cargo test --locked -p ascribe-cli --test all -- output:: agents:: && cargo test --locked -p ascribe-model --test load"
 
 [environment]
 os = "linux"
 arch = "x64"
-ascribe = "ascribe 0.4.5+dev"
+ascribe = "ascribe 0.5.0+dev"
 
 [files]
 "crates/ascribe-cli/tests/output/agents-index.json" = "sha256-lf:b7646343b1638d45e3dd63ec4e1d347ad59effac2ba71eba6d8590ddc787b7eb"

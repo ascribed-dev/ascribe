@@ -37,8 +37,8 @@ fn available(builtin: Builtin) -> Option<&'static str> {
         | Builtin::Memo
         | Builtin::Term
         | Builtin::Summary
-        | Builtin::Operation => None,
-        Builtin::Table => Some("ascribe planned"),
+        | Builtin::Operation
+        | Builtin::Table => None,
     }
 }
 

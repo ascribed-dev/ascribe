@@ -36,7 +36,7 @@ operator = "Anthropic"
 purpose = "training"
 robots = "follows"
 source = "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
-read = "2026-10-12"
+read = "2026-12-26"
 
 [[crawler]]
 token = "Google-Extended"
@@ -78,7 +78,7 @@ operator = "Anthropic"
 purpose = "search"
 robots = "follows"
 source = "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
-read = "2026-10-12"
+read = "2026-12-26"
 
 [[crawler]]
 token = "PerplexityBot"
@@ -119,7 +119,7 @@ operator = "Anthropic"
 purpose = "on-request"
 robots = "follows"
 source = "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
-read = "2026-10-12"
+read = "2026-12-26"
 
 [[crawler]]
 token = "Perplexity-User"

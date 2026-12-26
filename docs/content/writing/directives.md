@@ -440,8 +440,6 @@ Specification: [§4.13]({repo}/blob/main/SPEC.md#413-operation).
 
 ## `@table`
 
-@available: ascribe planned
-
 Shows a table of rows from a JSON file outside the content: one row for each object of an array, and one column for each key you name. As with [`@snippet`](#snippet), there's no copy: Ascribe reads the file whenever it checks, builds, or diffs, so a reference table made from data, such as a command's options or a list of error codes, changes when the data does.
 
 ```markdown

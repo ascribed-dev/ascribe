@@ -1,1 +1,0 @@
-- **Fixed:** VS Code's actions bar no longer misses the language server's quick fixes now and then. That happened when VS Code registered a code action provider just as the bar asked for them.

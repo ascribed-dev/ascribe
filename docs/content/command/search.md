@@ -21,7 +21,6 @@ It reads the pages on every core of the computer at once, so a project of thousa
 @include: ../_generated/cli-search-options.md
 
 ### Sections, best first
-@available: ascribe planned
 
 By default, search lists sections, best first: a section is a page's text under one heading, or before its first heading, read with the page's title and description. Ask in plain words. A section that has any of them is listed, and those with more of them, and with them in the title, the description, or the heading, come first. `ascribe search "how do I sign webhooks" --config examples/quill`:
 
@@ -44,7 +43,6 @@ How a section is ranked:
 Every section path order would find is listed too: after the ranked ones, in path order, are those where a block has every word only inside longer words, such as `rule` in "rules" (which the endings read as `rul`), with a score of 0. When neither finds anything, the answer is path order's, and says so.
 
 ### Every place, in path order
-@available: ascribe planned
 
 `--order path` lists every place that has all the words, in a fixed order: titles, then headings, then the rest. In each, the places written in pages come before those in fragments and code files, each in path order and in order within a file. It's how to find each place a wording is used, to change them all. `ascribe search '"sign in to quill cloud"' --config examples/quill --order path`:
 

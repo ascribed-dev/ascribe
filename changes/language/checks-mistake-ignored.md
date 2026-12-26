@@ -1,1 +1,0 @@
-- **A mistake in `[checks]` no longer stops every command.** Its entry is ignored: `ascribe check` reports it as an error, and `search`, `outline`, and the other commands warn and answer. See [`[checks]`](docs/content/content-model/checks.md).

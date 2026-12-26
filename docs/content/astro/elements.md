@@ -134,8 +134,6 @@ Restyle it with `--ascribe-copy-color`, `--ascribe-copy-background`, `--ascribe-
 
 ## Larger pictures
 
-@available: ascribe planned
-
 The site output marks each picture written in Markdown with an empty `data-ascribe-enlarge`, unless the project sets `[images] enlarge = false` ([A picture shown smaller than its file](../writing/inline.md#a-picture-shown-smaller-than-its-file)). Once a marked picture has loaded, the script puts it in a link to its file, `<a class="ascribe-enlarge">`, when the window could show it at least a quarter wider than the page does, and takes it out again when the window no longer could. A click on the link, or Enter, opens the picture over the page in a `<dialog class="ascribe-enlarged">`, as large as the window allows and never larger than its file, with a **Close** button; Escape, the button, or a click beside the picture closes it, and focus goes back to the link. A click with a modifier key follows the link. With scripts off there's no link ([§13]({repo}/blob/v{version}/packages/elements/CONTRACT.md#13-a-picture-opened-larger)).
 
 The overlay takes the page's own colors, `Canvas` and `CanvasText`; set `--ascribe-enlarged-background` and `--ascribe-enlarged-color` to change them. Its close button has the copy button's colors. A picture the script linked has the zoom-in pointer, from `.ascribe-enlarge`.

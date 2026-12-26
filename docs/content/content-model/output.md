@@ -100,7 +100,6 @@ The list changes, as operators add bots and rename them. Ascribe's release proce
 **Rules.** Each line is one line (`model-crawlers-line`) and not empty (`model-empty-text`). A purpose is `allow` or `disallow` (`model-invalid-value`). A crawler is named in one group: not in a group of `lines` that a disallowed purpose names, and not in two groups of `lines` (`model-crawlers-named-twice`). Projects that build one site must agree on each purpose, since it has one `robots.txt`: one that allows a purpose and one that disallows it fail the site's build, naming both. No other key is allowed in `[crawlers]` (`model-unknown-key`).
 
 ### 18.1 `[search]`
-@available: ascribe planned
 
 @include: ../_fragments/content-model/search.md
 

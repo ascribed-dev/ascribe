@@ -48,8 +48,6 @@ See [](keys.md#rotate-keys).
 
 ### A file outside the content
 
-@available: ascribe planned
-
 A link can name a file outside the content, such as a README or a design note elsewhere in the repository, through a [source](../content-model/sources.md) that `ascribe.toml` declares. Write the source's name, a colon, and the file's path in the source's folder, as a [`@snippet`](directives.md#snippet) names its file:
 
 ```toml
@@ -87,8 +85,6 @@ Images are CommonMark images. Attributes, such as a width, go in a block directl
 - An image file under the content root that no file shows or links to is reported as `image-unused` advice. When every image in a folder, and in the folders inside it, is unused, the folder is reported once, at its first image, and `ascribe check --format json` lists the others as its related places.
 
 ### A picture shown smaller than its file
-
-@available: ascribe planned
 
 On a published site, and in the pages of [`ascribe preview`](../checks/check.md#cli-preview), [`ascribe export`](../checks/check.md#cli-export), and [`ascribe versions export`](../versions/release.md#cli-versions-export), a picture the reader would see noticeably larger, such as a screenshot 1,600 pixels wide in a column of 700, is a link: a click, or Enter, opens it over the page, as large as the window allows and never larger than its file. A picture taller than the window, such as a long screenshot, fills the window's width and scrolls. Escape, the **Close** button, or a click beside the picture closes it, and focus goes back to the picture. The page needs nothing written for it.
 

@@ -1,1 +1,0 @@
-- **Fixed:** `ascribe preview` starts on a drive without file locks. It warns that it can't tell whether another preview is running, and goes on. See [`ascribe preview`](docs/content/checks/check.md).

@@ -1,1 +1,0 @@
-- **`[project] guide` gives every page type a guide.** A type that writes no `guide`, the implicit `page` included, reads it, and `ascribe new` and `ascribe model` show it; a type's own `guide` replaces it, and `guide = []` reads none. See [page types](docs/content/content-model/index.md#41-page-types).

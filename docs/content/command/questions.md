@@ -150,7 +150,6 @@ For `go:<name>`, the document is the entry as `help.json` writes it, with the fi
 @snippet {lang=json, phrases=true}: code:crates/ascribe-cli/tests/output/resolve-permalink.json
 
 ### One section
-@available: ascribe planned
 
 `#` and a heading's id after the page, as a link writes it, writes that heading's section alone: the heading and everything under it, to the next heading at its level or above, in the plain form. It's how to read part of a long page without reading all of it, with phrases, includes, and the build's variants filled in as they are in the page. `ascribe outline <page>` lists the ids, and a heading's anchor on the published page names it too, such as the `-1` id a heading an include brings in can have. The page's path ends at its first `#`, as a link's does.
 

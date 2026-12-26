@@ -1,1 +1,0 @@
-- **`ascribe rename` warns about links in `@table` data files it leaves.** The editor's rename and file moves say so too, and the JSON lists them in `unchanged_links`. See [`ascribe rename`](docs/content/command/references.md).

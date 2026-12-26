@@ -36,8 +36,6 @@ In an empty folder, `init` declares the type `page` instead, which each page nam
 
 ### Give many pages a type
 
-@available: ascribe planned
-
 To give many pages a type at once, name the type, and the folder its pages are in, to [`ascribe check --fix`](checks/check.md#giving-every-page-a-type):
 
 ```sh
