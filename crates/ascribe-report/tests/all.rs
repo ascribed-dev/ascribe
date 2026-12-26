@@ -8,5 +8,7 @@ mod link_cache;
 mod link_retry;
 #[path = "all/site.rs"]
 mod site;
+#[path = "all/table_links.rs"]
+mod table_links;
 #[path = "all/vale.rs"]
 mod vale;

@@ -5,7 +5,8 @@
 //! written, hands their addresses to the checker, and maps what it says back
 //! to those places as diagnostics (content checks decision 5): a link whose
 //! address moved permanently is `link-external-moved`, with a fix that
-//! writes the new address; one that answers with an error, doesn't answer in
+//! writes the new address (a link in a `@table`'s Markdown cell, reported
+//! at the `@table`, names its data file instead); one that answers with an error, doesn't answer in
 //! time, or can't be reached is `link-external-broken`, a review check an
 //! author can acknowledge. The checker is [lychee](https://lychee.cli.rs),
 //! run as a program ([`Lychee`]); a test gives a stand-in ([`LinkChecker`]).
@@ -31,7 +32,7 @@ use std::time::Duration;
 
 use ascribe_core::{Applicability, Date, Fix, Issue, Location, Span, TextEdit, diagnostics};
 use ascribe_model::CheckLevel;
-use ascribe_resolve::{RefKind, Target};
+use ascribe_resolve::{RefKind, Resolution, Target};
 use serde::Deserialize;
 
 use crate::tool::{self, ToolError};
@@ -59,8 +60,12 @@ pub struct Link {
     /// The link: its file and span, from the `[` through its last character.
     pub location: Location,
     /// The address as written in the link, for an inline link; a reference
-    /// link's address is in its definition.
+    /// link's address is in its definition, and a table cell's in its data
+    /// file.
     pub destination: Option<Span>,
+    /// For a link in a `@table`'s Markdown cell, the data file it's written
+    /// in, as the `@table` names it; the link's place is the directive line.
+    pub table: Option<String>,
 }
 
 /// What the link checker said about an address.
@@ -168,7 +173,9 @@ pub struct Unconfirmed {
 }
 
 /// Every external link in the project's pages and fragments (an `http` or
-/// `https` address), in file order and source order.
+/// `https` address), in file order and source order: those written in the
+/// page, and those in its `@table`s' Markdown cells (SPEC §4.14), each at
+/// its `@table` directive line.
 pub fn external_links(project: &Project) -> Vec<Link> {
     let index = project.index();
     let mut out = Vec::new();
@@ -187,6 +194,34 @@ pub fn external_links(project: &Project) -> Vec<Link> {
                 url: reference.destination.clone(),
                 location: Location::new(source.id, reference.span),
                 destination: reference.destination_span,
+                table: None,
+            });
+        }
+        for link in index.table_links(&file.path) {
+            let reference = &link.reference;
+            if reference.kind != RefKind::Link
+                || link.resolution != Resolution::External
+                || host(&reference.destination).is_none()
+            {
+                continue;
+            }
+            // The data file, as the `@table` at the link's place names it.
+            let table = file
+                .tables
+                .iter()
+                .find(|t| t.span == reference.span)
+                .map(|t| {
+                    let written = t.written.as_str();
+                    written
+                        .split_once('#')
+                        .map_or(written, |(f, _)| f)
+                        .to_owned()
+                });
+            out.push(Link {
+                url: reference.destination.clone(),
+                location: Location::new(source.id, reference.span),
+                destination: None,
+                table: Some(table.unwrap_or_default()),
             });
         }
     }
@@ -332,7 +367,11 @@ pub fn check(
 /// The diagnostic about a link the checker said `answer` about, if it's one
 /// to report. `twice` is whether it was asked about a second time.
 fn diagnostic(project: &Project, link: &Link, answer: &Answer, twice: bool) -> Option<Diagnostic> {
-    let sentence = || sentence_around(project, link.location);
+    // A cell's link has no sentence in the page: its place is the `@table`.
+    let sentence = |issue: Issue| match link.table {
+        Some(_) => issue,
+        None => issue.with_arg("sentence", sentence_around(project, link.location)),
+    };
     let issue = match answer {
         Answer::Fine => return None,
         Answer::Moved { to, .. } if is_landing_page(&link.url, to) => return None,
@@ -340,7 +379,11 @@ fn diagnostic(project: &Project, link: &Link, answer: &Answer, twice: bool) -> O
             let mut issue = Issue::new(diagnostics::LINK_EXTERNAL_MOVED, link.location)
                 .with_arg("url", link.url.clone())
                 .with_arg("to", to.clone());
-            if let Some(span) = link.destination {
+            if let Some(table) = &link.table {
+                // The address is in the data file, which a fix to the page
+                // can't change: the message names the file instead.
+                issue = issue.with_variant("table").with_arg("table", table.clone());
+            } else if let Some(span) = link.destination {
                 issue = issue.with_fix(Fix {
                     title: "Link to the new address".to_owned(),
                     file: link.location.file,
@@ -356,23 +399,24 @@ fn diagnostic(project: &Project, link: &Link, answer: &Answer, twice: bool) -> O
             if is_server_error(answer) {
                 issue = issue.with_variant(if twice { "server" } else { "server-once" });
             }
-            issue
-                .with_arg("url", link.url.clone())
-                .with_arg("status", status.clone())
-                .with_arg("sentence", sentence())
+            sentence(
+                issue
+                    .with_arg("url", link.url.clone())
+                    .with_arg("status", status.clone()),
+            )
         }
-        Answer::TimedOut { said } => Issue::new(diagnostics::LINK_EXTERNAL_BROKEN, link.location)
-            .with_variant("timeout")
-            .with_arg("url", link.url.clone())
-            .with_arg("said", said.clone())
-            .with_arg("sentence", sentence()),
-        Answer::Unreachable { reason } => {
+        Answer::TimedOut { said } => sentence(
+            Issue::new(diagnostics::LINK_EXTERNAL_BROKEN, link.location)
+                .with_variant("timeout")
+                .with_arg("url", link.url.clone())
+                .with_arg("said", said.clone()),
+        ),
+        Answer::Unreachable { reason } => sentence(
             Issue::new(diagnostics::LINK_EXTERNAL_BROKEN, link.location)
                 .with_variant("error")
                 .with_arg("url", link.url.clone())
-                .with_arg("reason", reason.clone())
-                .with_arg("sentence", sentence())
-        }
+                .with_arg("reason", reason.clone()),
+        ),
     };
     Some(Diagnostic::from_issue(&issue))
 }

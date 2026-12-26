@@ -1,0 +1,7 @@
+{
+  "tools": [
+    {"name": "gone", "help": "See [the old page](https://gone.test/b)."},
+    {"name": "fine", "help": "See [the same page](https://fine.test/a)."},
+    {"name": "moved", "help": "See [the moved page](https://moved.test/c)."}
+  ]
+}
