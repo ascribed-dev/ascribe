@@ -28,7 +28,7 @@ src/layouts/                the shell (the head, with each project page's from i
 src/components/             search, the sidebar, the table of contents with the section in view, the page's availability badge, and a page of home/ with its demonstrations
 src/styles/site.css         light and dark, following the system, the element library's theme, the notes' split bar, and the landing page's widgets; its colors and type are generated from ../design/tokens.toml
 src/theme.ts                the theme-color for each scheme, read from site.css
-scripts/follow-next.mjs     production's extra step: the newest canary, without saving
+scripts/follow-next.mjs     production's extra step: the newest canary, or a newer release, without saving
 scripts/checkout.mjs        a build with this checkout's Ascribe, for local work and previews
 scripts/screenshot.ts       the review picture: a pull request on the docs in astro dev (see Screenshots)
 test/                       links and anchors, the projects, the demonstration, content negotiation, the sitemap and robots.txt, and the built site in Chromium
@@ -49,11 +49,11 @@ Production, as a host builds it, from npm alone (no Rust, nothing from the works
 
 ```sh
 npm ci
-npm run follow-next   # the Ascribe packages at `next`, without saving
+npm run follow-next   # the Ascribe packages at `next`, or `latest` when newer, without saving
 npm run build         # astro build, then Pagefind's index of dist/
 ```
 
-**This is the one place the site's build differs from a user's.** A user's lockfile pins the Ascribe they installed, and they move it on purpose. This site follows `main`, so after `npm ci` it installs the canary that `next` names now: `@ascribed/astro`, `@ascribed/cli`, and `@ascribed/elements`, all at the version `next` gives for `@ascribed/astro`, which pins the others to its own. The lockfile and everything else in it stay as they are. Plain `npm ci && npm run build` builds with the canary in the lockfile. The **Site from npm** workflow builds this way, in a copy of the repository's committed files alone, after each canary and when `main` changes the site, the docs, a file the docs take code examples from, or the changelog.
+**This is the one place the site's build differs from a user's.** A user's lockfile pins the Ascribe they installed, and they move it on purpose. This site follows `main`, so after `npm ci` it installs the canary that `next` names now: `@ascribed/astro`, `@ascribed/cli`, and `@ascribed/elements`, all at the version `next` gives for `@ascribed/astro`, which pins the others to its own. Just after a release, until the night's canary publishes, `latest` is newer than `next`, and the build installs the release instead. The lockfile and everything else in it stay as they are. Plain `npm ci && npm run build` builds with the canary in the lockfile. The **Site from npm** workflow builds this way, in a copy of the repository's committed files alone, after each canary and when `main` changes the site, the docs, a file the docs take code examples from, or the changelog.
 
 With this checkout's Ascribe, for working on Ascribe and its docs together, and for a pull request's preview:
 
