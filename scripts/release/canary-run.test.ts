@@ -1,5 +1,5 @@
 // What canary-retry.yml does once a canary run ends, decided from saved runs:
-// each file in fixtures/canary-runs/ is a real run's conclusion, attempt, and
+// each file in fixtures/runs/ is a real run's conclusion, attempt, and
 // jobs, with the annotations of every job that didn't succeed, as GitHub's API
 // gave them.
 //
@@ -13,9 +13,10 @@ import { describe, expect, test } from "vitest";
 import { attempts, decide, issueBody, type Job, type Run } from "./canary-run.ts";
 
 function saved(id: string): { run: Run; jobs: Job[] } {
-  return JSON.parse(
-    readFileSync(new URL(`fixtures/canary-runs/${id}.json`, import.meta.url), "utf8"),
-  ) as { run: Run; jobs: Job[] };
+  return JSON.parse(readFileSync(new URL(`fixtures/runs/${id}.json`, import.meta.url), "utf8")) as {
+    run: Run;
+    jobs: Job[];
+  };
 }
 
 const withAttempt = (id: string, attempt: number) => {

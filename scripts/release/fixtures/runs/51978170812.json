@@ -1,0 +1,79 @@
+{
+  "run_id": 51978170812,
+  "workflow": "Release",
+  "run": {
+    "attempt": 1,
+    "conclusion": "failure",
+    "number": 39
+  },
+  "jobs": [
+    {
+      "name": "check the version",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "build / build (win32-x64)",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "build / build (linux-x64)",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "build / build (darwin-arm64)",
+      "conclusion": "cancelled",
+      "annotations": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ]
+    },
+    {
+      "name": "build / build (linux-arm64)",
+      "conclusion": "success",
+      "annotations": []
+    },
+    {
+      "name": "build / pack",
+      "conclusion": "skipped",
+      "annotations": []
+    },
+    {
+      "name": "build / smoke test (${{ matrix.target }})",
+      "conclusion": "skipped",
+      "annotations": []
+    },
+    {
+      "name": "publish to npm",
+      "conclusion": "skipped",
+      "annotations": []
+    },
+    {
+      "name": "write the Homebrew formula (dry run)",
+      "conclusion": "skipped",
+      "annotations": []
+    },
+    {
+      "name": "publish to the VS Code Marketplace",
+      "conclusion": "skipped",
+      "annotations": []
+    },
+    {
+      "name": "publish the GitHub release",
+      "conclusion": "skipped",
+      "annotations": []
+    },
+    {
+      "name": "open the Homebrew tap's pull request",
+      "conclusion": "skipped",
+      "annotations": []
+    },
+    {
+      "name": "open an issue for the failure",
+      "conclusion": "skipped",
+      "annotations": []
+    }
+  ]
+}
