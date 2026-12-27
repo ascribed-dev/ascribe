@@ -876,6 +876,19 @@ test("at phone width, the sidebar opens from the menu and nothing scrolls sidewa
   await page.close();
 });
 
+test("at phone width, the menu moves focus into the sidebar on a page with no current page", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
+  await page.goto(`${server.url}/no/such/page/`);
+  // Every group is closed here, so focus goes to the first group's summary.
+  expect(await page.locator("#sidebar details.group[open]").count()).toBe(0);
+  await page.getByRole("button", { name: "Menu" }).click();
+  expect(
+    await page.evaluate(() => document.getElementById("sidebar")?.contains(document.activeElement)),
+  ).toBe(true);
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("SUMMARY");
+  await page.close();
+});
+
 test("at phone width, the open menu dims the page, and the backdrop or Escape closes it", async () => {
   const page = await open("/docs/content-model/", 390);
   const menu = page.getByRole("button", { name: "Menu" });
