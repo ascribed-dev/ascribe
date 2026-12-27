@@ -385,7 +385,9 @@ fn a_listed_section_with_no_pages_is_left_out() {
     let resolved = p.resolve_build(build, &DefaultRouter::new());
     let share = shared(&navigation.share(&p, &resolved));
     assert!(
-        !share.iter().any(|l| l.contains("Archive") || l.contains("Old")),
+        !share
+            .iter()
+            .any(|l| l.contains("Archive") || l.contains("Old")),
         "{share:?}"
     );
 }

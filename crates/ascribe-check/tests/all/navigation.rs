@@ -192,15 +192,26 @@ fn a_folder_close_to_a_section_s_is_an_error_and_one_with_no_pages_is_advice() {
             ("nav-folder-unknown", 13),
         ]
     );
-    assert!(found[0].1.contains("`archive/` has no pages"), "{}", found[0].1);
-    assert!(found[1].1.contains("did you mean `guides/`?"), "{}", found[1].1);
+    assert!(
+        found[0].1.contains("`archive/` has no pages"),
+        "{}",
+        found[0].1
+    );
+    assert!(
+        found[1].1.contains("did you mean `guides/`?"),
+        "{}",
+        found[1].1
+    );
     assert!(found[2].1.contains("holds fragments"), "{}", found[2].1);
     let advice = check_files(&p)
         .into_iter()
         .find(|d| d.slug.as_str() == "nav-section-empty")
         .expect("the advice");
     assert_eq!(advice.severity, ascribe_check::Severity::Advice);
-    assert!(advice.fixes.is_empty(), "the table is right once a page is added");
+    assert!(
+        advice.fixes.is_empty(),
+        "the table is right once a page is added"
+    );
 }
 
 #[test]

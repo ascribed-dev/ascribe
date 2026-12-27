@@ -194,8 +194,7 @@ impl Checker<'_> {
             return Some(issue);
         }
         self.empty.then(|| {
-            Issue::new(diagnostics::NAV_SECTION_EMPTY, at)
-                .with_arg("folder", entry.folder.clone())
+            Issue::new(diagnostics::NAV_SECTION_EMPTY, at).with_arg("folder", entry.folder.clone())
         })
     }
 
