@@ -1,0 +1,5 @@
+---
+section: The language
+---
+
+**A `folder` in `ascribe.nav` that isn't a section is advice, `nav-section-empty` (ASC319), when no section's folder is close to it, and stays the error `nav-folder-unknown` (ASC232), with its "did you mean", when one is, or when its name or a folder's above it starts with `_`.** "Close" is what the check's suggestion already uses: the same name in another case, or one a few edits away. The advice is at the folder, has no fix, and is configurable in `[checks]`; builds carry on, and every navigation leaves the section out, since its table is passed over until the folder has a page. A folder of fragments stays an error, because no page added there makes it a section. SPEC §7.8 and its §8.2 row say so; this narrows decision [#541a](541a-navigation-problems.md) for this one case. _Why:_ deleting a section's last page while two open branches each add a page there made the table an error, so it had to go and come back with whichever branch merged first, while the error exists for a misspelling, which a close name still catches. _From:_ Kyle, [#1562](https://github.com/ascribed-dev/ascribe/issues/1562), option A, 26 December 2026.

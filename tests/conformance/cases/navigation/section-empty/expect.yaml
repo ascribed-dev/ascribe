@@ -1,0 +1,16 @@
+description: >-
+  A listed `folder` with no pages in it or under it, whose name isn't close
+  to a section's, is advice at the folder: a section left empty, as when its
+  last page was deleted, whether its folder is still on disk or not. Builds
+  carry on, and leave it out. A misspelling of a section's folder stays
+  `nav-folder-unknown`, an error (`folder-unknown`).
+spec: ["7.8"]
+tags: [check, resolve]
+
+diagnostics:
+  - {slug: nav-section-empty, file: ascribe.nav, line: 7, severity: advice}
+  - {slug: nav-section-empty, file: ascribe.nav, line: 11, severity: advice}
+
+builds:
+  site:
+    diagnostics: []

@@ -325,6 +325,10 @@
           "description": "The page's file, from the project root, as `ascribe check` reports\nit.",
           "type": "string"
         },
+        "folded": {
+          "description": "Whether the text leaves it out: its page has three sections before\nit in this order. The text lists a page's first three sections, and\nafter the third, how many more the page has (#1559).",
+          "type": "boolean"
+        },
         "has": {
           "description": "The query's words and phrases it has, as the query writes them, a\nphrase in its quotes, its stop words included, in the query's order.",
           "items": {
@@ -401,7 +405,8 @@
         "lacks",
         "places",
         "places_total",
-        "builds"
+        "builds",
+        "folded"
       ],
       "type": "object"
     },
@@ -579,7 +584,7 @@
       "type": "integer"
     },
     "truncated": {
-      "description": "Whether the list was cut: `shown` is less than `total`, or with\n`--summary`, than `pages_matched`.",
+      "description": "Whether the list was cut: `shown` is less than `total`, or with\n`--summary`, than `pages_matched`. When the text leaves out the\nfolded sections, whether one it doesn't leave out was cut.",
       "type": "boolean"
     }
   },

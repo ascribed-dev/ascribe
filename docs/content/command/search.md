@@ -28,6 +28,10 @@ By default, search lists sections, best first: a section is a page's text under 
 
 Each section is `file:line:` where its heading is, then the page's title, the heading, and its id, and the builds that publish it when they aren't all of those searched. `file#id` is the section's address, which [`ascribe resolve`](questions.md#cli-resolve) reads. The first section of each page shown gives the page's description after `>`. Then come the places in its text that have a word the query needs, at most three, each as path order shows a place: the three with the most of the query's words, in the page's order, and a long block cut where most of them are together, not at its start. A section that matches through its title, description, or heading alone has none. The text lists 10 sections, and JSON 100, unless `--limit` says otherwise.
 
+The text lists at most three sections of one page, its best, so that one page doesn't fill the answer and hide the others that speak of the subject. After a page's third, a line says how many more of its sections match and gives the command that lists them: the same search with the page's path after the query. A search kept to one page lists all its sections. The sections left out don't count toward the 10, so the next pages' sections take their places; when the list is cut, its last line says how many sections the text lists, three a page, and the command that lists them. JSON lists them in their places, each marked `folded`. `ascribe search sync --config examples/quill`:
+
+@snippet {lang=text}: code:crates/ascribe-cli/tests/output/search-folded.txt
+
 How a section is ranked:
 
 - **Where the words are.** A word in the page's title, its description, or the section's heading counts three times as much as one in the text.
@@ -138,7 +142,9 @@ With `--format json`, the document is a contract of its own, whose schema is in 
 
 @snippet {lang=json, phrases=true}: code:crates/ascribe-cli/tests/output/search-ranked.json
 
-Each section has the page's `file`, from the project's folder, the `line` of its heading, or of the title before the first heading, the page's content path as `page`, the heading's `id`, null before the first heading, and its `address`, `file#id`. Then the page's `title` and `description`, the `heading`, and the `score`, which orders the sections of one search and means nothing beside another's. `has` is the query's words and phrases it has, its common words included, and `lacks` those a match needs that it doesn't. `places` is the places in its text that have a word, at most three, each as in path order's `places`, and `places_total` how many there are. `builds` is the builds that publish it. `total` is how many sections match, `pages_matched` how many pages they're on, and `shown` how many are listed.
+Each section has the page's `file`, from the project's folder, the `line` of its heading, or of the title before the first heading, the page's content path as `page`, the heading's `id`, null before the first heading, and its `address`, `file#id`. Then the page's `title` and `description`, the `heading`, and the `score`, which orders the sections of one search and means nothing beside another's. `has` is the query's words and phrases it has, its common words included, and `lacks` those a match needs that it doesn't. `places` is the places in its text that have a word, at most three, each as in path order's `places`, and `places_total` how many there are. `builds` is the builds that publish it, and `folded` is true when its page has three sections before it, so the text leaves it out.
+
+`total` is how many sections match, `pages_matched` how many pages they're on, and `shown` how many are listed.
 
 In path order, `ascribe search '"sign in to quill cloud"' --config examples/quill --order path --format json`:
 
