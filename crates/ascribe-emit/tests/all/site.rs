@@ -288,6 +288,30 @@ fn frontmatter_passes_through_with_phrases_substituted() {
 }
 
 #[test]
+fn a_page_of_a_type_by_its_path_starts_with_the_type() {
+    let model = "spec = \"0.1\"\n\n[types.guide]\n\n[types.generated]\npaths = [\"tools/\"]\n";
+    let project = memory_project(
+        model,
+        &[
+            ("tools/AGENTS.md", "---\ntitle: Rules\n---\n\nBody.\n"),
+            (
+                "tools/named.md",
+                "---\ntype: guide\ntitle: Named\n---\n\nBody.\n",
+            ),
+        ],
+    );
+    assert_eq!(
+        site(&project, "site", "tools/AGENTS.md"),
+        "---\ntype: generated\ntitle: Rules\nsource: tools/AGENTS.md\n---\n\nBody.\n"
+    );
+    // A page that names its type keeps it.
+    assert!(
+        site(&project, "site", "tools/named.md").starts_with("---\ntype: guide\n"),
+        "the page's own type"
+    );
+}
+
+#[test]
 fn project_widgets_are_elements_named_after_them() {
     // A line widget bound to itself is empty, with its declared attributes.
     assert_eq!(

@@ -1,0 +1,10 @@
+spec = "0.1"
+
+[project]
+content-root = "files"
+
+[types.guide]
+paths = ["generated/"]
+
+[types.reference]
+paths = ["generated/*.md"]

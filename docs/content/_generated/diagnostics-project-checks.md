@@ -352,3 +352,17 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 **Fix:** Nothing needs fixing while the section is empty on purpose, as when its last page was deleted and another branch adds one: builds leave the section out, and its table counts again once the folder has a page. Remove the table if the section is gone for good, or check the folder's path if you meant another one.
 
 **Read more:** [The file](../navigation/index.md#the-file) in the navigation reference.
+
+### ASC320 `type-paths-unmatched`
+@id {permalink=true}: ASC320
+@summary: A pattern in a type's `paths` matches no page under the content root, so it gives no page the type.
+
+[Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
+
+**When:** A pattern in a type's `paths` matches no page under the content root, so it gives no page the type.
+
+**Message:** `{pattern}` in the `paths` of `{type}` matches no page under the content root, so it gives no page the type
+
+**Fix:** Fix the pattern so it matches the pages to give the type, written from the content root, such as `generated/**` for every page in the folder `generated`. A fragment isn't a page, so a pattern naming only fragments matches nothing. Remove it once nothing it named is left in the content root.
+
+**Read more:** [A page's type by path](../content-model/index.md#a-pages-type-by-path) in the `ascribe.toml` reference.

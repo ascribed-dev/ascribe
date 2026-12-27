@@ -86,7 +86,7 @@ Processors MAY support common CommonMark extensions, such as GitHub Flavored Mar
 An Ascribe source file is a CommonMark file with the extension `.md`. A file MAY begin with YAML frontmatter delimited by lines containing only `---`. The content model (§7) defines which frontmatter keys each content type accepts; this specification reserves nine keys: `type`, `available` (§4.4), `variant` (§4.3), `intended` (§4.9), `permalink`, `listing`, `replaces`, `nav-label`, and `draft` (below).
 
 - Frontmatter MUST be valid YAML. A reserved key whose value isn't the shape its section defines (an availability spec, a mapping of dimensions to values, a name, one of `listing`'s values, a link destination, a string on one line, or a boolean) is a frontmatter value of the wrong type (§8.2).
-- `type` says which content type a page is (§7.2). Its value is the name of a type the content model declares. In a project that declares types, every page MUST name one, and a page that names none, or names one that isn't declared, is an error (§8.2). In a project that declares none, its pages have the implicit type `page` and name no type. Tools that write frontmatter put `type` first.
+- `type` says which content type a page is (§7.2). Its value is the name of a type the content model declares. In a project that declares types, every page MUST name one, unless a type's paths cover it (§7.2), and a page that names none and that no type's paths cover, or names one that isn't declared, is an error (§8.2). In a project that declares none, its pages have the implicit type `page` and name no type. Tools that write frontmatter put `type` first.
 
   ```yaml
   ---
@@ -1044,7 +1044,7 @@ A content model declares the following.
 
 | Declaration | Contents | Used by |
 |---|---|---|
-| Content types | A frontmatter schema per page type, each with a required string `title`, fields every page type shares, and a fragment schema. Fields are typed as string, number, boolean, date, enumeration, list, or object, and may be optional or have a default. A page type's string field may opt in to code spans, so a title can show code, and a page type's fields may have roles. A page names its type in its frontmatter, with `type` | §2, §5.2 |
+| Content types | A frontmatter schema per page type, each with a required string `title`, fields every page type shares, and a fragment schema. Fields are typed as string, number, boolean, date, enumeration, list, or object, and may be optional or have a default. A page type's string field may opt in to code spans, so a title can show code, and a page type's fields may have roles. A page names its type in its frontmatter, with `type`, and a page type may name, with globs matched as fragment patterns are, the pages that are of it without naming it | §2, §5.2 |
 | Exclusions | Globs, matched as fragment patterns are, naming files under the content root that aren't source files | §2.1 |
 | Fragment patterns | Additional globs that mark files as fragments | §2.2 |
 | Directive schemas | For each project widget: forms, primary kind, attributes, binding, title, groupable, plain fallback | §3, §6 |
@@ -1080,7 +1080,9 @@ A page type's top-level field MAY have a role, which says what the field is for,
 
 Every page type has a required string field `title`, the page's title, whether the content model declares it or not; a declaration of it changes only how it's read, such as with code spans, and processors reject a content model that declares it optional, with a default, or of another type when loading it. A content model MAY declare fields every page type shares. A page type has each of them unless it declares a field of the same name, which replaces the shared one whole for that type, and it MAY declare no fields of its own.
 
-A page's content type is the one its frontmatter's `type` names (§2.1), wherever the page is: a type applies to pages by what they say, not by where their files are, so a folder can hold pages of every type. A content model that declares no types has one, the implicit `page`, whose fields are `title` and the shared ones; its pages name no type. A content model that declares types has no implicit one: each of its pages names one of the declared types.
+A page's content type is the one its frontmatter's `type` names (§2.1), wherever the page is, so a folder can hold pages of every type; a page that names none takes the type whose paths match it (below). A content model that declares no types has one, the implicit `page`, whose fields are `title` and the shared ones; its pages name no type. A content model that declares types has no implicit one: each of its pages names one of the declared types, or a type's paths cover it.
+
+A page type MAY list paths: globs, matched as fragment patterns are, naming pages that are of the type without naming it, such as files another tool writes whole, whose frontmatter can't be kept. A page that names no type and whose path, relative to the content root, matches one of a type's paths is of that type, and its fields take the type's defaults, as any page's do; a field the type requires with no default is still missing from it. A page that names a type keeps it, whatever paths match it, and a fragment is never of a page type. A page that names no type and that the paths of two types match has no type, and is an error (§8.2). A processor SHOULD advise where a path matches no page.
 
 ### 7.3 Sources
 
@@ -1470,7 +1472,8 @@ These are the specification's diagnostics, and their severities are fixed: a pro
 | Frontmatter | A page and the page it `replaces`, both published by one line of a versioned build (page level, per build) | Error |
 | Frontmatter | Two pages that `replaces` the same page, both published by one line of a versioned build (page level, per build) | Error |
 | Frontmatter | `listing` looser than `[listing] older-lines`, on a page an older line of a versioned build publishes (page level, per build) | Error |
-| Frontmatter | Page names no content type, in a project that declares types | Error |
+| Frontmatter | Page names no content type, and no content type's paths match it, in a project that declares types | Error |
+| Frontmatter | Page that names no content type, matched by the paths of two content types | Error |
 | Frontmatter | Page's `type` names no declared content type | Error |
 | Frontmatter | Frontmatter that isn't valid YAML | Error |
 | Files | Source file that can't be read, or isn't valid UTF-8 | Error |

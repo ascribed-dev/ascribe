@@ -552,7 +552,7 @@ fn link_text(text: &str) -> String {
 /// ([`description_text`]): its own, or its field's default
 /// ([`written_description`]). `None` when it has none.
 pub fn description(model: &ContentModel, page: &ResolvedPage) -> Option<String> {
-    let field = description_field(model, page.frontmatter.as_ref())?;
+    let field = description_field(model, &page.path, page.frontmatter.as_ref())?;
     let empty = Value::Mapping(Default::default());
     let value = page.frontmatter.as_ref().unwrap_or(&empty);
     description_text(model, written_description(field, value)?)
@@ -594,13 +594,14 @@ pub fn description_text(model: &ContentModel, raw: &str) -> Option<String> {
     (!text.is_empty()).then_some(text)
 }
 
-/// The description field of a page with this frontmatter: the field its
-/// content type marks `role = "description"`.
+/// The description field of the page at `path` with this frontmatter: the
+/// field its content type marks `role = "description"`.
 pub fn description_field<'m>(
     model: &'m ContentModel,
+    path: &RelPath,
     frontmatter: Option<&ascribe_core::yaml::Value>,
 ) -> Option<&'m Field> {
-    let ty = model.type_of(frontmatter).found()?;
+    let ty = model.type_of(path.as_str(), frontmatter).found()?;
     ty.frontmatter.field_with_role(FieldRole::Description)
 }
 

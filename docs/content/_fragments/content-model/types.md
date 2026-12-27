@@ -35,10 +35,10 @@ api-version: "3"
 ```
 
 - **A project that declares no types** has one, the implicit `page`, whose fields are a required string `title` and `[frontmatter]`'s. Its pages need no `type`, and a page that has one is an error (`content-type-unknown`), with a fix that removes it.
-- **A project that declares types** has no implicit one. A page that names no type is an error on the page (`content-type-missing`), with a fix for each declared type that adds `type:` to the page's frontmatter. A page whose `type` names a type that isn't declared is an error at the value (`content-type-unknown`), with a fix to the closest name when one is close.
+- **A project that declares types** has no implicit one. A page that names no type, and that no type's [`paths`](../../content-model/index.md#a-pages-type-by-path) match, is an error on the page (`content-type-missing`), with a fix for each declared type that adds `type:` to the page's frontmatter. A page whose `type` names a type that isn't declared is an error at the value (`content-type-unknown`), with a fix to the closest name when one is close.
 - **Fragments** have no type (§4.3), and can't use `type` (`frontmatter-reserved-in-fragment`).
 
-A type's table has no keys that say which pages it applies to: `files` and `default` are unknown keys (`model-unknown-key`), whose message says to name the type on its pages instead.
+A page that can say what type it is says it on the page. For a file another tool writes whole, a type's [`paths`](../../content-model/index.md#a-pages-type-by-path) name it instead. `files` and `default`, which once gave a type its pages, are unknown keys (`model-unknown-key`), whose message says to name the type on its pages.
 
 **A type's template and guide.** Both are paths from the folder `ascribe.toml` is in:
 

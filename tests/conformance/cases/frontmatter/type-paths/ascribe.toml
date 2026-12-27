@@ -1,0 +1,16 @@
+spec = "0.1"
+
+[project]
+content-root = "files"
+
+# A guide requires a description. A page another tool writes takes the type
+# `generated` by its path (SPEC §7.2), whose description has a default.
+[types.guide.frontmatter]
+description = "string"
+
+[types.generated]
+paths = ["tools/AGENTS.md", "generated/"]
+
+[types.generated.frontmatter]
+description = { type = "string", default = "Written by a tool." }
+owner = "string"

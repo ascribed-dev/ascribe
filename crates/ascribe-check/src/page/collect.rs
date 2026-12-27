@@ -622,7 +622,7 @@ fn how_to_steps(index: &Project, page: &ResolvedPage, out: &mut Vec<Found>) {
     if model.checks.is_off(diagnostics::HOW_TO_STEPS_MISSING) {
         return;
     }
-    let TypeMatch::One(ty) = model.type_of(page.frontmatter.as_ref()) else {
+    let TypeMatch::One(ty) = model.type_of(page.path.as_str(), page.frontmatter.as_ref()) else {
         return;
     };
     if ty.name != HOW_TO {

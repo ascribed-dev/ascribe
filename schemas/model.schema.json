@@ -773,6 +773,13 @@
           "description": "Its name, which each page of the type gives as its `type`; the\nimplicit `page` type's pages give none.",
           "type": "string"
         },
+        "paths": {
+          "description": "The pages that are of the type without naming it, the type's `paths`:\npatterns from the content root, as `ascribe.toml` writes them; absent\nwhen it has none.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "purpose": {
           "description": "What a page of the type is for, as the content model says; absent\nwhen it says nothing.",
           "type": [

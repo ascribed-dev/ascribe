@@ -38,6 +38,10 @@
 //!   title: <code>ascribe.toml</code> reference
 //! ```
 //!
+//! A page that names no type but is of one by the type's `paths` (SPEC
+//! §7.2) starts with `type`, as if it named it, so the Zod schema's union
+//! reads it as a page that does.
+//!
 //! Every page ends with the reserved `source`: its path from the content
 //! root, with `/`, as `_ascribe/permalinks.json` writes it, so a layout's
 //! edit link needn't take apart the path its collection loaded the page from.
@@ -48,7 +52,7 @@
 //! ```
 
 use ascribe_core::yaml::{Mapping, Value};
-use ascribe_model::{Listing, Segment};
+use ascribe_model::{Listing, Segment, TYPE_KEY};
 use ascribe_resolve::{DRAFT, NAV_LABEL, REPLACES, ResolvedPage};
 
 use super::blocks::availability_target;
@@ -63,6 +67,16 @@ pub(crate) fn render(cx: &PageContext<'_>, page: &ResolvedPage) -> Result<String
         Some(Value::Mapping(map)) => map.clone(),
         _ => Mapping::new(),
     };
+    let type_key = Value::String(TYPE_KEY.to_owned());
+    if !map.contains_key(&type_key)
+        && let Some(ty) = cx.emit.model.type_at(page.path.as_str()).found()
+        && !ty.implicit
+    {
+        let mut typed = Mapping::new();
+        typed.insert(type_key, Value::String(ty.name.clone()));
+        typed.extend(map);
+        map = typed;
+    }
     let key = Value::String("available".to_owned());
     match &page.availability {
         Some(availability) => {

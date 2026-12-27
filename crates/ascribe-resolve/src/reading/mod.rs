@@ -292,7 +292,7 @@ impl<'a> Reader<'a> {
             self.field(index, "title", title, In::Title);
         }
         let frontmatter = self.page.frontmatter.as_ref();
-        if let Some(field) = description_field(self.project.model(), frontmatter)
+        if let Some(field) = description_field(self.project.model(), &self.page.path, frontmatter)
             && let Some(text) = frontmatter
                 .and_then(|f| f.get(field.name.as_str()))
                 .and_then(|v| v.as_str())

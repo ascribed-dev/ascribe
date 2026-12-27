@@ -491,6 +491,11 @@ pub struct ModelType {
     /// has none.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub guide: Vec<String>,
+    /// The pages that are of the type without naming it, the type's `paths`:
+    /// patterns from the content root, as `ascribe.toml` writes them; absent
+    /// when it has none.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub paths: Vec<String>,
     /// Its frontmatter fields, in declaration order.
     pub fields: Vec<ModelField>,
 }
@@ -1091,6 +1096,7 @@ fn types(model: &ContentModel) -> Vec<ModelType> {
             purpose: t.purpose.clone(),
             template: t.template.as_ref().map(|f| f.path.clone()),
             guide: model.guide(t).iter().map(|f| f.path.clone()).collect(),
+            paths: t.paths.iter().map(|p| p.written.clone()).collect(),
             fields: t
                 .frontmatter
                 .fields
@@ -1401,6 +1407,7 @@ pub(crate) fn type_entries(
                     &ModelType {
                         template: None,
                         guide: Vec::new(),
+                        paths: Vec::new(),
                         ..t
                     },
                     false,
@@ -1731,6 +1738,10 @@ fn type_line(t: &ModelType, sources: bool) -> String {
     if !t.guide.is_empty() {
         let guide: Vec<String> = t.guide.iter().map(|g| format!("`{g}`")).collect();
         notes.push(format!("guide {}", guide.join(", ")));
+    }
+    if !t.paths.is_empty() {
+        let paths: Vec<String> = t.paths.iter().map(|p| format!("`{p}`")).collect();
+        notes.push(format!("the type of {} without `type:`", paths.join(", ")));
     }
     if !notes.is_empty() {
         text.push_str(&format!(" ({})", notes.join("; ")));

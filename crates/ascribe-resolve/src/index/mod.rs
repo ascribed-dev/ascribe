@@ -105,7 +105,9 @@ impl FileIndex {
     pub fn content_type<'m>(&self, model: &'m ContentModel) -> Option<&'m ContentType> {
         match self.kind {
             FileKind::Fragment => None,
-            FileKind::Page => model.type_of(self.frontmatter.as_ref()).found(),
+            FileKind::Page => model
+                .type_of(self.path.as_str(), self.frontmatter.as_ref())
+                .found(),
         }
     }
 
@@ -379,7 +381,7 @@ pub(crate) fn index_parsed(
     walk::walk_blocks(&document.blocks, &mut visit);
     if let Some(fm) = &document.frontmatter {
         let fields = model
-            .type_of(frontmatter.as_ref())
+            .type_of(path.as_str(), frontmatter.as_ref())
             .found()
             .map(|t| t.frontmatter.fields.as_slice());
         phrases.extend(frontmatter::phrases(text, fm.content, fields, model));
