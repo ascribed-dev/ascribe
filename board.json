@@ -11964,7 +11964,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVabmA",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "Search quality: measure long pages, and a held-out set on the repository's long files"
     },
     {
@@ -11980,7 +11980,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVabm0",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "ascribe search: score a long page's sections with their parent headings and their subject's opening"
     },
     {
@@ -11996,7 +11996,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVabms",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "ascribe search: say in the text which needed words a section lacks"
     },
     {
@@ -12012,7 +12012,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVabnk",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "Agents' instructions: what to do when the first search misses"
     },
     {
@@ -12028,7 +12028,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVaboI",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "ascribe search: read \"dropped\" as drop and \"running\" as run"
     }
   ]
