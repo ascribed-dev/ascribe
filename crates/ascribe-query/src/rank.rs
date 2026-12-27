@@ -178,9 +178,7 @@ pub fn stem(word: &str) -> &str {
 /// other than `l`, `s`, or `z` and has more than three characters.
 fn undouble(stem: &str) -> &str {
     match stem.as_bytes() {
-        [.., b, c] if b == c && doubles(*c) && stem.chars().count() > 3 => {
-            &stem[..stem.len() - 1]
-        }
+        [.., b, c] if b == c && doubles(*c) && stem.chars().count() > 3 => &stem[..stem.len() - 1],
         _ => stem,
     }
 }
