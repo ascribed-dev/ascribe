@@ -1,0 +1,1 @@
+- **`ascribe baseline write` no longer suggests `[checks]` for a check it can't set.** It says those warnings need fixing, and names `ascribe check --fix` when they have a safe fix. See [`ascribe baseline`](docs/content/checks/baseline.md#cli-baseline-write).

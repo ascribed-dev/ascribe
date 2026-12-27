@@ -1,0 +1,10 @@
+description: >-
+  What `ascribe check --fix` writes for a repeated subheading: an `@id` of its
+  parent heading's slug and its own under the later one, while the first
+  keeps its slug. Nothing is reported, and a link to either id resolves.
+spec: ["4.1", "5.5", "8.2"]
+tags: [page-check]
+
+builds:
+  site:
+    diagnostics: []

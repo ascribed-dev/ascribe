@@ -1,0 +1,1 @@
+- **`ascribe check --fix` gives a repeated heading a stable `@id`.** It joins the parent heading's slug to its own, and is left for you to choose when a link names an id it would move. See [Heading ids](docs/content/writing/inline.md#heading-ids).

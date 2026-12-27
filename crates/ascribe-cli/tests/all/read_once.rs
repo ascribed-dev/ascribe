@@ -20,7 +20,7 @@ use ascribe_core::RelPath;
 use ascribe_diff::{DiffOptions, DriftOptions};
 use ascribe_emit::{Output, WriteOptions};
 use ascribe_model::SourceBound;
-use ascribe_query::{Asked, Emit, Readings, Search};
+use ascribe_query::{Asked, Emit, Links, Readings, Search};
 use ascribe_resolve::{DiskFs, Layout};
 use ascribe_workspace::{Kept, SharedFs, Workspace};
 use tempfile::TempDir;
@@ -187,6 +187,7 @@ fn each_command_reads_each_source_once_and_lists_them_once() {
             build,
             Emit::Plain,
             false,
+            Links::Site,
         )
         .expect("a resolved page");
     });

@@ -79,6 +79,39 @@ pub struct PlainEmitter {
     /// Whether a link to a page keeps its HTML address in the outputs for
     /// agents ([`PlainEmitter::with_html_links`]).
     html_links: bool,
+    /// The pages of the project by their routes, when a link to a page is
+    /// written as the page's path from the content root
+    /// ([`PlainEmitter::with_path_links`]).
+    paths: Option<PathLinks>,
+}
+
+/// What a link written as a page's path needs: each page of the project by
+/// its route, for a link written as a route, as a glossary link is.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct PathLinks {
+    by_route: HashMap<String, RelPath>,
+}
+
+impl PathLinks {
+    /// `page`'s path from the content root, then `#` and `id` when there's
+    /// one: what `ascribe resolve` takes back as it is.
+    pub(crate) fn page_link(page: &RelPath, id: Option<&str>) -> String {
+        match id {
+            Some(id) => format!("{page}#{id}"),
+            None => page.to_string(),
+        }
+    }
+
+    /// [`PathLinks::page_link`] for a link written as a route and a
+    /// fragment, when the route is a page's. `None` for any other.
+    pub(crate) fn route_link(&self, destination: &str) -> Option<String> {
+        let (route, id) = match destination.split_once('#') {
+            Some((route, id)) => (route, Some(id)),
+            None => (destination, None),
+        };
+        let page = self.by_route.get(route)?;
+        Some(PathLinks::page_link(page, id))
+    }
 }
 
 /// What the outputs for agents need: where each page is published, the
@@ -154,6 +187,7 @@ impl PlainEmitter {
                     published: RefCell::default(),
                 }),
             html_links: false,
+            paths: None,
         }
     }
 
@@ -163,6 +197,22 @@ impl PlainEmitter {
     #[must_use]
     pub fn with_html_links(mut self) -> PlainEmitter {
         self.html_links = true;
+        self
+    }
+
+    /// The same emitter, with a link to a page of `project` written as the
+    /// page's path from the content root, and `#` and the heading's id, as
+    /// `guides/setup.md#install`: for a reader of the docs as files, which
+    /// `ascribe resolve --links path` is. A link out of a line, to a file,
+    /// or out of the project is written as it is without this.
+    #[must_use]
+    pub fn with_path_links(mut self, project: &ascribe_resolve::Project) -> PlainEmitter {
+        let router = AstroRouter::from_consumer(&project.model().consumer);
+        let by_route = project
+            .pages()
+            .map(|page| (router.route(&page.path), page.path.clone()))
+            .collect();
+        self.paths = Some(PathLinks { by_route });
         self
     }
 
@@ -248,7 +298,9 @@ impl Emitter for PlainEmitter {
             .agents
             .as_ref()
             .and_then(|_| about_line(cx.emit.model, page));
-        let text = Renderer::new(cx, false, agents).page(page, about);
+        let text = Renderer::new(cx, false, agents)
+            .with_paths(self.paths.as_ref())
+            .page(page, about);
         let version = version_line(cx.emit, page);
         // The pointer says which releases the build describes, unless the
         // version line, right after it, already does.
@@ -426,8 +478,16 @@ impl<'a> Renderer<'a> {
             level: Cell::new(1),
             alt_text,
             agents,
+            paths: None,
             headings: RefCell::new(Vec::new()),
         }
+    }
+
+    /// The same renderer, writing a link to a page as its path when `paths`
+    /// is given ([`PlainEmitter::with_path_links`]).
+    fn with_paths(mut self, paths: Option<&'a PathLinks>) -> Self {
+        self.paths = paths;
+        self
     }
 
     /// Renders a page as plain markdown, with `about` after its title and
@@ -518,6 +578,9 @@ pub(crate) struct Renderer<'a> {
     /// The outputs for agents, when a link to a page leads to its Markdown
     /// version: in a page the plain output for agents writes.
     pub(crate) agents: Option<&'a Agents>,
+    /// The project's pages, when a link to a page is written as its path;
+    /// ahead of `agents`.
+    pub(crate) paths: Option<&'a PathLinks>,
     /// Every heading written so far, as its page id, if it has one, and its
     /// line.
     headings: RefCell<Vec<(Option<String>, String)>>,
@@ -539,10 +602,11 @@ pub(crate) struct Rendered {
 /// is written as its alt text.
 pub(crate) fn render_section(
     cx: &PageContext<'_>,
+    emitter: &PlainEmitter,
     page: &ResolvedPage,
     section: &PageSection<'_>,
 ) -> Rendered {
-    let r = Renderer::new(cx, true, None);
+    let r = Renderer::new(cx, true, None).with_paths(emitter.paths.as_ref());
     for (group, arm) in &section.arms {
         if let Some(label) = r.arm_label(group, &arm.opener) {
             r.arms.borrow_mut().push(label);
@@ -575,7 +639,7 @@ pub fn plain_section(
     let heading = section.heading?;
     let page_cx = PageContext::new(cx, emitter.page_path(&page.path), emitter);
     let agents = emitter.agents.as_ref().filter(|_| !emitter.html_links);
-    let r = Renderer::new(&page_cx, false, agents);
+    let r = Renderer::new(&page_cx, false, agents).with_paths(emitter.paths.as_ref());
     for (group, arm) in &section.arms {
         if let Some(label) = r.arm_label(group, &arm.opener) {
             r.arms.borrow_mut().push(label);

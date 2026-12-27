@@ -105,10 +105,10 @@ pub fn help_header<'a>(cx: &EmitContext<'a>) -> (u32, &'a str, Option<&'a str>) 
 
 /// What the build's `help.json` has under `name`: the entry the file
 /// writes, the reason a retired permalink was retired, where a moved one
-/// leads, or the names it has.
-pub fn help(cx: &EmitContext<'_>, build: &ResolvedBuild, name: &str) -> Help {
-    let model = cx.model;
-    let plain = PlainEmitter::new(model);
+/// leads, or the names it has. The entry's text is written by `plain`:
+/// `PlainEmitter::new` for the file's, or another for another reader, as
+/// [`PlainEmitter::with_path_links`] is.
+pub fn help(cx: &EmitContext<'_>, plain: &PlainEmitter, build: &ResolvedBuild, name: &str) -> Help {
     let found = build.permalinks();
     let recorded = cx.project().recorded_permalinks();
     let named = named(&recorded, build, &found);
@@ -131,7 +131,7 @@ pub fn help(cx: &EmitContext<'_>, build: &ResolvedBuild, name: &str) -> Help {
         }
         None => None,
     };
-    if let Some(entry) = permalink.and_then(|p| entry(cx, &plain, build, p, name)) {
+    if let Some(entry) = permalink.and_then(|p| entry(cx, plain, build, p, name)) {
         return Help::Entry(entry);
     }
     let names = named
@@ -215,14 +215,14 @@ fn entry(
 ) -> Option<HelpEntry> {
     let (page, section) = build.section(permalink)?;
     let page_cx = PageContext::new(cx, plain.page_path(&page.path), plain);
-    let rendered = render_section(&page_cx, page, &section);
+    let rendered = render_section(&page_cx, plain, page, &section);
     let choices = choices(cx.model, &section, |blocks| {
         let chosen = PageSection {
             heading: section.heading,
             blocks,
             arms: section.arms.clone(),
         };
-        render_section(&page_cx, page, &chosen).text
+        render_section(&page_cx, plain, page, &chosen).text
     });
     let title = match section.heading.and_then(|h| h.heading.as_ref()) {
         Some(ids) => ids.text.clone(),
