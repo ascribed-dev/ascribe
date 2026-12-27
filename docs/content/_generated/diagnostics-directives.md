@@ -111,7 +111,7 @@
 
 **Message:** `@{name}` isn't a known directive, so this line is text; write `\@{name}` if that's what you mean
 
-**Fix:** Correct the directive's name, or declare a project widget with that name in `ascribe.toml`. If the line is meant as text, write `\@` at its start.
+**Fix:** Correct the directive's name, or declare a project widget with that name in `ascribe.toml`. If the line is meant as text, write `\@` at its start. A section's permalink is an id marked as one: write `@id {permalink=true}: <name>` directly under its heading.
 
 **Read more:** [Directive lines](../writing/syntax.md#directive-lines) in the directive syntax reference.
 

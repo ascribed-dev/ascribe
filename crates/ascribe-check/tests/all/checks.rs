@@ -903,6 +903,11 @@ fn certain_replacements_come_with_fixes_that_clear_the_diagnostic() {
             page("@available: cloud\n\nText."),
         ),
         (
+            "directive-unknown",
+            page("Opening.\n\n## Cap\n\n@permalink: the-cap\n\nText."),
+            page("Opening.\n\n## Cap\n\n@id {permalink=true}: the-cap\n\nText."),
+        ),
+        (
             "directive-extra-text",
             page("@include: _f.md extra words"),
             page("@include: _f.md"),
@@ -937,6 +942,36 @@ fn certain_replacements_come_with_fixes_that_clear_the_diagnostic() {
             !slugs(&p).iter().any(|s| s == slug),
             "{slug} remains in {now:?}"
         );
+    }
+}
+
+#[test]
+fn permalink_names_the_id_that_makes_one_and_is_fixed_only_under_a_heading() {
+    let found = |body: &str| {
+        let p = project(&[("index.md", &page(body))]);
+        let d = check_files(&p)
+            .into_iter()
+            .find(|d| d.slug.as_str() == "directive-unknown")
+            .expect("directive-unknown");
+        (d.message.clone(), d.fixes.first().map(|f| f.applicability))
+    };
+    let (message, fix) = found("Opening.\n\n## Cap\n\n@permalink: the-cap");
+    assert!(
+        message.contains("`@id {permalink=true}: <name>`"),
+        "{message}"
+    );
+    assert_eq!(fix, Some(Applicability::Safe));
+    // Not under a heading, without a name, with more lines in the
+    // paragraph, or under a heading that has an id: the message alone.
+    for body in [
+        "Opening.\n\n@permalink: the-cap",
+        "Opening.\n\n## Cap\n\n@permalink",
+        "Opening.\n\n## Cap\n\n@permalink: the-cap\nMore text.",
+        "Opening.\n\n## Cap\n\n@id: cap\n\n@permalink: the-cap",
+    ] {
+        let (message, fix) = found(body);
+        assert!(message.contains("{permalink=true}"), "{body}: {message}");
+        assert_eq!(fix, None, "{body}");
     }
 }
 
