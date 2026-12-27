@@ -960,12 +960,17 @@ fn permalink_names_the_id_that_makes_one_and_is_fixed_only_under_a_heading() {
         message.contains("`@id {permalink=true}: <name>`"),
         "{message}"
     );
-    assert_eq!(fix, Some(Applicability::Safe));
-    // Not under a heading, without a name, with more lines in the
-    // paragraph, or under a heading that has an id: the message alone.
+    // Unsafe: the name may be another id's on the page, or another
+    // permalink's in the project.
+    assert_eq!(fix, Some(Applicability::Unsafe));
+    // Not under a heading, without a name or with one an id can't be, with
+    // more lines in the paragraph, or under a heading that has an id: the
+    // message alone.
     for body in [
         "Opening.\n\n@permalink: the-cap",
         "Opening.\n\n## Cap\n\n@permalink",
+        "Opening.\n\n## Cap\n\n@permalink: The Cap!",
+        "Opening.\n\n## Cap\n\n@permalink: two words",
         "Opening.\n\n## Cap\n\n@permalink: the-cap\nMore text.",
         "Opening.\n\n## Cap\n\n@id: cap\n\n@permalink: the-cap",
     ] {

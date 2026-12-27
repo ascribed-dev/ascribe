@@ -212,8 +212,9 @@ impl Ctx<'_> {
                     title: "Replace with `@id {permalink=true}`".to_owned(),
                     file: id,
                     edits: vec![TextEdit::replace(span, "@id {permalink=true}")],
-                    // The line can only have meant the heading's permalink.
-                    applicability: Applicability::Safe,
+                    // It shows no line and publishes an address, whose name
+                    // may be taken elsewhere on the page or in the project.
+                    applicability: Applicability::Unsafe,
                 }
             } else if issue.slug == diagnostics::DIRECTIVE_EXTRA_TEXT
                 && issue.variant == Some("braces")
@@ -512,11 +513,10 @@ impl Ctx<'_> {
     }
 }
 
-/// The names of the directives bound to the heading at `index` (SPEC §3.8):
-/// those between it and the next heading, bound to the heading.
 /// Whether `name`, the span of a line's `@permalink`, starts a paragraph of
 /// that line alone, `@permalink: <name>`, directly under a heading that has
-/// no `@id` yet: the line `@id {permalink=true}: <name>` would mark.
+/// no `@id` yet, with one word an id accepts as its name: the line
+/// `@id {permalink=true}: <name>` would mark.
 fn permalink_under_heading(blocks: &[Block], text: &str, name: Span) -> bool {
     let Some(i) = blocks
         .iter()
@@ -537,9 +537,11 @@ fn permalink_under_heading(blocks: &[Block], text: &str, name: Span) -> bool {
         && line
             .trim_start_matches([' ', '\t'])
             .strip_prefix(':')
-            .is_some_and(|primary| !primary.trim().is_empty())
+            .is_some_and(|primary| ascribe_core::is_id(primary.trim()))
 }
 
+/// The names of the directives bound to the heading at `index` (SPEC §3.8):
+/// those between it and the next heading, bound to the heading.
 fn heading_marks(siblings: &[Block], index: usize) -> Vec<&str> {
     siblings[index + 1..]
         .iter()

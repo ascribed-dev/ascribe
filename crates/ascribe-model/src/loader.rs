@@ -343,7 +343,10 @@ impl<'s> Loader<'s> {
                 issue = issue.with_variant(variant);
             } else if let Some(s) = suggest(key, allowed.iter().copied()) {
                 issue = issue.with_variant("suggestion").with_arg("suggestion", s);
-            } else if !shown.is_empty() && shown.len() <= NAMED_KEYS {
+            } else if shown.is_empty() {
+                // No keys to name: the plain message, which `[checks]` and a
+                // field's `values` report too, outside this function.
+            } else if shown.len() <= NAMED_KEYS {
                 issue = issue
                     .with_variant("takes")
                     .with_arg("keys", code_list(shown));

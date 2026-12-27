@@ -1071,6 +1071,11 @@ fn an_unknown_key_names_what_its_table_takes() {
     let (variant, keys) = only("spec = \"0.1\"\n[project]\nbogus = 1\n");
     assert_eq!(variant, Some("takes"));
     assert!(keys.unwrap().contains("`content-root`"));
+    // `[checks]` names checks, not keys of its own: the plain message.
+    assert_eq!(
+        only("spec = \"0.1\"\n[checks]\nzzzzzzzz = \"off\"\n"),
+        (None, None)
+    );
     // The top level has too many keys to name.
     assert_eq!(only("spec = \"0.1\"\nbogus = 1\n"), (Some("listed"), None));
 }
