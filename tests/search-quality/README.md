@@ -15,7 +15,7 @@ From the repository's root, after `pnpm install`:
 node scripts/search-quality/measure.ts
 ```
 
-It builds the debug binary first, and takes about five minutes with it. `--binary <path>` measures another binary instead, such as a release build or one from another branch, `--order path` measures path order, `--typos` each question with a typo, and `--synonyms` the docs with `synonyms.toml`.
+It builds the debug binary first, and takes about five minutes with it. `--binary <path>` measures another binary instead, such as a release build or one from another branch, `--order path` measures path order, `--typos` each question with a typo, `--synonyms` the docs with `synonyms.toml`, and `--shown` the first 10 sections the text shows, leaving out those it folds after a page's third (#1559), with the number of different pages in them.
 
 Paste the table and the totals into `project-docs/measures.md`, under a heading of their own with the commit measured, beside the baseline.
 

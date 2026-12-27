@@ -1219,8 +1219,9 @@ pages = ["install.md", "configure.md"]
 - **Reading order** is a section's own page, then its pages in order, a nested section whose own page is beside its folder right after that page, with its pages and nested sections, and the other nested sections after them, each from its own page; from the content root, depth first, except that the content root's own page beside a top folder is read with that folder's section: the root's own page and its pages that aren't beside a folder come first, then each top section from its own page, as a sidebar groups them. A page's previous and next are the pages before and after it in reading order, and the home page has no previous.
 - **One navigation for a project.** A build's navigation is its share: the pages it publishes and offers (§2.1), so a page that's `unlisted` isn't in it, and the sections left with one.
 - A file that can't be read as above is an error, and the project has the default order, as if it had no file.
-- A file that reads is an error where it names what the project doesn't have, and what it names wrongly is passed over: a `folder` that isn't a section; a `pages` entry that isn't a page in its folder, or that names the section's `index.md`; and a folder listed a second time, or a page named a second time in one section's `pages`, the second counting for nothing.
+- A file that reads is an error where it names what the project doesn't have, and what it names wrongly is passed over: a `folder` that isn't a section, when a section's folder is close enough to it to be a misspelling, or when its name or a folder's above it begins with `_`; a `pages` entry that isn't a page in its folder, or that names the section's `index.md`; and a folder listed a second time, or a page named a second time in one section's `pages`, the second counting for nothing.
 - A processor SHOULD advise where the file leaves out what it could order: a page of a section that lists `pages`, and a section whose siblings the file lists, unless it's below the content root and its own page beside its folder places it among its parent's pages, where a table wouldn't move it. Each comes after what's listed, as above.
+- A processor SHOULD advise, and not report an error, where the file lists a `folder` that isn't a section and isn't close to one's: a section left with no pages, such as one whose last page was deleted. Its table is passed over, so every navigation leaves the section out, until the folder has a page again.
 
 ### 7.9 Taking from another project
 
@@ -1421,7 +1422,7 @@ These are the specification's diagnostics, and their severities are fixed: a pro
 | Memo files | A memo file's `about` that names nothing in the project | Warning |
 | Navigation | `ascribe.nav` isn't valid TOML, or doesn't have the shape §7.8 gives it | Error |
 | Navigation | A `pages` entry in `ascribe.nav` that isn't a page in its section's folder, or that names the section's own `index.md` | Error |
-| Navigation | A `folder` in `ascribe.nav` that isn't a section | Error |
+| Navigation | A `folder` in `ascribe.nav` that isn't a section, when a section's folder is close enough to it to be a misspelling, or when its name or a folder's above it begins with `_` | Error |
 | Navigation | A folder `ascribe.nav` lists twice, or a page a section's `pages` names twice | Error |
 | Navigation | A folder with an `index.md` and a page beside it with the folder's name | Error |
 | Glossary | Two terms, or a term and an alias, with the same text, or two terms with the same id | Error |

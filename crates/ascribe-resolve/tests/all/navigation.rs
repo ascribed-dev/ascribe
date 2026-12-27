@@ -365,6 +365,34 @@ fn a_build_shows_its_share() {
 }
 
 #[test]
+fn a_listed_section_with_no_pages_is_left_out() {
+    // `Archive/` is listed between two sections and has no page, as when
+    // its last page was deleted: the navigation and a build's share leave
+    // it out, and the sections around it keep the file's order.
+    let nav = "version = 1\n\n[[sections]]\nfolder = \"Reference/\"\n\n\
+               [[sections]]\nfolder = \"Archive/\"\nlabel = \"Old\"\n\n\
+               [[sections]]\nfolder = \"Guides/\"\n";
+    let p = project(&files(), Some(nav));
+    let navigation = p.navigation();
+    let folders: Vec<&str> = navigation
+        .root
+        .sections
+        .iter()
+        .map(|s| s.folder.as_str())
+        .collect();
+    assert_eq!(folders, ["Reference/", "Guides/"]);
+    let build = p.model().build("site").expect("a build");
+    let resolved = p.resolve_build(build, &DefaultRouter::new());
+    let share = shared(&navigation.share(&p, &resolved));
+    assert!(
+        !share
+            .iter()
+            .any(|l| l.contains("Archive") || l.contains("Old")),
+        "{share:?}"
+    );
+}
+
+#[test]
 fn a_build_with_no_pages_has_an_empty_root() {
     let p = project(&[], None);
     let navigation = p.navigation();

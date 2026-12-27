@@ -1,0 +1,1 @@
+- **A section in `ascribe.nav` with no pages is advice, not an error.** Builds leave it out; a folder close to a section's stays an error with its "did you mean". See [Navigation](docs/content/navigation/index.md).

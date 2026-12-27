@@ -445,6 +445,126 @@ Right page listed: 33 of 33. First: 26 of 33. In the first five: 30 of 33.
 
 Right page listed: 63 of 63. First: 41 of 63. In the first five: 57 of 63.
 
+### Three sections a page, #1559, 2026-12-26
+
+The text lists at most three sections of a page, and after the third, how many more it has; the sections it leaves out don't count toward the 10 it shows (decision [#1559](decisions/1559-search-three-sections-a-page.md)). JSON's order is unchanged, so this measures what the text shows: `node scripts/search-quality/measure.ts --shown` reads the first 10 sections JSON doesn't mark `folded`, and `main`, which marks none, through the same script with `--binary`. Both were built from `main` at 9aa551b and the branch, on the same machine. A right page's place is its place among the pages of those 10 sections; "listed" is in them at all.
+
+| Set | `main`: first | Three: first | `main`: first five | Three: first five | `main`: listed | Three: listed | `main`: pages in the first 10 | Three: pages in the first 10 |
+|---|---|---|---|---|---|---|---|---|
+| 33 questions | 22 | 22 | 27 | 27 | 27 | 27 | 109, 3.3 a question | **194, 5.9 a question** |
+| 63 held out | 36 | 36 | 47 | 47 | 49 | 49 | 308, 4.9 a question | **383, 6.1 a question** |
+
+**The right page is found as often, and the text shows more pages around it.** No right page moves: folding keeps each page's place among the pages, so first and first five can't change, and every question's right page has the same place as on `main`. The 10 sections show almost twice as many pages for the first set, where a page's many headings filled them most: `compare output with main` goes from 1 page to 8, `format markdown files` from 1 to 7.
+
+**One section a page** was measured too, by reading the same JSON with a page's sections after its first left out: right page first 22 and 36, first five 27 and 47, as with three, listed 29 of 33 and 51 of 63, two more in each set, and 10.0 and 9.5 pages a question. One a page shows more pages, and puts two more right pages in the 10, but shows each page's best section alone, where three show more of the page that ranks first. Three is the maintainer's choice on the issue; the two differ by two questions in 96.
+
+#### `tests/search-quality/questions.toml`
+
+| Question | Right page | Its place | `main`: pages in the first 10 | Three a page: pages in the first 10 |
+|---|---|---|---|---|
+| `rename a page` | `command/references.md` | 1 | 2 | 6 |
+| `install windows` | `install.md` | 1 | 3 | 5 |
+| `what an error code means` | `command/questions.md`, `checks/diagnostics.md` | not listed | 4 | 6 |
+| `format markdown files` | `checks/check.md` | 1 | 1 | 7 |
+| `find broken external links` | `checks/external-links.md` | 1 | 3 | 4 |
+| `start a new project` | `command/init.md`, `getting-started.md` | not listed | 3 | 5 |
+| `compare output with main` | `review/diff.md` | 1 | 1 | 8 |
+| `ignore existing warnings` | `checks/baseline.md` | 2 | 6 | 6 |
+| `which pages link here` | `command/references.md` | not listed | 6 | 7 |
+| `run checks in github actions` | `checks/ci.md` | 1 | 3 | 8 |
+| `require a frontmatter field` | `content-model/page-types.md` | 2 | 6 | 6 |
+| `reuse a paragraph` | `writing/write-it-once.md` | not listed | 8 | 8 |
+| `product name variable` | `writing/write-it-once.md`, `writing/inline.md` | not listed | 2 | 4 |
+| `different content per platform` | `writing/variants.md` | 1 | 2 | 7 |
+| `turn off a check` | `checks/diagnostics/content-checks.md` | 1 | 3 | 4 |
+| `define a term` | `content-model/glossary.md` | 3 | 3 | 6 |
+| `page owner review date` | `content-model/keep-current.md` | 1 | 3 | 6 |
+| `collapsible section` | `writing/write-a-page.md` | 1 | 4 | 7 |
+| `code sample from source file` | `examples/snippets.md` | 1 | 5 | 7 |
+| `deploy to github pages` | `astro/deploy.md` | 1 | 1 | 7 |
+| `redirect a moved page` | `publishing/redirects.md` | 1 | 1 | 7 |
+| `generate llms.txt` | `astro/agents.md` | 2 | 4 | 5 |
+| `docs for each version` | `versions/index.md` | 1 | 2 | 5 |
+| `sitemap and robots` | `publishing/site.md` | 1 | 3 | 6 |
+| `docs under a subpath` | `astro/more-than-docs.md` | 1 | 1 | 5 |
+| `change sidebar order` | `navigation/order.md` | 1 | 5 | 5 |
+| `link from my app to the docs` | `permalinks/index.md` | 3 | 3 | 5 |
+| `preview a page in vscode` | `editor/preview.md` | 1 | 5 | 5 |
+| `neovim setup` | `editor/language-server.md` | 1 | 1 | 6 |
+| `quick fix a problem` | `editor/problems.md` | 1 | 5 | 7 |
+| `editor autocomplete` | `editor/writing.md` | not listed | 4 | 4 |
+| `review a pull request` | `review/index.md` | 1 | 2 | 4 |
+| `use with claude` | `agents/claude-code.md` | 1 | 4 | 6 |
+
+#### `tests/search-quality/questions-2.toml`
+
+| Question | Right page | Its place | `main`: pages in the first 10 | Three a page: pages in the first 10 |
+|---|---|---|---|---|
+| `set up on a mac` | `install.md` | not listed | 5 | 5 |
+| `brew` | `install.md` | 1 | 7 | 7 |
+| `command not found after installing` | `install.md` | 1 | 5 | 6 |
+| `glibc error on linux` | `troubleshooting.md` | 1 | 6 | 6 |
+| `my first doc page` | `getting-started.md` | 2 | 5 | 6 |
+| `migrate markdown folder` | `existing-docs.md` | 1 | 3 | 5 |
+| `too many old warnings` | `checks/baseline.md` | 6 | 7 | 7 |
+| `dead links to other websites` | `checks/external-links.md` | 1 | 3 | 6 |
+| `lint the writing style` | `checks/vale.md` | 1 | 7 | 7 |
+| `fail the build on warnings` | `checks/check.md` | 1 | 6 | 6 |
+| `what does ASC036 mean` | `command/questions.md` | 2 | 9 | 9 |
+| `turn off a check` | `checks/diagnostics/content-checks.md` | 1 | 3 | 4 |
+| `pages nobody links to` | `checks/diagnostics/project-checks.md` | not listed | 1 | 8 |
+| `health of the docs` | `checks/report-command.md` | 1 | 5 | 5 |
+| `reusable snippet of text across pages` | `writing/write-it-once.md` | not listed | 5 | 6 |
+| `variable for the product name` | `writing/write-it-once.md`, `writing/inline.md`, `content-model/content.md` | not listed | 2 | 4 |
+| `warning callout box` | `writing/directives.md` | 2 | 9 | 9 |
+| `tabs for npm and yarn` | `writing/variants.md`, `writing/directives.md` | not listed | 8 | 8 |
+| `show different text per operating system` | `writing/variants.md` | 6 | 6 | 6 |
+| `collapsible section` | `writing/write-a-page.md` | 1 | 4 | 7 |
+| `numbered steps` | `writing/write-a-page.md` | 2 | 7 | 7 |
+| `custom anchor for a heading` | `writing/inline.md` | not listed | 6 | 6 |
+| `yaml header fields` | `writing/frontmatter.md`, `content-model/page-types.md` | not listed | 8 | 8 |
+| `mandatory metadata` | `content-model/page-types.md` | not listed | 0 | 0 |
+| `comment for the next editor` | `writing/memos.md`, `writing/memo-files.md` | not listed | 8 | 8 |
+| `define terms` | `glossary.md` | 1 | 3 | 6 |
+| `stale pages review date` | `content-model/keep-current.md` | 1 | 6 | 6 |
+| `sidebar order` | `navigation/index.md` | 2 | 4 | 4 |
+| `page template for a tutorial` | `templates/index.md` | 1 | 5 | 6 |
+| `code sample from the repo` | `examples/snippets.md` | 3 | 7 | 8 |
+| `examples out of date with code` | `examples/index.md` | 1 | 5 | 5 |
+| `code lives in a separate repo` | `examples/docs-repository.md` | not listed | 8 | 8 |
+| `deploy to netlify` | `astro/deploy.md` | 1 | 1 | 7 |
+| `github pages hosting` | `astro/deploy.md` | 1 | 1 | 6 |
+| `docs under /docs path of marketing site` | `astro/more-than-docs.md` | 1 | 1 | 4 |
+| `llms.txt` | `publishing/index.md` | 1 | 4 | 5 |
+| `theme colors css variables` | `astro/elements.md` | 1 | 2 | 8 |
+| `sitemap and robots` | `publishing/site.md` | 1 | 3 | 6 |
+| `page moved old url 404` | `publishing/redirects.md` | 1 | 4 | 6 |
+| `docs for v2 and v3 side by side` | `versions/index.md`, `versions/lines.md` | not listed | 3 | 5 |
+| `freeze docs for an old release` | `versions/archive.md` | not listed | 6 | 6 |
+| `cut a release` | `versions/release.md` | 2 | 6 | 7 |
+| `stable links from error messages in the app` | `permalinks/index.md` | 1 | 8 | 8 |
+| `tooltip help in the ui` | `permalinks/in-your-product.md` | 1 | 4 | 7 |
+| `swagger` | `openapi/index.md` | 5 | 8 | 8 |
+| `endpoints without docs` | `openapi/coverage.md` | 3 | 5 | 6 |
+| `validate request body example` | `openapi/examples.md` | 1 | 6 | 6 |
+| `vscode plugin` | `editor/index.md` | 2 | 6 | 8 |
+| `neovim` | `editor/language-server.md` | 1 | 1 | 1 |
+| `autocomplete` | `editor/writing.md` | not listed | 2 | 2 |
+| `live preview while typing` | `editor/preview.md` | 1 | 4 | 5 |
+| `see what a reviewer sees in a PR` | `review/index.md` | 1 | 7 | 7 |
+| `html preview artifact in ci` | `review/ci-report.md` | 1 | 4 | 6 |
+| `what changed since last tag` | `review/diff.md` | not listed | 5 | 5 |
+| `claude code setup` | `agents/claude-code.md` | 1 | 4 | 5 |
+| `copilot` | `agents/copilot.md` | 1 | 4 | 6 |
+| `cursor ai` | `agents/index.md` | 1 | 5 | 5 |
+| `mcp tools` | `agents/commands.md` | 1 | 2 | 6 |
+| `AGENTS.md file` | `agents/product-index.md` | 1 | 3 | 5 |
+| `privacy does it send my data` | `agents/whats-sent.md` | 1 | 8 | 8 |
+| `json schema of command output` | `contracts/json-reports.md` | 1 | 5 | 6 |
+| `what files to gitignore` | `command/project-files.md` | 1 | 6 | 7 |
+| `change a phrase name everywhere` | `command/references.md` | 2 | 7 | 7 |
+
+
 ## Search: time and memory on a large project
 
 How long `ascribe search` takes, and its peak memory, on a project of about 5,000 pages: Ascribe's docs, with their content copied 15 times into folders beside it (5,024 pages), run by `node scripts/search-quality/speed.ts` ([tests/search-quality/README.md](../tests/search-quality/README.md#how-fast-it-is)). Each query is a plain one, `sidebar configuration`, and the same misspelt, `configuraiton of the sidebar`, which reads the vocabulary for the nearest words (#1479).

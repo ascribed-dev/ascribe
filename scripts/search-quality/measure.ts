@@ -8,6 +8,7 @@
 //   node scripts/search-quality/measure.ts --order path     measure path order, the baseline
 //   node scripts/search-quality/measure.ts --typos          measure each question with a typo (#1479)
 //   node scripts/search-quality/measure.ts --synonyms       measure the docs with tests/search-quality/synonyms.toml (#1497)
+//   node scripts/search-quality/measure.ts --shown          measure the first ten sections the text shows, not those it folds (#1559)
 //
 // It prints, for each set of questions, a Markdown table, one row a
 // question, and the totals.
@@ -49,21 +50,31 @@ function command(query: string, sort: string, config: string): string[] {
   ];
 }
 
+/** How many sections the text shows unless `--limit` says otherwise (`TEXT_SECTIONS` in crates/ascribe-cli/src/commands/search.rs): what `--shown` measures. */
+export const SHOWN = 10;
+
 interface SearchReport {
   order: "relevance" | "path";
-  sections: { page: string }[];
+  sections: { page: string; folded?: boolean }[];
   places: { pages: { page: string }[] }[];
 }
 
-/** The pages an answer lists, in the order a reader meets them: its sections' pages, best first, or in path order, its places'. */
-export function order(stdout: string): string[] {
+/**
+ * The pages an answer lists, in the order a reader meets them: its sections' pages, best first, or in path order, its places'.
+ * With `shown`, only the pages of the first `shown` sections the text lists, leaving out those it folds (#1559).
+ */
+export function order(stdout: string, shown?: number): string[] {
   const report = JSON.parse(stdout) as SearchReport;
   const pages: string[] = [];
   const add = (page: string) => {
     if (!pages.includes(page)) pages.push(page);
   };
   if (report.order === "relevance") {
-    for (const { page } of report.sections) add(page);
+    const sections =
+      shown === undefined
+        ? report.sections
+        : report.sections.filter((s) => s.folded !== true).slice(0, shown);
+    for (const { page } of sections) add(page);
     return pages;
   }
   for (const place of report.places) {
@@ -148,7 +159,13 @@ function build(): string {
   return path.join(target, "debug", process.platform === "win32" ? "ascribe.exe" : "ascribe");
 }
 
-function ask(binary: string, query: string, sort: string, config: string): string[] {
+function ask(
+  binary: string,
+  query: string,
+  sort: string,
+  config: string,
+  shown: boolean,
+): string[] {
   const result = spawnSync(binary, command(query, sort, config), {
     cwd: root,
     encoding: "utf8",
@@ -160,7 +177,7 @@ function ask(binary: string, query: string, sort: string, config: string): strin
       `\`ascribe ${command(query, sort, config).join(" ")}\` wrote nothing:\n${result.stderr}`,
     );
   }
-  return order(result.stdout);
+  return order(result.stdout, shown ? SHOWN : undefined);
 }
 
 /** The table and totals of one set of questions. */
@@ -170,17 +187,18 @@ function measure(
   sort: string,
   typos: boolean,
   config: string,
+  shown: boolean,
 ): string[] {
   const lines = [
-    `### \`${file}\`${typos ? ", with a typo" : ""}`,
+    `### \`${file}\`${typos ? ", with a typo" : ""}${shown ? `, the first ${SHOWN} sections shown` : ""}`,
     "",
-    "| Question | Right page | Pages listed | Its place | First | In the first five |",
+    `| Question | Right page | ${shown ? `Pages in the first ${SHOWN}` : "Pages listed"} | Its place | First | In the first five |`,
     "|---|---|---|---|---|---|",
   ];
   const scores: Score[] = [];
   for (const asked of questions(file)) {
     const question = typos ? { ...asked, query: typo(asked.query) } : asked;
-    const pages = ask(binary, question.query, sort, config);
+    const pages = ask(binary, question.query, sort, config, shown);
     const s = score(pages, question.pages);
     scores.push(s);
     const found = s.position === null ? "" : pages[s.position - 1];
@@ -195,6 +213,13 @@ function measure(
     `Right page listed: ${t.listed} of ${n}. First: ${t.first} of ${n}. In the first five: ${t.firstFive} of ${n}.`,
     "",
   );
+  if (shown) {
+    const pages = scores.reduce((sum, s) => sum + s.listed, 0);
+    lines.push(
+      `Different pages in the first ${SHOWN} sections: ${pages} in all, ${(pages / n).toFixed(1)} a question.`,
+      "",
+    );
+  }
   return lines;
 }
 
@@ -205,6 +230,7 @@ function main(): void {
       order: { type: "string", default: "relevance" },
       typos: { type: "boolean", default: false },
       synonyms: { type: "boolean", default: false },
+      shown: { type: "boolean", default: false },
     },
   });
   const binary = values.binary ?? build();
@@ -219,7 +245,7 @@ function main(): void {
   }
   try {
     const lines = QUESTIONS.flatMap((file) =>
-      measure(binary, file, values.order, values.typos, config),
+      measure(binary, file, values.order, values.typos, config, values.shown),
     );
     process.stdout.write(`${lines.join("\n")}`);
   } finally {

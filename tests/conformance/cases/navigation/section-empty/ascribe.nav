@@ -1,0 +1,11 @@
+version = 1
+
+[[sections]]
+folder = "guides/"
+
+[[sections]]
+folder = "archive/"
+label = "Archive"
+
+[[sections]]
+folder = "old-notes/"
