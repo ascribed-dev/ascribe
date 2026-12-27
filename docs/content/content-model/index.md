@@ -113,12 +113,14 @@ Two projects beside each other, such as a product's docs and its landing site, o
 ```toml
 [project]
 content-root = "docs"
-exclude = ["archive/**", "drafts/*.md"]
+exclude = ["archive/", "drafts/*.md"]
 ```
+
+A pattern that ends in `/` leaves out everything in that folder, at any depth, as `archive/**` does. A name with no `/` or wildcard, such as `archive`, matches only a file of that name. Patterns work the same with any content root, `.` included, so a project whose pages sit beside its code can leave out `node_modules/` or `build/`.
 
 A file a pattern matches isn't a source file, as one in a folder whose name starts with `.` isn't. `ascribe check` doesn't check it, a build doesn't publish it, search doesn't find it, and a link or an include that names it is to a file that doesn't exist (`link-target-missing`, `include-target-missing`). The editor shows no problems in it, open or not. An image a pattern matches is still a file a page can show, and isn't reported as unused or large. To bring a page in, take its pattern out, or narrow it.
 
-A pattern that matches no `.md` file is advice at the pattern (`project-exclude-unmatched`): it's misspelled, or what it named has gone.
+A pattern that matches no `.md` file is advice at the pattern (`project-exclude-unmatched`): it's misspelled, it names a folder without the `/`, or what it named has gone.
 
 ---
 

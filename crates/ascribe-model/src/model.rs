@@ -674,8 +674,11 @@ pub struct Project {
 /// A pattern in `[project] exclude`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Excluded {
-    /// The pattern, matched as `[fragments] patterns` are.
+    /// The pattern, matched as `[fragments] patterns` are. One written
+    /// with a trailing `/` is the folder's `<folder>/**`.
     pub pattern: Pattern,
+    /// The pattern as `ascribe.toml` writes it.
+    pub written: String,
     /// Where `ascribe.toml` writes it.
     pub span: Span,
 }
@@ -1955,6 +1958,19 @@ impl ContentModel {
     /// of its patterns matches isn't a source file (SPEC §2.1).
     pub fn is_excluded(&self, path: &str) -> bool {
         self.project.exclude.iter().any(|e| e.pattern.matches(path))
+    }
+
+    /// Whether `[project] exclude` leaves out the same files as `other`'s
+    /// does: the same patterns, wherever `ascribe.toml` writes them.
+    pub fn excludes_as(&self, other: &ContentModel) -> bool {
+        let patterns = |m: &ContentModel| -> Vec<Pattern> {
+            m.project
+                .exclude
+                .iter()
+                .map(|e| e.pattern.clone())
+                .collect()
+        };
+        patterns(self) == patterns(other)
     }
 
     /// Whether the project declares its own content types, rather than

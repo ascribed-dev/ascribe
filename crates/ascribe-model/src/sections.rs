@@ -31,41 +31,62 @@ const HTML_RESERVED_ELEMENTS: &[&str] = &[
 ];
 
 impl Loader<'_> {
+    /// The patterns of a list. One that doesn't compile is reported and
+    /// left out.
     pub fn patterns(&mut self, path: &str, v: &V<'_>) -> Vec<Pattern> {
-        self.spanned_patterns(path, v)
+        let Some(items) = self.strings(path, v) else {
+            return Vec::new();
+        };
+        items
             .into_iter()
-            .map(|(pattern, _)| pattern)
+            .filter_map(|(text, span)| self.pattern(&text, &text, span))
             .collect()
     }
 
-    /// The patterns of a list, each with where it's written. One that
-    /// doesn't compile is reported and left out.
-    pub fn spanned_patterns(&mut self, path: &str, v: &V<'_>) -> Vec<(Pattern, Span)> {
-        let mut out = Vec::new();
-        let Some(items) = self.strings(path, v) else {
-            return out;
+    /// `[project] exclude`'s patterns. One that ends in `/` names a folder,
+    /// and leaves out everything in it, as `<folder>/**` does.
+    pub fn exclude_patterns(&mut self, v: &V<'_>) -> Vec<Excluded> {
+        let Some(items) = self.strings("project.exclude", v) else {
+            return Vec::new();
         };
-        for (text, span) in items {
-            match Pattern::new(&text) {
-                Ok(p) => out.push((p, span)),
-                Err(e) => {
-                    let issue = self.issue(diagnostics::MODEL_PATTERN_SYNTAX, span);
-                    let issue = match e {
-                        PatternError::LeadingSlash => issue
-                            .with_variant("leading-slash")
-                            .with_arg("pattern", text),
-                        PatternError::Parent => {
-                            issue.with_variant("parent").with_arg("pattern", text)
-                        }
-                        PatternError::Syntax(detail) => {
-                            issue.with_arg("pattern", text).with_arg("detail", detail)
-                        }
-                    };
-                    self.push(issue);
-                }
+        items
+            .into_iter()
+            .filter_map(|(text, span)| {
+                let folder = text
+                    .strip_suffix('/')
+                    .filter(|f| !f.is_empty() && !f.ends_with('/'));
+                let source = folder.map_or_else(|| text.clone(), |f| format!("{f}/**"));
+                let pattern = self.pattern(&source, &text, span)?;
+                Some(Excluded {
+                    pattern,
+                    written: text,
+                    span,
+                })
+            })
+            .collect()
+    }
+
+    /// The pattern `source`, written as `text`; one that doesn't compile is
+    /// reported, naming `text`.
+    fn pattern(&mut self, source: &str, text: &str, span: Span) -> Option<Pattern> {
+        match Pattern::new(source) {
+            Ok(p) => Some(p),
+            Err(e) => {
+                let issue = self.issue(diagnostics::MODEL_PATTERN_SYNTAX, span);
+                let text = text.to_owned();
+                let issue = match e {
+                    PatternError::LeadingSlash => issue
+                        .with_variant("leading-slash")
+                        .with_arg("pattern", text),
+                    PatternError::Parent => issue.with_variant("parent").with_arg("pattern", text),
+                    PatternError::Syntax(detail) => {
+                        issue.with_arg("pattern", text).with_arg("detail", detail)
+                    }
+                };
+                self.push(issue);
+                None
             }
         }
-        out
     }
 
     // ---- fragments and types --------------------------------------------------

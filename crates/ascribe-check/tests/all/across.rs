@@ -380,7 +380,7 @@ fn images_no_file_shows_and_images_over_the_limit_are_reported() {
 fn excluded_files_are_not_checked_and_a_pattern_matching_none_is_advice() {
     let model = MODEL.replace(
         "content-root = \"docs\"",
-        "content-root = \"docs\"\nexclude = [\"archive/**\", \"archve/**\"]",
+        "content-root = \"docs\"\nexclude = [\"archive/\", \"archve/**\", \"old\"]",
     );
     let files = [
         ("index.md", "---\ntitle: Home\n---\n\nText.\n"),
@@ -407,11 +407,23 @@ fn excluded_files_are_not_checked_and_a_pattern_matching_none_is_advice() {
         .iter()
         .filter(|d| d.slug.as_str() == "project-exclude-unmatched")
         .collect();
-    assert_eq!(unmatched.len(), 1, "{all:?}");
+    assert_eq!(unmatched.len(), 2, "{all:?}");
     assert_eq!(unmatched[0].severity, Severity::Advice);
     assert_eq!(
         found(&p, &all, "project-exclude-unmatched"),
-        [("ascribe.toml: \"archve/**\"".to_owned(), vec![])]
+        [
+            ("ascribe.toml: \"archve/**\"".to_owned(), vec![]),
+            ("ascribe.toml: \"old\"".to_owned(), vec![]),
+        ]
+    );
+    // A folder's name alone matches only a file of that name, and the
+    // message says how to name what's in it.
+    assert!(
+        unmatched[1]
+            .message
+            .ends_with("to leave out everything in the folder `old`, write `old/`"),
+        "{}",
+        unmatched[1].message
     );
 
     // A project can turn it off.

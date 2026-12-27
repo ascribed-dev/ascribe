@@ -927,7 +927,7 @@ impl IncrementalProject {
                     // Nor is a new `[project] exclude`, which changes
                     // which files are sources.
                     if Layout::from_model(&model) != layout
-                        || model.project.exclude != self.project.model().project.exclude
+                        || !model.excludes_as(self.project.model())
                     {
                         return Err(ApplyError::LayoutChanged);
                     }

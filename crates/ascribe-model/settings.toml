@@ -114,7 +114,7 @@ kind = "list"
 type = "array of patterns"
 default = []
 available = "ascribe planned"
-description = '''Files under the content root to leave out of the project ([SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)): patterns from the content root, matched as `[fragments] patterns` are, such as `"archive/**"`. A file one matches isn't a source file: it isn't checked, built, searched, or counted, and a link or an include that names it names a file that doesn't exist. An image one matches isn't checked either. A pattern that matches no `.md` file is advice (`project-exclude-unmatched`).'''
+description = '''Files under the content root to leave out of the project ([SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)): patterns from the content root, matched as `[fragments] patterns` are, such as `"drafts/*.md"`. A pattern that ends in `/`, such as `"archive/"`, leaves out everything in that folder, as `"archive/**"` does. A file one matches isn't a source file: it isn't checked, built, searched, or counted, and a link or an include that names it names a file that doesn't exist. An image one matches isn't checked either. A pattern that matches no `.md` file is advice (`project-exclude-unmatched`).'''
 
 [[setting]]
 table = "project"

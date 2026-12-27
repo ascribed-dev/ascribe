@@ -712,18 +712,26 @@ fn unmatched_excludes(
         .filter(|path| !ascribe_resolve::in_nested_project(path, nested))
         .collect();
     for excluded in exclude {
-        if !candidates
+        if candidates
             .iter()
             .any(|path| excluded.pattern.matches(path.as_str()))
         {
-            issues.push(
-                Issue::new(
-                    diagnostics::PROJECT_EXCLUDE_UNMATCHED,
-                    Location::new(FileId::new(0), excluded.span),
-                )
-                .with_arg("pattern", excluded.pattern.as_str().to_owned()),
-            );
+            continue;
         }
+        let issue = Issue::new(
+            diagnostics::PROJECT_EXCLUDE_UNMATCHED,
+            Location::new(FileId::new(0), excluded.span),
+        )
+        .with_arg("pattern", excluded.written.clone());
+        // A bare folder name matches only a file of that name: say how to
+        // name what's in it.
+        let written = &excluded.written;
+        let folder = !written.contains(['*', '?', '{', '[', '/']) && !written.ends_with(".md");
+        issues.push(if folder {
+            issue.with_variant("folder")
+        } else {
+            issue
+        });
     }
 }
 

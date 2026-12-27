@@ -335,6 +335,6 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 
 **Message:** `{pattern}` in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out
 
-**Fix:** Fix the pattern so it matches the files to leave out, written from the content root, such as `archive/**` for everything in the folder `archive`. Remove it once nothing it named is left in the content root.
+**Fix:** Fix the pattern so it matches the files to leave out, written from the content root: `archive/` or `archive/**` for everything in the folder `archive`, and `drafts/*.md` for the pages directly in `drafts`. A name with no `/` or wildcard, such as `archive`, matches only a file of that name. Remove the pattern once nothing it named is left in the content root.
 
 **Read more:** [Leaving files out](../content-model/index.md#leaving-files-out) in the `ascribe.toml` reference.

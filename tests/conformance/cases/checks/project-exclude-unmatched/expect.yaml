@@ -1,7 +1,8 @@
 description: >-
   A pattern in `[project] exclude` that matches no `.md` file under the
   content root is advice, at the pattern in ascribe.toml: a misspelled
-  folder, and a pattern for files that aren't source files. The pattern that
+  folder, a pattern for files that aren't source files, and a folder's name
+  without the `/` that would name what's in it. The pattern that
   matches a page isn't reported.
 spec: ["2.1"]
 tags: [check]
@@ -9,3 +10,4 @@ tags: [check]
 diagnostics:
   - {slug: project-exclude-unmatched, file: ascribe.toml, line: 7}
   - {slug: project-exclude-unmatched, file: ascribe.toml, line: 8}
+  - {slug: project-exclude-unmatched, file: ascribe.toml, line: 9}

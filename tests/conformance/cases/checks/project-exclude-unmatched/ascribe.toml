@@ -6,4 +6,5 @@ exclude = [
   "archive/**",
   "archve/**",
   "*.txt",
+  "archive",
 ]
