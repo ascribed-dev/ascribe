@@ -391,6 +391,14 @@ pub const TOOLS: &[Spec] = &[
                         "type": "boolean",
                         "description": "Put the page's frontmatter first.",
                     },
+                    "links": {
+                        "type": "string",
+                        "enum": ["site", "path"],
+                        "description": "How to write a link to a page of the project: `site` \
+                            (the default), its address on the site, or `path`, its path from \
+                            the content root and `#` and the heading's id, which `page` takes \
+                            back as it is. Not with `emit` of `site`.",
+                    },
                 },
                 "required": ["page"],
                 "additionalProperties": false,
@@ -1026,6 +1034,12 @@ fn call_resolve(server: &Server, a: &Arguments<'_>) -> Result<ToolResult, String
             Some(_) => return Err(a.wrong("emit", "`plain` or `site`")),
         },
         frontmatter: a.boolean("frontmatter")?,
+        links: match a.string("links")?.as_deref() {
+            None => None,
+            Some("site") => Some(resolve::Links::Site),
+            Some("path") => Some(resolve::Links::Path),
+            Some(_) => return Err(a.wrong("links", "`site` or `path`")),
+        },
         format: Format::Json,
     };
     let project = a.path("project")?;

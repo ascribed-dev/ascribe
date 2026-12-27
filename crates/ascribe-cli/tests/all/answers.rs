@@ -1793,6 +1793,120 @@ fn resolve_writes_one_section_of_a_page() {
     assert!(stderr(&site).contains("--emit site"), "{}", stderr(&site));
 }
 
+/// `--links path` writes a link to a page as its path from the content
+/// root, which `resolve` takes back; a link out of the project, to a file,
+/// and the site form keep theirs.
+#[test]
+fn resolve_writes_links_to_pages_as_paths() {
+    let dir = tempfile::tempdir().unwrap();
+    write(
+        &dir.path().join("ascribe.toml"),
+        &format!("{MODEL}\n[consumer]\nsite = \"https://docs.quill.dev\"\n"),
+    );
+    write(
+        &dir.path().join("docs/guides/keys.md"),
+        "---\ntitle: API keys\n---\n\n## Rotate keys\n@id {permalink=true}: rotate-keys\n\n\
+         Before you start, [install the agent](../setup/install.md#first-run) and read \
+         [the overview](../index.md). See [the spec](https://example.com/spec) and \
+         [the sample](sample.json).\n",
+    );
+    write(&dir.path().join("docs/guides/sample.json"), "{}\n");
+    write(
+        &dir.path().join("docs/setup/install.md"),
+        "---\ntitle: Install\n---\n\n## First run\n\nRun `quill`.\n",
+    );
+    write(
+        &dir.path().join("docs/index.md"),
+        "---\ntitle: Quill\n---\n\nWelcome.\n",
+    );
+    let section = "docs/guides/keys.md#rotate-keys";
+    let site = stdout(&run(
+        dir.path(),
+        &["resolve", section, "--build", "cloud"],
+        0,
+    ));
+    assert!(
+        site.contains("(https://docs.quill.dev/setup/install/#first-run)"),
+        "the default is the site's address: {site}"
+    );
+    let paths = stdout(&run(
+        dir.path(),
+        &["resolve", section, "--build", "cloud", "--links", "path"],
+        0,
+    ));
+    assert_eq!(
+        paths,
+        site.replace(
+            "https://docs.quill.dev/setup/install/#first-run",
+            "setup/install.md#first-run"
+        )
+        .replace("(https://docs.quill.dev/)", "(index.md)"),
+        "only the links to pages change"
+    );
+    assert!(paths.contains("(https://example.com/spec)"), "{paths}");
+    // `resolve` takes the link back as it is.
+    let followed = stdout(&run(
+        dir.path(),
+        &["resolve", "setup/install.md#first-run", "--build", "cloud"],
+        0,
+    ));
+    assert!(followed.starts_with("## First run\n"), "{followed}");
+
+    // The whole page, its JSON, and a permalink's help.
+    let page = json(
+        dir.path(),
+        &[
+            "resolve",
+            "docs/guides/keys.md",
+            "--build",
+            "cloud",
+            "--links",
+            "path",
+        ],
+        0,
+    );
+    let text = page["text"].as_str().expect("text");
+    assert!(text.contains("(setup/install.md#first-run)"), "{page}");
+    let help = json(
+        dir.path(),
+        &[
+            "resolve",
+            "go:rotate-keys",
+            "--build",
+            "cloud",
+            "--links",
+            "path",
+        ],
+        0,
+    );
+    let text = help["text"].as_str().expect("text");
+    assert!(text.contains("(setup/install.md#first-run)"), "{help}");
+    assert_eq!(
+        help["address"], "https://docs.quill.dev/go/rotate-keys/",
+        "the permalink's own address stays: {help}"
+    );
+
+    let site_form = run(
+        dir.path(),
+        &[
+            "resolve",
+            "docs/guides/keys.md",
+            "--build",
+            "cloud",
+            "--emit",
+            "site",
+            "--links",
+            "path",
+        ],
+        2,
+    );
+    assert!(
+        stderr(&site_form).contains("--links path"),
+        "{}",
+        stderr(&site_form)
+    );
+}
+
 #[test]
 fn search_finds_words_through_phrases_in_the_builds_that_publish_them() {
     let dir = project();
