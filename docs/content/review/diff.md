@@ -72,7 +72,8 @@ warning: the working tree has 3 errors; `ascribe check` lists them
 ascribe diff --format html > review.html
 ```
 
-It lists the changed pages of each build. A page that changed only through something it uses is marked with it ("via `_prereqs.md`"), and a page that moved with where it moved from, its "As it was" rendered from there. With more than one build changed, a picker switches between them. Each page is rendered as it is now, the way the editor's page preview renders it, without the site's layout, with review's [marks](how-it-works.md#the-marks):
+@intended {check=code-path-missing}: An example of a fragment in a reader's project, not one of these docs.
+It lists the changed pages of each build. A page that changed only through something it uses is marked with it ("via `_fragments/prereqs.md`"), and a page that moved with where it moved from, its "As it was" rendered from there. With more than one build changed, a picker switches between them. Each page is rendered as it is now, the way the editor's page preview renders it, without the site's layout, with review's [marks](how-it-works.md#the-marks):
 
 ![The HTML preview in a browser, with the list of changed pages above a page whose changed, added, removed, and moved paragraphs are marked.](../images/html-report-light.png){scheme=light}
 ![The HTML preview in a browser, with the list of changed pages above a page whose changed, added, removed, and moved paragraphs are marked.](../images/html-report-dark.png){scheme=dark}

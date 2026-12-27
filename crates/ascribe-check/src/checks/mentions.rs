@@ -222,20 +222,19 @@ fn code_text(source: &str) -> Option<String> {
 }
 
 /// Whether a code span's text could be a Markdown file's path: it ends in
-/// `.md`, and has no space, scheme, placeholder, or anchor.
+/// `.md`, and has no space, scheme, placeholder (`<name>`, `{name}`,
+/// `[slug]`, `%name%`, `$NAME`), or anchor.
 fn looks_like_page_path(text: &str) -> bool {
     text.len() > ".md".len()
         && text.ends_with(".md")
         && !text.starts_with(['/', '~', '@', '-'])
-        && !text.contains(|c: char| {
-            c.is_whitespace()
-                || matches!(
-                    c,
-                    ':' | '<' | '>' | '{' | '}' | '*' | '?' | '$' | '|' | '#' | '\\' | '"' | '\''
-                )
-        })
+        && !text.contains(|c: char| c.is_whitespace() || NOT_IN_PATH.contains(c))
         && !text.contains("//")
 }
+
+/// The characters a page's path doesn't have: a scheme's or a line's `:`,
+/// a placeholder's brackets, `%`, and `$`, a glob's, an anchor, and quotes.
+const NOT_IN_PATH: &str = ":<>{}[]%*?$|#\\\"'";
 
 /// A phrase in quotes right after a link.
 struct Quoted {
@@ -345,6 +344,8 @@ mod tests {
         assert!(looks_like_page_path("../setup.md"));
         assert!(!looks_like_page_path("https://example.com/a.md"));
         assert!(!looks_like_page_path("<path>.md"));
+        assert!(!looks_like_page_path("guides/[slug].md"));
+        assert!(!looks_like_page_path("guides/%name%.md"));
         assert!(!looks_like_page_path("docs/a.mdx"));
         assert!(!looks_like_page_path("source:notes/guide.md"));
         assert!(!looks_like_page_path("/guides/a.md"));
