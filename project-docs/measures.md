@@ -943,3 +943,17 @@ First: 24 of 63. In the first three: 31 of 63. In the first 10: 47 of 63.
 | `how fast is search on a big project` | `project-docs/measures.md`: "Loading, reading, and ranking on every core, #1531, 2026-12-26" | 1 | yes | yes | yes |
 
 First: 27 of 35. In the first three: 33 of 35. In the first 10: 34 of 35.
+
+### A doubled letter before `-ed` or `-ing`, #1587, 2026-12-27
+
+After `-ed` or `-ing` comes off, a word that ends in a doubled consonant other than `l`, `s`, or `z`, and has more than three characters, loses the last letter: "dropped" is read as `drop` and "running" as `run`. Measured with the debug binary of the branch against `main` at 2eeea06's, one after the other, by `node scripts/search-quality/measure.ts`, and the same with `--long` and with `--held-out`:
+
+| Set | `main`: first | Branch: first | `main`: in the first three or five | Branch | `main`: in the first 10 | Branch |
+|---|---|---|---|---|---|---|
+| 33 questions, the docs as they are | 22 | 22 | 27 | 27 | | |
+| 63 held out, the docs as they are | 35 | 35 | 47 | 47 | | |
+| 33 questions, on long pages | 16 | **15** | 21 | 21 | 28 | 28 |
+| 63 held out, on long pages | 24 | 24 | 31 | 31 | 47 | 47 |
+| 35 on the repository's long files | 27 | 27 | 33 | 33 | 34 | 34 |
+
+**One question loses first place and two move up.** On long pages, `format markdown files` goes from first to second: "formatting" and "formatted" now count for `format`, so the editor page's "Other formatters" section comes before `checks.md`'s `ascribe build`. `what changed since last tag` goes from eighth to seventh on long pages, and `set up on a mac` from 24th to 22nd on the docs as they are, "setting" now counting for `set`. The plan's experiments had found no question changing; these runs are on `main` with #1584's parent headings.
