@@ -261,7 +261,10 @@ describe("the Pages view", () => {
   it("puts Start after the top sections ascribe.nav lists before the root", () => {
     const placed = pagesRoots({
       ...navigated,
-      navigation: { ...navigated.navigation!, after: 1 },
+      navigation: {
+        ...section("", "Start", { page: "index.md", sections: [guides, reference] }),
+        after: 1,
+      },
     });
     expect(
       placed.filter((node) => node.kind === "section").map((node) => pagesLook(node).label),
