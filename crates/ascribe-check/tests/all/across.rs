@@ -377,6 +377,143 @@ fn images_no_file_shows_and_images_over_the_limit_are_reported() {
 }
 
 #[test]
+fn excluded_files_are_not_checked_and_a_pattern_matching_none_is_advice() {
+    let model = MODEL.replace(
+        "content-root = \"docs\"",
+        "content-root = \"docs\"\nexclude = [\"archive/\", \"archve/**\", \"old\"]",
+    );
+    let files = [
+        ("index.md", "---\ntitle: Home\n---\n\nText.\n"),
+        (
+            "archive/old.md",
+            "---\ntitle: Old\n---\n\n[Gone](gone.md)\n",
+        ),
+    ];
+    let images = [("docs/archive/old.png", 600_000)];
+    let p = project_with(&model, &files, &images);
+    let all = check_all_builds(&p);
+    // Nothing is reported of the excluded page, or of the image beside it,
+    // which nothing that's checked shows.
+    let paths: Vec<String> = all
+        .iter()
+        .filter_map(|d| p.display_path(d.location.file))
+        .collect();
+    assert!(
+        paths.iter().all(|path| !path.contains("archive")),
+        "{paths:?}"
+    );
+    // The misspelled pattern matches nothing, and is reported at itself.
+    let unmatched: Vec<&Diagnostic> = all
+        .iter()
+        .filter(|d| d.slug.as_str() == "project-exclude-unmatched")
+        .collect();
+    assert_eq!(unmatched.len(), 2, "{all:?}");
+    assert_eq!(unmatched[0].severity, Severity::Advice);
+    assert_eq!(
+        found(&p, &all, "project-exclude-unmatched"),
+        [
+            ("ascribe.toml: \"archve/**\"".to_owned(), vec![]),
+            ("ascribe.toml: \"old\"".to_owned(), vec![]),
+        ]
+    );
+    // A folder's name alone matches only a file of that name, and the
+    // message says how to name what's in it.
+    assert!(
+        unmatched[1]
+            .message
+            .ends_with("to leave out everything in the folder `old`, write `old/`"),
+        "{}",
+        unmatched[1].message
+    );
+
+    // A project can turn it off.
+    let model = format!("{model}\n[checks]\nproject-exclude-unmatched = \"off\"\n");
+    let p = project_with(&model, &files, &images);
+    let all = check_all_builds(&p);
+    assert!(
+        all.iter()
+            .all(|d| d.slug.as_str() != "project-exclude-unmatched")
+    );
+}
+
+/// A project whose content root is its own folder, `content-root = "."`,
+/// with `exclude` as given, and the pages `files`, as content paths.
+fn project_at_root(exclude: &str, files: &[(&str, &str)]) -> Project {
+    let text = format!(
+        "spec = \"0.1\"\n\n[project]\ncontent-root = \".\"\noutput-dir = \"../out\"\nexclude = [{exclude}]\n\n[checks]\npage-orphan = \"off\"\n"
+    );
+    let model = ascribe_model::load_str(&text, FileId::new(0)).expect("the model loads");
+    let mut fs = MemoryFs::new(&Layout::from_model(&model));
+    for (path, page) in files {
+        fs = fs.with_source(path, page);
+    }
+    let sources = Vec::<(RelPath, String)>::from_iter(files.iter().map(|(path, page)| {
+        (
+            RelPath::parse(path).expect("a relative path"),
+            (*page).to_owned(),
+        )
+    }));
+    Project::new(
+        ascribe_check::in_memory_with(
+            PathBuf::from("/nonexistent-ascribe-project"),
+            RelPath::root(),
+            model,
+            text,
+            sources,
+            Arc::new(fs),
+        )
+        .snapshot(),
+    )
+}
+
+#[test]
+fn with_the_content_root_at_the_project_a_folder_is_left_out_with_or_without_stars() {
+    // Each page in `build/` has a problem of its own, a link to nothing, so a
+    // page that's checked says so.
+    const BROKEN: &str = "---\ntitle: Built\n---\n\n[Gone](gone.md)\n";
+    let files = [
+        ("README.md", "---\ntitle: Home\n---\n\nText.\n"),
+        ("build/x.md", BROKEN),
+        ("build/deep/y.md", BROKEN),
+    ];
+    let checked = |p: &Project, all: &[Diagnostic]| -> Vec<String> {
+        let mut paths: Vec<String> = all
+            .iter()
+            .filter(|d| d.slug.as_str() == "link-target-missing")
+            .filter_map(|d| p.display_path(d.location.file))
+            .collect();
+        paths.sort();
+        paths
+    };
+    let unmatched = |all: &[Diagnostic]| -> Vec<String> {
+        all.iter()
+            .filter(|d| d.slug.as_str() == "project-exclude-unmatched")
+            .map(|d| d.message.clone())
+            .collect()
+    };
+    // `build/` and `build/**` leave out everything in the folder, at any
+    // depth, and match something.
+    for exclude in ["\"build/\"", "\"build/**\""] {
+        let p = project_at_root(exclude, &files);
+        let all = check_all_builds(&p);
+        assert!(checked(&p, &all).is_empty(), "{exclude}: {all:?}");
+        assert!(unmatched(&all).is_empty(), "{exclude}: {all:?}");
+        assert_eq!(p.sources().len(), 1, "{exclude}");
+    }
+    // A bare `build` matches only a file named `build`: the pages are
+    // checked, and the advice says how to name the folder's contents.
+    let p = project_at_root("\"build\"", &files);
+    let all = check_all_builds(&p);
+    assert_eq!(checked(&p, &all), ["build/deep/y.md", "build/x.md"]);
+    assert_eq!(
+        unmatched(&all),
+        [
+            "`build` in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out; to leave out everything in the folder `build`, write `build/`"
+        ]
+    );
+}
+
+#[test]
 fn a_folder_whose_images_are_all_unused_is_reported_once() {
     let files = [("index.md", "---\ntitle: Home\n---\n\n![Map](img/map.png)\n")];
     let images = [
