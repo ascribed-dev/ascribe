@@ -1,0 +1,1 @@
+- **`paragraph-long` reports a paragraph longer than a limit in words, when `[checks]` turns it on.** It counts the words a reader sees, 150 unless `limit` sets another. See [`[checks]`](docs/content/content-model/checks.md).
