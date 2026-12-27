@@ -723,11 +723,20 @@ fn unmatched_excludes(
             Location::new(FileId::new(0), excluded.span),
         )
         .with_arg("pattern", excluded.written.clone());
+        let written = &excluded.written;
+        // A pattern through a folder the content root leaves out by itself,
+        // `node_modules` or one whose name starts with `.`, may name `.md`
+        // files, but none that would be sources: say they're left out
+        // already.
+        let skipped = written
+            .split('/')
+            .any(|s| s != "." && ascribe_resolve::is_skipped_name(s));
         // A bare folder name matches only a file of that name: say how to
         // name what's in it.
-        let written = &excluded.written;
         let folder = !written.contains(['*', '?', '{', '[', '/']) && !written.ends_with(".md");
-        issues.push(if folder {
+        issues.push(if skipped {
+            issue.with_variant("skipped")
+        } else if folder {
             issue.with_variant("folder")
         } else {
             issue

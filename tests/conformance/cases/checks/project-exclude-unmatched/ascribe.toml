@@ -7,4 +7,5 @@ exclude = [
   "archve/**",
   "*.txt",
   "archive",
+  "node_modules/",
 ]

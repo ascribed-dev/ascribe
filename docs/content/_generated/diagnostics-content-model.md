@@ -423,7 +423,7 @@
 
 **Message:** `{path}`, the \{key} of content type `{type}`, doesn't exist
 
-**Fix:** Name a file by its path from the folder ascribe.toml is in, with its name's case as it is on disk, outside the output folder: `template = "templates/how-to.md"`. A template goes outside the content root too, since it would be read as a page there and its placeholders would fail the check; in the content root, a file in a folder whose name starts with `.`, such as `docs/.templates/`, isn't read as a page, so a type can name it. A guide, a type's or `[project]`'s, may be a page in the content root, checked and published as any other, but not a fragment, a file whose name or a folder's on the way starts with `_` or that `[fragments]` matches, since a guide is read whole: name a page.
+**Fix:** Name a file by its path from the folder ascribe.toml is in, with its name's case as it is on disk, outside the output folder: `template = "templates/how-to.md"`. A template goes outside the content root too, since it would be read as a page there and its placeholders would fail the check; in the content root, a file in a folder whose name starts with `.`, such as `docs/.templates/`, or one `[project] exclude` leaves out isn't read as a page, so a type can name it. A guide, a type's or `[project]`'s, may be a page in the content root, checked and published as any other, but not a fragment, a file whose name or a folder's on the way starts with `_` or that `[fragments]` matches, since a guide is read whole: name a page, or leave the guide out with `[project] exclude`.
 
 **Read more:** [Page types](../content-model/index.md#41-page-types) in the `ascribe.toml` reference.
 

@@ -1,0 +1,13 @@
+spec = "0.1"
+
+[project]
+content-root = "files"
+exclude = ["templates/", "_guides/"]
+guide = ["files/_guides/writing.md"]
+
+[types.how-to]
+template = "files/templates/how-to.md"
+guide = ["files/_guides/how-to.md"]
+
+[types.how-to.frontmatter]
+title = "string"

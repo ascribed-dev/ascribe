@@ -120,7 +120,7 @@ A pattern that ends in `/` leaves out everything in that folder, at any depth, a
 
 Some folders need no pattern, since the content root leaves them out by itself, with everything in them: a folder whose name starts with `.`, such as `.git` or `.github`, a folder named `node_modules`, at any depth, and a folder that holds an `ascribe.toml` of its own, which is another project's ([SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)). A pattern that names only those matches nothing.
 
-A file a pattern matches isn't a source file, as one in a folder whose name starts with `.` isn't. `ascribe check` doesn't check it, a build doesn't publish it, search doesn't find it, and a link or an include that names it is to a file that doesn't exist (`link-target-missing`, `include-target-missing`). The editor shows no problems in it, open or not. An image a pattern matches is still a file a page can show, and isn't reported as unused or large. To bring a page in, take its pattern out, or narrow it.
+A file a pattern matches isn't a source file, as one in a folder whose name starts with `.` isn't. `ascribe check` doesn't check it, a build doesn't publish it, search doesn't find it, and a link or an include that names it is to a file that doesn't exist (`link-target-missing`, `include-target-missing`). The editor shows no problems in it, open or not. An image a pattern matches is still a file a page can show, and isn't reported as unused or large. A type's `template` or `guide` can be a file a pattern matches, since no page is read from it. To bring a page in, take its pattern out, or narrow it.
 
 A pattern that matches no `.md` file is advice at the pattern (`project-exclude-unmatched`): it's misspelled, it names a folder without the `/`, or what it named has gone.
 
