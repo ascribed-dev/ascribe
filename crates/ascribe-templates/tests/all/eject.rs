@@ -505,6 +505,52 @@ fn a_folder_no_type_can_name_a_file_in_is_refused() {
     assert!(!dir.path().join("templates").exists());
 }
 
+/// `MODEL`, with the project's folder as the content root and `exclude`.
+fn beside_the_code(exclude: &str) -> String {
+    MODEL.replace(
+        "content-root = \"docs\" # the pages\n",
+        &format!("content-root = \".\"\nexclude = [{exclude}]\n"),
+    )
+}
+
+/// A folder in the content root that `[project] exclude` leaves out holds
+/// the templates, which then check clean: they aren't pages.
+#[test]
+fn a_folder_exclude_leaves_out_takes_the_templates() {
+    let model = beside_the_code("\"templates/\"");
+    let dir = project(&model);
+    typed_home(dir.path());
+    let answer = run(dir.path(), &["how-to"], "templates").expect("ejected");
+    assert!(answer.refused.is_empty());
+    assert_eq!(answer.written[0], "templates/how-to.md");
+    let project = ascribe_check::load(&dir.path().join("ascribe.toml"))
+        .map(|w| Project::new(w.snapshot()))
+        .expect("the project loads");
+    let found: Vec<_> = ascribe_check::check_all_builds(&project)
+        .into_iter()
+        .map(|d| format!("{}: {}", d.slug, d.message))
+        .collect();
+    assert!(found.is_empty(), "{found:#?}");
+}
+
+/// A pattern that leaves out only some of the files eject writes there
+/// leaves the folder one no type can name a file in.
+#[test]
+fn a_folder_exclude_leaves_only_partly_out_is_refused() {
+    for exclude in ["\"templates/*.guide.md\"", "\"templates/how-to.md\""] {
+        let model = beside_the_code(exclude);
+        let dir = project(&model);
+        let error = run(dir.path(), &["how-to"], "templates").expect_err(exclude);
+        assert!(
+            matches!(error, EjectError::Folder { .. }),
+            "{exclude}: {error}"
+        );
+        assert!(error.to_string().contains("content root"), "{error}");
+        assert_eq!(read(dir.path(), "ascribe.toml"), model);
+        assert!(!dir.path().join("templates").exists());
+    }
+}
+
 #[test]
 fn a_lock_eject_can_t_read_stops_it() {
     let dir = project(MODEL);
