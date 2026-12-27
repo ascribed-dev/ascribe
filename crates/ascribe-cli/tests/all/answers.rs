@@ -2190,6 +2190,67 @@ docs/study.md:6: Budget study › Budget #budget
         .map(|s| s["type"].as_str().expect("a type"))
         .collect();
     assert_eq!(types, ["live", "record"]);
+    // `--summary` marks where those pages start too.
+    let summary = stdout(&run(site, &["search", "budget", "--summary"], 0));
+    assert!(
+        summary.starts_with(
+            "By page, best first, with the places in its sections:
+  1  docs/decisions.md
+From pages of type `record`:
+  1  docs/study.md
+"
+        ),
+        "{summary}"
+    );
+    // When `--limit` cuts them all off, the total line counts them.
+    for args in [
+        &["search", "budget", "--limit", "1"][..],
+        &["search", "budget", "--summary", "--limit", "1"],
+    ] {
+        let cut = stdout(&run(site, args, 0));
+        assert!(!cut.contains("From pages"), "{cut}");
+        assert!(
+            cut.contains(
+                "best first; `--order path` lists every place.\n1 of them is on a page of type `record`, which comes after the others.\n"
+            ),
+            "{cut}"
+        );
+    }
+    let listed = stdout(&run(site, &["search", "budget"], 0));
+    assert!(!listed.contains("which come"), "{listed}");
+}
+
+/// A section that lacks a word the query needs says which, under its line;
+/// one that has them all, and a stop word it lacks, add nothing (#1585).
+#[test]
+fn search_says_which_needed_words_a_section_lacks() {
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    let site = dir.path();
+    write(
+        &site.join("ascribe.toml"),
+        "spec = \"0.1\"\n\n[types.page]\n",
+    );
+    write(
+        &site.join("docs/herd.md"),
+        "---\ntype: page\ntitle: Herd\n---\n\n## Cattle\n\nHow to feed the cattle in winter.\n",
+    );
+    write(
+        &site.join("docs/feed.md"),
+        "---\ntype: page\ntitle: Feed\n---\n\n## Winter\n\nFeed in winter, feed in winter, feed in winter.\n",
+    );
+    let text = stdout(&run(site, &["search", "how to feed cattle in winter"], 0));
+    let lines: Vec<&str> = text.lines().collect();
+    let herd = lines
+        .iter()
+        .position(|l| l.starts_with("docs/herd.md:"))
+        .expect("the herd page");
+    let feed = lines
+        .iter()
+        .position(|l| l.starts_with("docs/feed.md:"))
+        .expect("the feed page");
+    assert_eq!(lines.get(feed + 1), Some(&"    lacks: cattle"), "{text}");
+    assert!(!lines[herd + 1].contains("lacks"), "{text}");
+    assert_eq!(text.matches("lacks:").count(), 1, "{text}");
 }
 
 #[test]

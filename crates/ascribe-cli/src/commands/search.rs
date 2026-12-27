@@ -370,7 +370,16 @@ pub fn write_summary(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
     } else {
         writeln!(out, "By page:")?;
     }
+    let mut after = false;
     for page in pages {
+        if page.after && !after {
+            after = true;
+            let types = pages
+                .iter()
+                .filter(|p| p.after)
+                .map(|p| p.page_type.as_deref());
+            writeln!(out, "{}", after_line(types))?;
+        }
         writeln!(out, "  {:>width$}  {}", page.places, page.page)?;
     }
     if let Some(next) = &s.next_command {
@@ -392,9 +401,17 @@ fn write_sections(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
     for section in &s.sections {
         if section.after && !after {
             after = true;
-            writeln!(out, "{}", after_line(&s.sections))?;
+            let types = s
+                .sections
+                .iter()
+                .filter(|s| s.after)
+                .map(|s| s.page_type.as_deref());
+            writeln!(out, "{}", after_line(types))?;
         }
         writeln!(out, "{}", section_line(section, &s.builds))?;
+        if !section.lacks.is_empty() {
+            writeln!(out, "    lacks: {}", section.lacks.join(", "))?;
+        }
         if !described.contains(&section.page.as_str()) {
             described.push(&section.page);
             if let Some(description) = &section.description {
@@ -438,27 +455,28 @@ fn write_sections(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
     Ok(())
 }
 
-/// `From pages of type `record`:`, before the first section of a type that
-/// comes after the others, naming the types of those listed, in the order
-/// they first come (decision #1568).
-fn after_line(sections: &[SearchSection]) -> String {
+/// `From pages of type `record`:`, before the first section, or with
+/// `--summary` page, of a type that comes after the others, naming the
+/// types of those listed, in the order they first come (decision #1568).
+fn after_line<'a>(types: impl Iterator<Item = Option<&'a str>>) -> String {
+    format!("From pages of {}:", type_names(types.flatten()))
+}
+
+/// `type `record`` or `types `record` and `study``: the types, each once,
+/// in the order they first come.
+fn type_names<'a>(names: impl Iterator<Item = &'a str>) -> String {
     let mut types: Vec<String> = Vec::new();
-    for name in sections
-        .iter()
-        .filter(|s| s.after)
-        .filter_map(|s| s.page_type.as_deref())
-    {
+    for name in names {
         let name = format!("`{name}`");
         if !types.contains(&name) {
             types.push(name);
         }
     }
-    let (kind, names) = match types.as_slice() {
-        [one] => ("type", one.clone()),
-        [rest @ .., last] => ("types", format!("{} and {last}", rest.join(", "))),
-        [] => ("type", String::new()),
-    };
-    format!("From pages of {kind} {names}:")
+    match types.as_slice() {
+        [one] => format!("type {one}"),
+        [rest @ .., last] => format!("types {} and {last}", rest.join(", ")),
+        [] => "type".to_owned(),
+    }
 }
 
 /// `docs/keys.md:10: API keys › Create a key #create-key`: where a section
@@ -505,6 +523,7 @@ fn write_total(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
             "{} {sections}, on {} {pages}, best first; `--order path` lists every place.",
             s.total, s.pages_matched
         )?;
+        write_after_cut(out, s)?;
         write_corrected(out, s)?;
         return write_stop_words(out, s);
     }
@@ -520,6 +539,32 @@ fn write_total(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
     };
     writeln!(out, "{} {places}, on {} {pages}.", s.total, s.pages_matched)?;
     write_stop_words(out, s)
+}
+
+/// `4 of them are on pages of type `record`, which come after the others.`,
+/// when some match but the list shows none of them because `--limit` cut
+/// them off (decision #1568).
+fn write_after_cut(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
+    let shown = match &s.pages {
+        Some(pages) => pages.iter().any(|p| p.after),
+        None => s.sections.iter().any(|s| s.after),
+    };
+    if s.after.sections == 0 || shown {
+        return Ok(());
+    }
+    let types = type_names(s.after.types.iter().map(String::as_str));
+    if s.after.sections == 1 {
+        writeln!(
+            out,
+            "1 of them is on a page of {types}, which comes after the others."
+        )
+    } else {
+        writeln!(
+            out,
+            "{} of them are on pages of {types}, which come after the others.",
+            s.after.sections
+        )
+    }
 }
 
 /// `No section has isntall: searched for install in its place.`, for each

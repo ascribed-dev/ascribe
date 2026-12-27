@@ -157,6 +157,21 @@ pub struct Searched {
     /// folded; otherwise `total`.
     #[serde(skip)]
     pub listable: usize,
+    /// In relevance order, the matching sections on pages of a type that
+    /// comes after the others: how many of the `total`, and their types,
+    /// in the order they first come (decision #1568).
+    #[serde(skip)]
+    pub after: AfterCount,
+}
+
+/// How many matching sections are on pages of a type that comes after the
+/// others, and their types (decision #1568).
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct AfterCount {
+    /// How many sections.
+    pub sections: usize,
+    /// Their types, in the order they first come.
+    pub types: Vec<String>,
 }
 
 /// A word of the query that no section has, read as a typo.
@@ -361,6 +376,13 @@ pub struct PageCount {
     pub page: String,
     /// How many places it shows.
     pub places: usize,
+    /// Its type, in relevance order (decision #1568).
+    #[serde(skip)]
+    pub page_type: Option<String>,
+    /// Whether its type comes after the others in relevance order, so the
+    /// text marks where such pages start (decision #1568).
+    #[serde(skip)]
+    pub after: bool,
 }
 
 /// A place the source writes words no build searched publishes.
@@ -536,7 +558,12 @@ pub fn search(
         let page = project_path(index, &shown.page);
         match by_page.iter_mut().find(|p| p.page == page) {
             Some(count) => count.places += 1,
-            None => by_page.push(PageCount { page, places: 1 }),
+            None => by_page.push(PageCount {
+                page,
+                places: 1,
+                page_type: None,
+                after: false,
+            }),
         }
     }
     by_page.sort_by(|a, b| b.places.cmp(&a.places).then_with(|| a.page.cmp(&b.page)));
@@ -583,6 +610,7 @@ pub fn search(
         nothing,
         unranked: asked.order == Order::Relevance,
         listable: found.places.len(),
+        after: AfterCount::default(),
     })
 }
 
@@ -807,6 +835,7 @@ fn ranked(
     });
     let (folds, unfolded) = folds(&scored, &sections);
     let listable = if asked.fold { unfolded } else { scored.len() };
+    let after = after_count(&scored, &sections);
     let mut counted = 0;
     let mut unshown = false;
     let mut page_at: HashMap<String, usize> = HashMap::new();
@@ -822,6 +851,8 @@ fn ranked(
                 pages.push(PageCount {
                     page: page.clone(),
                     places: matched.len(),
+                    page_type: section.page_type.map(str::to_owned),
+                    after: section.after,
                 });
             }
         }
@@ -921,6 +952,7 @@ fn ranked(
         nothing: None,
         unranked: false,
         listable,
+        after,
     })
 }
 
@@ -946,6 +978,25 @@ fn ordered(
     // A stable sort keeps each group's order.
     scored.sort_by_key(|s| sections.get(s.section).is_some_and(|s| s.after));
     scored
+}
+
+/// How many of the sections `scored` are on pages of a type that comes
+/// after the others, and their types, in the order they first come.
+fn after_count(scored: &[rank::Scored], sections: &[Section<'_>]) -> AfterCount {
+    let mut after = AfterCount::default();
+    for section in scored
+        .iter()
+        .filter_map(|s| sections.get(s.section))
+        .filter(|s| s.after)
+    {
+        after.sections += 1;
+        if let Some(name) = section.page_type
+            && !after.types.iter().any(|t| t == name)
+        {
+            after.types.push(name.to_owned());
+        }
+    }
+    after
 }
 
 /// For each of the `scored` sections, whether it's folded, its page having
@@ -1689,7 +1740,9 @@ mod tests {
             summarized(&project, index, &kept, "\"node.js 20\"").pages,
             Some(vec![PageCount {
                 page: "docs/setup.md".to_owned(),
-                places: 1
+                places: 1,
+                page_type: None,
+                after: false,
             }])
         );
     }

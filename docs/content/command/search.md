@@ -28,6 +28,8 @@ By default, search lists sections, best first: a section is a page's text under 
 
 Each section is `file:line:` where its heading is, then the page's title, the heading, and its id, and the builds that publish it when they aren't all of those searched. `file#id` is the section's address, which [`ascribe resolve`](questions.md#cli-resolve) reads. The first section of each page shown gives the page's description after `>`. Then come the places in its text that have a word the query needs, at most three, each as path order shows a place: the three with the most of the query's words, in the page's order, and a long block cut where most of them are together, not at its start. A section that matches through its title, description, or heading alone has none. The text lists 10 sections, and JSON 100, unless `--limit` says otherwise.
 
+A section that lacks a word the query needs says which on the next line, such as `lacks: sign`; common words such as `how` aren't named, since a section needn't have them. When the first sections lack a rare word the query needs, they may be the wrong ones: search for that word alone.
+
 The text lists at most three sections of one page, its best, so that one page doesn't fill the answer and hide the others that speak of the subject. After a page's third, a line says how many more of its sections match and gives the command that lists them: the same search with the page's path after the query. A search kept to one page lists all its sections. The sections left out don't count toward the 10, so the next pages' sections take their places; when the list is cut, its last line says how many sections the text lists, three a page, and the command that lists them. JSON lists them in their places, each marked `folded`. `ascribe search sync --config examples/quill`:
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/search-folded.txt
@@ -46,7 +48,9 @@ How a section is ranked:
 
 Every section path order would find is listed too: after the ranked ones, in path order, are those where a block has every word only inside longer words, such as `rule` in "rules" (which the endings read as `rul`), with a score of 0. When neither finds anything, the answer is path order's, and says so.
 
-A page type can come after the others. A project that keeps old pages beside its live ones, such as finished studies that speak of the same things at length, sets `search = "after"` on their type in [`[types.<name>]`](../content-model/index.md#41-page-types). The sections of those pages come after every section of the other types that matches, each group best first, with its own sections path order finds at its end. They're still found, and still listed when nothing else matches. The text marks where they start with a line naming their types, such as ``From pages of type `record`:``, and three sections of a page are still listed before the rest are folded. JSON gives each section its page's `type`. Path order is the same whatever a type sets.
+A page type can come after the others. A project that keeps old pages beside its live ones, such as finished studies that speak of the same things at length, sets `search = "after"` on their type in [`[types.<name>]`](../content-model/index.md#41-page-types). The sections of those pages come after every section of the other types that matches, each group best first, with its own sections path order finds at its end. They're still found, and still listed when nothing else matches. The text marks where they start with a line naming their types, such as ``From pages of type `record`:``, and so does `--summary` among its pages. When `--limit` cuts them all off, the line after the total says how many sections match on those pages. Three sections of a page are still listed before the rest are folded.
+
+JSON gives each section its page's `type`. Path order is the same whatever a type sets.
 
 ### Every place, in path order
 

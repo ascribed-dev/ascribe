@@ -80,6 +80,7 @@ The right page often comes first while the right section doesn't, most often on 
 2. When the first page is long, run `ascribe outline <page>` and read its headings, or search inside it by giving its path: `ascribe search "<words>" <page>{config}`. When a page has more sections than the three listed, the line after them gives that command.
 3. Search again in the project's own words: its glossary terms, which `ascribe model{config}` lists, and the headings `outline` shows.
 4. Run the search with `--summary` to see which pages talk about the subject, and how much.
+5. Where a section shows `lacks:`, it doesn't have that word the query needs. When the missing word is a rare one, the section is likely a miss: search for that word alone.
 
 ## Renaming
 
