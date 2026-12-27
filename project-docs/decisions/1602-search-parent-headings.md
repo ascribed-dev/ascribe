@@ -1,0 +1,5 @@
+---
+section: The binary
+---
+
+**`ascribe search` names the headings a section is under on every page, long or short: the text between the page's title and the section's heading, as `Admin guide › Webhooks › Rotate a key`, and JSON as a new field, `parents`, outermost first, empty for a section under none.** The headings are those decision [#1584](1584-search-long-page-sections.md) scores on a long page: a heading that opens the page with every other under it names the page as its title does, and isn't one of them. No existing field changes. _Why:_ since #1584, a section of a long page can rank on its parent heading's words, which its line didn't show, so a reader couldn't see why it ranked. Naming them on every page, not only where they scored, keeps one section's line the same whatever page it's on and whatever was searched, and says where a subsection is on a short page too. _From:_ [#1602](https://github.com/ascribed-dev/ascribe/issues/1602), filed from review on PR 1600 and approved by the maintainer, 27 December 2026; the issue left which sections to the implementation.

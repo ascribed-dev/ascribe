@@ -366,6 +366,13 @@
           "description": "The page's content path.",
           "type": "string"
         },
+        "parents": {
+          "description": "The headings the section is under, outermost first, as a reader\nreads them: those between the page's title and its own heading. A\nheading that opens the page with every other under it names the page\nas its title does, and isn't one of them (decision #1602).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "places": {
           "description": "The places in its text that have a word a match needs, in the\norder of the page, at most three, each a place as in `places`: not\nits title, description, or heading, which the section names. A\nsection that matches through those alone has none.",
           "items": {
@@ -406,6 +413,7 @@
         "address",
         "title",
         "heading",
+        "parents",
         "description",
         "score",
         "has",

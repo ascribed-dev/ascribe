@@ -211,6 +211,11 @@ pub struct SearchSection {
     /// The section's heading, as a reader reads it; `null` for the text
     /// before the first heading.
     pub heading: Option<String>,
+    /// The headings the section is under, outermost first, as a reader
+    /// reads them: those between the page's title and its own heading. A
+    /// heading that opens the page with every other under it names the page
+    /// as its title does, and isn't one of them (decision #1602).
+    pub parents: Vec<String>,
     /// The page's description: the field its type marks `role =
     /// "description"`.
     pub description: Option<String>,
@@ -626,6 +631,8 @@ struct Section<'r> {
     id: Option<&'r str>,
     /// The heading's block.
     heading: Option<&'r ReadBlock>,
+    /// The headings it's under, outermost first ([`parents`]).
+    parents: Vec<&'r ReadBlock>,
     /// The blocks whose places it names: the page's title and description
     /// for the text before the first heading, then its heading and the
     /// rest.
@@ -752,6 +759,7 @@ fn page_sections<'r>(
                 after: read.after,
                 id,
                 heading: None,
+                parents: Vec::new(),
                 blocks: [title, description]
                     .into_iter()
                     .flatten()
@@ -775,6 +783,10 @@ fn page_sections<'r>(
             blocks.push(block.text.as_str());
         }
         section.blocks.push(block);
+    }
+    let above = parents(&here);
+    for (section, above) in here.iter_mut().zip(above) {
+        section.parents = above;
     }
     let mut long = if length > LONG_PAGE {
         long_page_fields(&here, &texts, case, vocabulary)
@@ -836,18 +848,12 @@ struct LongFields<'r> {
     opening_text: Vec<&'r str>,
 }
 
-/// For each of a long page's sections, in order, the headings it's under,
-/// outermost first, and the first [`OPENING_WORDS`] words of the text under
-/// the outermost of them: the subject the section is part of. A section
-/// under no heading, or under none but its own, has neither. A heading that
-/// opens the page and that every other is under, as a file's one H1 is,
-/// names the page as a title does, and isn't one of them (decision #1584).
-fn long_page_fields<'r>(
-    sections: &[Section<'r>],
-    texts: &[Vec<&'r str>],
-    case: bool,
-    vocabulary: &mut rank::Vocabulary,
-) -> Vec<LongFields<'r>> {
+/// For each of a page's sections, in order, the sections whose headings
+/// it's under, outermost first, by place. A section under no heading, or
+/// under none but its own, has none. A heading that opens the page and that
+/// every other is under, as a file's one H1 is, names the page as a title
+/// does, and isn't one of them (decisions #1584 and #1602).
+fn parent_places(sections: &[Section<'_>]) -> Vec<Vec<usize>> {
     let level = |section: &Section<'_>| {
         section
             .heading
@@ -869,24 +875,56 @@ fn long_page_fields<'r>(
     let mut out = Vec::with_capacity(sections.len());
     for (i, level) in levels.iter().enumerate() {
         let Some(level) = *level else {
-            out.push(LongFields::default());
+            out.push(Vec::new());
             continue;
         };
         if Some(i) == named {
-            out.push(LongFields::default());
+            out.push(Vec::new());
             continue;
         }
         while above.last().is_some_and(|(l, _)| *l >= level) {
             above.pop();
         }
+        out.push(above.iter().map(|&(_, at)| at).collect());
+        above.push((level, i));
+    }
+    out
+}
+
+/// The heading blocks of the sections [`parent_places`] finds each section
+/// under.
+fn parents<'r>(sections: &[Section<'r>]) -> Vec<Vec<&'r ReadBlock>> {
+    parent_places(sections)
+        .into_iter()
+        .map(|places| {
+            places
+                .into_iter()
+                .filter_map(|at| sections.get(at).and_then(|s| s.heading))
+                .collect()
+        })
+        .collect()
+}
+
+/// For each of a long page's sections, in order, the headings it's under,
+/// outermost first ([`parent_places`]), and the first [`OPENING_WORDS`]
+/// words of the text under the outermost of them: the subject the section
+/// is part of (decision #1584).
+fn long_page_fields<'r>(
+    sections: &[Section<'r>],
+    texts: &[Vec<&'r str>],
+    case: bool,
+    vocabulary: &mut rank::Vocabulary,
+) -> Vec<LongFields<'r>> {
+    let mut out = Vec::with_capacity(sections.len());
+    for places in parent_places(sections) {
         let mut fields = LongFields::default();
-        for &(_, at) in &above {
+        for &at in &places {
             if let Some(parent) = sections.get(at).and_then(|s| s.heading) {
                 fields.parents.extend(vocabulary.words(&parent.text, case));
                 fields.parents_text.push(parent.text.as_str());
             }
         }
-        if let Some(body) = above.first().and_then(|&(_, at)| texts.get(at)) {
+        if let Some(body) = places.first().and_then(|&at| texts.get(at)) {
             let mut left = OPENING_WORDS;
             for text in body {
                 if left == 0 {
@@ -903,7 +941,6 @@ fn long_page_fields<'r>(
             }
         }
         out.push(fields);
-        above.push((level, i));
     }
     out
 }
@@ -1005,6 +1042,7 @@ fn ranked(
             id: section.id.map(str::to_owned),
             title: titles.get(&section.reading.page).map(|t| (*t).to_owned()),
             heading: section.heading.map(|b| b.text.clone()),
+            parents: section.parents.iter().map(|b| b.text.clone()).collect(),
             description: section
                 .reading
                 .blocks
@@ -2765,5 +2803,21 @@ mod long_pages {
             Some("Storage lockers"),
             "{section:?}"
         );
+    }
+
+    #[test]
+    fn a_section_names_the_headings_it_s_under_on_any_page() {
+        let body =
+            format!("# Handbook of the house\n\nThe opening of the whole file.\n\n{LOCKERS}");
+        for filler in [0, 2 * LONG_PAGE] {
+            let page = project(&body, filler);
+            let section = first(&page, "dropped them cost");
+            assert_eq!(section.heading.as_deref(), Some("Why we dropped them"));
+            // The H1 names the page, so it isn't one of them.
+            assert_eq!(section.parents, ["Storage lockers"], "{filler}");
+            let lockers = first(&page, "storage lockers");
+            assert_eq!(lockers.heading.as_deref(), Some("Storage lockers"));
+            assert!(lockers.parents.is_empty(), "{lockers:?}");
+        }
     }
 }

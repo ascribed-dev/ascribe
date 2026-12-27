@@ -480,11 +480,13 @@ fn type_names<'a>(names: impl Iterator<Item = &'a str>) -> String {
 }
 
 /// `docs/keys.md:10: API keys › Create a key #create-key`: where a section
-/// starts, the page's title, and its heading and id.
+/// starts, the page's title, the headings it's under, and its heading and
+/// id (decision #1602).
 fn section_line(section: &SearchSection, searched: &[String]) -> String {
     let mut line = format!("{}:{}:", section.file, section.line);
     let mut names: Vec<&str> = Vec::new();
     names.extend(section.title.as_deref());
+    names.extend(section.parents.iter().map(String::as_str));
     names.extend(section.heading.as_deref());
     if !names.is_empty() {
         line.push(' ');
