@@ -11973,16 +11973,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe search: score a long page's sections with their parent headings and their subject's opening",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1584",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1584"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVabm0",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1600"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "ascribe search: score a long page's sections with their parent headings and their subject's opening"
     },
     {
@@ -12059,13 +12057,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Let templates eject into a folder [project] exclude leaves out",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1597",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1597"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVb0tk",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1601"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "Let templates eject into a folder [project] exclude leaves out"
     }
   ]
