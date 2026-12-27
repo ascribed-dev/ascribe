@@ -927,6 +927,8 @@ pub struct ContentType {
     pub own: Vec<Field>,
     /// What a page of the type is for, in a few words, `purpose`.
     pub purpose: Option<String>,
+    /// Where `ascribe search` lists the type's pages, `search`.
+    pub search: SearchRank,
     /// The page a page of the type starts from, `template`, or the one
     /// `templates/templates.lock` gives it.
     pub template: Option<TypeFile>,
@@ -941,6 +943,31 @@ pub struct ContentType {
     /// The `[types.<name>]` key in `ascribe.toml`; empty, at its start, for
     /// the implicit type.
     pub span: Span,
+}
+
+/// Where `ascribe search` lists a type's pages: `[types.<name>] search`
+/// (decision #1568).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SearchRank {
+    /// Ranked with every other page.
+    #[default]
+    Normal,
+    /// After every matching section of the types that aren't, in their own
+    /// order.
+    After,
+}
+
+impl SearchRank {
+    /// Every value, in the registry's order.
+    pub const ALL: [SearchRank; 2] = [SearchRank::Normal, SearchRank::After];
+
+    /// The value as `ascribe.toml` writes it.
+    pub fn name(self) -> &'static str {
+        match self {
+            SearchRank::Normal => "normal",
+            SearchRank::After => "after",
+        }
+    }
 }
 
 /// Where the guide a page of a type reads comes from

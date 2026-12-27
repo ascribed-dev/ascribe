@@ -2146,6 +2146,52 @@ fn search_that_folds_says_how_many_it_lists() {
     assert!(!all.contains("Showing"), "{all}");
 }
 
+/// A page type set to come after the others in search: its sections follow
+/// every other match, under a line naming the type, and JSON gives each
+/// section's type (#1568).
+#[test]
+fn search_lists_a_type_that_comes_after_under_its_line() {
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    let site = dir.path();
+    write(
+        &site.join("ascribe.toml"),
+        "spec = \"0.1\"\n\n[types.live]\n\n[types.record]\nsearch = \"after\"\n",
+    );
+    write(
+        &site.join("docs/decisions.md"),
+        "---\ntype: live\ntitle: Decisions\n---\n\n## Spending\n\nThe budget is set each spring.\n",
+    );
+    write(
+        &site.join("docs/study.md"),
+        "---\ntype: record\ntitle: Budget study\n---\n\n## Budget\n\nThe budget, the budget, and the budget again.\n",
+    );
+    let text = stdout(&run(site, &["search", "budget"], 0));
+    assert!(
+        text.starts_with(
+            "docs/decisions.md:6: Decisions › Spending #spending
+    docs/decisions.md:8: The budget is set each spring.
+From pages of type `record`:
+docs/study.md:6: Budget study › Budget #budget
+    docs/study.md:8: The budget, the budget, and the budget again.
+"
+        ),
+        "{text}"
+    );
+    let json: Value = serde_json::from_str(&stdout(&run(
+        site,
+        &["search", "budget", "--format", "json"],
+        0,
+    )))
+    .expect("JSON");
+    let types: Vec<&str> = json["sections"]
+        .as_array()
+        .expect("sections")
+        .iter()
+        .map(|s| s["type"].as_str().expect("a type"))
+        .collect();
+    assert_eq!(types, ["live", "record"]);
+}
+
 #[test]
 fn search_says_to_quote_several_words() {
     let dir = project();

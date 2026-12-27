@@ -332,6 +332,13 @@ mod tests {
                 FieldRole::ALL.iter().map(|r| r.name()).collect(),
             ),
             (
+                ("types.<name>", "search"),
+                crate::model::SearchRank::ALL
+                    .iter()
+                    .map(|r| r.name())
+                    .collect(),
+            ),
+            (
                 (FIELD_TABLE, "inline"),
                 [InlineMarkup::Code].iter().map(|m| m.name()).collect(),
             ),

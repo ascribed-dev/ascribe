@@ -152,6 +152,16 @@ description = '''What a page of the type is for, in a few words. The rules `ascr
 
 [[setting]]
 table = "types.<name>"
+key = "search"
+kind = "choice"
+type = "string"
+choices = ["normal", "after"]
+default = "normal"
+available = "ascribe planned"
+description = '''Where `ascribe search` lists the type's pages: `"normal"`, ranked with every other page, or `"after"`, after every other page's matching sections, in their own order, for pages that should still be found but not first, such as old studies kept beside the live pages (below).'''
+
+[[setting]]
+table = "types.<name>"
 key = "template"
 kind = "text"
 type = "string (path)"

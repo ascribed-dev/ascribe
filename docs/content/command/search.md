@@ -46,6 +46,8 @@ How a section is ranked:
 
 Every section path order would find is listed too: after the ranked ones, in path order, are those where a block has every word only inside longer words, such as `rule` in "rules" (which the endings read as `rul`), with a score of 0. When neither finds anything, the answer is path order's, and says so.
 
+A page type can come after the others. A project that keeps old pages beside its live ones, such as finished studies that speak of the same things at length, sets `search = "after"` on their type in [`[types.<name>]`](../content-model/index.md#41-page-types). The sections of those pages come after every section of the other types that matches, each group best first, with its own sections path order finds at its end. They're still found, and still listed when nothing else matches. The text marks where they start with a line naming their types, such as ``From pages of type `record`:``, and three sections of a page are still listed before the rest are folded. JSON gives each section its page's `type`. Path order is the same whatever a type sets.
+
 ### Every place, in path order
 
 `--order path` lists every place that has all the words, in a fixed order: titles, then headings, then the rest. In each, the places written in pages come before those in fragments and code files, each in path order and in order within a file. It's how to find each place a wording is used, to change them all. `ascribe search '"sign in to quill cloud"' --config examples/quill --order path`:
@@ -142,7 +144,7 @@ With `--format json`, the document is a contract of its own, whose schema is in 
 
 @snippet {lang=json, phrases=true}: code:crates/ascribe-cli/tests/output/search-ranked.json
 
-Each section has the page's `file`, from the project's folder, the `line` of its heading, or of the title before the first heading, the page's content path as `page`, the heading's `id`, null before the first heading, and its `address`, `file#id`. Then the page's `title` and `description`, the `heading`, and the `score`, which orders the sections of one search and means nothing beside another's. `has` is the query's words and phrases it has, its common words included, and `lacks` those a match needs that it doesn't. `places` is the places in its text that have a word, at most three, each as in path order's `places`, and `places_total` how many there are. `builds` is the builds that publish it, and `folded` is true when its page has three sections before it, so the text leaves it out.
+Each section has the page's `file`, from the project's folder, the `line` of its heading, or of the title before the first heading, the page's content path as `page`, the heading's `id`, null before the first heading, and its `address`, `file#id`. Then the page's `title` and `description`, the `heading`, and the `score`, which orders the sections of one search and means nothing beside another's. `has` is the query's words and phrases it has, its common words included, and `lacks` those a match needs that it doesn't. `places` is the places in its text that have a word, at most three, each as in path order's `places`, and `places_total` how many there are. `builds` is the builds that publish it, `type` is its page's type, and `folded` is true when its page has three sections before it, so the text leaves it out.
 
 `total` is how many sections match, `pages_matched` how many pages they're on, and `shown` how many are listed.
 

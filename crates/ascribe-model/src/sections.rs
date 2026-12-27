@@ -18,6 +18,14 @@ use crate::settings;
 use crate::toml_util::{V, entries, join, sp};
 use crate::types::{Field, FieldRole, FieldType, FrontmatterSchema, SchemaOwner};
 
+/// The [`SearchRank`] written `name`, one of the registry's choices.
+fn search_rank(name: &str) -> SearchRank {
+    SearchRank::ALL
+        .into_iter()
+        .find(|r| r.name() == name)
+        .unwrap_or_default()
+}
+
 /// HTML's reserved custom-element names.
 const HTML_RESERVED_ELEMENTS: &[&str] = &[
     "annotation-xml",
@@ -154,6 +162,19 @@ impl Loader<'_> {
                 let purpose = tt
                     .get("purpose")
                     .and_then(|p| self.string(&format!("{path}.purpose"), p, true));
+                let search = tt
+                    .get("search")
+                    .and_then(|s| {
+                        self.choice(
+                            &format!("{path}.search"),
+                            s,
+                            &settings::choices("types.<name>", "search"),
+                        )
+                    })
+                    .map_or_else(
+                        || search_rank(settings::default_text("types.<name>", "search")),
+                        |s| search_rank(&s),
+                    );
                 let template = tt
                     .get("template")
                     .and_then(|t| self.type_file(&format!("{path}.template"), t));
@@ -177,6 +198,7 @@ impl Loader<'_> {
                     },
                     own,
                     purpose,
+                    search,
                     template,
                     guide_written: tt.contains_key("guide"),
                     guide,
@@ -194,6 +216,7 @@ impl Loader<'_> {
                 },
                 own: Vec::new(),
                 purpose: None,
+                search: SearchRank::default(),
                 template: None,
                 guide: Vec::new(),
                 guide_written: false,

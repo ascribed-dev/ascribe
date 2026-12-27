@@ -25,6 +25,7 @@ The fields of [`schemas/search.schema.json`]({repo}/blob/v{version}/schemas/sear
 | `sections[].places` | `SearchPlace[]` | yes | no | The places in its text that have a word a match needs, in the order of the page, at most three, each a place as in `places`: not its title, description, or heading, which the section names. A section that matches through those alone has none. |
 | `sections[].places_total` | `integer` | yes | no | How many places in its text have a word a match needs. |
 | `sections[].builds` | `string[]` | yes | no | The builds that publish it, in the content model's order. |
+| `sections[].type` | `string` | yes | yes | The type of its page (decision #1568). |
 | `sections[].folded` | `boolean` | yes | no | Whether the text leaves it out: its page has three sections before it in this order. The text lists a page's first three sections, and after the third, how many more the page has (#1559). |
 | `places` | `SearchPlace[]` | yes | no | In `path` order, the places, at most `shown` of them: titles, then headings, then the rest; in each, the places written in pages, then those in fragments and code files, each in path order and in order within a file. Empty in `relevance` order, and with `--summary`. |
 | `pages` | `object[]` | yes | yes | With `--summary`, in place of the sections or places: each page that shows a place and how many it shows; in `relevance` order, the pages in the order of their best section, and in `path` order most places first, then in path order; at most `shown` of them. `null` without it. |

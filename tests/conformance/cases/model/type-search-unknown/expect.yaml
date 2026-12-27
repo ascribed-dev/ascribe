@@ -1,0 +1,8 @@
+description: >-
+  A page type's `search` is `normal` or `after`: any other value is an
+  error at the value.
+spec: ["7.2"]
+tags: [model]
+
+diagnostics:
+  - {slug: model-invalid-value, file: ascribe.toml, line: 6}

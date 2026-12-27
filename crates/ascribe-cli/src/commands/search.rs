@@ -388,7 +388,12 @@ pub fn write_summary(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
 /// have a word, at most three, each with where a reader meets it.
 fn write_sections(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
     let mut described: Vec<&str> = Vec::new();
+    let mut after = false;
     for section in &s.sections {
+        if section.after && !after {
+            after = true;
+            writeln!(out, "{}", after_line(&s.sections))?;
+        }
         writeln!(out, "{}", section_line(section, &s.builds))?;
         if !described.contains(&section.page.as_str()) {
             described.push(&section.page);
@@ -431,6 +436,29 @@ fn write_sections(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
         }
     }
     Ok(())
+}
+
+/// `From pages of type `record`:`, before the first section of a type that
+/// comes after the others, naming the types of those listed, in the order
+/// they first come (decision #1568).
+fn after_line(sections: &[SearchSection]) -> String {
+    let mut types: Vec<String> = Vec::new();
+    for name in sections
+        .iter()
+        .filter(|s| s.after)
+        .filter_map(|s| s.page_type.as_deref())
+    {
+        let name = format!("`{name}`");
+        if !types.contains(&name) {
+            types.push(name);
+        }
+    }
+    let (kind, names) = match types.as_slice() {
+        [one] => ("type", one.clone()),
+        [rest @ .., last] => ("types", format!("{} and {last}", rest.join(", "))),
+        [] => ("type", String::new()),
+    };
+    format!("From pages of {kind} {names}:")
 }
 
 /// `docs/keys.md:10: API keys › Create a key #create-key`: where a section
