@@ -960,7 +960,7 @@ fn ranked(
     let (sections, mut ranking) = sections(index, read, asked, case);
     rank::synonyms(&mut terms, &index.model().search.synonyms, case);
     ranking.correct(&mut terms, case);
-    let scored = ordered(&sections, ranking.score(&terms), &terms, parsed);
+    let scored = ordered(&sections, ranking.score(&terms), &terms, parsed, case);
     if scored.is_empty() {
         return None;
     }
@@ -1112,14 +1112,17 @@ fn ranked(
 
 /// The sections in the order they're listed: those `scored`, best first,
 /// then those path order's matching finds that the scorer doesn't, as where
-/// `rule` is only inside "rules", in path order with a score of 0; and the
-/// sections of the types that come after the others after all of those,
-/// in the same order among themselves (decision #1568).
+/// `rule` is only inside "rules", in path order with a score of 0; the
+/// sections whose heading or title is the whole query before all of those
+/// (decision #1608); and the sections of the types that come after the
+/// others after every other, in the same order among themselves (decision
+/// #1568).
 fn ordered(
     sections: &[Section<'_>],
     mut scored: Vec<rank::Scored>,
     terms: &[Term],
     parsed: &Query,
+    case: bool,
 ) -> Vec<rank::Scored> {
     let ranked: HashSet<usize> = scored.iter().map(|s| s.section).collect();
     for i in path_order_only(sections, &ranked, parsed) {
@@ -1129,9 +1132,52 @@ fn ordered(
             has: terms.iter().map(|t| t.needed).collect(),
         });
     }
+    let whole = whole_query(sections, &scored, parsed, case);
     // A stable sort keeps each group's order.
-    scored.sort_by_key(|s| sections.get(s.section).is_some_and(|s| s.after));
+    scored.sort_by_key(|s| {
+        let after = sections.get(s.section).is_some_and(|s| s.after);
+        (after, !whole.contains(&s.section))
+    });
     scored
+}
+
+/// Those of the `scored` sections, by their place in `sections`, whose own
+/// heading is the whole query, word for word as ranking reads words
+/// ([`rank::whole_words`]), and the first section of each page whose title
+/// is (decision #1608).
+fn whole_query(
+    sections: &[Section<'_>],
+    scored: &[rank::Scored],
+    parsed: &Query,
+    case: bool,
+) -> HashSet<usize> {
+    let written: Vec<String> = parsed.words().into_iter().map(|w| w.text).collect();
+    let query = rank::whole_words(&written.join(" "), case);
+    let mut whole = HashSet::new();
+    if query.is_empty() {
+        return whole;
+    }
+    let is_query = |block: Option<&ReadBlock>| {
+        block.is_some_and(|b| rank::whole_words(&b.text, case) == query)
+    };
+    // Each page's first section, which its title names.
+    let mut first: HashMap<&RelPath, usize> = HashMap::new();
+    for (i, section) in sections.iter().enumerate() {
+        first.entry(&section.reading.page).or_insert(i);
+    }
+    for s in scored {
+        let Some(section) = sections.get(s.section) else {
+            continue;
+        };
+        let title = || {
+            first.get(&section.reading.page) == Some(&s.section)
+                && is_query(section.reading.blocks.iter().find(|b| b.kind == In::Title))
+        };
+        if is_query(section.heading) || title() {
+            whole.insert(s.section);
+        }
+    }
+    whole
 }
 
 /// How many of the sections `scored` are on pages of a type that comes
@@ -2819,5 +2865,150 @@ mod long_pages {
             assert_eq!(lockers.heading.as_deref(), Some("Storage lockers"));
             assert!(lockers.parents.is_empty(), "{lockers:?}");
         }
+    }
+}
+
+#[cfg(test)]
+mod whole_query {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use ascribe_core::FileId;
+
+    use super::*;
+
+    /// A project of the pages `pages`, each a path and its text.
+    fn project(pages: &[(&str, String)]) -> Project {
+        let model_text = "spec = \"0.1\"\n";
+        let model = ascribe_model::load_str(model_text, FileId::new(0)).expect("a model");
+        let root = std::env::temp_dir().join("ascribe-search-whole-query");
+        Project::new(
+            ascribe_check::in_memory(
+                root,
+                RelPath::root(),
+                model,
+                model_text.to_owned(),
+                pages
+                    .iter()
+                    .map(|(path, text)| (RelPath::parse(path).unwrap(), text.clone())),
+            )
+            .snapshot(),
+        )
+    }
+
+    fn found(project: &Project, query: &str, case: bool) -> Vec<SearchSection> {
+        search(
+            project,
+            project.index(),
+            &Readings::default(),
+            &Search {
+                query,
+                builds: &[],
+                scope: None,
+                page_type: None,
+                case,
+                word: false,
+                summary: false,
+                limit: 50,
+                order: Order::Relevance,
+                fold: false,
+            },
+        )
+        .unwrap()
+        .sections
+    }
+
+    /// A page with one section whose heading is "Save and restore", and a
+    /// page whose title shares its words, with seven sections that say them
+    /// over and over: the shape of the report on #1608.
+    fn snapshots() -> Project {
+        let basics = "---\ntitle: Basics\n---\n\n## Getting set up\n\nInstall the tool and open a session.\n\n## Save and restore\n\nA session can be written to a file and read back later.\n".to_owned();
+        let mut snapshots =
+            "---\ntitle: \"Session snapshots: save, tag and restore\"\n---\n\nSnapshots save a session and restore it.\n".to_owned();
+        for heading in [
+            "Taking a snapshot",
+            "Tagging saves",
+            "Restoring a tag",
+            "Saves on a timer",
+            "Restoring after a crash",
+            "Sharing saves",
+            "Pruning old restores",
+        ] {
+            snapshots.push_str(&format!(
+                "\n## {heading}\n\nEach save is a file to restore: restore a save, or save over it and restore it later.\n"
+            ));
+        }
+        project(&[("basics.md", basics), ("snapshots.md", snapshots)])
+    }
+
+    fn first(sections: &[SearchSection]) -> (&str, Option<&str>) {
+        let first = &sections[0];
+        (first.page.as_str(), first.heading.as_deref())
+    }
+
+    #[test]
+    fn a_heading_that_is_the_whole_query_comes_first() {
+        let project = snapshots();
+        for query in [
+            "save and restore",
+            "Save and Restore",
+            "save restore",
+            "save, and restore!",
+        ] {
+            let sections = found(&project, query, false);
+            assert_eq!(
+                first(&sections),
+                ("basics.md", Some("Save and restore")),
+                "{query}: {:?}",
+                sections.iter().map(|s| &s.heading).collect::<Vec<_>>()
+            );
+        }
+        // Its words in another order, or with another word, aren't the
+        // heading: the scores order them.
+        for query in ["restore and save", "save and restore sessions"] {
+            let sections = found(&project, query, false);
+            assert_eq!(sections[0].page, "snapshots.md", "{query}");
+            assert!(
+                sections.windows(2).all(|w| w[0].score >= w[1].score),
+                "{query}: best first"
+            );
+        }
+    }
+
+    #[test]
+    fn a_title_that_is_the_whole_query_puts_its_page_s_first_section_first() {
+        let snapshots = snapshots();
+        let sections = found(&snapshots, "session snapshots save, tag and restore", false);
+        let first = &sections[0];
+        assert_eq!(
+            (first.page.as_str(), first.id.as_deref()),
+            ("snapshots.md", None)
+        );
+        // Only the first section: the page's next one is ordered by its
+        // score.
+        let basics = project(&[(
+            "basics.md",
+            "---\ntitle: Save and restore\n---\n\n## Setting up\n\nNothing to save.\n\n## Other\n\nSave and restore, save and restore, save and restore.\n".to_owned(),
+        )]);
+        let sections = found(&basics, "save and restore", false);
+        assert_eq!(sections[0].heading.as_deref(), Some("Setting up"));
+    }
+
+    #[test]
+    fn with_case_matched_the_heading_s_case_is_the_query_s() {
+        let project = snapshots();
+        let sections = found(&project, "Save and restore", true);
+        assert_eq!(first(&sections), ("basics.md", Some("Save and restore")));
+        let sections = found(&project, "save and restore", true);
+        assert_ne!(first(&sections), ("basics.md", Some("Save and restore")));
+    }
+
+    #[test]
+    fn whole_words_leave_out_the_stop_words_unless_all_are() {
+        assert_eq!(
+            rank::whole_words("How to Save and restore", false),
+            ["save", "restore"]
+        );
+        assert_eq!(rank::whole_words("How to", false), ["how", "to"]);
+        assert!(rank::whole_words("", false).is_empty());
     }
 }
