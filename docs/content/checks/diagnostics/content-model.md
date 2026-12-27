@@ -1,6 +1,7 @@
 ---
 type: reference
 title: "Diagnostics: the content model"
+nav-label: "The content model"
 description: "The diagnostics about `ascribe.toml`'s file, project, sources, page types, and names, and how to fix each."
 ---
 

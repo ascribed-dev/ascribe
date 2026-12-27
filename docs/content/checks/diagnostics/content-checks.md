@@ -1,6 +1,7 @@
 ---
 type: reference
 title: "Diagnostics: content checks"
+nav-label: "Content checks"
 description: "The checks of a project's pages, which it can set the level of or turn off."
 ---
 

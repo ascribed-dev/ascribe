@@ -1,6 +1,7 @@
 ---
 type: reference
 title: "Diagnostics: content checks across the project"
+nav-label: "Content checks across the project"
 description: "The checks of a project as a whole, such as orphan pages, what's unused, and release lines, which it can set the level of or turn off."
 ---
 

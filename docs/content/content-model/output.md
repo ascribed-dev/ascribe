@@ -1,6 +1,7 @@
 ---
 type: reference
 title: "`ascribe.toml`: where pages are published"
+nav-label: "Where pages are published"
 description: "How the content model sets which site generator publishes the site, the builds, how pages are listed, what crawlers are told, the words search reads for readers' words, and where retired permalinks went."
 ---
 

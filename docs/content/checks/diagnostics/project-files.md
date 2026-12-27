@@ -1,6 +1,7 @@
 ---
 type: reference
 title: "Diagnostics: the addresses file and API specs"
+nav-label: "The addresses file and API specs"
 description: "The diagnostics about `ascribe.addresses`, the addresses a base published, and the OpenAPI specs `ascribe.toml` declares."
 ---
 

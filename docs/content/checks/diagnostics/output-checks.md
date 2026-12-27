@@ -1,6 +1,7 @@
 ---
 type: reference
 title: "Diagnostics: content checks of outputs and the site"
+nav-label: "Content checks of outputs and the site"
 description: "The checks of a project's outputs, prose, external links, published site, and tested examples, which it can set the level of or turn off."
 ---
 

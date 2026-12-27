@@ -1,6 +1,7 @@
 ---
 type: reference
 title: "Diagnostics: sources, memo files, and navigation"
+nav-label: "Sources, memo files, and navigation"
 description: "The diagnostics about files, snippets, source copies, acknowledgements, permalinks, memo files, navigation, the glossary, and summaries."
 ---
 
