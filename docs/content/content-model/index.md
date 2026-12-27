@@ -150,6 +150,27 @@ A pattern that matches no `.md` file is advice at the pattern (`project-exclude-
 
 A page type can't declare `formatted`, where the site output writes the formatted form of fields that set `inline` (§5.3), or `source`, where it writes each page's path for a layout's edit link (`model-field-reserved`). With the `astro` profile, it can't declare `slug` either, which Astro keeps for itself. Which of these keys a site's generated schemas include is in the [format contract](../contracts/content-model.md#4-typesname-and-fragments).
 
+### A page's type by path
+@available: ascribe planned
+
+`paths` gives a type to pages that can't say what type they are, such as a file another tool writes whole, which loses any frontmatter added by hand each time the tool runs. Each pattern is written from the content root, as `[project] exclude`'s are ([SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)):
+
+```toml
+[types.generated]
+paths = ["tools/AGENTS.md", "generated/"]
+
+[types.generated.frontmatter]
+description = { type = "string", default = "Written by a tool." }
+```
+
+A pattern that ends in `/` matches everything in that folder, at any depth, as `generated/**` does. A page that writes no `type:` and that a pattern matches is of the type, as if it named it: it's checked against the type's fields, which take their defaults, and the editor's hover, [`ascribe outline`](../command/questions.md#cli-outline), and the site output's frontmatter give it the type. [`ascribe model`](../command/questions.md#cli-model) lists each type's `paths`.
+
+- **A field the type requires with no default** is still missing from such a page (`frontmatter-missing-field`), so a type for files another tool writes makes its fields optional, or gives them defaults. Every page still needs its `title`.
+- **A page that writes `type:`** keeps its own, whatever patterns match it.
+- **Fragments** are never of a page type, so a pattern matches only pages.
+- **A page two types' `paths` match**, and that writes no `type:`, has no type: it's an error at the second type's pattern (`type-paths-overlap`). Narrow the patterns, or give the page `type:`.
+- **A pattern that matches no page** is advice at the pattern (`type-paths-unmatched`): it's misspelled, or what it named has gone.
+
 ### Listing a page
 
 A page says whether readers that aren't people are offered it with `listing` ([SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)), one of three values, from open to closed: `listed`, the default when a page doesn't set it, `unquoted`, and `unlisted`. What each tells search engines and agents is in [Search engines and crawlers](../publishing/index.md#how-a-page-is-listed). Any other value, or one that isn't a string, is an error (`frontmatter-type-mismatch`).

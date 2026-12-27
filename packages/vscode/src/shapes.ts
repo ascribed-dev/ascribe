@@ -1737,6 +1737,12 @@ export interface ModelType {
    */
   guide?: string[];
   /**
+   * The pages that are of the type without naming it, the type's `paths`:
+   * patterns from the content root, as `ascribe.toml` writes them; absent
+   * when it has none.
+   */
+  paths?: string[];
+  /**
    * What a page of the type is for, as the content model says; absent
    * when it says nothing.
    */

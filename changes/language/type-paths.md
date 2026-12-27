@@ -1,0 +1,1 @@
+- **A page type can name the pages that are of it without a `type:` line.** `[types.<name>] paths` gives a type to files another tool writes whole, whose frontmatter can't be kept. See [A page's type by path](docs/content/content-model/index.md#a-pages-type-by-path).

@@ -301,3 +301,5 @@
 | [ASC317](../checks/diagnostics/content-checks.md#ASC317) | `code-path-missing` | Advice | File | review |
 | [ASC318](../checks/diagnostics/content-checks.md#ASC318) | `link-section-quoted` | Advice, off by default | File | choose |
 | [ASC319](../checks/diagnostics/project-checks.md#ASC319) | `nav-section-empty` | Advice | File | write |
+| [ASC320](../checks/diagnostics/project-checks.md#ASC320) | `type-paths-unmatched` | Advice | File | write |
+| [ASC321](../checks/diagnostics/project-checks.md#ASC321) | `type-paths-overlap` | Error | File | fix |

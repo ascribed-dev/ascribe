@@ -1,0 +1,10 @@
+description: >-
+  A page that names no type and that the `paths` of two types match is an
+  error, reported once for the two types, at the second type's pattern in
+  ascribe.toml. The page has no type, so it isn't also reported as missing
+  one. A page that names its type isn't matched by `paths` at all.
+spec: ["7.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: type-paths-overlap, file: ascribe.toml, line: 10}

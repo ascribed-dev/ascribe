@@ -668,12 +668,13 @@ pub struct Project {
     /// The files left out of the project, `exclude`: patterns from the
     /// content root, each with where `ascribe.toml` writes it. A source file
     /// one matches isn't a source file (SPEC §2.1).
-    pub exclude: Vec<Excluded>,
+    pub exclude: Vec<PathPattern>,
 }
 
-/// A pattern in `[project] exclude`.
+/// A pattern of paths from the content root, in `[project] exclude` or a
+/// type's `paths`.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Excluded {
+pub struct PathPattern {
     /// The pattern, matched as `[fragments] patterns` are. One written
     /// with a trailing `/` is the folder's `<folder>/**`.
     pub pattern: Pattern,
@@ -956,6 +957,11 @@ pub struct ContentType {
     /// Whether the type's table writes `guide`, even as `[]`: a type that
     /// does reads only its own, and none with `[]`.
     pub guide_written: bool,
+    /// The pages that are of the type without naming it, `paths`: patterns
+    /// from the content root, matched as `[fragments] patterns` are, each
+    /// with where `ascribe.toml` writes it (decision #1581). Empty for the
+    /// implicit type.
+    pub paths: Vec<PathPattern>,
     /// The `[types.<name>]` key in `ascribe.toml`; empty, at its start, for
     /// the implicit type.
     pub span: Span,
@@ -1612,6 +1618,10 @@ pub enum TypeMatch<'a> {
     /// The page names a type the project doesn't declare, or its `type`
     /// isn't a string: an error (`content-type-unknown`).
     Unknown,
+    /// The page names no type, and the `paths` of more than one type match
+    /// it: the first two, in declaration order. An error in `ascribe.toml`
+    /// (`type-paths-overlap`), so the page has no type.
+    Overlap(&'a ContentType, &'a ContentType),
 }
 
 impl<'a> TypeMatch<'a> {
@@ -1619,7 +1629,7 @@ impl<'a> TypeMatch<'a> {
     pub fn found(self) -> Option<&'a ContentType> {
         match self {
             TypeMatch::One(t) => Some(t),
-            TypeMatch::Missing | TypeMatch::Unknown => None,
+            TypeMatch::Missing | TypeMatch::Unknown | TypeMatch::Overlap(..) => None,
         }
     }
 }
@@ -2006,14 +2016,33 @@ impl ContentModel {
         !self.types.iter().any(|t| t.implicit)
     }
 
-    /// The content type a page has, given its frontmatter (`None` when it
-    /// has none, or it isn't valid YAML): the type its `type` names (SPEC
-    /// §7.2). Don't call it for fragments.
-    pub fn type_of(&self, frontmatter: Option<&ascribe_core::yaml::Value>) -> TypeMatch<'_> {
+    /// The content type the page at `path` (relative to the content root,
+    /// `/`-separated) has, given its frontmatter (`None` when it has none,
+    /// or it isn't valid YAML): the type its `type` names, else the type
+    /// whose `paths` match it (SPEC §7.2). Don't call it for fragments.
+    pub fn type_of(
+        &self,
+        path: &str,
+        frontmatter: Option<&ascribe_core::yaml::Value>,
+    ) -> TypeMatch<'_> {
         match frontmatter.and_then(|f| f.get(TYPE_KEY)) {
-            None => self.type_named(None),
+            None => self.type_at(path),
             Some(ascribe_core::yaml::Value::String(name)) => self.type_named(Some(name)),
             Some(_) => TypeMatch::Unknown,
+        }
+    }
+
+    /// The content type of a page at `path` that names none: the type whose
+    /// `paths` match it, else what [`ContentModel::type_named`] gives `None`.
+    pub fn type_at(&self, path: &str) -> TypeMatch<'_> {
+        let mut matching = self
+            .types
+            .iter()
+            .filter(|t| t.paths.iter().any(|p| p.pattern.matches(path)));
+        match (matching.next(), matching.next()) {
+            (Some(first), Some(second)) => TypeMatch::Overlap(first, second),
+            (Some(only), None) => TypeMatch::One(only),
+            _ => self.type_named(None),
         }
     }
 

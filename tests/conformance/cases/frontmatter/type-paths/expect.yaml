@@ -1,0 +1,13 @@
+description: >-
+  A page a type's `paths` match is of that type without a `type:` line, and
+  its fields take the type's defaults, so `tools/AGENTS.md` has no problems.
+  A field the type requires with no default is still missing. A page that
+  names its type keeps it, wherever it is, and a page no type's `paths`
+  match still needs `type:`.
+spec: ["2.1", "7.2", "8.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: frontmatter-missing-field, file: generated/api.md, line: 1}
+  - {slug: frontmatter-missing-field, file: generated/kept.md, line: 1}
+  - {slug: content-type-missing, file: untyped.md, line: 1}

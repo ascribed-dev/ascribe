@@ -51,10 +51,11 @@ impl Loader<'_> {
             .collect()
     }
 
-    /// `[project] exclude`'s patterns. One that ends in `/` names a folder,
-    /// and leaves out everything in it, as `<folder>/**` does.
-    pub fn exclude_patterns(&mut self, v: &V<'_>) -> Vec<Excluded> {
-        let Some(items) = self.strings("project.exclude", v) else {
+    /// Patterns of paths from the content root, `[project] exclude`'s or a
+    /// type's `paths` (`path`). One that ends in `/` names a folder, and
+    /// matches everything in it, as `<folder>/**` does.
+    pub fn path_patterns(&mut self, path: &str, v: &V<'_>) -> Vec<PathPattern> {
+        let Some(items) = self.strings(path, v) else {
             return Vec::new();
         };
         items
@@ -65,7 +66,7 @@ impl Loader<'_> {
                     .filter(|f| !f.is_empty() && !f.ends_with('/'));
                 let source = folder.map_or_else(|| text.clone(), |f| format!("{f}/**"));
                 let pattern = self.pattern(&source, &text, span)?;
-                Some(Excluded {
+                Some(PathPattern {
                     pattern,
                     written: text,
                     span,
@@ -212,6 +213,10 @@ impl Loader<'_> {
                     .get("guide")
                     .map(|g| self.type_files(&format!("{path}.guide"), g))
                     .unwrap_or_default();
+                let paths = tt
+                    .get("paths")
+                    .map(|v| self.path_patterns(&format!("{path}.paths"), v))
+                    .unwrap_or_default();
                 let fm_path = format!("{path}.frontmatter");
                 let mut own = Vec::new();
                 if let Some(fm) = tt.get("frontmatter")
@@ -232,6 +237,7 @@ impl Loader<'_> {
                     template,
                     guide_written: tt.contains_key("guide"),
                     guide,
+                    paths,
                     span: name_span,
                 });
             }
@@ -250,6 +256,7 @@ impl Loader<'_> {
                 template: None,
                 guide: Vec::new(),
                 guide_written: false,
+                paths: Vec::new(),
                 span: Span::empty(0),
             });
         }

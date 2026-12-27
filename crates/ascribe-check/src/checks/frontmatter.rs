@@ -66,7 +66,7 @@ impl Ctx<'_> {
         let schema: &FrontmatterSchema = if fragment {
             &self.model.fragments.frontmatter
         } else {
-            match self.model.type_of(Some(&value)) {
+            match self.model.type_of(&path, Some(&value)) {
                 TypeMatch::One(t) => {
                     self.page_type = Some(t);
                     &t.frontmatter
@@ -79,6 +79,9 @@ impl Ctx<'_> {
                     self.report_type_unknown(&value, &index, first_line);
                     return;
                 }
+                // Two types' `paths` match the page: `type-paths-overlap`
+                // reports it in `ascribe.toml`, where it's fixed.
+                TypeMatch::Overlap(..) => return,
             }
         };
 

@@ -352,3 +352,31 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 **Fix:** Nothing needs fixing while the section is empty on purpose, as when its last page was deleted and another branch adds one: builds leave the section out, and its table counts again once the folder has a page. Remove the table if the section is gone for good, or check the folder's path if you meant another one.
 
 **Read more:** [The file](../navigation/index.md#the-file) in the navigation reference.
+
+### ASC320 `type-paths-unmatched`
+@id {permalink=true}: ASC320
+@summary: A pattern in a type's `paths` matches no page under the content root, so it gives no page the type.
+
+[Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
+
+**When:** A pattern in a type's `paths` matches no page under the content root, so it gives no page the type.
+
+**Message:** `{pattern}` in the `paths` of `{type}` matches no page under the content root, so it gives no page the type
+
+**Fix:** Fix the pattern so it matches the pages to give the type, written from the content root, such as `generated/**` for every page in the folder `generated`. A fragment isn't a page, so a pattern naming only fragments matches nothing. Remove it once nothing it named is left in the content root.
+
+**Read more:** [A page's type by path](../content-model/index.md#a-pages-type-by-path) in the `ascribe.toml` reference.
+
+### ASC321 `type-paths-overlap`
+@id {permalink=true}: ASC321
+@summary: The `paths` of two types match a page that names no type, so it isn't of either.
+
+[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
+
+**When:** The `paths` of two types match a page that names no type, so it isn't of either.
+
+**Message:** `{page}` matches the `paths` of both `{first}` and `{second}`, so it has no type
+
+**Fix:** Narrow the patterns so each page matches the `paths` of one type, or give the page `type:` in its frontmatter, which a type's `paths` never replace. Until then the page has no type, and its fields aren't checked.
+
+**Read more:** [A page's type by path](../content-model/index.md#a-pages-type-by-path) in the `ascribe.toml` reference.

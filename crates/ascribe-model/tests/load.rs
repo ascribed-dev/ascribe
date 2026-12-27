@@ -221,10 +221,10 @@ fn full_covers_lifecycle_features_notes_widgets_and_fields() {
     assert_eq!(m.type_named(None), TypeMatch::Missing);
     let page: ascribe_core::yaml::Value =
         ascribe_core::yaml::from_str("type: guide\ntitle: T").unwrap();
-    assert!(matches!(m.type_of(Some(&page)), TypeMatch::One(t) if t.name == "guide"));
+    assert!(matches!(m.type_of("page.md", Some(&page)), TypeMatch::One(t) if t.name == "guide"));
     let number: ascribe_core::yaml::Value =
         ascribe_core::yaml::from_str("type: 3\ntitle: T").unwrap();
-    assert_eq!(m.type_of(Some(&number)), TypeMatch::Unknown);
+    assert_eq!(m.type_of("page.md", Some(&number)), TypeMatch::Unknown);
     assert!(
         m.is_fragment("includes/x.md")
             && m.is_fragment("a/_x.md")
@@ -1264,6 +1264,62 @@ path = \"code\"\n\
 include = [\"**/*wwwwww~~~~~~~~~~~~~~~~~~~~yyyyyyyYYYYYYYYYY\u{feff}YYYwwwwww {Jw,.}w1111111111111111111YYYYY\u{feff}YYYwwwwww {Jw,.}w11111111111111111111YYYYY\u{feff}YYYw{wwwJww w,.}w11111111111111111111111111111~~~~~~yyyyyyyYYYYYYYYYY\u{feff}YYYwwwwww {Jw,.}w1111111YYYYY\u{feff}YYYwwwwww {Jw,.}w1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111122222222 {Jw,.}wwp11111111111111111111111A1111111{Jw,.}wwpwYYYYYYYYYw11111111111111w {Jw,.}w1111111111111111111YYYYY\u{feff}YYYwwwwww {Jw,.}w1111111111111111111111~~~~~~~~~~~~~~~~~yyyyyyyYYYYYYYYYY\u{feff}YYYwwwwww {Jw,.}w1111111111111111111YYYYY\u{feff}YYYwwwwww {Jw,.}w11111111111111111111YYYYY\u{feff}YYYw{wwwJww w,.}w11111111111111111111111111111~~~~~~yyyyyyyYYYYYYYYYY\u{feff}YYYwwwwww {Jw,.}w1111111YYYYY\u{feff}YYYwwwwww {Jw,.}w1111111111111111111111111111YYYYYYYYYw1111111111111111111~~~~~yyyyYYYYYYYYYY\u{feff}YYYwwwwww {Jw,.}w111111111111111111111111111111111111111111111111111111111111111111111111A1111111{Jw,.}wwpwYYYYYYYYYwYYiY,Y ths no**\"]\n\
 ";
     let issues = load_str(text, FileId::new(0)).unwrap_err();
+    assert!(
+        issues
+            .iter()
+            .any(|i| i.slug.as_str() == "model-pattern-syntax"),
+        "{issues:#?}"
+    );
+}
+
+#[test]
+fn a_page_that_names_no_type_takes_the_one_whose_paths_match_it() {
+    let m = load_str(
+        "spec = \"0.1\"\n\n[types.guide]\n\n[types.generated]\npaths = [\"tools/AGENTS.md\", \"generated/\"]\n\n[types.listed]\npaths = [\"generated/*.md\"]\n",
+        FileId::new(0),
+    )
+    .unwrap();
+    let named: ascribe_core::yaml::Value =
+        ascribe_core::yaml::from_str("type: guide\ntitle: T").unwrap();
+    let unnamed: ascribe_core::yaml::Value = ascribe_core::yaml::from_str("title: T").unwrap();
+    let name = |t: TypeMatch<'_>| t.found().map(|t| t.name.clone());
+    // A path a pattern matches, and a folder's, at any depth.
+    assert_eq!(
+        name(m.type_of("tools/AGENTS.md", Some(&unnamed))).as_deref(),
+        Some("generated")
+    );
+    assert_eq!(
+        name(m.type_of("generated/a/b.md", None)).as_deref(),
+        Some("generated")
+    );
+    // A page that names its type keeps it.
+    assert_eq!(
+        name(m.type_of("tools/AGENTS.md", Some(&named))).as_deref(),
+        Some("guide")
+    );
+    // No pattern matches: the page still needs one.
+    assert_eq!(m.type_of("AGENTS.md", Some(&unnamed)), TypeMatch::Missing);
+    // Two types' patterns: the first two, in declaration order.
+    assert!(matches!(
+        m.type_of("generated/x.md", Some(&unnamed)),
+        TypeMatch::Overlap(a, b) if a.name == "generated" && b.name == "listed"
+    ));
+    let written: Vec<&str> = m.types[1]
+        .paths
+        .iter()
+        .map(|p| p.written.as_str())
+        .collect();
+    assert_eq!(written, ["tools/AGENTS.md", "generated/"]);
+}
+
+#[test]
+fn a_type_paths_pattern_that_does_not_compile_is_reported() {
+    let issues = load_str(
+        "spec = \"0.1\"\n\n[types.generated]\npaths = [\"/tools/AGENTS.md\"]\n",
+        FileId::new(0),
+    )
+    .err()
+    .unwrap_or_default();
     assert!(
         issues
             .iter()

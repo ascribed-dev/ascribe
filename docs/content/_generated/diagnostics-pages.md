@@ -417,11 +417,11 @@
 
 ### ASC196 `content-type-missing`
 @id {permalink=true}: ASC196
-@summary: Page names no content type, in a project that declares types.
+@summary: Page names no content type, and no content type's paths match it, in a project that declares types.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
-**When:** Page names no content type, in a project that declares types.
+**When:** Page names no content type, and no content type's paths match it, in a project that declares types.
 
 **Message:** this page doesn't say what type it is; give it `type:` in its frontmatter, with one of: \{values}
 

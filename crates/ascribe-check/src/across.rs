@@ -16,6 +16,8 @@
 //!   `build-filter-line-undeclared` places each build's filter in
 //!   `[releases]`; `project-exclude-unmatched` matches each pattern of
 //!   `[project] exclude` against the content root's listing;
+//!   `type-paths-overlap` and `type-paths-unmatched` match each type's
+//!   `paths` against the pages;
 //!   `crawlers-disallowed` reads `[crawlers]`; and `description-too-long`
 //!   measures a description field's `default`, once, where `ascribe.toml`
 //!   writes it, since every page that leaves the field to it shares it;
@@ -31,7 +33,8 @@
 //!   resolves.
 //!
 //! Each is advice, and a project can set its level or turn it off in
-//! `[checks]`; one turned off isn't run.
+//! `[checks]`; one turned off isn't run. The exception is
+//! `type-paths-overlap`, an error that always runs.
 
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -44,8 +47,8 @@ use ascribe_core::{
     diagnostics,
 };
 use ascribe_model::{
-    AvailabilityMode, CheckLevel, Checks, ContentModel, FieldRole, Listing, Permission, Placement,
-    Purpose, in_line,
+    AvailabilityMode, CheckLevel, Checks, ContentModel, ContentType, FieldRole, Listing,
+    Permission, Placement, Purpose, TypeMatch, in_line,
 };
 use ascribe_resolve::{FileIndex, LinkTarget, ResolvedPage, Usable};
 
@@ -84,6 +87,8 @@ const FILE_LEVEL: &[DiagnosticSlug] = &[
     diagnostics::API_OPERATION_UNREFERENCED,
     diagnostics::BUILD_FILTER_LINE_UNDECLARED,
     diagnostics::PROJECT_EXCLUDE_UNMATCHED,
+    diagnostics::TYPE_PATHS_UNMATCHED,
+    diagnostics::TYPE_PATHS_OVERLAP,
 ];
 
 /// The checks of this module the editor doesn't report: an image isn't a
@@ -245,6 +250,14 @@ pub(crate) fn for_every_build(
     if on(diagnostics::PROJECT_EXCLUDE_UNMATCHED) {
         unmatched_excludes(project, index, &mut issues);
     }
+
+    // An error, so it runs when only errors count too.
+    type_paths(
+        project.model(),
+        index,
+        on(diagnostics::TYPE_PATHS_UNMATCHED),
+        &mut issues,
+    );
 
     if crate::memos::MEMO_CHECKS.iter().any(|slug| on(*slug)) && crate::memos::any(project) {
         crate::memos::check_memos(project, index, &on, &mut issues);
@@ -735,6 +748,71 @@ fn unmatched_excludes(
     }
 }
 
+/// The checks of the types' `paths` (SPEC §7.2): `type-paths-overlap`, a
+/// page that names no type and that the `paths` of two types match,
+/// reported once for each two types, at the second's pattern that matches,
+/// naming the first page; and, with `unmatched`, `type-paths-unmatched`, a
+/// pattern that matches no page, at the pattern.
+fn type_paths(
+    model: &ContentModel,
+    index: &ascribe_resolve::Project,
+    unmatched: bool,
+    issues: &mut Vec<Issue>,
+) {
+    if model.types.iter().all(|t| t.paths.is_empty()) {
+        return;
+    }
+    let at = |span| Location::new(FileId::new(0), span);
+    let matching = |ty: &ContentType, path: &str| {
+        ty.paths
+            .iter()
+            .find(|p| p.pattern.matches(path))
+            .map(|p| p.span)
+    };
+    let mut reported: Vec<(&str, &str)> = Vec::new();
+    for page in index.pages() {
+        let path = page.path.as_str();
+        let TypeMatch::Overlap(first, second) = model.type_of(path, page.frontmatter.as_ref())
+        else {
+            continue;
+        };
+        if reported.contains(&(first.name.as_str(), second.name.as_str())) {
+            continue;
+        }
+        reported.push((first.name.as_str(), second.name.as_str()));
+        let (Some(here), Some(there)) = (matching(second, path), matching(first, path)) else {
+            continue;
+        };
+        issues.push(
+            Issue::new(diagnostics::TYPE_PATHS_OVERLAP, at(here))
+                .with_arg("page", path.to_owned())
+                .with_arg("first", first.name.clone())
+                .with_arg("second", second.name.clone())
+                .with_related(
+                    at(there),
+                    format!("the pattern of `{}` that matches it", first.name),
+                ),
+        );
+    }
+    if !unmatched {
+        return;
+    }
+    for ty in &model.types {
+        for written in &ty.paths {
+            if !index
+                .pages()
+                .any(|page| written.pattern.matches(page.path.as_str()))
+            {
+                issues.push(
+                    Issue::new(diagnostics::TYPE_PATHS_UNMATCHED, at(written.span))
+                        .with_arg("pattern", written.written.clone())
+                        .with_arg("type", ty.name.clone()),
+                );
+            }
+        }
+    }
+}
+
 /// Whether a path's extension is an image's.
 fn is_image(path: &RelPath) -> bool {
     path.extension()
@@ -864,7 +942,8 @@ fn duplicate_descriptions(
     let model = index.model();
     let described = resolved.iter().filter_map(|page| {
         let text = ascribe_resolve::llms::description(model, page)?;
-        let field = ascribe_resolve::llms::description_field(model, page.frontmatter.as_ref())?;
+        let field =
+            ascribe_resolve::llms::description_field(model, &page.path, page.frontmatter.as_ref())?;
         // The pages that leave the field to its default share it by design:
         // only a description a page writes is its own to change.
         page.frontmatter

@@ -396,7 +396,7 @@ impl Emitter for PlainEmitter {
 /// project that declares none, and `None` when that leaves nothing.
 fn about_line(model: &ContentModel, page: &ResolvedPage) -> Option<String> {
     let ty = model
-        .type_of(page.frontmatter.as_ref())
+        .type_of(page.path.as_str(), page.frontmatter.as_ref())
         .found()
         .filter(|ty| !ty.implicit)
         .map(|ty| {

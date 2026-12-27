@@ -1,0 +1,11 @@
+description: >-
+  A pattern in a type's `paths` that matches no page is advice, at the
+  pattern in ascribe.toml: a misspelled folder, and a pattern that names
+  only a fragment, which is never of a page type. The pattern that matches
+  a page isn't reported.
+spec: ["7.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: type-paths-unmatched, file: ascribe.toml, line: 9}
+  - {slug: type-paths-unmatched, file: ascribe.toml, line: 10}
