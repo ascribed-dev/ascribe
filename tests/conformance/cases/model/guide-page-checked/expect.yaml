@@ -1,0 +1,8 @@
+description: >-
+  A guide that's a page in the content root is checked as any other page:
+  here the type's guide names no type, which is an error on that page.
+spec: ["7.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: content-type-missing, file: writing/how-to.md, line: 1}
