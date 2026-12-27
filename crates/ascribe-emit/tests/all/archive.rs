@@ -585,13 +585,22 @@ fn sections_are_named_by_their_own_page_and_the_contents_page_moves_aside_for_th
 
 /// The source paths of `_ascribe/nav.json`'s pages as `sidebar()` in
 /// `@ascribed/astro` draws them: the root's own page and its pages that
-/// aren't beside a top folder, then each top section's group.
+/// aren't beside a top folder, and each top section's group, the root's
+/// after the top sections its `after` counts.
 fn sidebar_order(nav: &serde_json::Value) -> Vec<String> {
     let root = &nav["root"];
     let source = |page: &serde_json::Value| page["source"].as_str().map(str::to_owned);
     let sections = root["sections"].as_array().cloned().unwrap_or_default();
+    let after = root["after"]
+        .as_u64()
+        .map_or(0, |n| usize::try_from(n).unwrap_or(usize::MAX))
+        .min(sections.len());
     let beside: Vec<String> = sections.iter().filter_map(|s| source(&s["page"])).collect();
-    let mut out: Vec<String> = source(&root["page"]).into_iter().collect();
+    let mut out = Vec::new();
+    for section in &sections[..after] {
+        reading_order(section, true, &mut out);
+    }
+    out.extend(source(&root["page"]));
     out.extend(
         root["pages"]
             .as_array()
@@ -600,7 +609,7 @@ fn sidebar_order(nav: &serde_json::Value) -> Vec<String> {
             .filter_map(source)
             .filter(|page| !beside.contains(page)),
     );
-    for section in &sections {
+    for section in &sections[after..] {
         reading_order(section, true, &mut out);
     }
     out
@@ -765,4 +774,87 @@ fn an_archive_lists_the_pages_its_line_s_site_sidebar_lists_in_its_order() {
             "{x}"
         );
     }
+}
+
+#[test]
+fn an_archive_places_the_root_s_group_where_ascribe_nav_lists_it() {
+    // `ref/` listed before `folder = ""`: the root's group comes after it,
+    // in the site's sidebar and the archive's, and the home page still
+    // opens reading order (decision #1558).
+    let nav = "version = 1\n\n\
+        [[sections]]\nfolder = \"ref/\"\n\n\
+        [[sections]]\nfolder = \"\"\n";
+    let project = support::memory_project_with_files(
+        FOLDERS,
+        &[
+            ("index.md", "---\ntitle: Home\n---\n\nText.\n"),
+            ("guide/index.md", "---\ntitle: The guide\n---\n\nText.\n"),
+            ("ref.md", "---\ntitle: Reference\n---\n\nText.\n"),
+            ("ref/z.md", "---\ntitle: Z\n---\n\nText.\n"),
+            ("zfaq.md", "---\ntitle: Zebra FAQ\n---\n\nText.\n"),
+        ],
+        &[("ascribe.nav", nav)],
+    );
+    let expected = [
+        "ref.md",
+        "ref/z.md",
+        "index.md",
+        "zfaq.md",
+        "guide/index.md",
+    ];
+    let line = ascribe_model::named_line("app 1.0").expect("a line").1;
+    let build = project
+        .model()
+        .line_build("site", &line)
+        .expect("the line's build");
+    let index = project.for_build(&build);
+    let router = ascribe_resolve::AstroRouter::from_consumer(&index.model().consumer);
+    let resolved = index.resolve_build(&build, &router);
+    let cx = ascribe_emit::EmitContext::new(&index, std::path::Path::new("/nowhere"), &build);
+    let site = ascribe_emit::emit(
+        &ascribe_emit::SiteEmitter::new(index.model()),
+        &cx,
+        &resolved,
+    )
+    .expect("the site emits");
+    let nav_json = site
+        .files
+        .iter()
+        .find(|f| f.path.as_str() == "_ascribe/nav.json")
+        .and_then(|f| match &f.contents {
+            Contents::Text(text) => serde_json::from_str::<serde_json::Value>(text).ok(),
+            Contents::Copy(_) => None,
+        })
+        .expect("the site's navigation");
+    assert_eq!(nav_json["root"]["after"], 1);
+    assert_eq!(sidebar_order(&nav_json), expected);
+    let archive = archive(
+        &project,
+        std::path::Path::new("/nowhere"),
+        &build,
+        &ArchiveOptions::default(),
+    )
+    .expect("archived");
+    let texts = texts(&archive);
+    let contents = &texts["contents.html"];
+    let side = &contents[contents.find("archive-sidebar").expect("a sidebar")..];
+    let side = &side[..side.find("</nav>").expect("its end")];
+    let hrefs: Vec<String> = values(side, "href")
+        .into_iter()
+        .skip(1)
+        .map(|h| h.trim_start_matches("./").replace(".html", ".md"))
+        .collect();
+    assert_eq!(hrefs, expected, "the archive's sidebar");
+    // The home page has no previous, and leads into the first group.
+    let home = &texts["index.html"];
+    assert!(!home.contains("rel=\"prev\""), "{home}");
+    assert!(
+        home.contains("<a rel=\"next\" href=\"./ref.html\">Next: Reference</a>"),
+        "{home}"
+    );
+    let faq = &texts["zfaq.html"];
+    assert!(
+        faq.contains("<a rel=\"prev\" href=\"./ref/z.html\">Previous: Z</a>"),
+        "{faq}"
+    );
 }

@@ -3,8 +3,8 @@
 //! project has:
 //!
 //! - In the file, at the value each is about: a `folder` that isn't a
-//!   section and is close to one's, or names a folder of fragments
-//!   (`nav-folder-unknown`), a `pages` entry that isn't a page in
+//!   section and is close to one's, or names a folder of fragments, by
+//!   its name or by `[fragments]`' patterns (`nav-folder-unknown`), a `pages` entry that isn't a page in
 //!   the folder or names its `index.md` (`nav-page-unknown`), each with an
 //!   unsafe fix to the closest name; and a folder listed twice, or a page
 //!   named twice in one `pages`, at the second (`nav-duplicate`), with a
@@ -190,7 +190,13 @@ impl Checker<'_> {
                     )),
             );
         }
-        if entry.folder.split('/').any(|s| s.starts_with('_')) {
+        // A folder of fragments: its name or a folder's above it begins
+        // with `_`, or `[fragments]`' patterns make a page there one.
+        if self
+            .index
+            .model()
+            .is_fragment(&format!("{}index.md", entry.folder))
+        {
             return Some(issue);
         }
         self.empty.then(|| {

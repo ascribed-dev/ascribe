@@ -382,8 +382,9 @@ struct Nav {
     /// How many of `pages` are in the navigation, and so have a previous
     /// and a next.
     listed: usize,
-    /// The groups: the root's pages, with no label, then each top section,
-    /// its label as HTML, and its parts.
+    /// The groups: the root's pages, with no label, and each top section,
+    /// its label as HTML, and its parts, the root's after the top sections
+    /// `ascribe.nav` lists before it (decision #1558).
     groups: Vec<(Option<String>, Vec<Part>)>,
     /// The contents page.
     contents: RelPath,
@@ -429,7 +430,7 @@ impl Nav {
             .filter_map(|s| s.page.as_ref())
             .map(|p| &p.page.path)
             .collect();
-        let mut groups = vec![(
+        let start = (
             None,
             root.page
                 .iter()
@@ -437,13 +438,18 @@ impl Nav {
                 .filter(|p| !beside.contains(&&p.page.path))
                 .filter_map(|p| index(p).map(Part::Page))
                 .collect::<Vec<_>>(),
-        )];
-        for section in &root.sections {
-            groups.push((
-                Some(label_html(&section.label, section.formatted)),
-                parts(section, true, &index),
-            ));
-        }
+        );
+        let mut groups: Vec<(Option<String>, Vec<Part>)> = root
+            .sections
+            .iter()
+            .map(|section| {
+                (
+                    Some(label_html(&section.label, section.formatted)),
+                    parts(section, true, &index),
+                )
+            })
+            .collect();
+        groups.insert(root.after.min(groups.len()), start);
         groups.retain(|(_, parts)| !parts.is_empty());
         let root_page = pages.iter().any(|p| p.output.as_str() == INDEX);
         let contents = RelPath::parse(if root_page { CONTENTS } else { INDEX })

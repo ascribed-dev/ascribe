@@ -1,0 +1,9 @@
+description: >-
+  The content root listed after a top section is ordered among the top
+  sections: its group, the home page and its other pages, comes after
+  `guides/` and before `reference/`, and nothing is reported. Reading order
+  still opens with the home page.
+spec: ["7.8"]
+tags: [check]
+
+diagnostics: []

@@ -26,6 +26,14 @@ struct Section<'a> {
     page: Option<Page<'a>>,
     pages: Vec<Page<'a>>,
     sections: Vec<Section<'a>>,
+    /// At the root, how many of `sections` come before its own group of
+    /// pages; absent when none do.
+    #[serde(skip_serializing_if = "is_zero")]
+    after: usize,
+}
+
+fn is_zero(n: &usize) -> bool {
+    *n == 0
 }
 
 #[derive(Serialize)]
@@ -80,6 +88,7 @@ fn section<'a>(s: &'a SharedSection<'a>, format: &Format) -> Section<'a> {
         page: s.page.as_ref().map(|p| page(p, format)),
         pages: s.pages.iter().map(|p| page(p, format)).collect(),
         sections: s.sections.iter().map(|n| section(n, format)).collect(),
+        after: s.after,
     }
 }
 
