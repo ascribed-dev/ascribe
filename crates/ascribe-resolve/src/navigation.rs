@@ -18,7 +18,10 @@
 //!    top section is never placed by its page: it comes after the root's
 //!    pages, as every other does (decision #610).
 //! 3. **The file's order over it:** the sections the file lists, in its
-//!    order, then the rest in path order, but a section below the root
+//!    order, then the rest in path order. The root's own group, its own
+//!    page and its pages, comes after the top sections the file lists
+//!    before `folder = ""` (decision #1558), and the home page still opens
+//!    reading order. A section below the root
 //!    whose own page is beside its folder stays where that page is; in a
 //!    section that lists `pages`, those pages in its order, then the rest by
 //!    title. A name that's no page of the folder, or a folder with no pages,
@@ -70,6 +73,11 @@ pub struct Section {
     pub sections: Vec<Section>,
     /// Whether `ascribe.nav` lists it.
     pub listed: bool,
+    /// At the content root, how many of its [`Section::sections`] come
+    /// before its own group of pages, its own page and its pages that
+    /// aren't beside a top folder: the top sections `ascribe.nav` lists
+    /// before `folder = ""` (decision #1558). Zero below the root.
+    pub after: usize,
 }
 
 impl Section {
@@ -94,18 +102,24 @@ impl Section {
     /// a build's share: depth first, its own page, then its pages, each
     /// nested section whose own page is beside its folder right after that
     /// page, and the other nested sections after them, each from its own
-    /// page. The content root reads its own page and its pages that aren't
-    /// beside a folder, then each top section from its own page.
+    /// page. The content root reads its own page, the home page, then the
+    /// top sections [before its group](Section::after), its pages that
+    /// aren't beside a folder, and the other top sections, each from its
+    /// own page.
     pub fn reading_order(&self) -> Vec<&RelPath> {
         let mut out = Vec::new();
         if self.folder.is_empty() {
             out.extend(&self.page);
+            let after = self.after.min(self.sections.len());
+            for section in &self.sections[..after] {
+                section.read(true, &mut out);
+            }
             out.extend(
                 self.pages
                     .iter()
                     .filter(|p| !self.sections.iter().any(|s| s.page.as_ref() == Some(*p))),
             );
-            for section in &self.sections {
+            for section in &self.sections[after..] {
                 section.read(true, &mut out);
             }
         } else {
@@ -199,6 +213,10 @@ pub struct SharedSection<'a> {
     pub pages: Vec<NavPage<'a>>,
     /// Its nested sections that keep a page, in order.
     pub sections: Vec<SharedSection<'a>>,
+    /// At the content root, how many of its `sections` come before its own
+    /// group of pages, as [`Section::after`] says of the project's. Zero
+    /// below the root.
+    pub after: usize,
 }
 
 impl<'a> SharedSection<'a> {
@@ -206,14 +224,20 @@ impl<'a> SharedSection<'a> {
     /// pages, each nested section whose own page is beside its folder right
     /// after that page, with its pages and nested sections, and the other
     /// nested sections after them, each from its own page. The content root
-    /// reads as a sidebar groups it: its own page and its pages that aren't
-    /// beside a folder, then each top section from its own page.
+    /// reads as a sidebar groups it, but for the home page, which always
+    /// comes first: its own page, then the top sections
+    /// [before its group](SharedSection::after), its pages that aren't
+    /// beside a folder, and the other top sections, each from its own page.
     pub fn reading_order(&self) -> Vec<&NavPage<'a>> {
         let mut out = Vec::new();
         if self.folder.is_empty() {
             out.extend(&self.page);
+            let after = self.after.min(self.sections.len());
+            for section in &self.sections[..after] {
+                section.read(true, &mut out);
+            }
             out.extend(self.pages.iter().filter(|p| !self.is_beside(p)));
-            for section in &self.sections {
+            for section in &self.sections[after..] {
                 section.read(true, &mut out);
             }
         } else {
@@ -343,6 +367,7 @@ impl Navigation {
                     page: None,
                     pages: Vec::new(),
                     sections: Vec::new(),
+                    after: 0,
                 }),
         }
     }
@@ -394,8 +419,19 @@ impl Maker<'_> {
         // Listed sections in the file's order, then the rest in path order
         // (already so); then, below the root, each one placed by its page
         // beside the folder moves to where that page is.
+        let mut after = 0;
         if let Some(file) = self.file {
             nested.sort_by_key(|s| file.position(&s.folder).unwrap_or(usize::MAX));
+            // The root's own group comes after the top sections listed
+            // before it, and first when it isn't listed.
+            if folder.is_empty()
+                && let Some(root) = file.position("")
+            {
+                after = nested
+                    .iter()
+                    .filter(|s| file.position(&s.folder).is_some_and(|at| at < root))
+                    .count();
+            }
         }
         let (mut sections, rest): (Vec<Section>, Vec<Section>) = nested
             .into_iter()
@@ -413,6 +449,7 @@ impl Maker<'_> {
             pages,
             sections,
             listed: entry.is_some(),
+            after,
         }
     }
 
@@ -497,11 +534,16 @@ impl<'a> Sharer<'a> {
     fn section(&self, section: &'a Section, root: bool) -> Option<SharedSection<'a>> {
         let page = section.page.as_ref().and_then(|p| self.page(p));
         let pages: Vec<NavPage<'a>> = section.pages.iter().filter_map(|p| self.page(p)).collect();
-        let sections: Vec<SharedSection<'a>> = section
-            .sections
-            .iter()
-            .filter_map(|s| self.section(s, false))
-            .collect();
+        let mut sections: Vec<SharedSection<'a>> = Vec::new();
+        let mut after = 0;
+        for (at, nested) in section.sections.iter().enumerate() {
+            if let Some(shared) = self.section(nested, false) {
+                sections.push(shared);
+                if at < section.after {
+                    after += 1;
+                }
+            }
+        }
         if !root && page.is_none() && pages.is_empty() && sections.is_empty() {
             return None;
         }
@@ -518,6 +560,7 @@ impl<'a> Sharer<'a> {
             page,
             pages,
             sections,
+            after,
         })
     }
 

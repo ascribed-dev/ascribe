@@ -272,13 +272,14 @@ fn name_and_summary_of(
 }
 
 /// The entries in the navigation's sections ([`crate::navigation`]): the
-/// root's own page and its pages first, under the root's label, then a
+/// root's own page and its pages under the root's label, first unless
+/// `ascribe.nav` lists top sections before the root (decision #1558), and a
 /// section for each top section, in order, with the pages of the sections
 /// nested in it folded in, in reading order. A top section's own page comes
 /// first in it, and its heading is its label from `ascribe.nav`, else that
 /// page's title, else its folder's name. A section with no page offered is
 /// left out, and an offered page the navigation doesn't place comes last in
-/// the first section.
+/// the root's.
 fn sections<'a>(entries: Vec<Entry<'a>>, navigation: &BuildNavigation<'_>) -> Vec<Section<'a>> {
     let order: Vec<RelPath> = entries.iter().map(|e| e.page.clone()).collect();
     let mut by_page: BTreeMap<RelPath, Entry<'a>> =
@@ -303,8 +304,9 @@ fn sections<'a>(entries: Vec<Entry<'a>>, navigation: &BuildNavigation<'_>) -> Ve
         }
         start.entries.extend(by_page.remove(&page.page.path));
     }
-    let mut sections = vec![start];
-    for nested in &root.sections {
+    let mut sections = Vec::new();
+    let mut start_at = 0;
+    for (at, nested) in root.sections.iter().enumerate() {
         let entries: Vec<Entry<'a>> = nested
             .reading_order()
             .into_iter()
@@ -338,12 +340,16 @@ fn sections<'a>(entries: Vec<Entry<'a>>, navigation: &BuildNavigation<'_>) -> Ve
             own,
             entries,
         });
+        if at < root.after {
+            start_at = sections.len();
+        }
     }
     for page in &order {
         if let Some(entry) = by_page.remove(page) {
-            sections[0].entries.push(entry);
+            start.entries.push(entry);
         }
     }
+    sections.insert(start_at, start);
     sections.retain(|s| !s.entries.is_empty());
     sections
 }

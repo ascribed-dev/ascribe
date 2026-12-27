@@ -331,15 +331,15 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 
 ### ASC232 `nav-folder-unknown`
 @id {permalink=true}: ASC232
-@summary: A `folder` in `ascribe.nav` that isn't a section, when a section's folder is close enough to it to be a misspelling, or when its name or a folder's above it begins with `_`.
+@summary: A `folder` in `ascribe.nav` that isn't a section, when a section's folder is close enough to it to be a misspelling, or when it holds fragments: its name or a folder's above it begins with `_`, or a fragment pattern makes a page in it one.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.8]({repo}/blob/main/SPEC.md#78-navigation)
 
-**When:** A `folder` in `ascribe.nav` that isn't a section, when a section's folder is close enough to it to be a misspelling, or when its name or a folder's above it begins with `_`.
+**When:** A `folder` in `ascribe.nav` that isn't a section, when a section's folder is close enough to it to be a misspelling, or when it holds fragments: its name or a folder's above it begins with `_`, or a fragment pattern makes a page in it one.
 
 **Message:** `{folder}` holds fragments, which are no section's pages, so it isn't a section
 
-**Fix:** Write the path of a folder with a page in it or under it, from the content root, ending in `/`, as it is on disk, case included, or remove the section's table. A folder whose name starts with `_` holds fragments, and isn't a section. The fix offered changes the folder to the closest section's; check it's the one you meant. Until the folder matches a section, its table is passed over. A folder that isn't close to any section's, such as one whose last page was deleted, is `nav-section-empty`, advice, instead.
+**Fix:** Write the path of a folder with a page in it or under it, from the content root, ending in `/`, as it is on disk, case included, or remove the section's table. A folder whose name starts with `_`, or where `[fragments]` patterns make a page a fragment, holds fragments, and isn't a section. The fix offered changes the folder to the closest section's; check it's the one you meant. Until the folder matches a section, its table is passed over. A folder that isn't close to any section's, such as one whose last page was deleted, is `nav-section-empty`, advice, instead.
 
 **Read more:** [The file](../navigation/index.md#the-file) in the navigation reference.
 

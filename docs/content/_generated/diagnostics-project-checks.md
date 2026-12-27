@@ -345,7 +345,7 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.8]({repo}/blob/main/SPEC.md#78-navigation)
 
-**When:** A `folder` in `ascribe.nav` isn't a section, because no page is in it or under it, and no section's folder is close enough to it to be a misspelling. One that is close, or whose name begins with `_`, is `nav-folder-unknown`, an error.
+**When:** A `folder` in `ascribe.nav` isn't a section, because no page is in it or under it, and no section's folder is close enough to it to be a misspelling. One that is close, or that holds fragments, is `nav-folder-unknown`, an error.
 
 **Message:** `{folder}` has no pages in it or under it, so the sidebar leaves it out until it has one
 

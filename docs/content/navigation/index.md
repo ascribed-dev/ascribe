@@ -13,10 +13,10 @@ To choose the order and the labels, see [Put your pages in order](order.md).
 
 | Term | What it is |
 |---|---|
-| Section | The content root, or a folder under it with a page at any depth. Fragments aren't pages, so a folder whose name starts with `_` isn't a section. A page is in its folder's section, and only there: to move it to another, move the file. |
+| Section | The content root, or a folder under it with a page at any depth. Fragments aren't pages, so a folder of fragments isn't a section: one whose name starts with `_`, or where a pattern in [`[fragments]`](../content-model/index.md#4-typesname-and-fragments) makes a page a fragment. A page is in its folder's section, and only there: to move it to another, move the file. |
 | A section's own page | Its `index.md`, or else the page beside the folder with the folder's name, such as `checks/diagnostics.md` for `checks/diagnostics/`. A page beside its folder is also one of the parent section's pages, which decides [where the section sits](#a-nested-section-s-place). The content root's own page is its `index.md`, the home page. |
 | Label | A section's `label` in the file, else its own page's title, else its folder's name with `-` and `_` as spaces and its first letter capitalized. The content root's is **Start** unless the file gives it another. A page's label is its [`nav-label`](#a-page-s-label), else its title. |
-| Reading order | A section's own page, then its pages and nested sections in order, each nested section [where it sits](#a-nested-section-s-place); from the content root, depth first: the root's own page and its other pages first, then each top section from its own page, as the sidebar's groups are. It's the order of previous and next, an archive, and a section's pages in `llms.txt`. The home page has no previous. |
+| Reading order | A section's own page, then its pages and nested sections in order, each nested section [where it sits](#a-nested-section-s-place); from the content root, depth first: the home page first, then the sidebar's groups in order, each top section from its own page and Start's other pages [where Start sits](#where-start-sits). It's the order of previous and next, an archive, and a section's pages in `llms.txt`. The home page has no previous. |
 
 ## The default order
 
@@ -31,7 +31,24 @@ With no file, and for whatever the file leaves out:
 
 Below the content root, a nested section whose own page is beside its folder, such as `checks/diagnostics/` with `checks/diagnostics.md`, sits where that page sits among its parent's pages, in the default order and in the file's. Its own `[[sections]]` table doesn't move it: to move it, move the page in the parent's `pages`. Any other nested section comes after its parent's pages.
 
-A top section comes after Start's pages, and is ordered among the top sections, by its `[[sections]]` table or in path order. That holds even when its own page is beside its folder, such as `guides.md` beside `guides/`: it's never placed by where its page would sit among Start's.
+A top section is ordered among the top sections, by its `[[sections]]` table or in path order, and comes after Start's pages unless the file [places Start later](#where-start-sits). That holds even when its own page is beside its folder, such as `guides.md` beside `guides/`: it's never placed by where its page would sit among Start's.
+
+## Where Start sits
+@id: where-start-sits
+
+Start, the content root's group, is the home page and the root's other pages, but those beside a top folder, which head that folder's group. It comes first in the sidebar unless `ascribe.nav` lists top sections before `folder = ""`: then it comes after them, and the sections the file doesn't list come after it.
+
+```toml
+version = 1
+
+[[sections]]
+folder = "guides/"
+
+[[sections]]
+folder = ""
+```
+
+Here the sidebar shows Guides, then Start, then the other top sections. Reading order follows the sidebar, but the home page always comes first and has no previous: its next is the first page of Guides, and the last page of Guides leads to Start's other pages. A file that lists the root first, or doesn't list it, keeps Start first.
 
 ## A page's label
 @id: a-page-s-label
@@ -88,7 +105,7 @@ Once the file reads, `ascribe check` and the editor hold it to the project. Each
 | Problem | Reported | What fixes it |
 |---|---|---|
 | `nav-page-unknown`, error | At a `pages` entry that isn't a page in the section's folder: a misspelling, another case, a path with `/`, or the section's own `index.md` | Write the file name as it is on disk. The fix offered changes it to the closest page's name, so check it's the one you meant. |
-| `nav-folder-unknown`, error | At a `folder` that isn't a section and is likely a mistake: its case or spelling is close to a section's folder, or its name starts with `_` | Write a section's folder as it is on disk. The fix offered changes it to the closest section's. |
+| `nav-folder-unknown`, error | At a `folder` that isn't a section and is likely a mistake: its case or spelling is close to a section's folder, or it's a folder of fragments | Write a section's folder as it is on disk. The fix offered changes it to the closest section's. |
 | `nav-section-empty`, advice | At a `folder` with no pages in it or under it whose name isn't close to any section's, such as a section whose last page was deleted. Builds carry on and leave the section out. | Nothing, while it's empty on purpose: its table counts again once the folder has a page. Remove the table if the section is gone for good. |
 | `nav-duplicate`, error | At a folder listed a second time, or a page named a second time in one `pages` | Only the first counts. The fix removes the second table or entry, so keep what you need from it in the first. |
 | `section-page-both`, error | On a folder's `index.md` when the page beside the folder has its name too, with or without the file | Keep one of them as the section's own page. Until then, the `index.md` is. |

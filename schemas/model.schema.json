@@ -427,6 +427,11 @@
     "ModelNavSection": {
       "description": "A section of the navigation: a folder and its pages, in order.",
       "properties": {
+        "after": {
+          "description": "At the root, how many of `sections` come before its own group of\npages: the top sections `ascribe.nav` lists before the root. Absent\nwhen none do.",
+          "minimum": 0,
+          "type": "integer"
+        },
         "folder": {
           "description": "The folder, from the content root, ending in `/`; `\"\"` for the root.",
           "type": "string"

@@ -93,7 +93,8 @@ export type PagesNode =
 
 /**
  * The Pages view's top level: the root section, Start, with its own page
- * and its pages; each top section, in the navigation's order, a top
+ * and its pages, after the top sections `ascribe.nav` lists before the root
+ * (decision #1558); each top section, in the navigation's order, a top
  * section's own page beside its folder heading it rather than among Start's
  * pages, as `sidebar()` and `nav.json` have it (decision #610); then the
  * fragments by folder. Every node knows its parent and its children. With
@@ -145,11 +146,15 @@ function allPages(inventory: InventoryResult): PagesNode[] {
   const roots: PagesNode[] = [];
   const root = inventory.navigation;
   if (root) {
-    roots.push(sectionNode(root, undefined, false, undefined, pages));
-    // No top section sits among the root's pages: each comes after Start.
-    for (const nested of root.sections) {
+    // No top section sits among the root's pages: Start comes after the
+    // ones `ascribe.nav` lists before the root, and first otherwise.
+    const after = Math.min(root.after ?? 0, root.sections.length);
+    root.sections.forEach((nested, at) => {
+      if (at === after) roots.push(sectionNode(root, undefined, false, undefined, pages));
       roots.push(sectionNode(nested, root, false, undefined, pages));
-    }
+    });
+    if (after === root.sections.length)
+      roots.push(sectionNode(root, undefined, false, undefined, pages));
   }
   if (inventory.fragments.length > 0) {
     const fragments: PagesNode = { kind: "fragments", parent: undefined, children: [] };
