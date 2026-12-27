@@ -1,0 +1,144 @@
+# Held-out long-page set, written 2026-12-27 from the pages' headings before any run on
+# this corpus. Corpus: Ascribe's repository docs (SPEC.md, ARCHITECTURE.md, CONTRIBUTING.md,
+# RELEASING.md, AGENTS.md, project-docs/{decisions,checklists,outside,measures}.md).
+# Each answer is a page and the headings of the sections that answer it.
+[[q]]
+query = "how do I nest a directive inside a list item"
+page = "SPEC.md"
+headings = ["3.9 Directives inside lists and blockquotes"]
+[[q]]
+query = "what attributes can a directive take"
+page = "SPEC.md"
+headings = ["3.3 Attributes", "3.3.1 Info-string attributes"]
+[[q]]
+query = "include another file in a page"
+page = "SPEC.md"
+headings = ["4.2 `@include`"]
+[[q]]
+query = "mark a feature as available only in some versions"
+page = "SPEC.md"
+headings = ["4.4 `@available`", "Availability specs", "Feature keys"]
+[[q]]
+query = "show a region of a code file"
+page = "SPEC.md"
+headings = ["4.8 `@snippet`", "Regions"]
+[[q]]
+query = "how are heading ids made"
+page = "SPEC.md"
+headings = ["5.5 Heading ids"]
+[[q]]
+query = "glossary term inline"
+page = "SPEC.md"
+headings = ["5.4 Glossary terms", "4.11 `@term`"]
+[[q]]
+query = "escape an at sign at the start of a line"
+page = "SPEC.md"
+headings = ["2.3 Escapes"]
+[[q]]
+query = "what is the difference between a page and a fragment"
+page = "SPEC.md"
+headings = ["2.2 Pages and fragments"]
+[[q]]
+query = "validation levels error warning advice"
+page = "SPEC.md"
+headings = ["8.1 Validation levels"]
+[[q]]
+query = "canonical formatting of a document"
+page = "SPEC.md"
+headings = ["8.3 Canonical form"]
+[[q]]
+query = "how does compilation resolve phrases and includes"
+page = "SPEC.md"
+headings = ["9.2 Resolution", "9.1 Pipeline"]
+[[q]]
+query = "pull pages from another repository"
+page = "SPEC.md"
+headings = ["7.4 Sources in another repository", "7.9 Taking from another project"]
+[[q]]
+query = "retired permalinks"
+page = "SPEC.md"
+headings = ["7.6 Retired and moved permalinks"]
+[[q]]
+query = "why markdown and not a new syntax"
+page = "SPEC.md"
+headings = ["Appendix C. Design rationale", "1.2 Design principles", "1.4 Relationship to CommonMark"]
+[[q]]
+query = "which crate depends on which"
+page = "ARCHITECTURE.md"
+headings = ["How the crates depend on each other"]
+[[q]]
+query = "why are there two html renderers"
+page = "ARCHITECTURE.md"
+headings = ["Two HTML renderers"]
+[[q]]
+query = "where does a command start in the code"
+page = "ARCHITECTURE.md"
+headings = ["Each command's entry"]
+[[q]]
+query = "rewrite generated test files"
+page = "ARCHITECTURE.md"
+headings = ["`ASCRIBE_BLESS=1`"]
+[[q]]
+query = "fuzz testing"
+page = "CONTRIBUTING.md"
+headings = ["Fuzzing"]
+[[q]]
+query = "refactor must not change output"
+page = "CONTRIBUTING.md"
+headings = ["A clean-up that changes no output"]
+[[q]]
+query = "my checkout moved and the build broke"
+page = "CONTRIBUTING.md"
+headings = ["If you move a checkout"]
+[[q]]
+query = "naming conventions for command line flags"
+page = "CONTRIBUTING.md"
+headings = ["Command-line conventions"]
+[[q]]
+query = "homebrew tap update after release"
+page = "RELEASING.md"
+headings = ["9. Update the Homebrew tap", "5. The Homebrew tap"]
+[[q]]
+query = "npm trusted publishing setup"
+page = "RELEASING.md"
+headings = ["3. npm: trusted publishing"]
+[[q]]
+query = "nightly build is broken"
+page = "RELEASING.md"
+headings = ["A bad canary", "The nightly canary"]
+[[q]]
+query = "vs code marketplace login fails"
+page = "RELEASING.md"
+headings = ["The Marketplace identity: failures we've seen, and a one-off check", "The Marketplace login", "4. VS Code Marketplace: a managed identity"]
+[[q]]
+query = "dry run before tagging a release"
+page = "RELEASING.md"
+headings = ["5. Dry run"]
+[[q]]
+query = "who owns the domain"
+page = "project-docs/outside.md"
+headings = ["Netlify and the domain"]
+[[q]]
+query = "which secrets does the npm account need"
+page = "project-docs/outside.md"
+headings = ["npm"]
+[[q]]
+query = "what must a new command touch"
+page = "project-docs/checklists.md"
+headings = ["A new command or option"]
+[[q]]
+query = "changing the site markup checklist"
+page = "project-docs/checklists.md"
+headings = ["A change to the site output's markup"]
+[[q]]
+query = "decisions about the npm packages"
+page = "project-docs/decisions.md"
+headings = ["The npm packages"]
+[[q]]
+query = "why was the look of the site decided"
+page = "project-docs/decisions.md"
+headings = ["The look"]
+[[q]]
+query = "how fast is search on a big project"
+page = "project-docs/measures.md"
+headings = ["Search: time and memory on a large project", "Loading, reading, and ranking on every core, #1531, 2026-12-26"]
