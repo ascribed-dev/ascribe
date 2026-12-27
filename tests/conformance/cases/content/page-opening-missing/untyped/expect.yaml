@@ -1,0 +1,13 @@
+description: >-
+  In a project that declares types, a page whose type is missing or unknown
+  is reported for its type and for its opening, as a typed page is: the
+  opening doesn't depend on the type.
+spec: ["2.1"]
+tags: [check]
+
+diagnostics:
+  - {slug: content-type-missing, file: missing.md, line: 1}
+  - {slug: page-opening-missing, file: missing.md, line: 5, severity: advice}
+  - {slug: content-type-unknown, file: unknown.md, line: 2}
+  - {slug: page-opening-missing, file: unknown.md, line: 6}
+  - {slug: page-opening-missing, file: typed.md, line: 6}

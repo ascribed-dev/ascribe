@@ -28,6 +28,7 @@ pub const SETTINGS: &[(DiagnosticSlug, &[&str])] = &[
     (diagnostics::IMAGE_STALE, &["limit"]),
     (diagnostics::MEMO_LONG, &["limit"]),
     (diagnostics::SUMMARY_LONG, &["limit"]),
+    (diagnostics::PARAGRAPH_LONG, &["limit"]),
 ];
 
 impl Loader<'_> {

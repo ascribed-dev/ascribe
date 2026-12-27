@@ -5,7 +5,7 @@ use ascribe_core::AssetUse;
 use ascribe_resolve::{LinkTarget, RefKind, ResolvedBlock};
 use ascribe_syntax::{Image, Inline, InlineKind, Link, LinkForm};
 
-use super::Renderer;
+use super::{PathLinks, Renderer};
 use crate::assets::{encode_path, markdown_destination, starts_reference};
 use crate::labels::{plain_text, sourced_inlines};
 
@@ -214,16 +214,18 @@ fn link_inline(
     }
     let destination = match resolved.map(|l| &l.target) {
         Some(LinkTarget::External) => Some(markdown_destination(&link.destination)),
-        // In the outputs for agents, a page in the build is its Markdown
-        // version; a link out of a line keeps the other line's address.
+        // Written as paths, a page is its path from the content root; in the
+        // outputs for agents, it's its Markdown version. A link out of a
+        // line keeps the other line's address.
         Some(LinkTarget::Page {
             page,
             id,
             url,
             line,
             ..
-        }) => Some(markdown_destination(&match (r.agents, line) {
-            (Some(agents), None) => agents.markdown_link(page, id.as_deref()),
+        }) => Some(markdown_destination(&match (r.paths, r.agents, line) {
+            (Some(_), _, None) => PathLinks::page_link(page, id.as_deref()),
+            (None, Some(agents), None) => agents.markdown_link(page, id.as_deref()),
             _ => r.page.emit.absolute_url(url),
         })),
         Some(LinkTarget::Asset { path, fragment }) => Some(asset_destination(
@@ -241,8 +243,12 @@ fn link_inline(
         Some(LinkTarget::Unresolved | LinkTarget::Sourced { .. }) => None,
         // A glossary link (SPEC §5.4): an ordinary link to a route or a URL.
         None => Some(markdown_destination(
-            &r.agents
-                .and_then(|agents| agents.route_link(&link.destination))
+            &r.paths
+                .and_then(|paths| paths.route_link(&link.destination))
+                .or_else(|| {
+                    r.agents
+                        .and_then(|agents| agents.route_link(&link.destination))
+                })
                 .unwrap_or_else(|| r.page.emit.absolute_url(&link.destination)),
         )),
     };

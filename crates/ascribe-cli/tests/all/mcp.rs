@@ -531,7 +531,7 @@ fn resolve_shows_a_permalinks_help() {
 /// `ascribe_resolve` with `emit` returns what `ascribe resolve --emit`
 /// writes: `site` the site output's Markdown, with its elements, and
 /// `plain` the default. With `go:<name>`, `emit` is the command's usage
-/// error.
+/// error. And `links` is `--links`.
 #[test]
 fn resolve_takes_emit() {
     let repo = repository();
@@ -590,6 +590,26 @@ fn resolve_takes_emit() {
         json!({ "page": page, "build": "cloud", "emit": "html" }),
     );
     assert!(message.contains("`plain` or `site`"), "{message}");
+
+    // `links` is `--links`.
+    let (text, _) = server.call_ok(
+        "ascribe_resolve",
+        json!({ "page": page, "build": "cloud", "links": "path" }),
+    );
+    assert_eq!(
+        text,
+        stdout(
+            root,
+            &[
+                "resolve", page, "--build", "cloud", "--links", "path", "--format", "json",
+            ],
+        )
+    );
+    let message = server.call_error(
+        "ascribe_resolve",
+        json!({ "page": page, "build": "cloud", "links": "url" }),
+    );
+    assert!(message.contains("`site` or `path`"), "{message}");
 }
 
 /// `ascribe_resolve` with `<page>#<id>` returns what `ascribe resolve

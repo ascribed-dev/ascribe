@@ -26,7 +26,7 @@ For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `doc
 | `ascribe link` | Says whether a link works, written on a given page: whether its target exists, the page's title or the heading's text, and the destination to write there. | `TARGET --from <PAGE>` | `text`, `json` |
 | `ascribe refs` |  | `TARGET [--limit <N>]` | `text`, `json` |
 | `ascribe search` | Finds the sections about a subject, best first, as their readers read them, and names the line to edit for each place. | `QUERY [PATHS]... [--type <NAME>] [--case] [--word] [--summary] [--order relevance\|path] [--build <NAME>]... [--limit <N>]` | `text`, `json` |
-| `ascribe resolve` | Resolves a page for one build and writes it as the build's plain Markdown output by default, as `ascribe build --emit plain` writes it, or, with `--emit site`, as its site output. | `PAGE [--build <NAME>] [--emit plain\|site] [--frontmatter]` | `text`, `json` |
+| `ascribe resolve` | Resolves a page for one build and writes it as the build's plain Markdown output by default, as `ascribe build --emit plain` writes it, or, with `--emit site`, as its site output. | `PAGE [--build <NAME>] [--emit plain\|site] [--frontmatter] [--links site\|path]` | `text`, `json` |
 | `ascribe rename` | Renames a phrase, a dimension's value, a heading's id, or a page, and changes everything that uses it, as the editor's rename does: it makes the same edits. | `TARGET NEW [--dry-run] [--force]` | `text`, `json` |
 | `ascribe baseline write` | Adds every advice-level problem `ascribe check` reports to `ascribe.baseline`, and makes the file when there's none. | `[--dry-run] [--force]` | `text`, `json` |
 | `ascribe baseline prune` | Removes the entries of `ascribe.baseline` that match nothing the project has any more: the problems that were fixed, and those whose text changed, which `ascribe check` reports as new. | `[--dry-run] [--force]` | `text`, `json` |
@@ -343,7 +343,7 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC229` | `template-section-empty` | advice | write | the template's section `{heading}` is still empty; write it, or remove the heading if this page doesn't need it |
 | `ASC230` | `nav-invalid` | error | write | ascribe.nav can't be read: {detail} |
 | `ASC231` | `nav-page-unknown` | error | choose | `{name}` isn't a page in `{folder}`; its pages are: {values} |
-| `ASC232` | `nav-folder-unknown` | error | choose | `{folder}` holds fragments, which are no section's pages, so it isn't a section |
+| `ASC232` | `nav-folder-unknown` | error | choose | `{folder}` isn't a section: no page is in it or in a folder under it |
 | `ASC233` | `nav-duplicate` | error | fix | the section `{folder}` is listed already, earlier in the file; its first table is the one that counts |
 | `ASC234` | `section-page-both` | error | choose | `{folder}` has this `index.md` and `{page}` beside it, and a section has one own page; keep one of them |
 | `ASC235` | `nav-page-unplaced` | advice | fix | `{folder}`'s `pages` doesn't name {pages}: the sidebar puts the pages it leaves out after those it names, by title |
@@ -419,7 +419,7 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC310` | `model-source-scheme` | error | write | source `{source}` is named like the URL scheme `{source}:`, so a link to `{source}:…` would read both as a URL and as a file through the source; give the source another name |
 | `ASC311` | `model-search-synonym` | error | write | `{key}` is `{word}`, the key itself; every word searches for itself already |
 | `ASC313` | `table-cell-shown-as-text` | warning | outside | the `{column}` of row {row} in `{file}` comes from another repository, so it shows {shown} as text |
-| `ASC319` | `nav-section-empty` | advice | write | `{folder}` has no pages in it or under it, so the sidebar leaves it out until it has one |
+| `ASC316` | `paragraph-long` | advice | write | this paragraph is {words} words, over the {limit} limit; split it, or make part of it a list or a table |
 
 ## The VS Code extension
 

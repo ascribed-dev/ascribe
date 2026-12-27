@@ -1,0 +1,7 @@
+description: >-
+  `paragraph-long` is off unless the project names it in `[checks]`: a
+  paragraph of 151 words isn't reported.
+spec: ["7.2"]
+tags: [check]
+
+diagnostics: []

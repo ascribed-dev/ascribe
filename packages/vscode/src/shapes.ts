@@ -370,7 +370,7 @@ export interface CheckEntry {
   problems: SettingProblem[];
   /**
    * Its `limit`, for a check that takes one: `page-size`, `image-large`,
-   * `memo-long`, and `summary-long`.
+   * `memo-long`, `summary-long`, and `paragraph-long`.
    */
   limit: CheckLimit | null;
 }

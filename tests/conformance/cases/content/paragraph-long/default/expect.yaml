@@ -1,0 +1,9 @@
+description: >-
+  Named with a level and no `limit`, `paragraph-long` reports a paragraph
+  longer than 150 words: the first paragraph is 150 words and isn't
+  reported, and the second, 151 words, is.
+spec: ["7.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: paragraph-long, line: 16}

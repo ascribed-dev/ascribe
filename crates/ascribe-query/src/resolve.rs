@@ -31,6 +31,31 @@ pub enum Emit {
     Site,
 }
 
+/// How the plain form writes a link to a page of the project, by the name
+/// `ascribe resolve --links` gives it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Links {
+    /// As the build's page writes it: the page's address on the site.
+    #[default]
+    Site,
+    /// As the page's path from the content root, and `#` and the heading's
+    /// id, as `guides/setup.md#install`: what `ascribe resolve` takes back,
+    /// for a reader of the docs as files. A link to a file or out of the
+    /// project is written as it is under `Site`.
+    Path,
+}
+
+impl Links {
+    /// The plain emitter for `project` that writes links this way.
+    fn plain(self, project: &Project) -> PlainEmitter {
+        let plain = PlainEmitter::new(project.model()).with_html_links();
+        match self {
+            Links::Site => plain,
+            Links::Path => plain.with_path_links(project),
+        }
+    }
+}
+
 /// What `ascribe resolve <PAGE> --format json` answers.
 #[derive(Debug, Serialize)]
 #[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
@@ -67,7 +92,8 @@ pub struct Resolved {
 /// between `---` lines: the resolved frontmatter for the plain form, the site
 /// output's own for the site form. The site form has no source anchors, and
 /// its assets are named where a build would put them, not copied.
-/// `project_root` is the directory of `ascribe.toml`.
+/// `project_root` is the directory of `ascribe.toml`. The plain form writes
+/// a link to a page as `links` says; the site form, as the site output does.
 ///
 /// # Errors
 ///
@@ -79,8 +105,15 @@ pub fn resolve(
     build: &Build,
     emit: Emit,
     frontmatter: bool,
+    links: Links,
 ) -> Result<Resolved, QueryError> {
-    match page_or_section(project, project_root, path, None, build, emit, frontmatter)? {
+    let asked = Asked {
+        id: None,
+        emit,
+        frontmatter,
+        links,
+    };
+    match page_or_section(project, project_root, path, build, asked)? {
         ResolvedSection::Found(resolved) => Ok(resolved),
         // Only a section can be missing; a page that isn't there is
         // `NotASource`.
@@ -110,6 +143,7 @@ pub enum ResolvedSection {
 /// on the published page. When the page has the heading but the build
 /// leaves it out, the answer's `not_published` says so, as for a page the
 /// build doesn't publish. `project_root` is the directory of `ascribe.toml`.
+/// A link to a page is written as `links` says.
 ///
 /// # Errors
 ///
@@ -120,28 +154,40 @@ pub fn resolve_section(
     path: &RelPath,
     id: &str,
     build: &Build,
+    links: Links,
 ) -> Result<ResolvedSection, QueryError> {
-    page_or_section(
-        project,
-        project_root,
-        path,
-        Some(id),
-        build,
-        Emit::Plain,
-        false,
-    )
+    let asked = Asked {
+        id: Some(id),
+        emit: Emit::Plain,
+        frontmatter: false,
+        links,
+    };
+    page_or_section(project, project_root, path, build, asked)
 }
 
-/// [`resolve`], or with `id`, [`resolve_section`].
+/// What [`page_or_section`] is asked for.
+struct Asked<'a> {
+    /// The heading's id, for one section.
+    id: Option<&'a str>,
+    emit: Emit,
+    frontmatter: bool,
+    links: Links,
+}
+
+/// [`resolve`], or with an id, [`resolve_section`].
 fn page_or_section(
     project: &Project,
     project_root: &Path,
     path: &RelPath,
-    id: Option<&str>,
     build: &Build,
-    emit: Emit,
-    frontmatter: bool,
+    asked: Asked<'_>,
 ) -> Result<ResolvedSection, QueryError> {
+    let Asked {
+        id,
+        emit,
+        frontmatter,
+        links,
+    } = asked;
     let file = project.file(path).ok_or_else(|| QueryError::NotASource {
         path: path.to_string(),
     })?;
@@ -180,7 +226,7 @@ fn page_or_section(
     };
     let cx = EmitContext::new(project, project_root, build);
     if let Some(id) = id {
-        let plain = PlainEmitter::new(project.model()).with_html_links();
+        let plain = links.plain(project);
         let section =
             anchor(&page, id).and_then(|anchor| plain_section(&cx, &plain, &page, &anchor));
         match section {
@@ -206,8 +252,8 @@ fn page_or_section(
         Emit::Plain => {
             // One page alone: a link keeps its page's HTML address, since
             // the anchors its fragment has in another page's Markdown are
-            // the build's to work out (decision #1023).
-            let plain = PlainEmitter::new(project.model()).with_html_links();
+            // the build's to work out (decision #1023); or, asked, its path.
+            let plain = links.plain(project);
             let emitted = emit_page(&plain, &cx, &page)?;
             if frontmatter && let Some(value) = page.frontmatter.as_ref().filter(|v| !v.is_null()) {
                 // A value parsed from YAML always writes back as YAML; were it
@@ -316,12 +362,14 @@ pub enum PermalinkHelp {
 
 /// The help `build` gives for the permalink `name`: its entry in the build's
 /// `_ascribe/help.json`, from the function that writes the file, so the two
-/// can't disagree. `project_root` is the directory of `ascribe.toml`.
+/// can't disagree; a link to a page in its text is written as `links`
+/// says. `project_root` is the directory of `ascribe.toml`.
 pub fn permalink(
     project: &Project,
     project_root: &Path,
     name: &str,
     build: &Build,
+    links: Links,
 ) -> PermalinkHelp {
     // An older line's addresses are under its folder, as its output's are.
     let project = project.for_build(build);
@@ -329,7 +377,12 @@ pub fn permalink(
     let router = AstroRouter::from_consumer(&project.model().consumer);
     let resolved = project.resolve_build(build, &router);
     let cx = EmitContext::new(project, project_root, build);
-    match help(&cx, &resolved, name) {
+    // The file's own text, unless links are asked for as paths.
+    let plain = match links {
+        Links::Site => PlainEmitter::new(project.model()),
+        Links::Path => PlainEmitter::new(project.model()).with_path_links(project),
+    };
+    match help(&cx, &plain, &resolved, name) {
         Help::Entry(entry) => {
             let (version, build, line) = help_header(&cx);
             PermalinkHelp::Found(Box::new(ResolvedPermalink {
@@ -393,8 +446,10 @@ mod tests {
             let emitter = SiteEmitter::new(project.model());
             let paths: Vec<RelPath> = index.pages().map(|file| file.path.clone()).collect();
             for path in paths {
-                let whole = resolve(index, &root, &path, build, Emit::Site, true).unwrap();
-                let body = resolve(index, &root, &path, build, Emit::Site, false).unwrap();
+                let whole =
+                    resolve(index, &root, &path, build, Emit::Site, true, Links::Site).unwrap();
+                let body =
+                    resolve(index, &root, &path, build, Emit::Site, false, Links::Site).unwrap();
                 assert_eq!(whole.emit, Emit::Site);
                 if whole.not_published.is_some() {
                     assert!(whole.text.is_empty() && body.text.is_empty());
@@ -428,7 +483,7 @@ mod tests {
         let index = loaded.index();
         let build = &loaded.model().builds[0];
         let path = RelPath::parse("Reference/Options.md").unwrap();
-        let text = resolve(index, &root, &path, build, Emit::Plain, false)
+        let text = resolve(index, &root, &path, build, Emit::Plain, false, Links::Site)
             .unwrap()
             .text;
         assert!(
@@ -436,5 +491,46 @@ mod tests {
             "{text}"
         );
         assert!(!text.contains("my-setup.md"), "{text}");
+    }
+
+    /// With links as paths, the plain form writes a link to a page as the
+    /// page's path from the content root and the heading's page id, which
+    /// `resolve_section` takes back, and leaves a picture as it was.
+    #[test]
+    fn links_as_paths_are_paths_from_the_content_root() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/astro-site");
+        let loaded = ascribe_check::load(&root.join("ascribe.toml"))
+            .map(|w| ascribe_check::Project::new(w.snapshot()))
+            .expect("the example loads");
+        let index = loaded.index();
+        let build = &loaded.model().builds[0];
+        let path = RelPath::parse("Reference/Options.md").unwrap();
+        let site = resolve(index, &root, &path, build, Emit::Plain, false, Links::Site)
+            .unwrap()
+            .text;
+        let text = resolve(index, &root, &path, build, Emit::Plain, false, Links::Path)
+            .unwrap()
+            .text;
+        assert!(
+            text.contains("(<Guides/My Setup.md#weave-config>)"),
+            "{text}"
+        );
+        assert!(!text.contains("guides/my-setup"), "{text}");
+        // Only the link changed: the picture and the pointer to llms.txt
+        // keep their addresses.
+        assert_eq!(
+            text.replace("(<Guides/My Setup.md#weave-config>)", ""),
+            site.replace(
+                "(https://docs.example.com/docs/guides/my-setup#weave-config)",
+                ""
+            ),
+        );
+        let target = RelPath::parse("Guides/My Setup.md").unwrap();
+        let section =
+            resolve_section(index, &root, &target, "weave-config", build, Links::Path).unwrap();
+        assert!(
+            matches!(&section, ResolvedSection::Found(found) if !found.text.is_empty()),
+            "{section:?}"
+        );
     }
 }

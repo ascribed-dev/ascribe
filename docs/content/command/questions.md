@@ -147,7 +147,7 @@ A name the build doesn't publish exits with `1`, and standard error names the cl
 |---|---|
 | `0` | It wrote the page, or the permalink's help |
 | `1` | The build doesn't publish the page, the section, or the permalink; the page has no heading with the id; or the permalink is retired |
-| `2` | It couldn't run: no `ascribe.toml`, one with errors, a path that isn't a page, more than one build and no `--build`, an unknown build, an `--emit` that isn't one output or is given with `go:<name>`, `--emit site` with a section, or a page that can't be written |
+| `2` | It couldn't run: no `ascribe.toml`, one with errors, a path that isn't a page, more than one build and no `--build`, an unknown build, an `--emit` that isn't one output or is given with `go:<name>`, `--emit site` with a section or with `--links path`, or a page that can't be written |
 
 With `--format json`, the document is as follows, and its [schema](../contracts/json-reports/questions.md#ascribe-resolve) has every field:
 
@@ -171,3 +171,17 @@ Set the API key, then start Quill.
 ```
 
 An id the page has no heading for writes nothing, names the closest ids the page has on standard error, and exits with `1`, as does a heading the page has but the build leaves out, such as one available only to another build, which standard error says. A section has one form: `--emit site` with it is an error, exit `2`, and `--frontmatter` adds nothing. Its JSON has `id`, the id asked for, and `text` is the section.
+
+### Links as paths
+@available: ascribe planned
+
+`--links path` writes each link to a page of the project as the page's path from the content root, then `#` and the heading's id, where `--links site`, the default, writes the page's address on the site. It's for docs read as files: an agent that reads a section can give its link back to `ascribe resolve` as it is, without guessing a page from its address. A link written `../guides/setup.md#install` in a page comes out as `guides/setup.md#install`:
+
+```text
+$ ascribe resolve reference/limits.md#quotas --build cloud --links path
+## Quotas
+
+Each key has a quota. To raise it, [contact support](guides/support.md#quota-requests).
+```
+
+It applies to a whole page, to one section, and to a permalink's help with `go:<name>`, in the text and in the JSON's `text`. A link to a file, a link out of the project, and a link out of a line of a versioned build keep the addresses `--links site` gives them. The site form writes what a site is given, so `--links path` with `--emit site` is an error, exit `2`.
