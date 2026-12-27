@@ -51,17 +51,24 @@ pub struct Sources {
     pub own_folder: Option<RelPath>,
 }
 
+/// Whether the content walk skips a file or folder by its name alone, with
+/// everything in it: a name that starts with `.` (`.git`, `.github/`, editor
+/// state), and a folder named `node_modules`, at any depth, as a source
+/// leaves it out (SPEC §2.1, §7.3). A content root at the project's folder
+/// would otherwise make every package's README a page.
+pub fn is_skipped_name(name: &str) -> bool {
+    name.starts_with('.') || name == "node_modules"
+}
+
 /// Whether a content path names a source file by its path alone: exactly
 /// `.md`, inside the content root (no leading `..`), and not in or under
-/// anything whose name starts with `.`. A file that passes is still not a
+/// anything the walk skips by name ([`is_skipped_name`]). A file that passes is still not a
 /// source when it's inside a nested project's folder ([`in_nested_project`]),
 /// which takes knowing which directories hold an `ascribe.toml`. Discovery
 /// ([`FileSystem::sources`]) and the incremental update ([`crate::Change`])
 /// use the same rule; [`crate::Project::is_source`] applies both parts.
 pub fn is_source_path(path: &RelPath) -> bool {
-    path.is_inside()
-        && path.extension() == Some("md")
-        && !path.segments().any(|s| s.starts_with('.'))
+    path.is_inside() && path.extension() == Some("md") && !path.segments().any(is_skipped_name)
 }
 
 /// Whether a content path is in or under one of `nested`, the folders of
@@ -74,7 +81,8 @@ pub fn in_nested_project(path: &RelPath, nested: &[RelPath]) -> bool {
 pub trait FileSystem {
     /// Every source file under the content root: exactly the files whose name
     /// ends in `.md`, skipping any file or directory whose name starts with `.`
-    /// (`.github/`, `.vitepress/`, editor state), and any directory below the
+    /// (`.github/`, `.vitepress/`, editor state) or that is a folder named
+    /// `node_modules` ([`is_skipped_name`]), and any directory below the
     /// content root that holds an `ascribe.toml` (another project's folder,
     /// listed in [`Sources::nested`]). Neither the content root itself nor
     /// the project's own folder is ever skipped, so a project whose content
@@ -650,7 +658,7 @@ impl Walk {
         }
         for entry in listed {
             let name = entry.file_name().to_string_lossy().into_owned();
-            if name.starts_with('.') {
+            if is_skipped_name(&name) {
                 continue;
             }
             let path = entry.path();
@@ -754,7 +762,7 @@ impl FileSystem for MemoryFs {
             .filter_map(RelPath::parent)
             .filter(|dir| !dir.is_root() && dir.is_inside())
             .filter(|dir| Some(dir) != self.own_folder.as_ref())
-            .filter(|dir| !dir.segments().any(|s| s.starts_with('.')))
+            .filter(|dir| !dir.segments().any(is_skipped_name))
             .collect();
         holding.sort_by_key(|dir| dir.segments().count());
         for dir in holding {
@@ -998,6 +1006,61 @@ mod tests {
             ]
         );
         assert_eq!(found.nested, [p("nested")]);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_node_modules_folder_is_skipped_at_any_depth() {
+        let layout = Layout {
+            content_root: RelPath::root(),
+            output_dir: p(".ascribe/build"),
+        };
+        let fs = MemoryFs::new(&layout)
+            .with_file("README.md", "x")
+            .with_file("node_modules/x/README.md", "y")
+            .with_file("packages/app/README.md", "y")
+            .with_file("packages/app/node_modules/y/README.md", "y")
+            .with_file("packages/app/node_modules/y/ascribe.toml", "")
+            .with_file(".ascribe/build/index.md", "y")
+            // Only the exact name counts.
+            .with_file("node_modules.md", "y")
+            .with_file("my_node_modules/a.md", "y");
+        let found = fs.sources();
+        let expected = [
+            p("README.md"),
+            p("my_node_modules/a.md"),
+            p("node_modules.md"),
+            p("packages/app/README.md"),
+        ];
+        assert_eq!(found.paths, expected);
+        assert!(found.nested.is_empty());
+        assert!(!is_source_path(&p("node_modules/x/README.md")));
+
+        let dir = std::env::temp_dir().join(format!("ascribe-resolve-nm-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        for sub in [
+            "node_modules/x",
+            "packages/app/node_modules/y",
+            ".ascribe/build",
+            "my_node_modules",
+        ] {
+            fs::create_dir_all(at(&dir, sub)).expect("create dirs");
+        }
+        for file in [
+            "README.md",
+            "node_modules/x/README.md",
+            "packages/app/README.md",
+            "packages/app/node_modules/y/README.md",
+            ".ascribe/build/index.md",
+            "node_modules.md",
+            "my_node_modules/a.md",
+        ] {
+            fs::write(at(&dir, file), "x").expect("write");
+        }
+        fs::write(at(&dir, "packages/app/node_modules/y/ascribe.toml"), "").expect("write");
+        let found = DiskFs::new(&dir, &layout).sources();
+        assert_eq!(found.paths, expected);
+        assert!(found.nested.is_empty());
         let _ = fs::remove_dir_all(&dir);
     }
 

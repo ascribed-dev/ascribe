@@ -8,7 +8,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 use ascribe_core::{FileId, RelPath};
 use ascribe_model::ContentModel;
 use ascribe_model::examples::{EXAMPLES_FILE, OBSERVATIONS_FOLDER};
-use ascribe_resolve::{FileSystem, Layout, Probe, Sources, in_nested_project, is_source_path};
+use ascribe_resolve::{
+    FileSystem, Layout, Probe, Sources, in_nested_project, is_skipped_name, is_source_path,
+};
 use ascribe_workspace::{ModelFile, Workspace};
 
 use crate::DiffError;
@@ -263,7 +265,7 @@ impl GitFs {
             .filter_map(RelPath::parent)
             .filter(|dir| !dir.is_root())
             .filter(|dir| Some(dir) != self.own_folder.as_ref())
-            .filter(|dir| !dir.segments().any(|s| s.starts_with('.')))
+            .filter(|dir| !dir.segments().any(is_skipped_name))
             .collect();
         holding.sort_by_key(|dir| dir.segments().count());
         let mut nested: Vec<RelPath> = Vec::new();

@@ -22,7 +22,7 @@ In the folder that holds `docs/`:
 ascribe init
 ```
 
-When the pages are in another folder, name it, from the folder you run `init` in: `ascribe init --content-root guides`. It's the folder the pages are in, not the project's own, so the build's output stays out of it.
+When the pages are in another folder, name it, from the folder you run `init` in: `ascribe init --content-root guides`. When they're `README.md` files beside the code, the content root is the project's own folder, `.`: see [Pages beside the code](#pages-beside-the-code).
 
 `init` writes `ascribe.toml`, counts the pages it found, and checks them:
 
@@ -33,6 +33,28 @@ The `ascribe.toml` it writes for a folder of pages declares no page types. Every
 @snippet: code:crates/ascribe-cli/tests/output/init-existing-ascribe.toml
 
 In an empty folder, `init` declares the type `page` instead, which each page names; [`ascribe init`](command/init.md#cli-init) has both. `--templates`, which declares six types, is refused in a folder of pages, since each page would have to name one. Take the templates once the pages check clean, with [`ascribe templates eject`](templates/command.md#cli-templates-eject), then give each page `type:`, since the project declares types from then on.
+
+### Pages beside the code
+@id: pages-beside-the-code
+@available: ascribe planned
+
+When the docs are mostly `README.md` files beside the code they describe, perhaps with a `docs/` folder too, make the repository's root the content root:
+
+```sh
+ascribe init --content-root .
+```
+
+```toml
+[project]
+content-root = "."
+exclude = ["build/", "**/fixtures/"]
+```
+
+Every `.md` file in the repository is then a page, in the folders it's in: `packages/app/README.md` is in the section `packages/app`. The content root leaves some folders out by itself: a folder whose name starts with `.`, such as `.git` and `.github`, a folder named `node_modules`, at any depth, and a folder that holds an `ascribe.toml` of its own. Leave out any other folder of Markdown that isn't docs, such as a build's output or test fixtures, with [`[project] exclude`](content-model/index.md#leaving-files-out).
+
+The build's output, `.ascribe/build`, is inside the content root, which is allowed because the content root never reads a folder whose name starts with `.`. An `output-dir` that's inside the content root and in no such folder is an error ([`model-output-overlaps-content`](content-model/index.md#3-project)).
+
+Two folders must be outside the content root, so a project whose content root is its own folder can't have them: [`memos/`](writing/memos.md), and the copies of a [source in another repository](examples/docs-repository.md), `sources/<name>/`. Nor can `init` take `--templates` there, since `templates/` would be read as pages: run `init` without it, then `ascribe templates eject --to .templates`.
 
 ### Give many pages a type
 

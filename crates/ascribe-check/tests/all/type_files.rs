@@ -158,6 +158,37 @@ fn a_guide_cant_be_a_fragment_since_its_read_whole() {
 }
 
 #[test]
+fn with_the_content_root_at_the_project_its_named_as_dot() {
+    // #1579: the project's folder as the content root is `.` in a problem,
+    // not nothing.
+    let model = MODEL
+        .replace(
+            "spec = \"0.1\"\n",
+            "spec = \"0.1\"\n\n[project]\ncontent-root = \".\"\n",
+        )
+        .replace(
+            "guide = [\"templates/how-to.guide.md\", \"templates/notes.md\"]",
+            "guide = [\"_notes.md\"]",
+        )
+        .replace(
+            "template = \"templates/how-to.md\"",
+            "template = \"how-to.md\"",
+        );
+    let found = issues(&model, &[("how-to.md", TEMPLATE), ("_notes.md", "x\n")]);
+    assert_eq!(
+        variants(&found),
+        [
+            ("model-type-file", Some("inside-content")),
+            ("model-type-file", Some("fragment")),
+        ]
+    );
+    assert!(
+        found.iter().all(|i| i.arg("content") == Some(".")),
+        "{found:?}"
+    );
+}
+
+#[test]
 fn a_file_the_content_roots_listing_skips_can_be_named() {
     let model = MODEL.replace(
         "guide = [\"templates/how-to.guide.md\", \"templates/notes.md\"]",

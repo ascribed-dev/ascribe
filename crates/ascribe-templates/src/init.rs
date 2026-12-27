@@ -72,7 +72,7 @@ pub fn model_text(content_root: Option<&RelPath>, adopted: bool) -> String {
     let Ok(mut doc) = text.parse::<toml_edit::DocumentMut>() else {
         return text;
     };
-    let written = content_root.to_string();
+    let written = written(content_root);
     // The value only, so the comment above the key stays.
     if let Some(value) = doc
         .get_mut("project")
@@ -247,6 +247,13 @@ pub fn init(request: &Init<'_>) -> Result<InitAnswer, InitError> {
         given: request.content_root.unwrap_or_default().to_owned(),
         reason,
     };
+    // The templates go in `templates/`, where the project's folder as the
+    // content root would read them as pages.
+    if request.templates && given.as_ref().is_some_and(RelPath::is_root) {
+        return Err(refused(
+            "can't hold the templates, which would be read as pages there; run `ascribe init --content-root .` without --templates, then `ascribe templates eject --to .templates`, a folder the content root never reads",
+        ));
+    }
     let unloaded = || refused("can't be written in `ascribe.toml`");
     let model = loaded(&model_text(given.as_ref(), false)).ok_or_else(unloaded)?;
     let layout = Layout::from_model(&model);
@@ -258,7 +265,7 @@ pub fn init(request: &Init<'_>) -> Result<InitAnswer, InitError> {
         .count();
     let text = model_text(given.as_ref(), pages > 0);
     let model = loaded(&text).ok_or_else(unloaded)?;
-    let shown = layout.content_root.to_string();
+    let shown = written(&layout.content_root);
     if pages > 0 && request.templates {
         return Err(InitError::TemplatesWithPages {
             pages,
@@ -336,17 +343,29 @@ fn loaded(text: &str) -> Option<ascribe_model::ContentModel> {
 }
 
 /// The content root given, as a path from the project's folder; or why it
-/// can't be one. It's a folder inside the project's: the project's own
-/// folder would hold the build's output, and a folder outside it isn't the
-/// project's to start.
+/// can't be one. It's the project's folder, `.`, for pages beside the code,
+/// or a folder inside it: a folder outside it isn't the project's to start.
+/// The build's output, `.ascribe/build`, is in a folder the content root's
+/// listing never reads, so it can be inside the content root (SPEC §2.1).
 fn content_root(given: &str) -> Result<RelPath, &'static str> {
     let path = RelPath::parse(given).map_err(|_| "isn't a relative path")?;
-    if path.is_root() || !path.is_inside() {
+    // Nothing at all is a slip, not the project's folder, which is `.`.
+    if given.is_empty() || !path.is_inside() {
         return Err(
-            "isn't a folder inside it; give the pages a folder of their own, such as `docs`",
+            "isn't the project's folder or a folder inside it; give the pages a folder of their own, such as `docs`, or `.` for pages beside the code",
         );
     }
     Ok(path)
+}
+
+/// A content root as `ascribe.toml` and `init`'s answer write it: `.` for
+/// the project's folder, which a [`RelPath`] holds as nothing.
+fn written(content_root: &RelPath) -> String {
+    if content_root.is_root() {
+        ".".to_owned()
+    } else {
+        content_root.to_string()
+    }
 }
 
 /// Does `act` to `path`, from the project's folder, making the folders on the

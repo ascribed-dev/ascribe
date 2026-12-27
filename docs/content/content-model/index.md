@@ -101,7 +101,7 @@ Two projects beside each other, such as a product's docs and its landing site, o
 
 @include: ../_generated/content-model-project.md
 
-**Rules.** Both paths are relative to the project root (`model-path-absolute`). Neither folder can be inside the other, and they can't be one folder (`model-output-overlaps-content`): a build would read its own output as source, or delete source as stale output. Ascribe tells them apart after resolving `.`, `..`, and, for folders that are there, symbolic links, so a link can't hide one inside the other.
+**Rules.** Both paths are relative to the project root (`model-path-absolute`). Neither folder can be inside the other, and they can't be one folder (`model-output-overlaps-content`): a build would read its own output as source, or delete source as stale output. The exception is an output folder below a folder whose name starts with `.`, which the content root never reads, so the default `.ascribe/build` works with any content root, `.` included, for [pages beside the code](../existing-docs.md#pages-beside-the-code). Ascribe tells them apart after resolving `.`, `..`, and, for folders that are there, symbolic links, so a link can't hide one inside the other.
 
 @include: ../_fragments/content-model/project-defaults.md
 
@@ -116,7 +116,9 @@ content-root = "docs"
 exclude = ["archive/", "drafts/*.md"]
 ```
 
-A pattern that ends in `/` leaves out everything in that folder, at any depth, as `archive/**` does. A name with no `/` or wildcard, such as `archive`, matches only a file of that name. Patterns work the same with any content root, `.` included, so a project whose pages sit beside its code can leave out `build/`. A pattern starts at the content root, so `node_modules/` leaves out only the folder there; `**/node_modules/` leaves out one at any depth, such as `packages/app/node_modules/`.
+A pattern that ends in `/` leaves out everything in that folder, at any depth, as `archive/**` does. A name with no `/` or wildcard, such as `archive`, matches only a file of that name. Patterns work the same with any content root, `.` included, so a project whose pages sit beside its code can leave out `build/`. A pattern starts at the content root, so `fixtures/` leaves out only the folder there; `**/fixtures/` leaves out one at any depth, such as `packages/app/fixtures/`.
+
+Some folders need no pattern, since the content root leaves them out by itself, with everything in them: a folder whose name starts with `.`, such as `.git` or `.github`, a folder named `node_modules`, at any depth, and a folder that holds an `ascribe.toml` of its own, which is another project's ([SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)). A pattern that names only those matches nothing.
 
 A file a pattern matches isn't a source file, as one in a folder whose name starts with `.` isn't. `ascribe check` doesn't check it, a build doesn't publish it, search doesn't find it, and a link or an include that names it is to a file that doesn't exist (`link-target-missing`, `include-target-missing`). The editor shows no problems in it, open or not. An image a pattern matches is still a file a page can show, and isn't reported as unused or large. To bring a page in, take its pattern out, or narrow it.
 

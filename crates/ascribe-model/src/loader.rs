@@ -587,13 +587,19 @@ impl<'s> Loader<'s> {
                     .with_variant("same")
                     .with_arg("path", content.as_str()),
             );
-        } else if o.starts_with(&c) {
-            self.push(
-                self.issue(diagnostics::MODEL_OUTPUT_OVERLAPS_CONTENT, output_span)
-                    .with_arg("output", output.as_str())
-                    .with_arg("content", content.as_str()),
-            );
-        } else if c.starts_with(&o) {
+        } else if let Some(rest) = inside(&o, &c) {
+            // A folder whose name starts with `.` is never read (SPEC §2.1),
+            // so an output folder in one, such as the default
+            // `.ascribe/build` with the content root at the project's folder,
+            // can't be read back as source.
+            if !hidden(rest) {
+                self.push(
+                    self.issue(diagnostics::MODEL_OUTPUT_OVERLAPS_CONTENT, output_span)
+                        .with_arg("output", output.as_str())
+                        .with_arg("content", content.as_str()),
+                );
+            }
+        } else if inside(&c, &o).is_some() {
             self.push(
                 self.issue(diagnostics::MODEL_OUTPUT_OVERLAPS_CONTENT, content_span)
                     .with_variant("content-inside-output")
@@ -601,6 +607,11 @@ impl<'s> Loader<'s> {
                     .with_arg("content", content.as_str()),
             );
         }
+        self.content_root_exists(content, content_span);
+    }
+
+    /// Whether the content root is there, and is a folder.
+    fn content_root_exists(&mut self, content: &str, content_span: Span) {
         // Outside FileSystem: the content model is checked before there's a
         // project. This asks only whether the folder it names is there.
         if let Some(dir) = self.project_dir {
@@ -608,13 +619,13 @@ impl<'s> Loader<'s> {
             if !root.exists() {
                 self.push(
                     self.issue(diagnostics::MODEL_CONTENT_ROOT_MISSING, content_span)
-                        .with_arg("path", content.as_str()),
+                        .with_arg("path", content),
                 );
             } else if !root.is_dir() {
                 self.push(
                     self.issue(diagnostics::MODEL_CONTENT_ROOT_MISSING, content_span)
                         .with_variant("not-directory")
-                        .with_arg("path", content.as_str()),
+                        .with_arg("path", content),
                 );
             }
         }
@@ -1513,6 +1524,30 @@ pub(crate) fn is_branch_name(branch: &str) -> bool {
             .chars()
             .any(|c| c.is_control() || " ~^:?*[\\".contains(c))
         && !branch.split('/').any(|s| s.starts_with('.'))
+}
+
+/// The rest of `path` from `folder`, when `path` is inside `folder` and isn't
+/// it. Without a project folder both are relative and normalized, and `.`,
+/// the project's folder, holds every other relative path that doesn't start
+/// with `..`.
+fn inside<'a>(path: &'a Path, folder: &Path) -> Option<&'a Path> {
+    if path == folder {
+        return None;
+    }
+    if folder == Path::new(".") && path.is_relative() {
+        let up = path.components().next() == Some(std::path::Component::ParentDir);
+        return (!up).then_some(path);
+    }
+    path.strip_prefix(folder).ok()
+}
+
+/// Whether a path has a segment whose name starts with `.`, which the content
+/// walk never enters (SPEC §2.1).
+fn hidden(path: &Path) -> bool {
+    path.components().any(|c| match c {
+        std::path::Component::Normal(name) => name.to_string_lossy().starts_with('.'),
+        _ => false,
+    })
 }
 
 pub(crate) fn is_absolute(s: &str) -> bool {

@@ -1751,14 +1751,14 @@ severity = "error"
 level = "file"
 next = "write"
 evidence = []
-spec = "9.4"
+spec = "2.1"
 reference = "content-model/index.md#3-project"
 group = "project"
-when = "The output folder and the content root are the same, or one is inside the other"
+when = "The output folder and the content root are the same, or one is inside the other where a build would read it"
 message = "output directory `{output}` is inside content root `{content}`; move it outside, or builds will read their own output as source"
 messages.content-inside-output = "content root `{content}` is inside output directory `{output}`; builds could delete source files as stale output"
 messages.same = "output directory and content root are both `{path}`"
-fix = "Keep the output folder and the content root apart: neither inside the other, and not the same. The default output folder, `.ascribe/build`, is outside the default content root, `docs`."
+fix = "Keep the output folder and the content root apart: neither inside the other, and not the same. An output folder can be inside the content root only below a folder whose name starts with `.`, which is never read: the default output folder, `.ascribe/build`, works with any content root, `.` included."
 
 [[diagnostic]]
 code = "ASC074"

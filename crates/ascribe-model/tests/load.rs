@@ -851,6 +851,73 @@ fn marked_is_a_term_setting_not_a_glossary_default() {
 }
 
 #[test]
+fn an_output_folder_in_a_dot_folder_can_be_inside_the_content_root() {
+    let overlaps = |project: &str, dir: Option<&Path>| {
+        let text = format!("spec = \"0.1\"\n[project]\n{project}");
+        let loaded = match dir {
+            Some(dir) => load_str_in(&text, FileId::new(0), dir),
+            None => load_str(&text, FileId::new(0)),
+        };
+        loaded.err().map(|issues| {
+            assert_eq!(issues.len(), 1, "{issues:?}");
+            assert_eq!(issues[0].slug.as_str(), "model-output-overlaps-content");
+            issues[0].variant
+        })
+    };
+    let dir = scratch("dot-output");
+    std::fs::create_dir_all(dir.join("docs")).unwrap();
+    std::fs::create_dir_all(dir.join(".out/docs")).unwrap();
+    for dir in [None, Some(dir.as_path())] {
+        // The content root at the project's folder, with the default output
+        // folder, `.ascribe/build`, which the content walk never enters, and
+        // other output folders with a segment from the content root that
+        // starts with `.`.
+        assert_eq!(overlaps("content-root = \".\"\n", dir), None);
+        assert_eq!(
+            overlaps("content-root = \"docs\"\noutput-dir = \"docs/.out\"\n", dir),
+            None
+        );
+        assert_eq!(
+            overlaps(
+                "content-root = \"docs\"\noutput-dir = \"docs/.out/site\"\n",
+                dir
+            ),
+            None
+        );
+        assert_eq!(
+            overlaps(
+                "content-root = \"docs\"\noutput-dir = \"docs/out/.site\"\n",
+                dir
+            ),
+            None
+        );
+        assert_eq!(
+            overlaps("content-root = \".\"\noutput-dir = \"../out\"\n", dir),
+            None
+        );
+        // An output folder the walk would read stays an error.
+        assert_eq!(
+            overlaps("content-root = \".\"\noutput-dir = \"out\"\n", dir),
+            Some(None)
+        );
+        assert_eq!(
+            overlaps("content-root = \"docs\"\noutput-dir = \"docs/out\"\n", dir),
+            Some(None)
+        );
+        // As does a content root inside the output folder, hidden or not.
+        assert_eq!(
+            overlaps("content-root = \".out/docs\"\noutput-dir = \".out\"\n", dir),
+            Some(Some("content-inside-output"))
+        );
+        assert_eq!(
+            overlaps("content-root = \"docs\"\noutput-dir = \".\"\n", dir),
+            Some(Some("content-inside-output"))
+        );
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn the_output_directory_is_compared_after_resolving_links() {
     let dir = scratch("links");
     std::fs::create_dir_all(dir.join("docs")).unwrap();

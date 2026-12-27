@@ -1,0 +1,10 @@
+spec = "0.1"
+
+# The pages are beside the code, with the content root at the project's
+# folder, and the default output folder, `.ascribe/build`, inside it.
+[project]
+content-root = "."
+
+# The content checks aren't SPEC rules.
+[checks]
+page-orphan = "off"

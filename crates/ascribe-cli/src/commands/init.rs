@@ -35,7 +35,8 @@ pub struct Args {
     pub templates: bool,
 
     /// The folder the pages are in, from the project's folder, with `/`
-    /// between its parts. By default, `docs`.
+    /// between its parts. By default, `docs`; `.` for pages beside the
+    /// code, which can't take `--templates`.
     ///
     /// When it holds Markdown already, `ascribe.toml` declares no page types,
     /// so no page needs `type:`, and `init` checks the pages and says what to

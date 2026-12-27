@@ -22,7 +22,7 @@ The file it writes is small, and says what each part is for:
 
 @snippet: code:crates/ascribe-cli/tests/output/init-ascribe.toml
 
-It sets the content root, `docs`, though that's the default, since it's the first thing a project changes; `--content-root` names another, a folder inside the project's. It declares one type, `page`, with a title and a description; since it declares a type, each page names it in its frontmatter, with `type: page`. It declares one image attribute, `width`, a number a picture can take as `{width=600}`; remove the line, or add another key, in [`[images]`](../content-model/content.md#images). Its comments name what most projects add next, each with its section of the [`ascribe.toml` reference](../content-model/index.md), and it adds none of them: no site address, no builds, and no dimensions.
+It sets the content root, `docs`, though that's the default, since it's the first thing a project changes; `--content-root` names another: a folder inside the project's, or `.`, the project's own folder, for [pages beside the code](../existing-docs.md#pages-beside-the-code), which can't take `--templates`. It declares one type, `page`, with a title and a description; since it declares a type, each page names it in its frontmatter, with `type: page`. It declares one image attribute, `width`, a number a picture can take as `{width=600}`; remove the line, or add another key, in [`[images]`](../content-model/content.md#images). Its comments name what most projects add next, each with its section of the [`ascribe.toml` reference](../content-model/index.md), and it adds none of them: no site address, no builds, and no dimensions.
 
 Beside `ascribe.toml`, it writes `ascribe.addresses`, with no entries yet, so the project [keeps the addresses it publishes](../publishing/redirects.md) from its first commit: once a page is published, moving it with `git mv` is [`address-lost`](../checks/diagnostics/project-files.md#ASC255) on the next check against the base, and its fix records the move. It does so in a folder that has pages already, too, and leaves an `ascribe.addresses` that's there as it is.
 
@@ -58,7 +58,7 @@ With `--format json`, it writes the document its [schema](../contracts/json-repo
 | Code | Meaning |
 |---|---|
 | `0` | The project is there: `ascribe.toml` and, unless it's `--local`, `ascribe.addresses` are written, the content root is there, and with `--templates`, every template and its type |
-| `2` | It wrote nothing: there's an `ascribe.toml` in the folder or above it, the folder is a file, `--content-root` isn't a folder inside the project's, `--templates` was given in a folder of pages, a template was refused, it was given `--config`, or, without `--force`, a file git couldn't put back. Or a file couldn't be written; the files it wrote before that stay. |
+| `2` | It wrote nothing: there's an `ascribe.toml` in the folder or above it, the folder is a file, `--content-root` is outside the project's folder, `--templates` was given in a folder of pages or with `--content-root .`, a template was refused, it was given `--config`, or, without `--force`, a file git couldn't put back. Or a file couldn't be written; the files it wrote before that stay. |
 
 ## See also
 

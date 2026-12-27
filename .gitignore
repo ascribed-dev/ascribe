@@ -6,6 +6,9 @@ node_modules/
 # A conformance case's source, to show that every source leaves these out.
 !/tests/conformance/cases/directives/snippet/node-modules-ignored/code/node_modules/
 !/tests/conformance/cases/directives/snippet/node-modules-ignored/code/lib/node_modules/
+# And that the content walk leaves them out.
+!/tests/conformance/cases/files/content-root-at-project/node_modules/
+!/tests/conformance/cases/files/content-root-at-project/packages/app/node_modules/
 dist/
 out/
 !/design/out/
