@@ -891,6 +891,10 @@ fn an_output_folder_in_a_dot_folder_can_be_inside_the_content_root() {
             ),
             None
         );
+        assert_eq!(
+            overlaps("content-root = \".\"\noutput-dir = \"../out\"\n", dir),
+            None
+        );
         // An output folder the walk would read stays an error.
         assert_eq!(
             overlaps("content-root = \".\"\noutput-dir = \"out\"\n", dir),

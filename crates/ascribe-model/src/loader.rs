@@ -1527,14 +1527,16 @@ pub(crate) fn is_branch_name(branch: &str) -> bool {
 }
 
 /// The rest of `path` from `folder`, when `path` is inside `folder` and isn't
-/// it. Without a project folder both are relative, and `.`, the project's
-/// folder, holds every other relative path.
+/// it. Without a project folder both are relative and normalized, and `.`,
+/// the project's folder, holds every other relative path that doesn't start
+/// with `..`.
 fn inside<'a>(path: &'a Path, folder: &Path) -> Option<&'a Path> {
     if path == folder {
         return None;
     }
     if folder == Path::new(".") && path.is_relative() {
-        return Some(path);
+        let up = path.components().next() == Some(std::path::Component::ParentDir);
+        return (!up).then_some(path);
     }
     path.strip_prefix(folder).ok()
 }
