@@ -42,6 +42,15 @@ Each changes nothing, and each takes `--format json`.
 
 Use the commands when you have a shell. Without one, use the `ascribe_*` tools of Ascribe's MCP server if you have them: they return the same JSON.
 
+## When the first search misses
+
+The right page often comes first while the right section doesn't, most often on long pages. Before deciding a subject is new:
+
+1. Read the first three sections, not only the first.
+2. When the first page is long, run `ascribe outline <page>` and read its headings, or search inside it by giving its path: `ascribe search "<words>" <page>`. When a page has more sections than the three listed, the line after them gives that command.
+3. Search again in the project's own words: its glossary terms, which `ascribe model` lists, and the headings `outline` shows.
+4. Run the search with `--summary` to see which pages talk about the subject, and how much.
+
 ## Renaming
 
 `ascribe rename <target> <new>` renames a phrase (`phrase:product`), a dimension's value (`value:cloud`), a heading's id (`guides/install.md#configure`), or a page, which moves, and changes every use: the ones a search and replace misses too, such as the code a `@snippet {phrases=true}` shows, and the links a moved page has. Use it instead of editing each use. Without a shell, the MCP server's `ascribe_rename` gives the same changes, each file's text and the file to move, for you to write.

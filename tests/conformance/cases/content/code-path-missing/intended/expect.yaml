@@ -1,0 +1,8 @@
+description: >-
+  A path the reader is told to create is acknowledged with `@intended`
+  above its block, and the next block's path is still reported.
+spec: ["4.9", "8.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: code-path-missing, file: index.md, line: 8, column: 23, severity: advice}

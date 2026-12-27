@@ -1,0 +1,1 @@
+- **The skill and `ascribe_search` say what to do when the first search misses.** Read three sections, outline a long first page or search inside it, search again in the project's words, and use `--summary`. See [Write the agent files](docs/content/agents/instructions.md#the-skill).

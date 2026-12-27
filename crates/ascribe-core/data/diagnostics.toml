@@ -5686,6 +5686,89 @@ limit = 15
 '''
 
 [[diagnostic]]
+code = "ASC317"
+slug = "code-path-missing"
+severity = "advice"
+level = "file"
+next = "review"
+evidence = []
+spec = "none"
+reference = "content-model/checks.md#22-checks"
+configurable = true
+place = "block"
+area = "pages"
+when = "A code span is the path of a Markdown file under the content root, and no file is there. A path counts as one when it ends in `.md` and starts with a folder of the content root, with the content root's own path from the project root, or with `./` or `../` from the page; a file's name alone isn't looked at. A code span wrapped over two lines is joined first"
+summary = "A code span is the path of a Markdown file under the content root, and no file is there"
+message = "`{path}` names a page that isn't there; if it moved, write where it is now, or link to it, so a check sees the next move"
+messages.moved = "`{path}` names a page that isn't there, but `{suggestion}` has its name; if it moved there, link to it, so a check sees the next move"
+fix = "Write where the page is now, or remove the mention if the page is gone. A link to the page, `[Report](old/report.md)`, is better than its path in code marks: `ascribe check` reports a link whose page moves, and `ascribe rename` updates it. When the path is one the reader is told to create, or an example of a path in their project, acknowledge it with `@intended {check=code-path-missing}` above its block. To stop the check for a whole project, as one whose pages name another project's, set `[checks] code-path-missing = \"off\"`."
+example.wrong = '''
+---
+title: Install Quill
+---
+
+The old steps were in `guides/setup.md`.
+'''
+example.right = '''
+---
+title: Install Quill
+---
+
+The old steps were in [Set up Quill](guides/install.md).
+'''
+example.files."guides/install.md" = '''
+---
+title: Set up Quill
+---
+
+Run the installer.
+'''
+
+[[diagnostic]]
+code = "ASC318"
+slug = "link-section-quoted"
+severity = "advice"
+level = "file"
+next = "choose"
+evidence = []
+spec = "5.2"
+reference = "writing/inline.md#links"
+configurable = true
+off-by-default = true
+area = "pages"
+when = "A link to a page, with no `#id`, is followed in the same sentence by a quoted phrase after a comma, `in`, or `under`, as `[Setup](setup.md), \"Installing on Linux\"`, and the phrase is neither the page's title nor any of its headings, compared without case"
+message = "`{path}` has no heading \"{quoted}\"; to name a section, link to it with its id, as `{path}#<id>`, so a check sees it"
+messages.closest = "`{path}` has no heading \"{quoted}\"; did you mean \"{heading}\"? Link to it as `{href}`, so a check sees it"
+fix = "Write the section into the link, `[Setup](setup.md#installing-on-linux)`, instead of naming it in quotes beside the link: `ascribe check` then reports the link when the heading is renamed or removed. When one heading is close to the quoted phrase, the fix links to it and writes its text in place of the phrase. The check is off unless the project names it in `[checks]`, since quoted text after a link isn't always a heading's name: `[checks] link-section-quoted = \"advice\"` turns it on."
+example.wrong = '''
+---
+title: Install Quill
+---
+
+See [API keys](keys.md), "Rotating a key".
+'''
+example.model = '''
+[checks]
+link-section-quoted = "advice"
+'''
+example.right = '''
+---
+title: Install Quill
+---
+
+See [API keys](keys.md#rotate-keys).
+'''
+example.files."keys.md" = '''
+---
+title: API keys
+---
+
+## Rotate keys
+
+Generate a new key.
+'''
+
+[[diagnostic]]
 code = "ASC319"
 slug = "nav-section-empty"
 severity = "advice"

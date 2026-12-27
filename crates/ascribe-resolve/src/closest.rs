@@ -292,6 +292,17 @@ pub fn closest_heading_ids(project: &Project, page: &RelPath, id: &str) -> Vec<S
         .collect()
 }
 
+/// The id of `page`'s heading a section named `id` clearly meant, when one
+/// clearly wins as [`closest_heading_ids`] ranks them: the one a fix may
+/// name without the author choosing.
+pub fn clear_heading_id(project: &Project, page: &RelPath, id: &str) -> Option<String> {
+    let ranked = closest_headings(project, page, page, id);
+    if !ranked.clear {
+        return None;
+    }
+    ranked.targets.into_iter().next().and_then(|c| c.id)
+}
+
 /// Whether a target `distance` edits from `written` is near enough to name
 /// as the one meant: a third of its length at most, so `keys.md` is for
 /// `key.md`, and `index.md` isn't for `new.md`.
