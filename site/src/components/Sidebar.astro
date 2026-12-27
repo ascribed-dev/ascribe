@@ -1,9 +1,13 @@
 ---
 // The site's navigation: the docs' sections and pages in ../docs/ascribe.nav's
 // order, from the build's navigation, each page with its address and its
-// label, formatted (its code spans as <code>). A nested section's pages are
-// listed right after its own page, marked as nested, as
-// checks/diagnostics/pages.md is after checks/diagnostics.md.
+// label, formatted (its code spans as <code>).
+//
+// Each top section is a <details>, its label the <summary>, and the build
+// opens only the one holding the current page, so it folds without
+// JavaScript. A nested section's pages are folded under its own page, as
+// checks/diagnostics/pages.md is under checks/diagnostics.md, with a count,
+// until the current page is that page or inside it.
 import { getCollection, type CollectionEntry } from "astro:content";
 import {
   sidebar,
@@ -11,6 +15,7 @@ import {
   type SidebarGroup,
   type SidebarPage,
 } from "@ascribed/astro/content";
+import SidebarPages, { type Item } from "./SidebarPages.astro";
 
 interface Props {
   current?: string | undefined;
@@ -26,54 +31,79 @@ const escape = (text: string) =>
 const labelHtml = (of: { label: string; formatted?: Formatted }) =>
   of.formatted?.label ?? escape(of.label);
 
-interface Item {
-  page: SidebarPage<Entry>;
-  nested: boolean;
+/** The items of a page and the pages folded under it, in order. */
+const all = (item: Item): Item[] => [item, ...item.folded.flatMap(all)];
+
+function item(page: SidebarPage<Entry>, nested: boolean): Item {
+  return {
+    href: page.href,
+    label: labelHtml(page),
+    plain: page.label,
+    nested,
+    current: page.entry.id === current,
+    folded: [],
+    open: false,
+  };
 }
 
 /**
- * A group's pages in order, each nested section's right after its own page,
- * or after the group's pages when its own page is its `index.md`.
+ * A group's pages in order, each nested section's folded under its own
+ * page. A nested section whose own page is its `index.md` comes after the
+ * group's pages, folded under that page; one with no own page is listed
+ * there unfolded.
  */
 function items(group: SidebarGroup<Entry>, nested: boolean): Item[] {
   const placed = new Set<SidebarGroup<Entry>>();
   const out: Item[] = [];
   for (const page of group.pages) {
-    out.push({ page, nested });
+    const own = item(page, nested);
+    out.push(own);
     for (const section of group.sections) {
       if (section.page?.entry !== page.entry) continue;
       placed.add(section);
-      out.push(...items(section, true));
+      own.folded.push(...items(section, true));
     }
   }
   for (const section of group.sections) {
     if (placed.has(section)) continue;
-    out.push(...items(section, true));
+    const inner = items(section, true);
+    const [first, ...rest] = inner;
+    if (first && section.page && section.pages[0]?.entry === section.page.entry) {
+      first.folded.push(...rest);
+      out.push(first);
+    } else {
+      out.push(...inner);
+    }
   }
   return out;
 }
 
-const groups = sidebar(await getCollection("docs"), { name: "docs" }).map((group) => ({
-  label: labelHtml(group),
-  items: items(group, false),
-}));
+/** Opens each folded list that holds the current page, or whose own page it is. */
+function mark(list: Item[]): void {
+  for (const each of list) {
+    mark(each.folded);
+    each.open = all(each).some((one) => one.current);
+  }
+}
+
+const groups = sidebar(await getCollection("docs"), { name: "docs" }).map((group) => {
+  const list = items(group, false);
+  mark(list);
+  return {
+    label: labelHtml(group),
+    items: list,
+    open: list.some((each) => each.open),
+  };
+});
 ---
 
 <nav id="sidebar" class="sidebar" aria-label="Docs">
   {
     groups.map((group) => (
-      <section>
-        <h2 set:html={group.label} />
-        <ul>
-          {group.items.map(({ page, nested }) => (
-            <li class={nested ? "nested" : undefined}>
-              <a href={page.href} aria-current={page.entry.id === current ? "page" : undefined}>
-                <Fragment set:html={labelHtml(page)} />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <details class="group" open={group.open}>
+        <summary set:html={group.label} />
+        <SidebarPages items={group.items} />
+      </details>
     ))
   }
 </nav>

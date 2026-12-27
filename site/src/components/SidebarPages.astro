@@ -1,0 +1,46 @@
+---
+// A list of the sidebar's pages (Sidebar.astro), each with the pages folded
+// under it, if any: a nested section's, behind a <details> whose summary
+// counts them. The summary sits beside the page's link, so the link still
+// opens the page and the count alone opens the list.
+export interface Item {
+  href: string;
+  /** Its label as HTML. */
+  label: string;
+  /** Its label as plain text, to name the count. */
+  plain: string;
+  nested: boolean;
+  current: boolean;
+  /** The pages folded under it: its nested section's. */
+  folded: Item[];
+  /** Whether the folded pages show: the current page is this one or among them. */
+  open: boolean;
+}
+
+interface Props {
+  items: Item[];
+}
+
+const { items } = Astro.props;
+
+const count = (item: Item): number =>
+  item.folded.reduce((total, each) => total + 1 + count(each), 0);
+---
+
+<ul>
+  {
+    items.map((item) => (
+      <li class:list={{ nested: item.nested, folds: item.folded.length > 0 }}>
+        <a href={item.href} aria-current={item.current ? "page" : undefined}>
+          <Fragment set:html={item.label} />
+        </a>
+        {item.folded.length > 0 && (
+          <details open={item.open}>
+            <summary aria-label={`${count(item)} pages in ${item.plain}`}>{count(item)}</summary>
+            <Astro.self items={item.folded} />
+          </details>
+        )}
+      </li>
+    ))
+  }
+</ul>
