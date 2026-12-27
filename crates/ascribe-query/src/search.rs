@@ -642,9 +642,17 @@ struct SectionRead<'r> {
     /// Whether it has no heading and no text, so it isn't a section,
     /// though it still says another build publishes the section it is.
     empty: bool,
-    fields: [Vec<u32>; 4],
-    texts: [Vec<&'r str>; 4],
+    fields: rank::Fields<Vec<u32>>,
+    texts: rank::Fields<Vec<&'r str>>,
 }
+
+/// How many characters of text a page has past which it's long, and each of
+/// its sections also scores the headings it's under and the opening of its
+/// subject (decision #1584).
+pub const LONG_PAGE: usize = 20_000;
+
+/// How many words of its subject's opening a section on a long page scores.
+pub const OPENING_WORDS: usize = 40;
 
 /// How many readings a core reads the words of before it takes the next.
 const READINGS_A_RUN: usize = 32;
@@ -708,7 +716,8 @@ fn sections<'r>(
 }
 
 /// The sections of one reading of a page, with their words numbered in
-/// `vocabulary`.
+/// `vocabulary`. On a long page, each section also has the headings it's
+/// under and the opening of its subject ([`long_page_fields`]).
 fn page_sections<'r>(
     read: &'r Read,
     case: bool,
@@ -726,6 +735,9 @@ fn page_sections<'r>(
     let mut here: Vec<Section<'r>> = Vec::new();
     let mut text: Vec<Vec<u32>> = Vec::new();
     let mut texts: Vec<Vec<&'r str>> = Vec::new();
+    // The characters of the page's text, past its title, description, and
+    // headings.
+    let mut length = 0;
     for block in reading
         .blocks
         .iter()
@@ -758,11 +770,18 @@ fn page_sections<'r>(
         if block.kind == In::Heading && section.heading.is_none() {
             section.heading = Some(block);
         } else {
+            length += block.text.chars().count();
             words.extend(vocabulary.words(&block.text, case));
             blocks.push(block.text.as_str());
         }
         section.blocks.push(block);
     }
+    let mut long = if length > LONG_PAGE {
+        long_page_fields(&here, &texts, case, vocabulary)
+    } else {
+        Vec::new()
+    }
+    .into_iter();
     let page_texts =
         [title, description].map(|b| b.map(|b| vec![b.text.as_str()]).unwrap_or_default());
     let mut out = Vec::new();
@@ -777,6 +796,12 @@ fn page_sections<'r>(
             .heading
             .map(|b| vec![b.text.as_str()])
             .unwrap_or_default();
+        let LongFields {
+            parents,
+            parents_text,
+            opening,
+            opening_text,
+        } = long.next().unwrap_or_default();
         out.push(SectionRead {
             section,
             empty,
@@ -785,9 +810,100 @@ fn page_sections<'r>(
                 description_words.clone(),
                 heading,
                 text,
+                parents,
+                opening,
             ],
-            texts: [title_text, description_text, heading_text, body],
+            texts: [
+                title_text,
+                description_text,
+                heading_text,
+                body,
+                parents_text,
+                opening_text,
+            ],
         });
+    }
+    out
+}
+
+/// The two fields a section of a long page scores that a section of any
+/// other page has empty: the headings it's under, and its subject's opening.
+#[derive(Default)]
+struct LongFields<'r> {
+    parents: Vec<u32>,
+    parents_text: Vec<&'r str>,
+    opening: Vec<u32>,
+    opening_text: Vec<&'r str>,
+}
+
+/// For each of a long page's sections, in order, the headings it's under,
+/// outermost first, and the first [`OPENING_WORDS`] words of the text under
+/// the outermost of them: the subject the section is part of. A section
+/// under no heading, or under none but its own, has neither. A heading that
+/// opens the page and that every other is under, as a file's one H1 is,
+/// names the page as a title does, and isn't one of them (decision #1584).
+fn long_page_fields<'r>(
+    sections: &[Section<'r>],
+    texts: &[Vec<&'r str>],
+    case: bool,
+    vocabulary: &mut rank::Vocabulary,
+) -> Vec<LongFields<'r>> {
+    let level = |section: &Section<'_>| {
+        section
+            .heading
+            .and_then(|h| h.under.as_ref())
+            .map(|u| u.level)
+    };
+    let levels: Vec<Option<u8>> = sections.iter().map(level).collect();
+    // The heading that names the page: the first, when no other is at its
+    // level or above it.
+    let named = levels.iter().position(Option::is_some).filter(|&first| {
+        let top = levels.get(first).copied().flatten();
+        levels
+            .iter()
+            .enumerate()
+            .all(|(i, l)| i == first || l.is_none() || *l > top)
+    });
+    // The sections whose headings the one being read is under, by place.
+    let mut above: Vec<(u8, usize)> = Vec::new();
+    let mut out = Vec::with_capacity(sections.len());
+    for (i, level) in levels.iter().enumerate() {
+        let Some(level) = *level else {
+            out.push(LongFields::default());
+            continue;
+        };
+        if Some(i) == named {
+            out.push(LongFields::default());
+            continue;
+        }
+        while above.last().is_some_and(|(l, _)| *l >= level) {
+            above.pop();
+        }
+        let mut fields = LongFields::default();
+        for &(_, at) in &above {
+            if let Some(parent) = sections.get(at).and_then(|s| s.heading) {
+                fields.parents.extend(vocabulary.words(&parent.text, case));
+                fields.parents_text.push(parent.text.as_str());
+            }
+        }
+        if let Some(body) = above.first().and_then(|&(_, at)| texts.get(at)) {
+            let mut left = OPENING_WORDS;
+            for text in body {
+                if left == 0 {
+                    break;
+                }
+                let tokens = rank::tokens(text, case);
+                let part = match tokens.get(left) {
+                    Some(next) => &text[..next.range.start],
+                    None => text,
+                };
+                left -= tokens.len().min(left);
+                fields.opening.extend(vocabulary.words(part, case));
+                fields.opening_text.push(part);
+            }
+        }
+        out.push(fields);
+        above.push((level, i));
     }
     out
 }
@@ -2545,5 +2661,109 @@ mod after {
         // relevance order.
         assert_eq!(places.places[0].file, "study.md");
         assert_eq!(places.places[0].kind, "title");
+    }
+}
+
+#[cfg(test)]
+mod long_pages {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use ascribe_core::FileId;
+
+    use super::*;
+
+    /// A project of one page: `body` under a title, then enough sections
+    /// of other words to make the page as long as `filler` says.
+    fn project(body: &str, filler: usize) -> Project {
+        let model_text = "spec = \"0.1\"\n";
+        let model = ascribe_model::load_str(model_text, FileId::new(0)).expect("a model");
+        let mut text = format!("---\ntitle: Handbook\n---\n\n{body}\n");
+        let mut n = 0;
+        while text.len() < filler {
+            n += 1;
+            text.push_str(&format!(
+                "\n## Gardening {n}\n\nAssorted remarks on hedges, weather, and travel plans for the season ahead, kept here for later.\n"
+            ));
+        }
+        let root = std::env::temp_dir().join("ascribe-search-long-pages");
+        Project::new(
+            ascribe_check::in_memory(
+                root,
+                RelPath::root(),
+                model,
+                model_text.to_owned(),
+                [(RelPath::parse("handbook.md").unwrap(), text)],
+            )
+            .snapshot(),
+        )
+    }
+
+    fn first(project: &Project, query: &str) -> SearchSection {
+        let found = search(
+            project,
+            project.index(),
+            &Readings::default(),
+            &Search {
+                order: Order::Relevance,
+                ..Search {
+                    query,
+                    builds: &[],
+                    scope: None,
+                    page_type: None,
+                    case: false,
+                    word: false,
+                    summary: false,
+                    limit: 50,
+                    order: Order::Relevance,
+                    fold: false,
+                }
+            },
+        )
+        .unwrap();
+        found.sections.into_iter().next().unwrap()
+    }
+
+    const LOCKERS: &str = "## Storage lockers\n\nEach visitor could keep a bag in a locker by the door.\n\n### Why we dropped them\n\nThey cost more to run than they saved.\n";
+
+    #[test]
+    fn a_subsection_of_a_long_page_is_found_by_its_parent_heading_s_words() {
+        let long = project(LOCKERS, 2 * LONG_PAGE);
+        let section = first(&long, "why were the storage lockers dropped");
+        assert_eq!(
+            section.heading.as_deref(),
+            Some("Why we dropped them"),
+            "{section:?}"
+        );
+        assert_eq!(section.has, ["why", "the", "storage", "lockers", "dropped"]);
+        assert!(section.lacks.is_empty());
+        // On a short page, the same subsection has only its own words, and
+        // the section with more of them comes first.
+        let short = project(LOCKERS, 0);
+        let section = first(&short, "why were the storage lockers dropped");
+        assert_eq!(section.heading.as_deref(), Some("Storage lockers"));
+    }
+
+    #[test]
+    fn a_subsection_of_a_long_page_is_found_by_its_subject_s_opening() {
+        let body = "## Storage lockers\n\nEach visitor could keep a bag in a locker by the door.\n\n### Costs\n\nThey cost more to run than they saved.\n";
+        let long = project(body, 2 * LONG_PAGE);
+        let section = first(&long, "visitor bag costs");
+        assert_eq!(section.heading.as_deref(), Some("Costs"));
+        assert_eq!(section.has, ["visitor", "bag", "costs"]);
+    }
+
+    #[test]
+    fn a_heading_every_other_is_under_names_the_page_and_isn_t_a_subject() {
+        let body =
+            format!("# Handbook of the house\n\nThe opening of the whole file.\n\n{LOCKERS}");
+        let long = project(&body, 2 * LONG_PAGE);
+        // Under the H1 alone, `## Storage lockers` has no parent heading and
+        // no subject but itself.
+        let section = first(&long, "house opening lockers");
+        assert_ne!(
+            section.heading.as_deref(),
+            Some("Storage lockers"),
+            "{section:?}"
+        );
     }
 }

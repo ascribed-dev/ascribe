@@ -163,6 +163,8 @@ pub struct Under {
     pub text: String,
     /// Its id on the page in the build.
     pub id: String,
+    /// Its level, 1 to 6.
+    pub level: u8,
 }
 
 /// A range of a block's text, and the source it stands for.
@@ -403,6 +405,7 @@ impl<'a> Reader<'a> {
                     self.under = Some(Under {
                         text: collapse(&ids.text),
                         id: ids.page_id.clone(),
+                        level: ids.level,
                     });
                 }
                 let mut w = self.writer(block);
