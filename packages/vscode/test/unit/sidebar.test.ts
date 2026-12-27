@@ -258,6 +258,16 @@ describe("the Pages view", () => {
     ]);
   });
 
+  it("puts Start after the top sections ascribe.nav lists before the root", () => {
+    const placed = pagesRoots({
+      ...navigated,
+      navigation: { ...navigated.navigation!, after: 1 },
+    });
+    expect(
+      placed.filter((node) => node.kind === "section").map((node) => pagesLook(node).label),
+    ).toEqual(["Guides", "Start", "Reference"]);
+  });
+
   it("marks a page the file leaves out, offers Place Here on it, and Rename Label… on a section", () => {
     const roots = pagesRoots(navigated);
     const old = pageOf(roots, "guides/old.md");

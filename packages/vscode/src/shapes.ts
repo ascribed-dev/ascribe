@@ -1096,7 +1096,8 @@ export interface InventorySection {
   /**
    * Its nested sections: below the content root, each whose own page is
    * among `pages` sits there; the rest, and every top section, come after
-   * the pages, in this order.
+   * the pages, in this order, but at the root `after` places its pages
+   * among the top sections.
    */
   sections: InventorySection[];
   /** Whether `ascribe.nav` lists it. */
@@ -1106,6 +1107,12 @@ export interface InventorySection {
    * placed.
    */
   listsPages: boolean;
+  /**
+   * At the content root, how many of `sections` come before its own
+   * pages, the top sections `ascribe.nav` lists before the root. Absent
+   * when none do.
+   */
+  after?: number;
 }
 
 /** A value of a dimension. */

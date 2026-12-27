@@ -165,6 +165,11 @@
     "InventorySection": {
       "description": "A section of the navigation: a folder and its pages, in order.",
       "properties": {
+        "after": {
+          "description": "At the content root, how many of `sections` come before its own\npages, the top sections `ascribe.nav` lists before the root. Absent\nwhen none do.",
+          "minimum": 0,
+          "type": "integer"
+        },
         "folder": {
           "description": "Its folder, from the content root, ending in `/`; `\"\"` for the root.",
           "type": "string"
@@ -203,7 +208,7 @@
           "type": "array"
         },
         "sections": {
-          "description": "Its nested sections: below the content root, each whose own page is\namong `pages` sits there; the rest, and every top section, come after\nthe pages, in this order.",
+          "description": "Its nested sections: below the content root, each whose own page is\namong `pages` sits there; the rest, and every top section, come after\nthe pages, in this order, but at the root `after` places its pages\namong the top sections.",
           "items": {
             "$ref": "#/$defs/InventorySection"
           },
