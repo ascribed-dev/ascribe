@@ -196,6 +196,15 @@ example-stale = "error"
 level = "warning"
 limit = 6
 
+# No paragraph runs over 150 words, so a page isn't a wall of text (#1032):
+# a search result shows a few words around a match, and a reader scanning a
+# page reads each paragraph's first sentence. A long one becomes a lead
+# sentence and a list, a table, or paragraphs of their own. A warning, so CI
+# fails on one.
+[checks.paragraph-long]
+level = "warning"
+limit = 150
+
 # Prose checks through Vale, in the editor, for whoever has Vale 3.16 or
 # later installed; `ascribe check --vale` runs them too. Vale isn't needed
 # to work on the docs, so without `in-check` a machine without it isn't told
