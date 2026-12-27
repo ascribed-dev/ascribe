@@ -511,6 +511,31 @@ fn with_the_content_root_at_the_project_a_folder_is_left_out_with_or_without_sta
             "`build` in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out; to leave out everything in the folder `build`, write `build/`"
         ]
     );
+
+    // A pattern for a folder the content root leaves out by itself says
+    // so, though `.md` files are there, and `node_modules` with no `/` isn't
+    // taken for a folder that wants one.
+    let files = [
+        ("README.md", "---\ntitle: Home\n---\n\nText.\n"),
+        ("node_modules/dep/README.md", BROKEN),
+        (".cache/x.md", BROKEN),
+    ];
+    for exclude in [
+        "\"**/node_modules/\"",
+        "\"node_modules\"",
+        "\".cache/*.md\"",
+    ] {
+        let p = project_at_root(exclude, &files);
+        let all = check_all_builds(&p);
+        let written = exclude.trim_matches('"');
+        assert_eq!(
+            unmatched(&all),
+            [format!(
+                "`{written}` in `[project] exclude` names files the content root already leaves out, in a folder named `node_modules` or whose name starts with `.`, so it leaves nothing more out"
+            )],
+            "{exclude}"
+        );
+    }
 }
 
 #[test]

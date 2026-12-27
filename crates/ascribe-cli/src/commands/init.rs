@@ -212,6 +212,18 @@ fn write_init(
     )
 }
 
+/// `folder`, from the project's folder in `root`, as a path from the
+/// current directory, written as a folder, with a `/`: `.` when it's the
+/// current directory, as other paths show it.
+fn folder_here(root: &Path, folder: &str) -> String {
+    let here = from_here(root, folder);
+    if here == "." {
+        here
+    } else {
+        format!("{here}/")
+    }
+}
+
 /// What `init` says of a folder of pages it adopted: how many it found, how
 /// many have no title and how to give them one, what `ascribe check` finds,
 /// by code, and the commands to run next.
@@ -225,9 +237,9 @@ fn write_adopted(
     let pages = started.pages;
     writeln!(
         out,
-        "found {} in {}/; with no page types declared in ascribe.toml, no page needs `type:`",
+        "found {} in {}; with no page types declared in ascribe.toml, no page needs `type:`",
         pages_text(pages),
-        from_here(root, &started.content_root)
+        folder_here(root, &started.content_root)
     )?;
     let global = Global {
         config: Some(root.join(MODEL_FILE)),

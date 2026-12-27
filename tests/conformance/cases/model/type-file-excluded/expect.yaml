@@ -1,0 +1,8 @@
+description: >-
+  A file in the content root that `[project] exclude` leaves out isn't read
+  as a page, so a type's template can name it, and a guide there isn't a
+  fragment, though its folder's name starts with `_`.
+spec: ["2.1", "7.2"]
+tags: [model]
+
+diagnostics: []

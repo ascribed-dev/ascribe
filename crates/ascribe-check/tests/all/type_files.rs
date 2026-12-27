@@ -206,6 +206,57 @@ fn a_file_the_content_roots_listing_skips_can_be_named() {
 }
 
 #[test]
+fn a_file_project_exclude_leaves_out_can_be_named() {
+    // #1588: `[project] exclude` leaves a file out as a `.` folder does, so
+    // a template there isn't read as a page, and a guide there isn't a
+    // fragment, though its folder's name starts with `_`.
+    let model = MODEL
+        .replace(
+            "spec = \"0.1\"\n",
+            "spec = \"0.1\"\n\n[project]\nexclude = [\"templates/\", \"_guides/\", \"notes.md\"]\n",
+        )
+        .replace(
+            "template = \"templates/how-to.md\"",
+            "template = \"docs/templates/how-to.md\"",
+        )
+        .replace(
+            "guide = [\"templates/how-to.guide.md\", \"templates/notes.md\"]",
+            "guide = [\"docs/_guides/how-to.md\", \"docs/notes.md\"]",
+        );
+    let files = [
+        ("docs/templates/how-to.md", TEMPLATE),
+        ("docs/_guides/how-to.md", "# How-to guide\n"),
+        ("docs/notes.md", "Our notes.\n"),
+    ];
+    assert_eq!(issues(&model, &files), []);
+
+    // A pattern is from the content root, so one that leaves out another
+    // folder leaves these in, and they're refused as before.
+    let elsewhere = model.replace(
+        "exclude = [\"templates/\", \"_guides/\", \"notes.md\"]",
+        "exclude = [\"archive/\"]",
+    );
+    assert_eq!(
+        variants(&issues(&elsewhere, &files)),
+        [
+            ("model-type-file", Some("inside-content")),
+            ("model-type-file", Some("fragment")),
+        ]
+    );
+}
+
+#[test]
+fn the_projects_guide_can_be_in_a_left_out_underscore_folder() {
+    let model = PROJECT_GUIDE.replace(
+        "guide = [\"writing/rules.md\"]",
+        "guide = [\"docs/_writing/rules.md\"]\nexclude = [\"_writing/\"]",
+    );
+    let mut files = complete();
+    files.push(("docs/_writing/rules.md", "Our rules.\n"));
+    assert_eq!(issues(&model, &files), []);
+}
+
+#[test]
 fn a_file_in_a_hidden_folder_above_the_content_root_is_still_in_it() {
     let model = MODEL
         .replace(

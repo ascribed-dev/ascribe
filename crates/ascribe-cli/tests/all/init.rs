@@ -285,6 +285,16 @@ fn init_takes_the_projects_folder_as_the_content_root_for_pages_beside_the_code(
     assert_eq!(answer["pages"], 2);
     assert_eq!(answer["content_root_made"], false);
 
+    // As text, the project's folder is `.`, as other paths show it.
+    fs::remove_file(dir.path().join("ascribe.toml")).unwrap();
+    let output = ascribe(dir.path(), &["init", "--content-root", "."]);
+    assert_eq!(code_of(&output), 0, "{}", stderr(&output));
+    assert!(
+        stdout(&output).contains("found 2 pages in .;"),
+        "{}",
+        stdout(&output)
+    );
+
     // The templates would be pages there.
     let dir = tempfile::tempdir().unwrap();
     let output = ascribe(dir.path(), &["init", "--content-root", ".", "--templates"]);

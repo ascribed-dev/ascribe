@@ -8,14 +8,17 @@
 //! followed. A template is also not where the content root's listing would
 //! read it as a page, since its placeholders would fail the check there.
 //! The listing skips a file or folder whose name starts with `.`, a file
-//! not ending in `.md`, and another project's folder, so a template there is
-//! one a type can name, though it's in the content root. A template is read and parsed too, so
+//! not ending in `.md`, and another project's folder, and `[project]
+//! exclude` leaves out the files it matches, so a template there is one a
+//! type can name, though it's in the content root (#1588). A template is
+//! read and parsed too, so
 //! one that isn't a page is the content model's problem, at the type, once,
 //! and not a problem on every page made from it.
 //!
 //! A guide may be a page (#1580): one the listing reads is checked and
 //! published as any page, and is the guide as well. It can't be a fragment,
-//! since a guide is read whole.
+//! since a guide is read whole, but one `[project] exclude` leaves out isn't
+//! a fragment, whatever its name, as it isn't a page.
 //!
 //! `[project] guide`, which a type with no guide of its own reads, is held
 //! to a type's guide's rules, once, at its paths.
@@ -246,18 +249,18 @@ pub fn check(model: &ContentModel, fs: &dyn FileSystem) -> Vec<Issue> {
     let layout = Layout::from_model(model);
     let mut out = Vec::new();
     for guide in &model.project.guide {
-        if let Err(problem) = lead(guide, &layout, fs, Some(model)) {
+        if let Err(problem) = lead(guide, &layout, fs, model, true) {
             out.push(problem.project_issue(guide, &layout));
         }
     }
     for t in &model.types {
         if let Some(template) = &t.template
-            && let Some(path) = place(&t.name, "template", template, &layout, fs, None, &mut out)
+            && let Some(path) = place(&t.name, "template", template, &layout, fs, model, &mut out)
         {
             read_template(model, &t.name, template, &path, fs, &mut out);
         }
         for guide in &t.guide {
-            place(&t.name, "guide", guide, &layout, fs, Some(model), &mut out);
+            place(&t.name, "guide", guide, &layout, fs, model, &mut out);
         }
     }
     for page in &model.glossary.pages {
@@ -291,18 +294,18 @@ fn glossary_page(page: &GlossaryPage, layout: &Layout, fs: &dyn FileSystem, out:
     }
 }
 
-/// Where `file` leads, when it's a file the type may name; otherwise the
-/// problem, in `out`. `guide` is the model of a guide, which may be a page.
+/// Where `file`, the type's `key`, leads, when it's a file the type may
+/// name; otherwise the problem, in `out`. A guide may be a page.
 fn place(
     type_name: &str,
     key: &str,
     file: &TypeFile,
     layout: &Layout,
     fs: &dyn FileSystem,
-    guide: Option<&ContentModel>,
+    model: &ContentModel,
     out: &mut Vec<Issue>,
 ) -> Option<RelPath> {
-    match lead(file, layout, fs, guide) {
+    match lead(file, layout, fs, model, key == "guide") {
         Ok(path) => Some(path),
         Err(problem) => {
             out.push(problem.issue(type_name, key, file, layout));
@@ -311,21 +314,22 @@ fn place(
     }
 }
 
-/// Where `file` leads, or why the type can't name it. `guide` is the model,
-/// when `file` is a guide, which may be a page but not a fragment; a
-/// template may be neither.
+/// Where `file` leads, or why the type can't name it. `guide` is whether
+/// `file` is a guide, which may be a page but not a fragment; a template may
+/// be neither. A file `model`'s `[project] exclude` leaves out is neither.
 fn lead(
     file: &TypeFile,
     layout: &Layout,
     fs: &dyn FileSystem,
-    guide: Option<&ContentModel>,
+    model: &ContentModel,
+    guide: bool,
 ) -> Result<RelPath, Problem> {
     // The loader has turned away an absolute path, and a relative one with
     // no NUL always parses.
     let Ok(path) = RelPath::parse(&file.path) else {
         return Err(Problem::Place(Place::Outside));
     };
-    if let Some(place) = where_file_is(&path, layout, fs, guide) {
+    if let Some(place) = where_file_is(&path, layout, fs, model, guide) {
         return Err(Problem::Place(place));
     }
     match fs.probe(&path) {
@@ -345,7 +349,7 @@ fn lead(
             .real_path(&layout.output_dir)
             .unwrap_or_else(|| layout.output_dir.clone()),
     };
-    if let Some(place) = where_file_is(&real, &real_layout, fs, guide) {
+    if let Some(place) = where_file_is(&real, &real_layout, fs, model, guide) {
         return Err(Problem::Place(match place {
             Place::Outside => Place::Link,
             other => other,
@@ -502,7 +506,7 @@ fn shown(folder: &RelPath) -> &str {
 /// needn't exist yet: `ascribe templates eject` asks it before writing one.
 pub fn folder_problem(folder: &RelPath, layout: &Layout, fs: &dyn FileSystem) -> Option<String> {
     let words = |place: Place| place.words(layout);
-    if let Some(place) = where_it_is(folder, layout, fs, false) {
+    if let Some(place) = where_it_is(folder, layout, fs, None) {
         return Some(words(place));
     }
     let real = fs.real_path(folder)?;
@@ -514,25 +518,26 @@ pub fn folder_problem(folder: &RelPath, layout: &Layout, fs: &dyn FileSystem) ->
             .real_path(&layout.output_dir)
             .unwrap_or_else(|| layout.output_dir.clone()),
     };
-    where_it_is(&real, &real_layout, fs, false).map(|place| match place {
+    where_it_is(&real, &real_layout, fs, None).map(|place| match place {
         Place::Outside => words(Place::Link),
         other => words(other),
     })
 }
 
 /// Where the file at `path`, from the project's folder, is, when the type
-/// can't name it: [`where_it_is`], but a guide, whose model is `guide`, may
-/// be a page, though not a fragment.
+/// can't name it: [`where_it_is`], with `model`'s `[project] exclude`, but a
+/// guide may be a page, though not a fragment.
 fn where_file_is(
     path: &RelPath,
     layout: &Layout,
     fs: &dyn FileSystem,
-    guide: Option<&ContentModel>,
+    model: &ContentModel,
+    guide: bool,
 ) -> Option<Place> {
-    let place = where_it_is(path, layout, fs, true);
-    let (Some(Place::Content), Some(model)) = (&place, guide) else {
+    let place = where_it_is(path, layout, fs, Some(model));
+    if !guide || !matches!(place, Some(Place::Content)) {
         return place;
-    };
+    }
     let fragment =
         content_path(path, layout, fs).is_none_or(|within| model.is_fragment(within.as_str()));
     if fragment {
@@ -545,9 +550,15 @@ fn where_file_is(
 
 /// Where `path`, from the project's folder, is, when no type can name a file
 /// there: above the project's folder, where the content root's listing
-/// would read it as a page, or in the output directory. `file` is whether
-/// it names a file, rather than a folder files would be written in.
-fn where_it_is(path: &RelPath, layout: &Layout, fs: &dyn FileSystem, file: bool) -> Option<Place> {
+/// would read it as a page, or in the output directory. `file` is the
+/// content model, when `path` names a file, whose `[project] exclude` may
+/// leave it out; with none, `path` is a folder files would be written in.
+fn where_it_is(
+    path: &RelPath,
+    layout: &Layout,
+    fs: &dyn FileSystem,
+    file: Option<&ContentModel>,
+) -> Option<Place> {
     if path.up_count() > 0 {
         return Some(Place::Outside);
     }
@@ -560,17 +571,24 @@ fn where_it_is(path: &RelPath, layout: &Layout, fs: &dyn FileSystem, file: bool)
     None
 }
 
-/// Whether the listing of the content root ([`FileSystem::sources`]) would
-/// read the file at `path`, from the project's folder, as a page, or, for a
-/// folder, the `.md` files written in it: it's in the content root, and
-/// neither it nor a folder on the way has a name starting with `.`, nor is a
-/// folder on the way another project's, with an `ascribe.toml` of its own.
-/// A file must also end in `.md` ([`is_source_path`]).
-fn read_as_page(path: &RelPath, layout: &Layout, fs: &dyn FileSystem, file: bool) -> bool {
+/// Whether the content root's listing ([`FileSystem::sources`]), less what
+/// `[project] exclude` leaves out, would read the file at `path`, from the
+/// project's folder, as a page, or, for a folder, the `.md` files written
+/// in it: it's in the content root, and neither it nor a folder on the way
+/// has a name starting with `.`, nor is a folder on the way another
+/// project's, with an `ascribe.toml` of its own. A file must also end in
+/// `.md` ([`is_source_path`]), and not be one the exclude of `file`, its
+/// content model, matches; with no model, `path` is a folder.
+fn read_as_page(
+    path: &RelPath,
+    layout: &Layout,
+    fs: &dyn FileSystem,
+    file: Option<&ContentModel>,
+) -> bool {
     let Some(within) = within_content(path, layout) else {
         return false;
     };
-    let listed = if file {
+    let listed = if file.is_some() {
         is_source_path(&within)
     } else {
         !within.segments().any(|s| s.starts_with('.'))
@@ -584,6 +602,11 @@ fn read_as_page(path: &RelPath, layout: &Layout, fs: &dyn FileSystem, file: bool
     let Some(content_path) = content_path(path, layout, fs) else {
         return true;
     };
+    // `[project] exclude`'s patterns are matched, as the project matches
+    // them, against the listing's paths.
+    if file.is_some_and(|model| model.is_excluded(content_path.as_str())) {
+        return false;
+    }
     !in_nested_project(&content_path, &fs.sources().nested)
 }
 
