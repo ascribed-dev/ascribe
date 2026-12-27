@@ -1836,3 +1836,23 @@ fn a_quoted_section_beside_a_link_is_offered_the_close_heading() {
         page("See [API keys](keys.md#rotate-keys), \"Rotate keys\".")
     );
 }
+
+/// A merge conflict's markers: one error at each conflict's `<<<<<<<` line,
+/// whose message names the lines of the markers it has, and nothing else
+/// about the file, whose `=======` line makes a heading of the line above.
+#[test]
+fn a_merge_conflict_names_its_other_markers_and_stands_in_for_the_rest() {
+    let body =
+        "<<<<<<< HEAD\n# One\n=======\n# Two\n>>>>>>> dev\n\n>>>>>>> left\n\n<<<<<<< HEAD\nA\n";
+    let all = check_files(&project(&[("docs/index.md", &page(body))]));
+    let messages: Vec<&str> = all.iter().map(|d| d.message.as_str()).collect();
+    assert_eq!(
+        messages,
+        [
+            "a merge conflict is still in this file: `<<<<<<<` here, `=======` on line 7, and `>>>>>>>` on line 9; keep the side you want and delete the three marker lines",
+            "a merge conflict's `>>>>>>>` marker is still in this file, with no `<<<<<<<` before it; delete the marker line, and check the text above it was merged as you meant",
+            "a merge conflict's `<<<<<<<` marker is still in this file, with no `=======` or `>>>>>>>` after it; keep the text you want and delete the marker line",
+        ]
+    );
+    assert!(all.iter().all(|d| d.severity == Severity::Error));
+}

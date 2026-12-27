@@ -350,3 +350,17 @@
 **Fix:** Write the section into the link, `[Setup](setup.md#installing-on-linux)`, instead of naming it in quotes beside the link: `ascribe check` then reports the link when the heading is renamed or removed. When one heading is close to the quoted phrase, the fix links to it and writes its text in place of the phrase. The check is off unless the project names it in `[checks]`, since quoted text after a link isn't always a heading's name: `[checks] link-section-quoted = "advice"` turns it on.
 
 **Read more:** [Links](../writing/inline.md#links) in the phrases and links reference.
+
+### ASC322 `merge-conflict-markers`
+@id {permalink=true}: ASC322
+@summary: A page, a fragment, `ascribe.toml`, or `ascribe.nav` still has a merge conflict's markers, outside a code block.
+
+[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)
+
+**When:** A page, a fragment, `ascribe.toml`, or `ascribe.nav` still has a merge conflict's markers: a line that starts with seven `<` or seven `>`, then a space or the line's end, outside a code block. One problem for each conflict, at its `<<<<<<<` line, and the page's other checks wait until it's resolved.
+
+**Message:** a merge conflict is still in this file: `<<<<<<<` here, `=======` on line \{middle}, and `>>>>>>>` on line \{end}; keep the side you want and delete the three marker lines
+
+**Fix:** A merge that `git` couldn't finish left both sides of a change in the file, between a line starting `<<<<<<<` (your side), a line of `=======`, and a line starting `>>>>>>>` (the side merged in). Keep the text you want from either side, or combine them, and delete the three marker lines; the message names the lines of the other two. Until then, `ascribe check` fails, the build would publish the markers, and the page's other checks aren't run, since a line of `=======` makes the line above it a heading. Markers shown on purpose go in a code block, where they aren't reported.
+
+**Read more:** [Files](../writing/frontmatter.md#files) in the frontmatter reference.

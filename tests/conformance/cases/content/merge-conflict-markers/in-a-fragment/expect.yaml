@@ -1,0 +1,7 @@
+description: >-
+  A merge conflict in a fragment is reported in the fragment.
+spec: ["2.1", "4.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: merge-conflict-markers, file: _shared.md, line: 1}

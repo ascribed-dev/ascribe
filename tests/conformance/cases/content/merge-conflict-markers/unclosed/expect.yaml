@@ -1,0 +1,9 @@
+description: >-
+  A `>>>>>>>` with no `<<<<<<<` before it is reported on its own, and a
+  `<<<<<<<` with no `>>>>>>>` after it names the `=======` it has.
+spec: ["2.1"]
+tags: [check]
+
+diagnostics:
+  - {slug: merge-conflict-markers, line: 7}
+  - {slug: merge-conflict-markers, line: 9}

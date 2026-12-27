@@ -25,6 +25,8 @@ A project's source files are the `.md` files under its **content root** (`docs/`
 
 A fragment takes only `intended` of the reserved keys.
 
+A file still in a merge conflict, with the `<<<<<<<`, `=======`, and `>>>>>>>` lines `git` writes around a conflict's two sides, is an error at each conflict's `<<<<<<<` line ([`merge-conflict-markers`](../checks/diagnostics/content-checks.md#ASC322)), and so is a `>>>>>>>` line left on its own. Until you keep the side you want and delete the markers, that's the only problem `ascribe check` reports in the file, since a line of `=======` makes the line above it a heading. Markers in a code block are text, and aren't reported. `ascribe.toml` and `ascribe.nav` report the same error in place of their TOML error.
+
 ## Reserved keys
 
 | Key | Its value | Says |

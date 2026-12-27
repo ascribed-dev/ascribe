@@ -1,0 +1,14 @@
+description: >-
+  Each merge conflict left in prose is reported at its `<<<<<<<` line, and
+  the file's other problems aren't: the `=======` line makes the line above
+  it a level-1 heading, which `title-heading-differs` would otherwise report
+  in the build.
+spec: ["2.1"]
+tags: [check, page-check]
+
+diagnostics:
+  - {slug: merge-conflict-markers, line: 7, column: 1, severity: error}
+  - {slug: merge-conflict-markers, line: 15, column: 1, severity: error}
+builds:
+  site:
+    diagnostics: []

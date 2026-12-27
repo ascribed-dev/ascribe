@@ -5816,3 +5816,41 @@ reference = "content-model/index.md#a-pages-type-by-path"
 row = "Frontmatter | Page that names no content type, matched by the paths of two content types"
 message = "`{page}` matches the `paths` of both `{first}` and `{second}`, so it has no type"
 fix = "Narrow the patterns so each page matches the `paths` of one type, or give the page `type:` in its frontmatter, which a type's `paths` never replace. Until then the page has no type, and its fields aren't checked."
+
+[[diagnostic]]
+code = "ASC322"
+slug = "merge-conflict-markers"
+severity = "error"
+level = "file"
+next = "write"
+evidence = []
+configurable = true
+area = "pages"
+spec = "2.1"
+reference = "writing/frontmatter.md#files"
+when = "A page, a fragment, `ascribe.toml`, or `ascribe.nav` still has a merge conflict's markers: a line that starts with seven `<` or seven `>`, then a space or the line's end, outside a code block. One problem for each conflict, at its `<<<<<<<` line, and the page's other checks wait until it's resolved"
+summary = "A page, a fragment, `ascribe.toml`, or `ascribe.nav` still has a merge conflict's markers, outside a code block"
+message = "a merge conflict is still in this file: `<<<<<<<` here, `=======` on line {middle}, and `>>>>>>>` on line {end}; keep the side you want and delete the three marker lines"
+messages.no-end = "a merge conflict is still in this file: `<<<<<<<` here and `=======` on line {middle}, with no `>>>>>>>` after them; keep the side you want and delete the marker lines"
+messages.no-middle = "a merge conflict is still in this file: `<<<<<<<` here and `>>>>>>>` on line {end}; keep the text you want and delete the marker lines"
+messages.open = "a merge conflict's `<<<<<<<` marker is still in this file, with no `=======` or `>>>>>>>` after it; keep the text you want and delete the marker line"
+messages.lone-end = "a merge conflict's `>>>>>>>` marker is still in this file, with no `<<<<<<<` before it; delete the marker line, and check the text above it was merged as you meant"
+fix = "A merge that `git` couldn't finish left both sides of a change in the file, between a line starting `<<<<<<<` (your side), a line of `=======`, and a line starting `>>>>>>>` (the side merged in). Keep the text you want from either side, or combine them, and delete the three marker lines; the message names the lines of the other two. Until then, `ascribe check` fails, the build would publish the markers, and the page's other checks aren't run, since a line of `=======` makes the line above it a heading. Markers shown on purpose go in a code block, where they aren't reported."
+example.wrong = '''
+---
+title: Install Quill
+---
+
+<<<<<<< HEAD
+Run the installer as an administrator.
+=======
+Run the installer from a terminal.
+>>>>>>> origin/main
+'''
+example.right = '''
+---
+title: Install Quill
+---
+
+Run the installer from a terminal, as an administrator.
+'''

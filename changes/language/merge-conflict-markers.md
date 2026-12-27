@@ -1,0 +1,1 @@
+- **`ascribe check` reports a merge conflict's markers left in a file.** It's an error, `merge-conflict-markers`, at each conflict's first line, in a page, a fragment, `ascribe.toml`, or `ascribe.nav`. See [Files](docs/content/writing/frontmatter.md#files).

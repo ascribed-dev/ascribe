@@ -126,6 +126,9 @@ pub struct PageChecker<'p> {
     index: &'p ascribe_resolve::Project,
     links: LinkProblems,
     errors_only: bool,
+    /// The files `merge-conflict-markers` is reported for, whose page-level
+    /// problems are left out until the conflict is resolved.
+    conflicted: HashSet<FileId>,
 }
 
 impl<'p> PageChecker<'p> {
@@ -136,6 +139,7 @@ impl<'p> PageChecker<'p> {
             index: project.index(),
             links: RefCell::new(HashMap::new()),
             errors_only: false,
+            conflicted: crate::checks::conflict::conflicted_files(project),
         }
     }
 
@@ -154,6 +158,7 @@ impl<'p> PageChecker<'p> {
             index,
             links: RefCell::new(HashMap::new()),
             errors_only: false,
+            conflicted: crate::checks::conflict::conflicted_files(project),
         }
     }
 
@@ -360,6 +365,7 @@ impl<'p> PageChecker<'p> {
             list.extend(found);
             list.sort_by_key(|d| d.location.span);
         }
+        out.retain(|id, _| !self.conflicted.contains(id));
         out
     }
 
@@ -403,6 +409,9 @@ impl<'p> PageChecker<'p> {
         let mut merged: Vec<(Identity, Merged)> = Vec::new();
         for (build, list) in per_build {
             for found in list {
+                if self.conflicted.contains(&found.issue.location.file) {
+                    continue;
+                }
                 let key = identity(&found.issue);
                 match merged.iter_mut().find(|(k, _)| *k == key) {
                     Some((_, m)) => {

@@ -1,0 +1,7 @@
+description: >-
+  Markers in a fenced or an indented code block aren't reported, and a line
+  of seven `=` outside a conflict is a heading's underline.
+spec: ["2.1"]
+tags: [check]
+
+diagnostics: []
