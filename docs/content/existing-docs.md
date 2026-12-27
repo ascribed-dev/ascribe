@@ -118,7 +118,7 @@ grep -rnE '^(:::|!!! )|\{#[^}]*\}\s*$|\[\[' docs/
 | A frontmatter key for the page's place in the sidebar | [`ascribe.nav`](navigation/order.md), which orders the pages and sections |
 | Any other frontmatter key | A field in `[frontmatter]` in `ascribe.toml`, such as `tags = "list(string)?"`, or nothing: a key `ascribe.toml` doesn't declare is reported |
 
-The callout types are `note`, `tip`, `important`, `warning`, and `caution`; `[notes]` in `ascribe.toml` declares others. Only `.md` files are pages: rename a `.mdx` file once its components are replaced, as [the next section](#components-and-versions-from-another-tool) maps them, and keep a file that isn't a page out of the content root, or in a folder whose name starts with `.`.
+The callout types are `note`, `tip`, `important`, `warning`, and `caution`; `[notes]` in `ascribe.toml` declares others. Only `.md` files are pages: rename a `.mdx` file once its components are replaced, as [the next section](#components-and-versions-from-another-tool) maps them, and keep a file that isn't a page out of the content root, in a folder whose name starts with `.`, or in a folder [`[project] exclude`](content-model/index.md#leaving-files-out) names.
 
 ### Pages named without a link
 @available: ascribe planned

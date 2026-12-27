@@ -1,0 +1,5 @@
+spec = "0.1"
+
+[project]
+content-root = "files"
+exclude = ["archive/", "drafts/*.md"]

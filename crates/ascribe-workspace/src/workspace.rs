@@ -165,7 +165,7 @@ impl Workspace {
         content_root: RelPath,
         fs: SharedFs,
     ) -> Workspace {
-        let (read, listing) = read_sources(&*fs);
+        let (read, listing) = read_sources(&*fs, &model.model);
         let side = read_side_files(side_files, &*fs);
         let failed = failures(&read);
         let texts = Texts::new(fs.clone(), listing, read);

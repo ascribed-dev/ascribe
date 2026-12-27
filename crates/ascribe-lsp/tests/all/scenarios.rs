@@ -907,6 +907,58 @@ fn a_nested_project_appearing_and_going_changes_the_sources() {
     assert_eq!(client.shutdown(), Exit::Clean);
 }
 
+// -- Files `[project] exclude` leaves out --------------------------------------
+
+#[test]
+fn excluded_files_get_nothing_and_a_changed_exclude_reloads() {
+    let excluding = MODEL.replace(
+        "content-root = \"docs\"",
+        "content-root = \"docs\"\nexclude = [\"archive/**\"]",
+    );
+    let f = Fixture::new(
+        &excluding,
+        &[
+            (
+                "docs/index.md",
+                "---\ntitle: Home\n---\n[o](archive/old.md)\n",
+            ),
+            ("docs/archive/old.md", BROKEN),
+        ],
+    );
+    let (index, on_disk, buffer, config) = (
+        f.path("docs/index.md"),
+        f.path("docs/archive/old.md"),
+        f.path("docs/archive/unsaved.md"),
+        f.path("ascribe.toml"),
+    );
+    let mut client = Client::start(&f.root());
+    client.open(&on_disk, 1, BROKEN);
+    client.open(&buffer, 1, BROKEN);
+    client.settle();
+    // Open or not, an excluded file is no source: it gets no diagnostics,
+    // and the link to it names a file that doesn't exist.
+    assert!(client.diagnostics(&on_disk).is_empty());
+    assert!(client.diagnostics(&buffer).is_empty());
+    assert_eq!(client.codes(&index), ["link-target-missing"]);
+
+    // Taking the pattern out makes them sources again.
+    f.write("ascribe.toml", MODEL);
+    client.watched(&[(&config, FileChangeType::CHANGED)]);
+    client.settle();
+    assert!(client.codes(&index).is_empty());
+    assert_eq!(client.codes(&on_disk), ["link-target-missing"]);
+    assert_eq!(client.codes(&buffer), ["link-target-missing"]);
+
+    // And putting it back leaves them out again.
+    f.write("ascribe.toml", &excluding);
+    client.watched(&[(&config, FileChangeType::CHANGED)]);
+    client.settle();
+    assert!(client.diagnostics(&on_disk).is_empty());
+    assert!(client.diagnostics(&buffer).is_empty());
+    assert_eq!(client.codes(&index), ["link-target-missing"]);
+    assert_eq!(client.shutdown(), Exit::Clean);
+}
+
 #[test]
 fn a_content_root_above_the_project_keeps_the_projects_own_folder() {
     // The project is `ws/proj`, and its content root is `ws`.
