@@ -120,6 +120,16 @@ grep -rnE '^(:::|!!! )|\{#[^}]*\}\s*$|\[\[' docs/
 
 The callout types are `note`, `tip`, `important`, `warning`, and `caution`; `[notes]` in `ascribe.toml` declares others. Only `.md` files are pages: rename a `.mdx` file once its components are replaced, as [the next section](#components-and-versions-from-another-tool) maps them, and keep a file that isn't a page out of the content root, in a folder whose name starts with `.`, or in a folder [`[project] exclude`](content-model/index.md#leaving-files-out) names.
 
+### Pages named without a link
+@available: ascribe planned
+
+Older pages often name another page without linking to it, which a link check can't see. Two checks look for that:
+
+- **A page's path in code marks**, such as `` `guides/old/report.md` ``, with no page there: [`code-path-missing`](checks/diagnostics/content-checks.md#ASC317) reports it, even when the path is wrapped over two lines. It's on by default. A path counts when it starts with one of the content root's folders, or with the content root's own path, so a mention of a file elsewhere in the repository isn't reported. When one page has the same name, the advice names it, since a page that moved keeps its name. A path the reader is told to create, or an example from their project, is marked with [`@intended {check=code-path-missing}`](writing/directives.md#intended) above its block.
+- **A section named in quotes beside a link**, as `[Setup](setup.md), "Installing on Linux"`, when the page has no such heading: [`link-section-quoted`](checks/diagnostics/content-checks.md#ASC318) reports it. Quoted text after a link isn't always a heading's name, so it's off until `[checks]` names it: `link-section-quoted = "advice"`. When one heading is close, its fix links to it, as `setup.md#installing-on-linux`.
+
+Rewrite each as a link, `[the report](guides/old/report.md)` or `[Setup](setup.md#installing-on-linux)`, so the check reports it when the page or heading moves again.
+
 ## Components and versions from another tool
 @id: components-and-versions-from-another-tool
 

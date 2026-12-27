@@ -1,0 +1,13 @@
+description: >-
+  A code span that's a page's path under the content root, from the content
+  root, from the project's folder through it, or from the page, is reported
+  when no file is there, even wrapped over two lines. A path that's there,
+  a name alone, a placeholder, a path in a folder the content root doesn't have, and a
+  link's text aren't. A page with the same name elsewhere is named.
+spec: ["8.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: code-path-missing, file: index.md, line: 8, column: 23, severity: advice}
+  - {slug: code-path-missing, file: index.md, line: 9, column: 30}
+  - {slug: code-path-missing, file: index.md, line: 11, column: 17}

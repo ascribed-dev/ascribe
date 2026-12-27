@@ -1,0 +1,1 @@
+- **Two checks find pages that old docs name without a link.** `code-path-missing` reports a page's path in code marks with no page there; `link-section-quoted`, off by default, a quoted heading beside a link that the page lacks. See [Bring existing docs to Ascribe](docs/content/existing-docs.md).

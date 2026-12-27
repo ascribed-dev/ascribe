@@ -15,6 +15,7 @@
 //! | `content` | A page's description and recheck date, code blocks' languages |
 //! | `comment` | HTML comments, which a memo would keep out of the published page |
 //! | `memo` | Container memos that say nothing |
+//! | `mentions` | A page's path in code marks, and a section named in quotes beside a link |
 //! | `opening` | A page that doesn't open with a paragraph |
 //! | `paragraphs` | A paragraph longer than `paragraph-long`'s limit |
 //! | `phrase_text` | A phrase's value written out where the phrase could be |
@@ -30,6 +31,7 @@ mod comment;
 mod content;
 mod frontmatter;
 mod memo;
+mod mentions;
 mod opening;
 pub(crate) mod paragraphs;
 mod phrase_text;
@@ -86,6 +88,9 @@ struct Ctx<'a> {
     phrase_values: Vec<(String, String)>,
     /// What the text being walked is, for `phrase-text-written`.
     written: phrase_text::Written,
+    /// Whether the inlines being walked are a link's or an image's text,
+    /// where a page's path in code marks is the link's business.
+    in_link: bool,
     issues: Vec<Issue>,
 }
 
@@ -144,6 +149,7 @@ pub fn check_file(project: &Project, file: &SourceFile) -> Vec<Diagnostic> {
         marked_examples: false,
         phrase_values: phrase_text::values(model),
         written: phrase_text::Written::Prose,
+        in_link: false,
         issues: doc.issues.clone(),
     };
     cx.check_frontmatter(doc.frontmatter.as_ref());
@@ -321,6 +327,7 @@ impl Ctx<'_> {
                 }
                 InlineKind::Link(link) => {
                     self.check_link(inline.span, link);
+                    self.check_section_quoted(inline.span, link);
                     self.label_inlines(link.form, &link.children);
                 }
                 InlineKind::Image(image) => {
@@ -328,7 +335,8 @@ impl Ctx<'_> {
                     self.label_inlines(image.form, &image.children);
                 }
                 InlineKind::Text(_) => self.check_phrase_text(inline.span),
-                InlineKind::Code(_) | InlineKind::SoftBreak | InlineKind::HardBreak => {}
+                InlineKind::Code(_) => self.check_code_path(inline.span),
+                InlineKind::SoftBreak | InlineKind::HardBreak => {}
                 InlineKind::Html(_) => self.check_html_inline(inline.span),
             }
         }
@@ -346,7 +354,9 @@ impl Ctx<'_> {
         ) {
             self.written = phrase_text::Written::Not;
         }
+        let in_link = std::mem::replace(&mut self.in_link, true);
         self.inlines(children);
+        self.in_link = in_link;
         self.written = outer;
     }
 

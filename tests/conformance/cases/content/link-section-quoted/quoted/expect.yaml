@@ -1,0 +1,12 @@
+description: >-
+  Turned on, a quoted phrase after a comma or `in`, right after a link to a
+  page with no `#id`, is reported when it's neither the page's title nor
+  one of its headings, compared without case. One close heading is named.
+  A phrase that's a heading, one not after a comma or `in`, and a link
+  that already has an id aren't reported.
+spec: ["5.2", "8.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: link-section-quoted, file: index.md, line: 8, column: 26, severity: advice}
+  - {slug: link-section-quoted, file: index.md, line: 9, column: 1}

@@ -1742,3 +1742,57 @@ fn text_written_into_a_page_has_its_phrases() {
         "{product} and Quills at {api}"
     );
 }
+
+/// A page's path in code marks with no page there names the page that has
+/// its name, where it most likely moved.
+#[test]
+fn a_page_path_in_code_marks_with_no_page_is_advice() {
+    let p = project(&[
+        ("guides/install.md", &page("Run the installer.")),
+        (
+            "index.md",
+            &page("It was in `guides/old/install.md`, and `guides/install.md`."),
+        ),
+    ]);
+    let d = one(&p);
+    assert_eq!(d.slug.as_str(), "code-path-missing");
+    assert_eq!(d.severity, Severity::Advice);
+    assert!(
+        d.message.contains("but `guides/install.md` has its name"),
+        "{}",
+        d.message
+    );
+}
+
+/// A quoted phrase beside a link that's close to one heading is offered a
+/// fix that links to the heading and writes its text.
+#[test]
+fn a_quoted_section_beside_a_link_is_offered_the_close_heading() {
+    let model = format!("{MODEL}link-section-quoted = \"advice\"\n");
+    let keys = page("## Rotate keys\n\nGenerate a new key.");
+    let index = page("See [API keys](keys.md), \"Rotate a keys\".");
+    let sources = vec![
+        (RelPath::parse("keys.md").expect("a path"), keys),
+        (RelPath::parse("index.md").expect("a path"), index.clone()),
+    ];
+    let p = Project::new(
+        ascribe_check::in_memory(
+            PathBuf::from("/nonexistent-ascribe-project"),
+            RelPath::parse("docs").expect("a relative path"),
+            ascribe_model::load_str(&model, FileId::new(0)).expect("the model loads"),
+            model.clone(),
+            sources,
+        )
+        .snapshot(),
+    );
+    let d = one(&p);
+    assert_eq!(d.slug.as_str(), "link-section-quoted");
+    assert_eq!(&index[d.location.span.range()], "\"Rotate a keys\"");
+    assert_eq!(d.fixes.len(), 1, "{:#?}", d.fixes);
+    assert_eq!(d.fixes[0].applicability, Applicability::Unsafe);
+    let now = apply_edits(&index, &d.fixes[0].edits).expect("edits apply");
+    assert_eq!(
+        now,
+        page("See [API keys](keys.md#rotate-keys), \"Rotate keys\".")
+    );
+}

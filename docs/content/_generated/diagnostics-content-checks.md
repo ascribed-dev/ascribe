@@ -322,3 +322,31 @@
 **Fix:** Split the paragraph at a change of subject, or turn what it lists into a list or a table under a lead sentence. A search result shows a few words around a match, and a reader who scans a page reads the first sentence of each paragraph, so a short paragraph that opens with its point is found and read. The check is off unless the project names it in `[checks]`; the limit is 150 words, and `[checks.paragraph-long] limit = 100` turns it on with another.
 
 **Read more:** [`[checks]`](../content-model/checks.md#22-checks) in the `ascribe.toml` reference.
+
+### ASC317 `code-path-missing`
+@id {permalink=true}: ASC317
+@summary: A code span is the path of a Markdown file under the content root, and no file is there.
+
+[Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) with `@intended` above the block, or under the heading for a heading · Ascribe's own, not in SPEC
+
+**When:** A code span is the path of a Markdown file under the content root, and no file is there. A path counts as one when it ends in `.md` and starts with a folder of the content root, with the content root's own path from the project root, or with `./` or `../` from the page; a file's name alone isn't looked at. A code span wrapped over two lines is joined first.
+
+**Message:** `{path}` names a page that isn't there; if it moved, write where it is now, or link to it, so a check sees the next move
+
+**Fix:** Write where the page is now, or remove the mention if the page is gone. A link to the page, `[Report](old/report.md)`, is better than its path in code marks: `ascribe check` reports a link whose page moves, and `ascribe rename` updates it. When the path is one the reader is told to create, or an example of a path in their project, acknowledge it with `@intended {check=code-path-missing}` above its block. To stop the check for a whole project, as one whose pages name another project's, set `[checks] code-path-missing = "off"`.
+
+**Read more:** [`[checks]`](../content-model/checks.md#22-checks) in the `ascribe.toml` reference.
+
+### ASC318 `link-section-quoted`
+@id {permalink=true}: ASC318
+@summary: A link to a page, with no `#id`, is followed in the same sentence by a quoted phrase after a comma, `in`, or `under`, as `[Setup](setup.md), "Installing on Linux"`, and the phrase is neither the page's title nor any of its headings, compared without case.
+
+[Advice, off by default](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)
+
+**When:** A link to a page, with no `#id`, is followed in the same sentence by a quoted phrase after a comma, `in`, or `under`, as `[Setup](setup.md), "Installing on Linux"`, and the phrase is neither the page's title nor any of its headings, compared without case.
+
+**Message:** `{path}` has no heading "\{quoted}"; to name a section, link to it with its id, as `{path}#<id>`, so a check sees it
+
+**Fix:** Write the section into the link, `[Setup](setup.md#installing-on-linux)`, instead of naming it in quotes beside the link: `ascribe check` then reports the link when the heading is renamed or removed. When one heading is close to the quoted phrase, the fix links to it and writes its text in place of the phrase. The check is off unless the project names it in `[checks]`, since quoted text after a link isn't always a heading's name: `[checks] link-section-quoted = "advice"` turns it on.
+
+**Read more:** [Links](../writing/inline.md#links) in the phrases and links reference.
