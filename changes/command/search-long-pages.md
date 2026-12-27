@@ -1,0 +1,1 @@
+- **`ascribe search` ranks a long page's sections by the headings they're under.** On a page of over 20,000 characters, a section also scores its parent headings and the opening of its subject. See [`ascribe search`](docs/content/command/search.md#sections-best-first).

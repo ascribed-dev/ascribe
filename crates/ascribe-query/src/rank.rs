@@ -5,7 +5,10 @@
 //! A section is a page's text under one heading, read with the page's title
 //! and description. Its fields are the title, the description, the heading,
 //! and the rest of its text; the first three weigh [`FIELD_WEIGHT`], the
-//! text one. Text is read in words: runs of letters and digits, with case
+//! text one. On a long page, two more fields give a section the subject it
+//! belongs to: the headings above it, weighing [`PARENTS_WEIGHT`], and the
+//! opening of the subject it's in, weighing [`OPENING_WEIGHT`]; on any other
+//! page they're empty ([`crate::search`] fills them, decision #1584). Text is read in words: runs of letters and digits, with case
 //! ignored unless the query matches it, and with a simple English ending
 //! (`-ing`, `-ed`, `-es`, `-s`) taken off, so `signs`, `signed`, and
 //! `signing` are `sign`. A phrase in quotes is matched as path order matches
@@ -66,9 +69,34 @@ const TYPO_SHORTEST: usize = 4;
 /// The fewest characters a word has for two edits to reach another.
 const TYPO_LONG: usize = 8;
 
-/// Each field's weight: the title, the description, the heading, and the
-/// text.
-const WEIGHTS: [f64; 4] = [FIELD_WEIGHT, FIELD_WEIGHT, FIELD_WEIGHT, 1.0];
+/// How much a word counts in the headings a section is under, on a long
+/// page, against the text.
+pub const PARENTS_WEIGHT: f64 = 1.5;
+
+/// How much a word counts in the opening of the subject a section is in, on
+/// a long page, against the text.
+pub const OPENING_WEIGHT: f64 = 1.0;
+
+/// How many fields a section has.
+pub const FIELDS: usize = 6;
+
+/// The first of the fields only a long page's sections have.
+const LONG_FIELDS: usize = 4;
+
+/// A section's fields, in [`WEIGHTS`]' order: the title, the description,
+/// the heading, the text, the headings it's under, and its subject's
+/// opening.
+pub type Fields<T> = [T; FIELDS];
+
+/// Each field's weight, in [`Fields`]' order.
+const WEIGHTS: Fields<f64> = [
+    FIELD_WEIGHT,
+    FIELD_WEIGHT,
+    FIELD_WEIGHT,
+    1.0,
+    PARENTS_WEIGHT,
+    OPENING_WEIGHT,
+];
 
 /// A word of a text, as ranking reads it, and where it is.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -328,15 +356,15 @@ pub struct Index<'t> {
     /// Every word of the sections, numbered.
     vocabulary: Vocabulary,
     /// Each section's fields' words, by number, in [`WEIGHTS`]' order.
-    sections: Vec<[Vec<u32>; 4]>,
+    sections: Vec<Fields<Vec<u32>>>,
     /// Whether a section has each word, by its number: a word can be
     /// numbered and in no section, read in a page none of whose text is one.
     present: Vec<bool>,
     /// Each section's fields' texts, a block each, in [`WEIGHTS`]' order:
     /// where a phrase is looked for.
-    texts: Vec<[Vec<&'t str>; 4]>,
+    texts: Vec<Fields<Vec<&'t str>>>,
     /// Each field's average length, in words.
-    average: [f64; 4],
+    average: Fields<f64>,
 }
 
 impl<'t> Index<'t> {
@@ -369,7 +397,7 @@ impl<'t> Index<'t> {
 
     /// Adds a section, its fields' words, numbered by [`Index::words`], and
     /// their texts, a block each, in [`WEIGHTS`]' order, and says its place.
-    pub fn add(&mut self, fields: [Vec<u32>; 4], texts: [Vec<&'t str>; 4]) -> usize {
+    pub fn add(&mut self, fields: Fields<Vec<u32>>, texts: Fields<Vec<&'t str>>) -> usize {
         for &n in fields.iter().flatten() {
             let n = n as usize;
             if n >= self.present.len() {
@@ -494,11 +522,22 @@ impl<'t> Index<'t> {
         if n == 0 {
             return Vec::new();
         }
-        for field in 0..4 {
+        for field in 0..FIELDS {
             let words: usize = self.sections.iter().map(|s| s[field].len()).sum();
+            // A long page's fields are averaged over the sections that have
+            // them: every short page has them empty, and how many short
+            // pages a project has doesn't change how long they are.
+            let of = if field < LONG_FIELDS {
+                n
+            } else {
+                self.sections
+                    .iter()
+                    .filter(|s| !s[field].is_empty())
+                    .count()
+            };
             // Precision lost past 2^52 words doesn't matter to an average.
             #[allow(clippy::cast_precision_loss)]
-            let average = words as f64 / n as f64;
+            let average = words as f64 / of.max(1) as f64;
             self.average[field] = if average > 0.0 { average } else { 1.0 };
         }
         // What is looked for: each term's words, or the words it's read as,
@@ -522,7 +561,7 @@ impl<'t> Index<'t> {
             .map(|(_, words, _, _)| words.iter().map(|w| self.known(w)).collect())
             .collect();
         // How often each is in each field of each section.
-        let counts: Vec<Vec<[usize; 4]>> = self
+        let counts: Vec<Vec<Fields<usize>>> = self
             .sections
             .iter()
             .zip(&self.texts)
@@ -531,8 +570,8 @@ impl<'t> Index<'t> {
                     .iter()
                     .zip(&numbered)
                     .map(|((_, _, phrase, _), words)| {
-                        let mut c = [0; 4];
-                        for f in 0..4 {
+                        let mut c = [0; FIELDS];
+                        for f in 0..FIELDS {
                             c[f] = match (phrase, words) {
                                 (Some(phrase), _) => {
                                     texts[f].iter().map(|t| matches(phrase, t).len()).sum()
@@ -569,7 +608,7 @@ impl<'t> Index<'t> {
                 let df = df[s] as f64;
                 let idf = (1.0 + (total - df + 0.5) / (df + 0.5)).ln();
                 let mut score = 0.0;
-                for f in 0..4 {
+                for f in 0..FIELDS {
                     #[allow(clippy::cast_precision_loss)]
                     let tf = section[s][f] as f64;
                     if tf == 0.0 {
@@ -720,6 +759,15 @@ mod tests {
     }
 
     fn index<'t>(sections: &[[&'t str; 4]]) -> Index<'t> {
+        let long: Vec<[&'t str; FIELDS]> = sections
+            .iter()
+            .map(|&[title, description, heading, text]| [title, description, heading, text, "", ""])
+            .collect();
+        long_index(&long)
+    }
+
+    /// An index of sections with every field, a long page's sections'.
+    fn long_index<'t>(sections: &[[&'t str; FIELDS]]) -> Index<'t> {
         let mut index = Index::new();
         for s in sections {
             let fields = s.map(|t| index.words(t, false));
@@ -755,6 +803,33 @@ mod tests {
         ]);
         let scored = idx.score(&query("glossary"));
         assert_eq!(scored[0].section, 1);
+    }
+
+    #[test]
+    fn a_subsection_has_the_words_of_the_headings_it_s_under() {
+        // A long page's sections: `## Storage lockers`, and under it
+        // `### Why we dropped them`, which scores its parent's heading too.
+        let mut idx = long_index(&[
+            [
+                "Handbook",
+                "",
+                "Storage lockers",
+                "A bag in a locker.",
+                "",
+                "",
+            ],
+            [
+                "Handbook",
+                "",
+                "Why we dropped them",
+                "They cost too much.",
+                "Storage lockers",
+                "A bag in a locker.",
+            ],
+        ]);
+        let scored = idx.score(&query("why storage lockers dropped"));
+        assert_eq!(scored[0].section, 1, "{scored:?}");
+        assert_eq!(scored[0].has, [true, true, true, true]);
     }
 
     #[test]
@@ -794,7 +869,10 @@ mod tests {
         assert_eq!(near, ["brew", "bred"], "the most common first");
         // Under `--case`, a difference of case isn't an edit.
         let mut cased = Index::new();
-        for s in [["Brew", "", "", "Brew"], ["Drew", "", "", "drew"]] {
+        for s in [
+            ["Brew", "", "", "Brew", "", ""],
+            ["Drew", "", "", "drew", "", ""],
+        ] {
             let fields = s.map(|t| cased.words(t, true));
             cased.add(fields, s.map(|t| vec![t]));
         }
