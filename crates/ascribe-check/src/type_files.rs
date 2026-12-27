@@ -466,7 +466,11 @@ impl Place {
 /// A folder from the project's folder as a person reads it: `.` for the
 /// project's folder itself, which a [`RelPath`] holds as nothing.
 fn shown(folder: &RelPath) -> &str {
-    if folder.is_root() { "." } else { folder.as_str() }
+    if folder.is_root() {
+        "."
+    } else {
+        folder.as_str()
+    }
 }
 
 /// Why no type can name a file in `folder`, a path from the project's
