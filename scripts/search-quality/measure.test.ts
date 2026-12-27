@@ -13,6 +13,21 @@ test("a ranked answer's pages are its sections' pages, best first, each once", (
   expect(order(JSON.stringify(report))).toEqual(["b.md", "a.md"]);
 });
 
+test("the pages shown are those of the first sections the text lists, leaving out the folded ones", () => {
+  const report = {
+    order: "relevance",
+    sections: [
+      { page: "a.md", folded: false },
+      { page: "a.md", folded: true },
+      { page: "b.md", folded: false },
+      { page: "c.md", folded: false },
+    ],
+    places: [],
+  };
+  expect(order(JSON.stringify(report), 2)).toEqual(["a.md", "b.md"]);
+  expect(order(JSON.stringify(report))).toEqual(["a.md", "b.md", "c.md"]);
+});
+
 test("an answer's pages in path order are in the order a reader meets them, each once", () => {
   const report = {
     order: "path",

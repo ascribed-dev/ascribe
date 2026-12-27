@@ -1383,6 +1383,11 @@ fn search() {
             0,
         )),
     );
+    // A page's sections after its third, folded into a line (#1559).
+    expect(
+        "search-folded.txt",
+        &stdout(&run(&root, &["search", "sync", "--config", quill], 0)),
+    );
     // Every place, in path order.
     expect(
         "search-path.txt",
