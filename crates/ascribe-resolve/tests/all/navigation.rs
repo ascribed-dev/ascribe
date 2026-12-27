@@ -640,7 +640,11 @@ fn the_root_listed_after_a_top_section_has_its_group_there() {
     assert_eq!(root.after, 1);
     let folders: Vec<&str> = root.sections.iter().map(|s| s.folder.as_str()).collect();
     assert_eq!(folders, ["guides/", "ref/"]);
-    let own: Vec<&str> = root.reading_order().into_iter().map(|p| p.as_str()).collect();
+    let own: Vec<&str> = root
+        .reading_order()
+        .into_iter()
+        .map(|p| p.as_str())
+        .collect();
     assert_eq!(
         own,
         [
