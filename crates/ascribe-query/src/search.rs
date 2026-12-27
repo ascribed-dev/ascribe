@@ -152,6 +152,11 @@ pub struct Searched {
     /// answer is in path order.
     #[serde(skip)]
     pub unranked: bool,
+    /// How many of the `total` the list could give with no limit: in
+    /// `relevance` order, when the folded sections are left out, those not
+    /// folded; otherwise `total`.
+    #[serde(skip)]
+    pub listable: usize,
 }
 
 /// A word of the query that no section has, read as a typo.
@@ -564,6 +569,7 @@ pub fn search(
         corrected: Vec::new(),
         nothing,
         unranked: asked.order == Order::Relevance,
+        listable: found.places.len(),
     })
 }
 
@@ -789,13 +795,12 @@ fn ranked(
             })
             .collect()
     });
-    let (folds, page_sections) = folds(&scored, &sections);
-    // The sections that count toward the limit: with `fold`, those not
-    // folded.
+    let (folds, unfolded) = folds(&scored, &sections);
+    let listable = if asked.fold { unfolded } else { scored.len() };
     let mut counted = 0;
     let mut unshown = false;
     let mut page_at: HashMap<String, usize> = HashMap::new();
-    for ((scored, matched), folded) in scored.iter().zip(places).zip(folds) {
+    for ((scored, matched), (folded, of_page)) in scored.iter().zip(places).zip(folds) {
         let Some(section) = sections.get(scored.section) else {
             continue;
         };
@@ -869,10 +874,7 @@ fn ranked(
                 .collect(),
             builds: section.builds.clone(),
             folded,
-            page_sections: page_sections
-                .get(&section.reading.page)
-                .copied()
-                .unwrap_or_default(),
+            page_sections: of_page,
             page_command: None,
         });
     }
@@ -906,28 +908,34 @@ fn ranked(
         corrected: corrected(&terms),
         nothing: None,
         unranked: false,
+        listable,
     })
 }
 
-/// Whether each of the `scored` sections is folded, its page having
-/// [`PAGE_SECTIONS`] sections before it, and how many sections of each page
-/// there are.
-fn folds<'a>(
-    scored: &[rank::Scored],
-    sections: &[Section<'a>],
-) -> (Vec<bool>, HashMap<&'a RelPath, usize>) {
+/// For each of the `scored` sections, whether it's folded, its page having
+/// [`PAGE_SECTIONS`] sections before it, and how many sections its page has;
+/// then how many aren't folded.
+fn folds(scored: &[rank::Scored], sections: &[Section<'_>]) -> (Vec<(bool, usize)>, usize) {
+    let page = |scored: &rank::Scored| sections.get(scored.section).map(|s| &s.reading.page);
     let mut of_page: HashMap<&RelPath, usize> = HashMap::new();
-    let folds = scored
+    let mut before: Vec<usize> = Vec::with_capacity(scored.len());
+    for scored in scored {
+        let n = page(scored).map_or(0, |p| *of_page.entry(p).or_default());
+        before.push(n);
+        if let Some(p) = page(scored) {
+            *of_page.entry(p).or_default() += 1;
+        }
+    }
+    let folds: Vec<(bool, usize)> = scored
         .iter()
-        .map(|scored| {
-            sections.get(scored.section).is_some_and(|section| {
-                let before = of_page.entry(&section.reading.page).or_default();
-                *before += 1;
-                *before > PAGE_SECTIONS
-            })
+        .zip(before)
+        .map(|(scored, n)| {
+            let total = page(scored).and_then(|p| of_page.get(p)).copied();
+            (n >= PAGE_SECTIONS, total.unwrap_or_default())
         })
         .collect();
-    (folds, of_page)
+    let unfolded = folds.iter().filter(|(folded, _)| !folded).count();
+    (folds, unfolded)
 }
 
 /// The sections, by their place in `sections`, that aren't `ranked` and

@@ -203,10 +203,11 @@ pub fn answer(projects: &dyn Projects, global: &Global, args: &Args) -> Result<S
             fold,
         },
     )?;
+    // With the folded sections left out, all it can list.
     let all = if args.summary {
         searched.pages_matched
     } else {
-        searched.total
+        searched.listable
     };
     searched.next_command = searched
         .truncated
@@ -417,11 +418,17 @@ fn write_sections(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
     writeln!(out)?;
     write_total(out, s)?;
     if let Some(next) = &s.next_command {
-        writeln!(
-            out,
-            "Showing {} of them; for all: `{next}`",
-            s.sections.len()
-        )?;
+        let shown = s.sections.len();
+        if s.listable < s.total {
+            // The rest are behind the lines after each page's third.
+            writeln!(
+                out,
+                "Showing {shown} of the {} it lists, three a page; for them all: `{next}`",
+                s.listable
+            )?;
+        } else {
+            writeln!(out, "Showing {shown} of them; for all: `{next}`")?;
+        }
     }
     Ok(())
 }

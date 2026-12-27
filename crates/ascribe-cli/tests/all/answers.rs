@@ -2005,6 +2005,33 @@ fn search_kept_to_one_page_lists_all_its_sections() {
     assert!(!page.contains("on this page"), "{page}");
 }
 
+/// When the text folds, the command for the rest lists those it can, not
+/// every match: the folded ones are behind each page's line (#1559).
+#[test]
+fn search_that_folds_says_how_many_it_lists() {
+    let root = repository_root();
+    let quill = ["--config", "examples/quill"];
+    let cut = stdout(&run(
+        &root,
+        &[&["search", "sync", "--limit", "2"][..], &quill].concat(),
+        0,
+    ));
+    assert!(
+        cut.ends_with(
+            "8 sections match, on 2 pages, best first; `--order path` lists every place.\nShowing 2 of the 5 it lists, three a page; for them all: `ascribe search sync --limit 5 --config examples/quill`\n"
+        ),
+        "{cut}"
+    );
+    let all = stdout(&run(
+        &root,
+        &[&["search", "sync", "--limit", "5"][..], &quill].concat(),
+        0,
+    ));
+    let sections = all.lines().filter(|l| l.starts_with("docs/")).count();
+    assert_eq!(sections, 5, "{all}");
+    assert!(!all.contains("Showing"), "{all}");
+}
+
 #[test]
 fn search_says_to_quote_several_words() {
     let dir = project();
