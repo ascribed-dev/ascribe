@@ -12098,6 +12098,9 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVpblw",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1616"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "In progress",
       "title": "code-path-missing: notice a page's path with spaces in its name, and one wrapped at a space"
@@ -12114,8 +12117,11 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVpbmk",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1617"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "ASC037: when a missing id is a heading's slug before its @id, name that heading"
     },
     {
@@ -12146,8 +12152,11 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVpbng",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1618"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "ascribe check: report a merge conflict's markers left in a page"
     },
     {
@@ -12181,8 +12190,11 @@
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1615"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "In review",
       "title": "Make the docs sidebar's groups collapsible"
     },
     {
@@ -12200,8 +12212,11 @@
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1614"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "In review",
       "title": "Shorten docs sidebar labels that repeat their group"
     },
     {
@@ -12222,6 +12237,22 @@
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "Ready",
       "title": "Add parts to ascribe.nav: a layer above sections"
+    },
+    {
+      "content": {
+        "body": "**The problem you're trying to solve:**\n\nFrom feedback on 0.5.0, 27 December 2026. A project searched for an option by its name, written as the docs write it (`depth=`), and the page that documents the option didn't come up. That page listed every option of five tools in one paragraph of about 600 words.\n\n`ascribe search` reads `depth=` as the word `depth`: the `=` and any code marks are dropped. So a passing mention of \"depth\" in any other section counts as much as the place where the option is named. Ranking (#1465) is BM25, which scales a word's score down by its section's length, so one mention in a 700-word section scores below one mention in every shorter section. When ten or more shorter sections mention the word, the page falls past the 10 sections the text lists by default.\n\nReproduced on v0.5.0 and on `main` (9a610e2), with the same result on both. In a made-up project, one page has a single 760-word paragraph naming `` `depth=` `` once among 56 options, and 15 pages of about 125 words each say \"the depth\" once:\n\n| Query | Render-tools page's rank | Sections listed |\n|---|---|---|\n| `depth=` | 16 of 16 (score 0.02, top 0.03) | 10 shown |\n| `\"depth=\"` (quoted) | 1 of 1 | 1 |\n| `depth option` | 1 of 16 | 10 shown |\n| `depth=`, page split under five headings | 1 of 16 | 10 shown |\n\nThe quoted phrase works because it's matched as written, but a reader or an agent typing an option's name doesn't quote it. Per #1569's close, the fix belongs in search and not in advice to split pages.\n\n**What you'd like Ascribe to do:**\n\nWhen a query word is written with characters that ranking drops, joined to it (`depth=`, `--depth`, `depth()`, `a.b`), or is in backticks, read it two ways: as its word, as now, and as written, the way a quoted phrase is matched. A section that has it as written ranks above every section that has only the word. Sections with only the word still match, after it. A query of plain words ranks as it does now.\n\nA related idea, not part of this issue: count a word inside inline code as a field of its own, weighted as a heading is, so that `depth` alone also finds where it's named in code.\n\n**Done looks like:**\n\n- A decision in `project-docs/decisions/`, amending #1465's on what scores.\n- The change in `crates/ascribe-query/src/rank.rs` and `crates/ascribe-query/src/search.rs`, with tests: the shape above (a long section that names `depth=` once, beside ten or more short sections that say \"depth\") lists the long section first for `depth=` and for `` `depth=` ``, and the order for `depth` alone doesn't change.\n- `scripts/search-quality/measure.ts` run before and after on every set, including `--long --held-out`, recorded in `project-docs/measures.md`. No set gets worse.\n- `docs/content/command/search.md` says how a word written with punctuation is matched, and a changelog entry.\n\n**After:** #1608. Both change `crates/ascribe-query/src/search.rs`.\n\n**Touches:** `crates/ascribe-query/src/rank.rs`, `crates/ascribe-query/src/search.rs`, `crates/ascribe-resolve/src/reading/` (if the query's parse changes), `docs/content/command/search.md`.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1619,
+        "repository": "ascribed-dev/ascribe",
+        "title": "ascribe search: rank a section that has the query as written above one that only has its word",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1619",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVpwyA",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Ready",
+      "title": "ascribe search: rank a section that has the query as written above one that only has its word"
     }
   ]
 }
