@@ -20,12 +20,12 @@ Says whether a link works, written on a given page: whether its target exists, t
 
 When the target doesn't work, it says why and lists the closest targets that do:
 
-- For a heading that isn't there, the page's headings: first those whose ids start with the words of the one written, as `ask-instead` does `ask-instead-of-guessing`, then those whose words start the written one's, then the rest, closest first.
+- For a heading that isn't there, the page's headings: first a heading whose text gives the written id as its slug but that `@id` gave another id, since the link was written to the id it used to have; then those whose ids start with the words of the one written, as `ask-instead` does `ask-instead-of-guessing`; then those whose words start the written one's; then the rest, closest first.
 - For a page that isn't, the pages with the heading the link names, wherever they are, then pages with a similar path.
 - For a fragment, the pages that include it.
 - For a published route, the file it belongs to.
 
-`ascribe check` offers the same targets as the broken link's fixes, marked `unsafe`. When one clearly wins, such as the only heading whose id starts with the written id's words, its message ends with "did you mean `loop.md#ask-instead-of-guessing`?", so the concise output and the edit hook carry it too.
+`ascribe check` offers the same targets as the broken link's fixes, marked `unsafe`. When one clearly wins, such as the only heading whose id starts with the written id's words, its message ends with "did you mean `loop.md#ask-instead-of-guessing`?", so the concise output and the edit hook carry it too. For a heading the link knew by its old id, the message says so: "the heading \"A failed rollout\" has the id `rollout-failed` now, so link to `deploy.md#rollout-failed`".
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/link-missing.txt
 

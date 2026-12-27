@@ -236,6 +236,31 @@ fn a_short_heading_word_does_not_stand_for_the_id() {
     );
 }
 
+/// A link written to a heading's slug before an `@id` gave it another id
+/// names that heading, and says why, above one whose id is fewer edits away.
+#[test]
+fn a_link_to_a_headings_old_slug_names_the_heading_with_its_new_id() {
+    let p = project(&[
+        ("index.md", &page("See [it](deploy.md#a-failed-rollout).")),
+        (
+            "deploy.md",
+            &page(
+                "## The status board\n@id: board\n\n## A failed rollout\n@id: rollout-failed\n\n## Rollout limits",
+            ),
+        ),
+    ]);
+    let found = page_level(&p);
+    assert_eq!(at(&p, &found), [row("link-id-missing", "index.md", 5)]);
+    assert_eq!(
+        found[0].fixes[0].edits[0].new_text,
+        "deploy.md#rollout-failed"
+    );
+    assert_eq!(
+        found[0].message,
+        "`deploy.md` has no heading with the id `a-failed-rollout`; the heading \"A failed rollout\" has the id `rollout-failed` now, so link to `deploy.md#rollout-failed`"
+    );
+}
+
 /// With two headings equally likely, the message names neither.
 #[test]
 fn a_link_with_no_clear_closest_heading_names_none() {
