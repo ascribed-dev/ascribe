@@ -65,8 +65,8 @@ pub use resolve::{
 };
 pub use rules::{pointer, rules};
 pub use search::{
-    Order, PageCount, PartialPlace, Readings, SEARCH_SCHEMA_VERSION, Search, SearchPage,
-    SearchPlace, SearchSection, SearchThrough, Searched, SourcePlace, excerpt, search,
+    Order, PAGE_SECTIONS, PageCount, PartialPlace, Readings, SEARCH_SCHEMA_VERSION, Search,
+    SearchPage, SearchPlace, SearchSection, SearchThrough, Searched, SourcePlace, excerpt, search,
 };
 pub use versions::{VersionChanges, VersionsList};
 

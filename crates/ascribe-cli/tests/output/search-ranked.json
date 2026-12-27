@@ -56,7 +56,8 @@
       "places_total": 1,
       "builds": [
         "site"
-      ]
+      ],
+      "folded": false
     },
     {
       "file": "docs/webhooks.md",
@@ -106,7 +107,8 @@
       "places_total": 1,
       "builds": [
         "site"
-      ]
+      ],
+      "folded": false
     }
   ],
   "places": [],

@@ -1,14 +1,15 @@
 //! `ascribe search`: where the pages say something, as their readers read
 //! it, and the line to edit for each.
 
+use std::collections::HashMap;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use ascribe_check::{Scope, ScopeError};
 use ascribe_query::{
-    Nothing, Order, QueryError, Search, SearchPage, SearchPlace, SearchSection, SearchThrough,
-    Searched,
+    Nothing, Order, PAGE_SECTIONS, QueryError, Search, SearchPage, SearchPlace, SearchSection,
+    SearchThrough, Searched,
 };
 use clap::{Args as ClapArgs, ValueEnum};
 
@@ -175,6 +176,16 @@ pub fn answer(projects: &dyn Projects, global: &Global, args: &Args) -> Result<S
     } else {
         Some(scope(&loaded.project, &config, args)?)
     };
+    // The text folds a page's sections after its third, unless the paths
+    // name one page, which lists them all (#1559).
+    let one_page = scope
+        .as_ref()
+        .and_then(|s| s.named_sources(&loaded.project))
+        .is_some_and(|named| named.len() == 1);
+    let fold = args.format == Format::Text
+        && args.order == OrderArg::Relevance
+        && !args.summary
+        && !one_page;
     let mut searched = ascribe_query::search(
         &loaded.project,
         loaded.index(),
@@ -189,6 +200,7 @@ pub fn answer(projects: &dyn Projects, global: &Global, args: &Args) -> Result<S
             summary: args.summary,
             limit: limit(args),
             order: args.order.into(),
+            fold,
         },
     )?;
     let all = if args.summary {
@@ -196,43 +208,60 @@ pub fn answer(projects: &dyn Projects, global: &Global, args: &Args) -> Result<S
     } else {
         searched.total
     };
-    searched.next_command = searched.truncated.then(|| {
-        // The same command, with the limit that lists them all, each word
-        // quoted as a shell needs it.
-        let mut words = vec![
-            "ascribe".to_owned(),
-            "search".to_owned(),
-            quote(&args.query),
-        ];
-        words.extend(args.paths.iter().map(|p| quote(&p.to_string_lossy())));
-        for build in &args.builds {
-            words.extend(["--build".to_owned(), quote(build)]);
-        }
-        if let Some(name) = &args.page_type {
-            words.extend(["--type".to_owned(), quote(name)]);
-        }
-        for (on, flag) in [
-            (args.case, "--case"),
-            (args.word, "--word"),
-            (args.summary, "--summary"),
-        ] {
-            if on {
-                words.push(flag.to_owned());
+    searched.next_command = searched
+        .truncated
+        .then(|| command(global, args, &args.paths, Some(all)));
+    if fold {
+        let mut listed: HashMap<String, usize> = HashMap::new();
+        for section in &mut searched.sections {
+            let n = listed.entry(section.page.clone()).or_default();
+            *n += 1;
+            if *n == PAGE_SECTIONS && section.page_sections > PAGE_SECTIONS {
+                let page = PathBuf::from(answer::from_here(loaded.project.root(), &section.file));
+                section.page_command = Some(command(global, args, &[page], None));
             }
         }
-        if args.order == OrderArg::Path {
-            words.extend(["--order".to_owned(), "path".to_owned()]);
-        }
-        words.extend(["--limit".to_owned(), all.to_string()]);
-        if let Some(config) = &global.config {
-            words.extend(["--config".to_owned(), quote(&config.to_string_lossy())]);
-        }
-        if args.format == Format::Json {
-            words.extend(["--format".to_owned(), "json".to_owned()]);
-        }
-        words.join(" ")
-    });
+    }
     Ok(searched)
+}
+
+/// The same search as a command, each word quoted as a shell needs it,
+/// with `paths` in place of those given, and `--limit` when `limit` says.
+fn command(global: &Global, args: &Args, paths: &[PathBuf], limit: Option<usize>) -> String {
+    let mut words = vec![
+        "ascribe".to_owned(),
+        "search".to_owned(),
+        quote(&args.query),
+    ];
+    words.extend(paths.iter().map(|p| quote(&p.to_string_lossy())));
+    for build in &args.builds {
+        words.extend(["--build".to_owned(), quote(build)]);
+    }
+    if let Some(name) = &args.page_type {
+        words.extend(["--type".to_owned(), quote(name)]);
+    }
+    for (on, flag) in [
+        (args.case, "--case"),
+        (args.word, "--word"),
+        (args.summary, "--summary"),
+    ] {
+        if on {
+            words.push(flag.to_owned());
+        }
+    }
+    if args.order == OrderArg::Path {
+        words.extend(["--order".to_owned(), "path".to_owned()]);
+    }
+    if let Some(limit) = limit {
+        words.extend(["--limit".to_owned(), limit.to_string()]);
+    }
+    if let Some(config) = &global.config {
+        words.extend(["--config".to_owned(), quote(&config.to_string_lossy())]);
+    }
+    if args.format == Format::Json {
+        words.extend(["--format".to_owned(), "json".to_owned()]);
+    }
+    words.join(" ")
 }
 
 /// The folders and pages the paths after the query name, each of which
@@ -378,6 +407,11 @@ fn write_sections(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
         if more > 0 {
             let places = if more == 1 { "place" } else { "places" };
             writeln!(out, "    and {more} more {places}")?;
+        }
+        if let Some(command) = &section.page_command {
+            let more = section.page_sections - PAGE_SECTIONS;
+            let sections = if more == 1 { "section" } else { "sections" };
+            writeln!(out, "    {more} more {sections} on this page: `{command}`")?;
         }
     }
     writeln!(out)?;

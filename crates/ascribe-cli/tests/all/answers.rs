@@ -1975,6 +1975,36 @@ fn search_cuts_the_list_and_says_how_to_see_it_all() {
     );
 }
 
+/// The command after a page's third section lists them all: a search kept
+/// to one page folds none (#1559).
+#[test]
+fn search_kept_to_one_page_lists_all_its_sections() {
+    let root = repository_root();
+    let quill = ["--config", "examples/quill"];
+    let folded = stdout(&run(&root, &[&["search", "sync"][..], &quill].concat(), 0));
+    let command =
+        "ascribe search sync examples/quill/docs/install-agent.md --config examples/quill";
+    assert!(
+        folded.contains(&format!("    3 more sections on this page: `{command}`\n")),
+        "{folded}"
+    );
+    let page = stdout(&run(
+        &root,
+        &[
+            &["search", "sync", "examples/quill/docs/install-agent.md"][..],
+            &quill,
+        ]
+        .concat(),
+        0,
+    ));
+    let listed = page
+        .lines()
+        .filter(|l| l.starts_with("docs/install-agent.md"))
+        .count();
+    assert_eq!(listed, 6, "{page}");
+    assert!(!page.contains("on this page"), "{page}");
+}
+
 #[test]
 fn search_says_to_quote_several_words() {
     let dir = project();

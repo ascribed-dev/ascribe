@@ -1,0 +1,13 @@
+docs/install-agent.md:78: Install the Quill agent › Streaming sync #streaming-sync
+    > Install and configure the Quill agent to sync your docs to Quill Cloud or a…
+    docs/install-agent.md:82: Streaming sync pushes changes as you save, instead of on each commit.
+    docs/install-agent.md:84: …Cloud's streaming sync is enabled by default for new Quill Cloud-hosted…
+docs/install-agent.md:3: Install the Quill agent
+    docs/install-agent.md:8: …docs repository and syncs changes to Quill. This page covers installing the…
+docs/configure.md:3: Configure the agent · in build site
+    > Set the Quill agent's API key and the folders it syncs.
+docs/configure.md:11: Configure the agent › Set the API key #set-the-api-key · in build site
+docs/install-agent.md:14: Install the Quill agent › Prerequisites #prerequisites
+    3 more sections on this page: `ascribe search sync examples/quill/docs/install-agent.md --config examples/quill`
+
+8 sections match, on 2 pages, best first; `--order path` lists every place.
