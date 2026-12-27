@@ -1,0 +1,12 @@
+description: >-
+  A page's path is reported with spaces in its names, and wrapped where a
+  space was: a wrapped code span is read with one space at the break and
+  with nothing, and reported when neither names a file. A name alone, and
+  prose in code marks that ends in `.md` but doesn't start with the content
+  root or one of its folders, aren't looked at.
+spec: ["8.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: code-path-missing, file: index.md, line: 5, column: 19, severity: advice}
+  - {slug: code-path-missing, file: index.md, line: 7, column: 21}
