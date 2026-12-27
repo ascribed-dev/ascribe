@@ -40,7 +40,7 @@ api-version: "3"
 
 A type's table has no keys that say which pages it applies to: `files` and `default` are unknown keys (`model-unknown-key`), whose message says to name the type on its pages instead.
 
-**A type's template and guide.** Both are paths from the folder `ascribe.toml` is in, and both name files that aren't pages:
+**A type's template and guide.** Both are paths from the folder `ascribe.toml` is in:
 
 ```toml
 [types.how-to]
@@ -48,9 +48,11 @@ template = "templates/how-to.md"
 guide = ["templates/how-to.guide.md", "templates/how-to.ascribe.md"]
 ```
 
-Each file must be there, with its name's case as it is on disk, inside the folder `ascribe.toml` is in, and outside the content root, where it would be read as a page, and the output folder, which a build writes and removes. A symbolic link is followed to where it leads (`model-type-file`).
+Each file must be there, with its name's case as it is on disk, inside the folder `ascribe.toml` is in, and outside the output folder, which a build writes and removes. A symbolic link is followed to where it leads (`model-type-file`).
 
-**A file the content root doesn't read as a page.** A file in the content root can be named when no page is read from it: when its name, or a folder's on the way, starts with `.`, such as `docs/.guides/writing.md`, when its name doesn't end in `.md`, or when it's in another project's folder. A file anywhere else in the content root is still refused.
+**A template isn't a page.** A template must be outside the content root, where it would be read as a page and its placeholders would fail the check. In the content root, a template can be named only where no page is read from it: when its name, or a folder's on the way, starts with `.`, such as `docs/.templates/how-to.md`, when its name doesn't end in `.md`, or when it's in another project's folder.
+
+**A guide can be a page.** A guide in the content root, such as the project's page of writing rules, is the guide and a page as well, checked, published, and found by search as any other page, so it needs what any page needs, such as its `type`. It can't be a fragment, a file whose name or a folder's on the way starts with `_`, or that `[fragments]` matches, since a guide is read whole (`model-type-file`). Tools read a guide by its path, wherever it is.
 
 `guide` is always a list, even with one file in it (`model-wrong-type`). The template is read when the content model loads, and must read as a page: valid YAML between its `---` lines, and no error in its Ascribe syntax (`model-type-template`). Either is a problem with the content model, reported at the path, once, rather than on every page made from the template.
 
@@ -75,6 +77,15 @@ purpose = "One task, done step by step, for someone who knows why they're doing 
 ```
 
 The rules for agents say it at the end of the type's line. A type `ascribe templates eject` added and that has no `purpose` says their index's summary instead, from the `templates.lock` beside its template. When the rules don't fit in their 4,000 characters, a type's line keeps its name and what it's for after the rest of it is cut, and the page types are [the last thing cut](../../agents/instructions.md#when-the-rules-are-long), with `ascribe model --section types` named for the rest.
+
+**Where its pages come in search.** `search = "after"` puts a type's pages after every other page in [`ascribe search`](../../command/search.md#sections-best-first), and in the agents' tool that shares it, for pages that should still be found, but not first:
+
+```toml
+[types.record]
+search = "after"
+```
+
+The sections of its pages come after every matching section of the types that don't set it, best first among themselves, and the text marks where they start. `"normal"`, the default, ranks the type's pages with every other. Any other value is an error at the value (`model-invalid-value`). `--order path` is the same either way.
 
 **A page that still has its template's text.** On a page of a type with a template, `ascribe check` reports each of the template's placeholders the page still has word for word, and a frontmatter field with the template's value. In a draft, that's advice (`template-placeholder-left`); in a page that publishes, an error (`template-placeholder-published`). The [guide to page templates](../../templates/index.md#whats-left-to-fill-in) says what it finds and what it can't.
 

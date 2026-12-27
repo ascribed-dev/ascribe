@@ -4,16 +4,21 @@
 //! The content model's loader checks what's written (a path from the folder
 //! `ascribe.toml` is in); this checks where each path leads, through the
 //! project's [`FileSystem`]: the file is there, with that exact name, inside
-//! the project's folder, outside its output directory, and not where the
-//! content root's listing would read it as a page, symbolic links followed.
+//! the project's folder, outside its output directory, symbolic links
+//! followed. A template is also not where the content root's listing would
+//! read it as a page, since its placeholders would fail the check there.
 //! The listing skips a file or folder whose name starts with `.`, a file
-//! not ending in `.md`, and another project's folder, so a file there is
+//! not ending in `.md`, and another project's folder, so a template there is
 //! one a type can name, though it's in the content root. A template is read and parsed too, so
 //! one that isn't a page is the content model's problem, at the type, once,
 //! and not a problem on every page made from it.
 //!
+//! A guide may be a page (#1580): one the listing reads is checked and
+//! published as any page, and is the guide as well. It can't be a fragment,
+//! since a guide is read whole.
+//!
 //! `[project] guide`, which a type with no guide of its own reads, is held
-//! to the same rules, once, at its paths.
+//! to a type's guide's rules, once, at its paths.
 //!
 //! A type that names neither a template nor a guide takes them from
 //! `templates/templates.lock`, which `ascribe templates eject` writes, when
@@ -241,18 +246,18 @@ pub fn check(model: &ContentModel, fs: &dyn FileSystem) -> Vec<Issue> {
     let layout = Layout::from_model(model);
     let mut out = Vec::new();
     for guide in &model.project.guide {
-        if let Err(problem) = lead(guide, &layout, fs) {
+        if let Err(problem) = lead(guide, &layout, fs, Some(model)) {
             out.push(problem.project_issue(guide, &layout));
         }
     }
     for t in &model.types {
         if let Some(template) = &t.template
-            && let Some(path) = place(&t.name, "template", template, &layout, fs, &mut out)
+            && let Some(path) = place(&t.name, "template", template, &layout, fs, None, &mut out)
         {
             read_template(model, &t.name, template, &path, fs, &mut out);
         }
         for guide in &t.guide {
-            place(&t.name, "guide", guide, &layout, fs, &mut out);
+            place(&t.name, "guide", guide, &layout, fs, Some(model), &mut out);
         }
     }
     for page in &model.glossary.pages {
@@ -287,16 +292,17 @@ fn glossary_page(page: &GlossaryPage, layout: &Layout, fs: &dyn FileSystem, out:
 }
 
 /// Where `file` leads, when it's a file the type may name; otherwise the
-/// problem, in `out`.
+/// problem, in `out`. `guide` is the model of a guide, which may be a page.
 fn place(
     type_name: &str,
     key: &str,
     file: &TypeFile,
     layout: &Layout,
     fs: &dyn FileSystem,
+    guide: Option<&ContentModel>,
     out: &mut Vec<Issue>,
 ) -> Option<RelPath> {
-    match lead(file, layout, fs) {
+    match lead(file, layout, fs, guide) {
         Ok(path) => Some(path),
         Err(problem) => {
             out.push(problem.issue(type_name, key, file, layout));
@@ -305,14 +311,21 @@ fn place(
     }
 }
 
-/// Where `file` leads, or why the type can't name it.
-fn lead(file: &TypeFile, layout: &Layout, fs: &dyn FileSystem) -> Result<RelPath, Problem> {
+/// Where `file` leads, or why the type can't name it. `guide` is the model,
+/// when `file` is a guide, which may be a page but not a fragment; a
+/// template may be neither.
+fn lead(
+    file: &TypeFile,
+    layout: &Layout,
+    fs: &dyn FileSystem,
+    guide: Option<&ContentModel>,
+) -> Result<RelPath, Problem> {
     // The loader has turned away an absolute path, and a relative one with
     // no NUL always parses.
     let Ok(path) = RelPath::parse(&file.path) else {
         return Err(Problem::Place(Place::Outside));
     };
-    if let Some(place) = where_it_is(&path, layout, fs, true) {
+    if let Some(place) = where_file_is(&path, layout, fs, guide) {
         return Err(Problem::Place(place));
     }
     match fs.probe(&path) {
@@ -332,7 +345,7 @@ fn lead(file: &TypeFile, layout: &Layout, fs: &dyn FileSystem) -> Result<RelPath
             .real_path(&layout.output_dir)
             .unwrap_or_else(|| layout.output_dir.clone()),
     };
-    if let Some(place) = where_it_is(&real, &real_layout, fs, true) {
+    if let Some(place) = where_file_is(&real, &real_layout, fs, guide) {
         return Err(Problem::Place(match place {
             Place::Outside => Place::Link,
             other => other,
@@ -395,7 +408,7 @@ impl Problem {
             Problem::Place(place) => {
                 let issue = place.issue(issue, layout);
                 let variant = match issue.variant {
-                    Some("inside-content") => "project-inside-content",
+                    Some("fragment") => "project-fragment",
                     Some("output") => "project-output",
                     Some("link") => "project-link",
                     _ => "project-outside",
@@ -425,6 +438,8 @@ enum Place {
     Link,
     /// It's in the content root, where its listing would read it as a page.
     Content,
+    /// It's a fragment in the content root, which no guide can be.
+    Fragment,
     /// It's in the output directory, which a build writes and removes.
     Output,
 }
@@ -437,6 +452,9 @@ impl Place {
             Place::Link => issue.with_variant("link"),
             Place::Content => issue
                 .with_variant("inside-content")
+                .with_arg("content", shown(&layout.content_root)),
+            Place::Fragment => issue
+                .with_variant("fragment")
                 .with_arg("content", shown(&layout.content_root)),
             Place::Output => issue
                 .with_variant("output")
@@ -453,6 +471,10 @@ impl Place {
             }
             Place::Content => format!(
                 "it's in the content root, `{}`, where its files would be read as pages",
+                shown(&layout.content_root)
+            ),
+            Place::Fragment => format!(
+                "it's a fragment in the content root, `{}`, and a guide is read whole",
                 shown(&layout.content_root)
             ),
             Place::Output => format!(
@@ -498,6 +520,29 @@ pub fn folder_problem(folder: &RelPath, layout: &Layout, fs: &dyn FileSystem) ->
     })
 }
 
+/// Where the file at `path`, from the project's folder, is, when the type
+/// can't name it: [`where_it_is`], but a guide, whose model is `guide`, may
+/// be a page, though not a fragment.
+fn where_file_is(
+    path: &RelPath,
+    layout: &Layout,
+    fs: &dyn FileSystem,
+    guide: Option<&ContentModel>,
+) -> Option<Place> {
+    let place = where_it_is(path, layout, fs, true);
+    let (Some(Place::Content), Some(model)) = (&place, guide) else {
+        return place;
+    };
+    let fragment =
+        content_path(path, layout, fs).is_none_or(|within| model.is_fragment(within.as_str()));
+    if fragment {
+        return Some(Place::Fragment);
+    }
+    path.relative_to(&layout.output_dir)
+        .is_some()
+        .then_some(Place::Output)
+}
+
 /// Where `path`, from the project's folder, is, when no type can name a file
 /// there: above the project's folder, where the content root's listing
 /// would read it as a page, or in the output directory. `file` is whether
@@ -522,17 +567,8 @@ fn where_it_is(path: &RelPath, layout: &Layout, fs: &dyn FileSystem, file: bool)
 /// folder on the way another project's, with an `ascribe.toml` of its own.
 /// A file must also end in `.md` ([`is_source_path`]).
 fn read_as_page(path: &RelPath, layout: &Layout, fs: &dyn FileSystem, file: bool) -> bool {
-    // A content root of only `..`s holds the project's folder, and so every
-    // path in it; the listing never skips the project's own folder, so the
-    // question is asked of the path from there.
-    let above = layout.content_root.segments().all(|s| s == "..");
-    let within = if above {
-        path.clone()
-    } else {
-        match path.relative_to(&layout.content_root) {
-            Some(within) => within,
-            None => return false,
-        }
+    let Some(within) = within_content(path, layout) else {
+        return false;
     };
     let listed = if file {
         is_source_path(&within)
@@ -545,17 +581,38 @@ fn read_as_page(path: &RelPath, layout: &Layout, fs: &dyn FileSystem, file: bool
     // A folder below the content root that holds an `ascribe.toml` is
     // another project's, and the listing skips it: asked of the listing
     // itself, which knows which folders those are.
-    let sources = fs.sources();
-    let content_path = match (&sources.own_folder, above) {
-        // A content root of `..`s: the path from the content root goes
-        // through the project's own folder.
-        (Some(own), true) => match own.join(within.as_str()) {
-            Ok(path) => path,
-            Err(_) => return true,
-        },
-        _ => within,
+    let Some(content_path) = content_path(path, layout, fs) else {
+        return true;
     };
-    !in_nested_project(&content_path, &sources.nested)
+    !in_nested_project(&content_path, &fs.sources().nested)
+}
+
+/// `path`, from the project's folder, from the content root, when it's in
+/// the content root: what the listing would ask, but for a content root of
+/// only `..`s, which holds the project's folder, and so every path in it.
+/// The listing never skips the project's own folder, so the question is
+/// asked of the path from there.
+fn within_content(path: &RelPath, layout: &Layout) -> Option<RelPath> {
+    if layout.content_root.segments().all(|s| s == "..") {
+        Some(path.clone())
+    } else {
+        path.relative_to(&layout.content_root)
+    }
+}
+
+/// `path`, from the project's folder, as the content root's listing has it:
+/// from the content root, through the project's own folder when the content
+/// root is above it. `None` when it isn't in the content root, or that path
+/// can't be written.
+fn content_path(path: &RelPath, layout: &Layout, fs: &dyn FileSystem) -> Option<RelPath> {
+    let within = within_content(path, layout)?;
+    if !layout.content_root.segments().all(|s| s == "..") {
+        return Some(within);
+    }
+    match &fs.sources().own_folder {
+        Some(own) => own.join(within.as_str()).ok(),
+        None => Some(within),
+    }
 }
 
 /// Reads and parses the template at `path`: it's a page, with what a page

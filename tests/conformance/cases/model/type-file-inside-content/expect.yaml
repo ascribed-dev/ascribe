@@ -1,10 +1,10 @@
 description: >-
-  A type's template and guide are outside the content root, where they
-  aren't read as pages: a path into it is an error at the path, though the
-  file is there.
+  A type's template is outside the content root, where it would be read as
+  a page and its placeholders would fail the check: a path into it is an
+  error at the path, though the file is there. A guide in the content root
+  is a page as well, and no error.
 spec: ["7.2"]
 tags: [model]
 
 diagnostics:
   - {slug: model-type-file, file: ascribe.toml, line: 7}
-  - {slug: model-type-file, file: ascribe.toml, line: 8}
