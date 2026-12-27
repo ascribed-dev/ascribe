@@ -120,7 +120,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 
 For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 
-298 in all. By severity: 69 advice, 196 error, 33 warning. By level: 267 file, 31 page. By kind of next step: 62 choose, 23 fix, 15 outside, 13 review, 185 write.
+298 in all. By severity: 69 advice, 196 error, 33 warning. By level: 267 file, 31 page. By kind of next step: 62 choose, 23 fix, 15 outside, 14 review, 184 write.
 
 | Code | Name | Severity | Next step | Message |
 |---|---|---|---|---|
@@ -420,7 +420,7 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC311` | `model-search-synonym` | error | write | `{key}` is `{word}`, the key itself; every word searches for itself already |
 | `ASC313` | `table-cell-shown-as-text` | warning | outside | the `{column}` of row {row} in `{file}` comes from another repository, so it shows {shown} as text |
 | `ASC316` | `paragraph-long` | advice | write | this paragraph is {words} words, over the {limit} limit; split it, or make part of it a list or a table |
-| `ASC317` | `code-path-missing` | advice | write | `{path}` names a page that isn't there; if it moved, write where it is now, or link to it, so a check sees the next move |
+| `ASC317` | `code-path-missing` | advice | review | `{path}` names a page that isn't there; if it moved, write where it is now, or link to it, so a check sees the next move |
 | `ASC318` | `link-section-quoted` | advice | choose | `{path}` has no heading "{quoted}"; to name a section, link to it with its id, as `{path}#<id>`, so a check sees it |
 
 ## The VS Code extension

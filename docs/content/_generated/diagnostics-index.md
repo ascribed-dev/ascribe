@@ -297,5 +297,5 @@
 | [ASC311](../checks/diagnostics/content-model-builds.md#ASC311) | `model-search-synonym` | Error | File | write |
 | [ASC313](../checks/diagnostics/project-files.md#ASC313) | `table-cell-shown-as-text` | Warning | File | outside |
 | [ASC316](../checks/diagnostics/content-checks.md#ASC316) | `paragraph-long` | Advice, off by default | File | write |
-| [ASC317](../checks/diagnostics/content-checks.md#ASC317) | `code-path-missing` | Advice | File | write |
+| [ASC317](../checks/diagnostics/content-checks.md#ASC317) | `code-path-missing` | Advice | File | review |
 | [ASC318](../checks/diagnostics/content-checks.md#ASC318) | `link-section-quoted` | Advice, off by default | File | choose |
