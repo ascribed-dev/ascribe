@@ -73,22 +73,10 @@ fn listed() -> Vec<Case> {
             None,
             "spec = \"0.1\"\n[from.\"../docs/ascribe.toml\"] #!\n",
         ),
-        // A key like none of the table's is told them, when they're few.
-        case(
-            "model-unknown-key",
-            Some("takes"),
-            "spec = \"0.1\"\n[project]\nbogus = 1 #!\n",
-        ),
         case(
             "model-unknown-key",
             Some("suggestion"),
             "spec = \"0.1\"\n[project]\ncontent-rot = \"docs\" #!\n",
-        ),
-        // The top level has too many keys to name.
-        case(
-            "model-unknown-key",
-            Some("listed"),
-            "spec = \"0.1\"\nbogus = 1 #!\n",
         ),
         case(
             "model-unknown-key",
@@ -1080,5 +1068,9 @@ fn an_unknown_key_names_what_its_table_takes() {
         only("spec = \"0.1\"\n[project]\ncontent-rot = \"docs\"\n"),
         (Some("suggestion"), None)
     );
+    let (variant, keys) = only("spec = \"0.1\"\n[project]\nbogus = 1\n");
+    assert_eq!(variant, Some("takes"));
+    assert!(keys.unwrap().contains("`content-root`"));
+    // The top level has too many keys to name.
     assert_eq!(only("spec = \"0.1\"\nbogus = 1\n"), (Some("listed"), None));
 }
