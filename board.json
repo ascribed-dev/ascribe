@@ -11623,16 +11623,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ASC046: a fix that adds an @id, and a baseline message that doesn't suggest the impossible",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1552",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1552"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY8b8",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1564"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "ASC046: a fix that adds an @id, and a baseline message that doesn't suggest the impossible"
     },
     {
@@ -11697,8 +11695,11 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY8eA",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1570"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "In review",
       "title": "ascribe resolve: --links path, for docs read as files"
     },
     {
@@ -11761,6 +11762,9 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY9Ek",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1572"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "In progress",
       "title": "A paragraph-long check?"
@@ -11809,6 +11813,9 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVZgP8",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1574"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "In progress",
       "title": "check --fix turns a link to a folder beside its page into a link to the page itself"
@@ -11825,6 +11832,9 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVZhz4",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1573"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "In progress",
       "title": "ASC292 page-opening-missing is skipped on a page whose type is missing"
@@ -11842,8 +11852,38 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVZh0I",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "ascribe search: let a page type rank after the others?"
+    },
+    {
+      "content": {
+        "body": "From feedback on 0.5.0 from two projects, filed at Kyle's word on 26 December 2026.\n\n**What was measured.** One project of 22 long pages (15 over 20,000 characters) gave every page a title and a description, then split the pages into 43, each under 20,000 characters. It ran 24 questions its describer never saw.\n\n| | Right page first | In the first three |\n|---|---|---|\n| Before | 14 | 22 |\n| With descriptions | 15 | 21 |\n| After the split | 18 | 22 |\n\nA page that covers twenty subjects can only describe them as a list, so no section gains much. An earlier project saw descriptions take right page first from 1 to 9 of 16, and 14 once every page had a title and a description. But its describer had seen the questions, which flatters descriptions. Both samples are small (+1 and +3 of 24 here), so this doesn't prove an order, but it points one way: on long pages, splitting did more.\n\n**What Ascribe says today.**\n\n- `page-size` is advice, and fires at 50,000 characters, the Web Documentation Delivery Spec's limit for a page an agent reads. Most of these pages were under it, so no check said anything.\n- `page-description-missing` is advice when the type's description field is optional. In the type `ascribe init` writes, `description` is required, so a missing one is an error (`frontmatter-missing-field`). A project that starts from `init` is pushed hard toward descriptions and not at all toward splitting.\n- No page says what to do first to help search find the right page. The `search` page says how ranking works (title, description, and heading count three times), and `page-size`'s fix says \"split the page into pages that each answer one question\", but only once a page passes 50,000.\n\n**Question for Kyle: what should change?**\n\n- **A. Docs only** (recommended): a short section, \"Help search find the right page\", on the `search` page and in the agents' instructions. In order: one subject per page, and split a page that covers several; headings that name the fact under them; then a title and a description. Levels and limits stay as they are, since the samples are small and 50,000 is the spec's number for another purpose.\n- **B. A and a second, lower size check for search,** such as advice at 20,000 characters, off by default. It's a new check, measured on both question sets.\n- **C. A and `page-size` as a warning.** It wouldn't have fired here, since the pages were under 50,000.\n- **D. A and `description` optional in `init`'s type,** so a missing one is advice, not an error.\n\nWith A: `docs/content/command/search.md`, `docs/content/agents/instructions.md` (and what `ascribe agents sync` writes from it), and a changelog entry if users would notice.\n\nTouches (A): docs/content/command/search.md, docs/content/agents/instructions.md\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1569,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Help search find the right page: say that splitting long pages comes first?",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1569"
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVZqkI",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Done",
+      "title": "Help search find the right page: say that splitting long pages comes first?"
+    },
+    {
+      "content": {
+        "body": "Follow-up to #1560, which adds `paragraph-long` (ASC316).\n\nAscribe's docs should hold paragraphs to 150 words with the new check, in place of `scripts/docs-site/paragraphs.test.ts`. That waits for a canary: Netlify builds the docs site with the newest `@ascribed/cli@next` (`site/netlify.toml`), and a binary that doesn't know `paragraph-long` reports it as an unknown key of `[checks]` and fails the build. Start this once `npm view @ascribed/cli@next gitHead` is at or after the merge of #1560's pull request.\n\n**Done looks like:**\n\n- `docs/ascribe.toml` turns the check on: `paragraph-long = { level = \"warning\", limit = 150 }` in `[checks]`, with a comment saying why, so CI fails on a long paragraph as the script's test did.\n- The contracts are written to be read as one, and the script left them out. The check has no way to leave out a folder and can't be acknowledged (its next step is `write`), so either split the five contract paragraphs over 150 words without changing what they say (`contracts/content-model.md`, `contracts/content-model/checks.md` twice, `contracts/content-model/variation.md`, `contracts/site-render.md`), or set the check aside for them another way, and say which in the pull request.\n- `scripts/docs-site/paragraphs.test.ts` is deleted, with anything that names it (CONTRIBUTING.md, docs/AGENTS.md, the docs' guides).\n- `cargo run -q -p ascribe-cli -- check --config docs` is clean.\n\nOn #1560's branch, the check found the same paragraphs over the limit as the script, with the same counts, on every page outside the contracts, but one where the script counted a code span with a space in it as two words.\n\nTouches: docs/ascribe.toml, docs/content/contracts/, scripts/docs-site/paragraphs.test.ts\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1571,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Ascribe's docs check paragraphs with paragraph-long",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1571",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVZzkA",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "Ascribe's docs check paragraphs with paragraph-long"
     }
   ]
 }
