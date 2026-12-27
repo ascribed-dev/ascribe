@@ -253,7 +253,8 @@ reference = "writing/syntax.md#directive-lines"
 row = "Directives | Directive-shaped line (`@word` followed by `{`, `:`, or end of line) with an unknown name"
 message = "`@{name}` isn't a known directive, so this line is text; write `\\@{name}` if that's what you mean"
 messages.suggestion = "`@{name}` isn't a known directive, so this line is text; did you mean `{suggestion}`?"
-fix = "Correct the directive's name, or declare a project widget with that name in `ascribe.toml`. If the line is meant as text, write `\\@` at its start."
+messages.permalink = "`@permalink` isn't a known directive, so this line is text; a section's permalink is written under its heading as `@id {{permalink=true}}: <name>`"
+fix = "Correct the directive's name, or declare a project widget with that name in `ascribe.toml`. If the line is meant as text, write `\\@` at its start. A section's permalink is an id marked as one: write `@id {permalink=true}: <name>` directly under its heading."
 example.wrong = '''
 ---
 title: Install Quill
@@ -1623,6 +1624,8 @@ group = "file"
 when = "A table of `ascribe.toml` has a key this version of Ascribe doesn't know"
 message = "unknown key `{key}` in `[{table}]`; this is ascribe {version}, and the project may need a newer one"
 messages.suggestion = "unknown key `{key}` in `[{table}]`; did you mean `{suggestion}`? This is ascribe {version}, and the project may need a newer one"
+messages.takes = "unknown key `{key}` in `[{table}]`, which takes {keys}; this is ascribe {version}, and the project may need a newer one"
+messages.listed = "unknown key `{key}` in `[{table}]`; the content model reference lists the keys it takes. This is ascribe {version}, and the project may need a newer one"
 messages.type-key = "`{key}` isn't a key of `[{table}]`: a page says what type it is in its frontmatter, with `type: {type}`"
 messages.glossary-terms = "`{key}` isn't a key of `[{table}]`: a term is a heading marked `@term` on a page that `[glossary] pages` lists"
 messages.intended-term = "`{key}` isn't a key of `[[{table}]]`: a glossary term is acknowledged with `@intended` at the top of its section, under its heading"

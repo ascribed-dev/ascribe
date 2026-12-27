@@ -811,7 +811,11 @@ impl<'a> Converter<'a> {
     fn report_unknown(&mut self, name: &str, suggestion: Option<String>, span: Span) {
         let mut issue =
             Issue::new(diagnostics::DIRECTIVE_UNKNOWN, self.location(span)).with_arg("name", name);
-        if let Some(suggestion) = suggestion {
+        if name == "permalink" {
+            // Written by likeness to `@id`: a section's permalink is an id
+            // marked `{permalink=true}` (SPEC §4.1), which the message names.
+            issue = issue.with_variant("permalink");
+        } else if let Some(suggestion) = suggestion {
             issue = issue
                 .with_arg("suggestion", suggestion)
                 .with_variant("suggestion");

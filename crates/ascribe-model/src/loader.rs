@@ -164,6 +164,22 @@ const REPLACED: &[(&str, &str, &str)] = &[
     ("ascribe.toml", "permalinks", "permalinks-moved"),
 ];
 
+/// The most keys an unknown key's message names: a table with more says
+/// where its keys are listed instead.
+const NAMED_KEYS: usize = 8;
+
+/// `keys` for a message, each in backticks, the last after "and":
+/// `` `a`, `b`, and `c` ``.
+fn code_list(keys: &[&str]) -> String {
+    let quoted: Vec<String> = keys.iter().map(|k| format!("`{k}`")).collect();
+    match quoted.as_slice() {
+        [] => String::new(),
+        [one] => one.clone(),
+        [a, b] => format!("{a} and {b}"),
+        [rest @ .., last] => format!("{}, and {last}", rest.join(", ")),
+    }
+}
+
 impl<'s> Loader<'s> {
     // ---- helpers ---------------------------------------------------------
 
@@ -292,14 +308,14 @@ impl<'s> Loader<'s> {
     /// message does (`types.guide`).
     pub(crate) fn check_table(&mut self, path: &str, t: &DeTable<'_>, table: &str) {
         let allowed = settings::taken(table);
-        self.check_keys(path, t, &allowed);
+        self.check_keys(path, t, &allowed, &settings::keys(table));
     }
 
     /// Reports unknown keys in a field's table form, or an attribute's when
     /// `attribute`.
     pub(crate) fn check_field(&mut self, path: &str, t: &DeTable<'_>, attribute: bool) {
         let allowed = settings::field_keys(attribute);
-        self.check_keys(path, t, &allowed);
+        self.check_keys(path, t, &allowed, &allowed);
     }
 
     /// Reports unknown keys in a check's table: the registry's, and `own`,
@@ -307,12 +323,14 @@ impl<'s> Loader<'s> {
     pub(crate) fn check_check(&mut self, path: &str, t: &DeTable<'_>, own: &[&str]) {
         let mut allowed = settings::keys("checks.<check>");
         allowed.extend(own);
-        self.check_keys(path, t, &allowed);
+        self.check_keys(path, t, &allowed, &allowed);
     }
 
-    /// Reports unknown keys in a table whose keys are `allowed`. Private, so
-    /// every table's keys come from the registry.
-    fn check_keys(&mut self, path: &str, t: &DeTable<'_>, allowed: &[&str]) {
+    /// Reports unknown keys in a table whose keys are `allowed`. A key that's
+    /// nothing like any of them is told the table's keys, `shown`, when
+    /// they're few enough to name: `allowed` less the old keys reported
+    /// apart. Private, so every table's keys come from the registry.
+    fn check_keys(&mut self, path: &str, t: &DeTable<'_>, allowed: &[&str], shown: &[&str]) {
         for (key, span, _) in entries(t) {
             if allowed.contains(&key) {
                 continue;
@@ -325,6 +343,15 @@ impl<'s> Loader<'s> {
                 issue = issue.with_variant(variant);
             } else if let Some(s) = suggest(key, allowed.iter().copied()) {
                 issue = issue.with_variant("suggestion").with_arg("suggestion", s);
+            } else if shown.is_empty() {
+                // No keys to name: the plain message, which `[checks]` and a
+                // field's `values` report too, outside this function.
+            } else if shown.len() <= NAMED_KEYS {
+                issue = issue
+                    .with_variant("takes")
+                    .with_arg("keys", code_list(shown));
+            } else {
+                issue = issue.with_variant("listed");
             }
             self.push(issue);
         }

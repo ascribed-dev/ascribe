@@ -162,7 +162,7 @@ pub fn check_file(project: &Project, file: &SourceFile) -> Vec<Diagnostic> {
         cx.check_marked_examples();
     }
     cx.check_template_body(&doc.blocks);
-    cx.parser_fixes();
+    cx.parser_fixes(&doc.blocks);
     // A stable sort keeps the parser's issues before a check's at one place.
     let mut issues = cx.issues;
     issues.sort_by_key(|i| (i.location.span.start(), i.location.span.end()));
@@ -173,8 +173,9 @@ impl Ctx<'_> {
     /// Fixes for the parser's issues whose replacement is certain: a
     /// misspelled directive (the suggested one), attributes written without
     /// their braces (add them), and other text that doesn't belong on a
-    /// directive line (remove it).
-    fn parser_fixes(&mut self) {
+    /// directive line (remove it), and `@permalink: <name>` directly under a
+    /// heading (`@id {permalink=true}: <name>`).
+    fn parser_fixes(&mut self, blocks: &[Block]) {
         let text = self.file.text.clone();
         let id = self.id;
         for issue in &mut self.issues {
@@ -199,6 +200,20 @@ impl Ctx<'_> {
                     file: id,
                     edits: vec![TextEdit::replace(Span::new(span.start(), end), suggestion)],
                     // The nearest name, which may not be the one meant.
+                    applicability: Applicability::Unsafe,
+                }
+            } else if issue.slug == diagnostics::DIRECTIVE_UNKNOWN
+                && issue.variant == Some("permalink")
+            {
+                if !permalink_under_heading(blocks, &text, span) {
+                    continue;
+                }
+                Fix {
+                    title: "Replace with `@id {permalink=true}`".to_owned(),
+                    file: id,
+                    edits: vec![TextEdit::replace(span, "@id {permalink=true}")],
+                    // It shows no line and publishes an address, whose name
+                    // may be taken elsewhere on the page or in the project.
                     applicability: Applicability::Unsafe,
                 }
             } else if issue.slug == diagnostics::DIRECTIVE_EXTRA_TEXT
@@ -496,6 +511,33 @@ impl Ctx<'_> {
             self.report(issue);
         }
     }
+}
+
+/// Whether `name`, the span of a line's `@permalink`, starts a paragraph of
+/// that line alone, `@permalink: <name>`, directly under a heading that has
+/// no `@id` yet, with one word an id accepts as its name: the line
+/// `@id {permalink=true}: <name>` would mark.
+fn permalink_under_heading(blocks: &[Block], text: &str, name: Span) -> bool {
+    let Some(i) = blocks
+        .iter()
+        .position(|b| matches!(b.kind, BlockKind::Paragraph(_)) && b.span.start() == name.start())
+    else {
+        return false;
+    };
+    let Some(heading) = i.checked_sub(1) else {
+        return false;
+    };
+    if !matches!(blocks[heading].kind, BlockKind::Heading(_))
+        || heading_marks(blocks, heading).contains(&"id")
+    {
+        return false;
+    }
+    let line = text.get(name.end()..blocks[i].span.end()).unwrap_or("");
+    line.lines().count() == 1
+        && line
+            .trim_start_matches([' ', '\t'])
+            .strip_prefix(':')
+            .is_some_and(|primary| ascribe_core::is_id(primary.trim()))
 }
 
 /// The names of the directives bound to the heading at `index` (SPEC §3.8):

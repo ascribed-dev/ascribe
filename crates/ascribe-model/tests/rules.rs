@@ -75,15 +75,9 @@ fn listed() -> Vec<Case> {
         ),
         case(
             "model-unknown-key",
-            None,
-            "spec = \"0.1\"\n[project]\nbogus = 1 #!\n",
-        ),
-        case(
-            "model-unknown-key",
             Some("suggestion"),
             "spec = \"0.1\"\n[project]\ncontent-rot = \"docs\" #!\n",
         ),
-        case("model-unknown-key", None, "spec = \"0.1\"\nbogus = 1 #!\n"),
         case(
             "model-unknown-key",
             Some("suggestion"),
@@ -1043,4 +1037,45 @@ fn issues_carry_every_placeholder_of_their_message() {
     problems.sort();
     problems.dedup();
     assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+/// An unknown key like none of its table's is told the table's keys when it
+/// has few, and where they're listed when it has many; one like a key is
+/// still asked about that key alone.
+#[test]
+fn an_unknown_key_names_what_its_table_takes() {
+    let only = |text: &str| {
+        let issues = issues_of(text);
+        let [issue] = issues.as_slice() else {
+            panic!("one issue for {text:?}: {issues:#?}");
+        };
+        (issue.variant, issue.arg("keys").map(str::to_owned))
+    };
+    assert_eq!(
+        only("spec = \"0.1\"\n[fragments]\nfiles = [\"_shared/**\"]\n"),
+        (
+            Some("takes"),
+            Some("`patterns` and `frontmatter`".to_owned())
+        )
+    );
+    // The old keys reported apart aren't offered.
+    let (variant, keys) = only("spec = \"0.1\"\n[glossary]\nwords = 1\n");
+    assert_eq!(variant, Some("takes"));
+    let keys = keys.unwrap();
+    assert!(!keys.contains("`terms`"), "{keys}");
+    assert!(keys.contains(", and `"), "{keys}");
+    assert_eq!(
+        only("spec = \"0.1\"\n[project]\ncontent-rot = \"docs\"\n"),
+        (Some("suggestion"), None)
+    );
+    let (variant, keys) = only("spec = \"0.1\"\n[project]\nbogus = 1\n");
+    assert_eq!(variant, Some("takes"));
+    assert!(keys.unwrap().contains("`content-root`"));
+    // `[checks]` names checks, not keys of its own: the plain message.
+    assert_eq!(
+        only("spec = \"0.1\"\n[checks]\nzzzzzzzz = \"off\"\n"),
+        (None, None)
+    );
+    // The top level has too many keys to name.
+    assert_eq!(only("spec = \"0.1\"\nbogus = 1\n"), (Some("listed"), None));
 }

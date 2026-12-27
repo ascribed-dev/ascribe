@@ -1662,7 +1662,7 @@ fn an_unknown_key_says_which_ascribe_read_it() {
         ),
     );
     let note = format!(
-        "unknown key `layouts` in `[ascribe.toml]`; this is ascribe {}, and the project may need a newer one",
+        "unknown key `layouts` in `[ascribe.toml]`; the content model reference lists the keys it takes. This is ascribe {}, and the project may need a newer one",
         env!("CARGO_PKG_VERSION")
     );
 
