@@ -1,0 +1,12 @@
+spec = "0.1"
+
+[project]
+content-root = "files"
+guide = ["files/_shared/rules.md"]
+
+[types.how-to]
+template = "templates/how-to.md"
+guide = ["files/how-to/_guide.md"]
+
+[types.how-to.frontmatter]
+title = "string"

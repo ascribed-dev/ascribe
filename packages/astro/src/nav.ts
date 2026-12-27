@@ -64,6 +64,11 @@ export interface NavSection {
   page?: NavPage;
   pages: NavPage[];
   sections: NavSection[];
+  /**
+   * At the root, how many of `sections` come before its own group of pages:
+   * the top sections `ascribe.nav` lists before the root. Absent when none do.
+   */
+  after?: number;
 }
 
 /** `_ascribe/nav.json`. */
@@ -105,8 +110,9 @@ export function pageRoute(id: string, basePath: string, trailingSlash: "always" 
 /**
  * The sidebar's groups from the project's navigation: the root's own page
  * and pages under its label, "Start" unless `ascribe.nav` gives another,
- * when it has any, then each top section, each page with its entry and
- * address. `source` gives an entry's page's source path, which the
+ * when it has any, and each top section, each page with its entry and
+ * address. The root's group comes after the top sections `after` counts,
+ * first when it's absent. `source` gives an entry's page's source path, which the
  * navigation names it by. Throws, naming each, when the navigation names a
  * page the collection has no entry for.
  */
@@ -154,9 +160,12 @@ export function navigationGroups<E extends NavEntry>(
     ...group({ ...root, pages: root.pages.filter((nav) => !beside(root, nav)) }, undefined),
     sections: [],
   };
+  const sections = root.sections.map((section) => group(section, undefined));
+  const after = Math.min(root.after ?? 0, sections.length);
   const groups = [
+    ...sections.slice(0, after),
     ...(top.pages.length === 0 ? [] : [top]),
-    ...root.sections.map((section) => group(section, undefined)),
+    ...sections.slice(after),
   ];
   if (missing.length > 0) {
     throw new Error(
@@ -171,9 +180,10 @@ export function navigationGroups<E extends NavEntry>(
  * page, then its pages, each nested section whose own page is beside its
  * folder right after that page, with its pages and nested sections, and the
  * other nested sections after them, each from its own page. The content
- * root reads as the sidebar groups it: its own page and its pages that
- * aren't beside a folder, then each top section from its own page. Previous
- * and next follow it, as an archive and `llms.txt` do.
+ * root reads as the sidebar groups it, but for its own page, the home page,
+ * which always comes first: then the top sections `after` counts, its pages
+ * that aren't beside a folder, and the other top sections, each from its
+ * own page. Previous and next follow it, as an archive and `llms.txt` do.
  */
 export function readingOrder(navigation: Navigation): NavPage[] {
   const out: NavPage[] = [];
@@ -194,9 +204,11 @@ export function readingOrder(navigation: Navigation): NavPage[] {
     });
   };
   const { root } = navigation;
+  const after = Math.min(root.after ?? 0, root.sections.length);
   if (root.page !== undefined) out.push(root.page);
+  for (const section of root.sections.slice(0, after)) read(section, true);
   out.push(...root.pages.filter((nav) => !beside(root, nav)));
-  for (const section of root.sections) read(section, true);
+  for (const section of root.sections.slice(after)) read(section, true);
   return out;
 }
 

@@ -328,6 +328,15 @@ pub struct ModelNavSection {
     pub sections: Vec<ModelNavSection>,
     /// Whether `ascribe.nav` lists it.
     pub listed: bool,
+    /// At the root, how many of `sections` come before its own group of
+    /// pages: the top sections `ascribe.nav` lists before the root. Absent
+    /// when none do.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub after: usize,
+}
+
+fn is_zero(n: &usize) -> bool {
+    *n == 0
 }
 
 /// A page of the navigation.
@@ -360,6 +369,7 @@ pub fn navigation(project: &Project) -> ModelNavSection {
         pages: Vec::new(),
         sections: Vec::new(),
         listed: navigation.root.listed,
+        after: 0,
     })
 }
 
@@ -370,11 +380,16 @@ fn nav_section(project: &Project, section: &NavSection, root: bool) -> Option<Mo
         .iter()
         .filter_map(|p| nav_page(project, p))
         .collect();
-    let sections: Vec<ModelNavSection> = section
-        .sections
-        .iter()
-        .filter_map(|s| nav_section(project, s, false))
-        .collect();
+    let mut sections: Vec<ModelNavSection> = Vec::new();
+    let mut after = 0;
+    for (at, nested) in section.sections.iter().enumerate() {
+        if let Some(shared) = nav_section(project, nested, false) {
+            sections.push(shared);
+            if at < section.after {
+                after += 1;
+            }
+        }
+    }
     if !root && page.is_none() && pages.is_empty() && sections.is_empty() {
         return None;
     }
@@ -385,6 +400,7 @@ fn nav_section(project: &Project, section: &NavSection, root: bool) -> Option<Mo
         pages,
         sections,
         listed: section.listed,
+        after,
     })
 }
 

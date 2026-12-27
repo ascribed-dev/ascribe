@@ -11,7 +11,7 @@ use ascribe_check::prompt::shell_word;
 use ascribe_check::{Project, Scope, select_builds};
 use ascribe_core::RelPath;
 use ascribe_core::{LineIndex, WideEncoding};
-use ascribe_model::Build;
+use ascribe_model::{Build, SearchRank};
 use ascribe_resolve::build::SharedTargets;
 use ascribe_resolve::reading::{self, At, In, Nothing, Query, ReadBlock, Reading, Through};
 use ascribe_resolve::{AstroRouter, Usable};
@@ -217,6 +217,13 @@ pub struct SearchSection {
     pub places_total: usize,
     /// The builds that publish it, in the content model's order.
     pub builds: Vec<String>,
+    /// The type of its page (decision #1568).
+    #[serde(rename = "type")]
+    pub page_type: Option<String>,
+    /// Whether its page's type sets `search = "after"`, so it comes after
+    /// every section of the types that don't (decision #1568).
+    #[serde(skip)]
+    pub after: bool,
     /// Whether the text leaves it out: its page has three sections before
     /// it in this order. The text lists a page's first three sections, and
     /// after the third, how many more the page has (#1559).
@@ -382,6 +389,9 @@ struct Read {
     path: Option<RelPath>,
     /// The page's content type.
     page_type: Option<String>,
+    /// Whether its type's pages come after the others' in relevance order
+    /// (`[types.<name>] search = "after"`, decision #1568).
+    after: bool,
 }
 
 impl Readings {
@@ -445,13 +455,16 @@ fn read_pages(
     pages
         .iter()
         .filter_map(|path| resolver.page(path))
-        .map(|page| Read {
-            reading: Reading::of(lined, &page),
-            path: index.path_of(page.file).cloned(),
-            page_type: lined
+        .map(|page| {
+            let content_type = lined
                 .file_by_id(page.file)
-                .and_then(|file| file.content_type(lined.model()))
-                .map(|t| t.name.clone()),
+                .and_then(|file| file.content_type(lined.model()));
+            Read {
+                reading: Reading::of(lined, &page),
+                path: index.path_of(page.file).cloned(),
+                page_type: content_type.map(|t| t.name.clone()),
+                after: content_type.is_some_and(|t| t.search == SearchRank::After),
+            }
         })
         .collect()
 }
@@ -577,6 +590,10 @@ pub fn search(
 struct Section<'r> {
     /// The reading it was first read in.
     reading: &'r Reading,
+    /// The page's content type.
+    page_type: Option<&'r str>,
+    /// Whether its page's type comes after the others (decision #1568).
+    after: bool,
     /// The heading's id, or `None` before the first heading.
     id: Option<&'r str>,
     /// The heading's block.
@@ -614,7 +631,7 @@ fn sections<'r>(
     asked: &'r Search<'_>,
     case: bool,
 ) -> (Vec<Section<'r>>, rank::Index<'r>) {
-    let readings: Vec<&'r Reading> = kept(index, read, asked).collect();
+    let readings: Vec<&'r Read> = kept_reads(index, read, asked).collect();
     let runs = ascribe_core::parallel::map_runs(&readings, READINGS_A_RUN, |run| {
         let mut vocabulary = rank::Vocabulary::default();
         let read: Vec<SectionRead<'r>> = run
@@ -665,10 +682,11 @@ fn sections<'r>(
 /// The sections of one reading of a page, with their words numbered in
 /// `vocabulary`.
 fn page_sections<'r>(
-    reading: &'r Reading,
+    read: &'r Read,
     case: bool,
     vocabulary: &mut rank::Vocabulary,
 ) -> Vec<SectionRead<'r>> {
+    let reading = &read.reading;
     let of = |kind: In| reading.blocks.iter().find(|b| b.kind == kind);
     let (title, description) = (of(In::Title), of(In::Description));
     let title_words = title
@@ -690,6 +708,8 @@ fn page_sections<'r>(
             let opening = id.is_none();
             here.push(Section {
                 reading,
+                page_type: read.page_type.as_deref(),
+                after: read.after,
                 id,
                 heading: None,
                 blocks: [title, description]
@@ -759,17 +779,7 @@ fn ranked(
     let (sections, mut ranking) = sections(index, read, asked, case);
     rank::synonyms(&mut terms, &index.model().search.synonyms, case);
     ranking.correct(&mut terms, case);
-    let mut scored = ranking.score(&terms);
-    // The sections path order's matching finds that the scorer doesn't, as
-    // where `rule` is only inside "rules", come after, in path order.
-    let ranked: HashSet<usize> = scored.iter().map(|s| s.section).collect();
-    for i in path_order_only(&sections, &ranked, parsed) {
-        scored.push(rank::Scored {
-            section: i,
-            score: 0.0,
-            has: terms.iter().map(|t| t.needed).collect(),
-        });
-    }
+    let scored = ordered(&sections, ranking.score(&terms), &terms, parsed);
     if scored.is_empty() {
         return None;
     }
@@ -873,6 +883,8 @@ fn ranked(
                 .map(|i| place(matched[i].0, matched[i].1.clone()))
                 .collect(),
             builds: section.builds.clone(),
+            page_type: section.page_type.map(str::to_owned),
+            after: section.after,
             folded,
             page_sections: of_page,
             page_command: None,
@@ -910,6 +922,30 @@ fn ranked(
         unranked: false,
         listable,
     })
+}
+
+/// The sections in the order they're listed: those `scored`, best first,
+/// then those path order's matching finds that the scorer doesn't, as where
+/// `rule` is only inside "rules", in path order with a score of 0; and the
+/// sections of the types that come after the others after all of those,
+/// in the same order among themselves (decision #1568).
+fn ordered(
+    sections: &[Section<'_>],
+    mut scored: Vec<rank::Scored>,
+    terms: &[Term],
+    parsed: &Query,
+) -> Vec<rank::Scored> {
+    let ranked: HashSet<usize> = scored.iter().map(|s| s.section).collect();
+    for i in path_order_only(sections, &ranked, parsed) {
+        scored.push(rank::Scored {
+            section: i,
+            score: 0.0,
+            has: terms.iter().map(|t| t.needed).collect(),
+        });
+    }
+    // A stable sort keeps each group's order.
+    scored.sort_by_key(|s| sections.get(s.section).is_some_and(|s| s.after));
+    scored
 }
 
 /// For each of the `scored` sections, whether it's folded, its page having
@@ -1220,18 +1256,25 @@ fn kept<'r>(
     read: &'r [Arc<[Read]>],
     asked: &'r Search<'_>,
 ) -> impl Iterator<Item = &'r Reading> {
-    read.iter()
-        .flat_map(|r| r.iter())
-        .filter(move |r| {
-            asked.scope.is_none_or(|scope| {
-                r.path
-                    .as_ref()
-                    .is_some_and(|path| scope.contains(&index.layout().project_path(path)))
-            }) && asked
-                .page_type
-                .is_none_or(|name| r.page_type.as_deref() == Some(name))
-        })
-        .map(|r| &r.reading)
+    kept_reads(index, read, asked).map(|r| &r.reading)
+}
+
+/// The readings of `read` that `asked` keeps to, with what's known of
+/// each page.
+fn kept_reads<'r>(
+    index: &'r ascribe_resolve::Project,
+    read: &'r [Arc<[Read]>],
+    asked: &'r Search<'_>,
+) -> impl Iterator<Item = &'r Read> {
+    read.iter().flat_map(|r| r.iter()).filter(move |r| {
+        asked.scope.is_none_or(|scope| {
+            r.path
+                .as_ref()
+                .is_some_and(|path| scope.contains(&index.layout().project_path(path)))
+        }) && asked
+            .page_type
+            .is_none_or(|name| r.page_type.as_deref() == Some(name))
+    })
 }
 
 /// What the source says about words no build searched publishes: the
@@ -2299,5 +2342,155 @@ mod tests {
         let two = ranked(true, kept.len() - 1);
         assert_eq!(two.sections.len(), kept.len() - 1);
         assert!(two.truncated);
+    }
+}
+
+#[cfg(test)]
+mod after {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use ascribe_core::FileId;
+
+    use super::*;
+
+    /// A project whose `record` pages come after the others in search
+    /// (decision #1568): an old study that speaks of budgets at length, and
+    /// a live page that names them once.
+    fn project() -> Project {
+        let model_text = "spec = \"0.1\"\n\n[types.live]\n\n[types.record]\nsearch = \"after\"\n";
+        let model = ascribe_model::load_str(model_text, FileId::new(0)).expect("a model");
+        let pages = [
+            (
+                "decisions.md",
+                "---\ntype: live\ntitle: Decisions\n---\n\n## Spending\n\nThe budget is set each spring.\n",
+            ),
+            (
+                "study.md",
+                "---\ntype: record\ntitle: Budget study\n---\n\n## Budget\n\nThe budget, the budget, and the budget again.\n\n## Budget review\n\nA budget reviewed.\n\n## Archive\n\nOld archive notes.\n",
+            ),
+        ];
+        let root = std::env::temp_dir().join("ascribe-search-after-unwritten");
+        Project::new(
+            ascribe_check::in_memory(
+                root,
+                RelPath::root(),
+                model,
+                model_text.to_owned(),
+                pages.map(|(path, text)| (RelPath::parse(path).unwrap(), text.to_owned())),
+            )
+            .snapshot(),
+        )
+    }
+
+    fn found(project: &Project, query: &str, order: Order) -> Searched {
+        search(
+            project,
+            project.index(),
+            &Readings::default(),
+            &Search {
+                query,
+                builds: &[],
+                scope: None,
+                page_type: None,
+                case: false,
+                word: false,
+                summary: false,
+                limit: 50,
+                order,
+                fold: false,
+            },
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn the_model_reads_where_a_type_comes_in_search() {
+        let project = project();
+        let rank = |name: &str| {
+            project
+                .model()
+                .types
+                .iter()
+                .find(|t| t.name == name)
+                .map(|t| t.search)
+        };
+        assert_eq!(rank("live"), Some(SearchRank::Normal));
+        assert_eq!(rank("record"), Some(SearchRank::After));
+    }
+
+    #[test]
+    fn a_type_that_comes_after_is_listed_after_every_other_match() {
+        let project = project();
+        let ranked = found(&project, "budget", Order::Relevance);
+        let listed: Vec<(&str, Option<&str>, bool)> = ranked
+            .sections
+            .iter()
+            .map(|s| (s.address.as_str(), s.page_type.as_deref(), s.after))
+            .collect();
+        // The study scores higher, with the word in its title and headings,
+        // and still comes after the live page; its own sections keep their
+        // order, best first.
+        assert_eq!(
+            listed,
+            [
+                ("decisions.md#spending", Some("live"), false),
+                ("study.md#budget", Some("record"), true),
+                ("study.md#budget-review", Some("record"), true),
+                ("study.md#archive", Some("record"), true),
+            ],
+            "{:?}",
+            ranked.sections
+        );
+        let scores: Vec<f64> = ranked.sections.iter().map(|s| s.score).collect();
+        assert!(scores[1] > scores[0], "{scores:?}");
+        assert!(
+            scores[1] >= scores[2] && scores[2] >= scores[3],
+            "{scores:?}"
+        );
+        // The summary's pages follow their best sections.
+        let summary = search(
+            &project,
+            project.index(),
+            &Readings::default(),
+            &Search {
+                query: "budget",
+                builds: &[],
+                scope: None,
+                page_type: None,
+                case: false,
+                word: false,
+                summary: true,
+                limit: 50,
+                order: Order::Relevance,
+                fold: false,
+            },
+        )
+        .unwrap();
+        let pages: Vec<&str> = summary
+            .pages
+            .iter()
+            .flatten()
+            .map(|p| p.page.as_str())
+            .collect();
+        assert_eq!(pages, ["decisions.md", "study.md"]);
+    }
+
+    #[test]
+    fn a_type_that_comes_after_is_still_found_alone() {
+        let project = project();
+        let ranked = found(&project, "archive", Order::Relevance);
+        let listed: Vec<&str> = ranked.sections.iter().map(|s| s.address.as_str()).collect();
+        assert_eq!(listed, ["study.md#archive"]);
+        assert!(ranked.sections[0].after);
+    }
+
+    #[test]
+    fn path_order_is_unchanged() {
+        let project = project();
+        let places = found(&project, "budget", Order::Path);
+        // Titles first, so the study's, though its type comes after in
+        // relevance order.
+        assert_eq!(places.places[0].file, "study.md");
+        assert_eq!(places.places[0].kind, "title");
     }
 }

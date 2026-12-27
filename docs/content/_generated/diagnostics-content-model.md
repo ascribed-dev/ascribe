@@ -415,15 +415,15 @@
 
 ### ASC193 `model-type-file`
 @id {permalink=true}: ASC193
-@summary: A page type's `template` or `guide`, or `[project] guide`, doesn't exist, or is inside the content root where it would be read as a page, or in the output folder, or outside the project's folder.
+@summary: A page type's `template` or `guide`, or `[project] guide`, doesn't exist, or is in the output folder, or outside the project's folder; or a template is inside the content root, where it would be read as a page; or a guide is a fragment in the content root.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
-**When:** A page type's `template` or `guide`, or `[project] guide`, doesn't exist, or is inside the content root where it would be read as a page, or in the output folder, or outside the project's folder.
+**When:** A page type's `template` or `guide`, or `[project] guide`, doesn't exist, or is in the output folder, or outside the project's folder; or a template is inside the content root, where it would be read as a page; or a guide is a fragment in the content root.
 
 **Message:** `{path}`, the \{key} of content type `{type}`, doesn't exist
 
-**Fix:** Name a file by its path from the folder ascribe.toml is in, with its name's case as it is on disk, outside the content root and the output folder: `template = "templates/how-to.md"`. A type's template and guide, and `[project]`'s guide, are read by people and tools starting a page, and aren't pages themselves. In the content root, a file in a folder whose name starts with `.`, such as `docs/.guides/`, isn't read as a page, so a type can name it.
+**Fix:** Name a file by its path from the folder ascribe.toml is in, with its name's case as it is on disk, outside the output folder: `template = "templates/how-to.md"`. A template goes outside the content root too, since it would be read as a page there and its placeholders would fail the check; in the content root, a file in a folder whose name starts with `.`, such as `docs/.templates/`, isn't read as a page, so a type can name it. A guide, a type's or `[project]`'s, may be a page in the content root, checked and published as any other, but not a fragment, a file whose name or a folder's on the way starts with `_` or that `[fragments]` matches, since a guide is read whole: name a page.
 
 **Read more:** [Page types](../content-model/index.md#41-page-types) in the `ascribe.toml` reference.
 

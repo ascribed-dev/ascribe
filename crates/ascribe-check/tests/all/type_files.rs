@@ -77,26 +77,84 @@ fn a_name_that_differs_only_in_case_is_missing_and_says_so() {
 }
 
 #[test]
-fn a_path_above_the_project_or_into_the_content_root_or_output_is_refused() {
+fn a_path_above_the_project_or_into_the_output_is_refused() {
     let model = MODEL.replace(
         "guide = [\"templates/how-to.guide.md\", \"templates/notes.md\"]",
-        "guide = [\"../notes.md\", \"docs/notes.md\", \".ascribe/build/notes.md\", \"templates/../docs/a.md\"]",
+        "guide = [\"../notes.md\", \".ascribe/build/notes.md\"]",
     );
     let mut files = complete();
-    files.extend([
-        ("docs/notes.md", "x\n"),
-        (".ascribe/build/notes.md", "x\n"),
-        ("docs/a.md", "x\n"),
-    ]);
+    files.push((".ascribe/build/notes.md", "x\n"));
     assert_eq!(
         variants(&issues(&model, &files)),
         [
             ("model-type-file", Some("outside")),
-            ("model-type-file", Some("inside-content")),
             ("model-type-file", Some("output")),
-            ("model-type-file", Some("inside-content")),
         ]
     );
+}
+
+#[test]
+fn a_template_in_the_content_root_is_refused_since_it_would_be_a_page() {
+    for path in ["docs/how-to.md", "templates/../docs/how-to.md"] {
+        let model = MODEL.replace(
+            "template = \"templates/how-to.md\"",
+            &format!("template = \"{path}\""),
+        );
+        let mut files = complete();
+        files.push(("docs/how-to.md", TEMPLATE));
+        let found = issues(&model, &files);
+        assert_eq!(
+            variants(&found),
+            [("model-type-file", Some("inside-content"))]
+        );
+        assert_eq!(found[0].arg("key"), Some("template"));
+        assert_eq!(found[0].arg("content"), Some("docs"));
+    }
+}
+
+#[test]
+fn a_guide_may_be_a_page_in_the_content_root() {
+    // #1580: a page of the docs, such as the project's writing rules, is
+    // the guide as well.
+    let model = MODEL.replace(
+        "guide = [\"templates/how-to.guide.md\", \"templates/notes.md\"]",
+        "guide = [\"docs/writing/how-to.md\", \"templates/../docs/notes.md\"]",
+    );
+    let mut files = complete();
+    files.extend([
+        ("docs/writing/how-to.md", "---\ntitle: How-tos\n---\n"),
+        ("docs/notes.md", "x\n"),
+    ]);
+    assert_eq!(issues(&model, &files), []);
+}
+
+#[test]
+fn a_guide_cant_be_a_fragment_since_its_read_whole() {
+    let model = MODEL
+        .replace(
+            "spec = \"0.1\"\n",
+            "spec = \"0.1\"\n\n[fragments]\npatterns = [\"shared/**\"]\n",
+        )
+        .replace(
+            "guide = [\"templates/how-to.guide.md\", \"templates/notes.md\"]",
+            "guide = [\"docs/_notes.md\", \"docs/_shared/notes.md\", \"docs/shared/notes.md\"]",
+        );
+    let mut files = complete();
+    files.extend([
+        ("docs/_notes.md", "x\n"),
+        ("docs/_shared/notes.md", "x\n"),
+        ("docs/shared/notes.md", "x\n"),
+    ]);
+    let found = issues(&model, &files);
+    assert_eq!(
+        variants(&found),
+        [
+            ("model-type-file", Some("fragment")),
+            ("model-type-file", Some("fragment")),
+            ("model-type-file", Some("fragment")),
+        ]
+    );
+    assert_eq!(found[0].arg("content"), Some("docs"));
 }
 
 #[test]
@@ -125,17 +183,26 @@ fn a_file_in_a_hidden_folder_above_the_content_root_is_still_in_it() {
         )
         .replace(
             "guide = [\"templates/how-to.guide.md\", \"templates/notes.md\"]",
-            "guide = [\".site/docs/notes.md\", \".site/docs/.guides/notes.md\"]",
-        );
+            "template = \".site/docs/how-to.md\"\nguide = [\".site/docs/.guides/notes.md\"]",
+        )
+        .replace("template = \"templates/how-to.md\"\n", "");
     let mut files = complete();
     files.extend([
-        (".site/docs/notes.md", "x\n"),
+        (".site/docs/how-to.md", TEMPLATE),
         (".site/docs/.guides/notes.md", "x\n"),
     ]);
     assert_eq!(
         variants(&issues(&model, &files)),
         [("model-type-file", Some("inside-content"))]
     );
+}
+
+#[test]
+fn the_projects_guide_may_be_a_page_in_the_content_root() {
+    let model = PROJECT_GUIDE.replace("writing/rules.md", "docs/writing.md");
+    let mut files = complete();
+    files.push(("docs/writing.md", "---\ntitle: Writing\n---\n"));
+    assert_eq!(issues(&model, &files), []);
 }
 
 #[test]
@@ -152,9 +219,12 @@ fn a_content_root_above_the_project_holds_every_file_in_it() {
         "spec = \"0.1\"\n",
         "spec = \"0.1\"\n\n[project]\ncontent-root = \"..\"\n",
     );
+    // The template is in the content root; the guides are pages in it.
     let found = issues(&model, &complete());
-    assert_eq!(found.len(), 3);
-    assert!(found.iter().all(|i| i.variant == Some("inside-content")));
+    assert_eq!(
+        variants(&found),
+        [("model-type-file", Some("inside-content"))]
+    );
 
     // The listing never skips the project's own folder, but skips a hidden
     // one inside it.
@@ -220,12 +290,13 @@ fn a_link_out_of_the_project_or_into_the_content_root_is_followed() {
     std::fs::create_dir_all(root.join("docs")).unwrap();
     std::fs::create_dir_all(root.join("templates")).unwrap();
     std::fs::write(outside.path().join("how-to.md"), TEMPLATE).unwrap();
-    std::fs::write(root.join("docs/guide.md"), "x\n").unwrap();
+    std::fs::write(root.join("docs/_guide.md"), "x\n").unwrap();
     std::fs::write(root.join("templates/notes.md"), "x\n").unwrap();
+    // A guide may be a page, but not a fragment, wherever a link leads.
     if !crate::links::file(
         outside.path().join("how-to.md"),
         root.join("templates/how-to.md"),
-    ) || !crate::links::file("../docs/guide.md", root.join("templates/how-to.guide.md"))
+    ) || !crate::links::file("../docs/_guide.md", root.join("templates/how-to.guide.md"))
     {
         return;
     }
@@ -235,7 +306,7 @@ fn a_link_out_of_the_project_or_into_the_content_root_is_followed() {
         variants(&check(&model, &disk)),
         [
             ("model-type-file", Some("link")),
-            ("model-type-file", Some("inside-content")),
+            ("model-type-file", Some("fragment")),
         ]
     );
 }
@@ -328,14 +399,17 @@ fn a_problem_with_the_projects_guide_is_reported_once_at_its_path() {
 
     let model = PROJECT_GUIDE.replace(
         "guide = [\"writing/rules.md\"]",
-        "guide = [\"../rules.md\", \"docs/rules.md\", \".ascribe/build/rules.md\", \"writing/Rules.md\"]",
+        "guide = [\"../rules.md\", \"docs/_rules.md\", \".ascribe/build/rules.md\", \"writing/Rules.md\"]",
     );
-    files.extend([("docs/rules.md", "x\n"), (".ascribe/build/rules.md", "x\n")]);
+    files.extend([
+        ("docs/_rules.md", "x\n"),
+        (".ascribe/build/rules.md", "x\n"),
+    ]);
     assert_eq!(
         variants(&issues(&model, &files)),
         [
             ("model-type-file", Some("project-outside")),
-            ("model-type-file", Some("project-inside-content")),
+            ("model-type-file", Some("project-fragment")),
             ("model-type-file", Some("project-output")),
             ("model-type-file", Some("project-case")),
         ]

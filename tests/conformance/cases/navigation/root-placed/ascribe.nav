@@ -1,0 +1,10 @@
+version = 1
+
+[[sections]]
+folder = "guides/"
+
+[[sections]]
+folder = ""
+
+[[sections]]
+folder = "reference/"

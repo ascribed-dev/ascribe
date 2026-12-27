@@ -1,0 +1,7 @@
+description: >-
+  `[project] guide` and a type's guide may name a page in the content root:
+  the file is the guide, and a page as well.
+spec: ["7.2"]
+tags: [model]
+
+diagnostics: []

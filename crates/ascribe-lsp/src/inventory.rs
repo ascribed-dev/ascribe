@@ -106,13 +106,23 @@ pub struct InventorySection {
     pub pages: Vec<InventoryNavPage>,
     /// Its nested sections: below the content root, each whose own page is
     /// among `pages` sits there; the rest, and every top section, come after
-    /// the pages, in this order.
+    /// the pages, in this order, but at the root `after` places its pages
+    /// among the top sections.
     pub sections: Vec<InventorySection>,
     /// Whether `ascribe.nav` lists it.
     pub listed: bool,
     /// Whether `ascribe.nav` lists its pages, so a page it leaves out isn't
     /// placed.
     pub lists_pages: bool,
+    /// At the content root, how many of `sections` come before its own
+    /// pages, the top sections `ascribe.nav` lists before the root. Absent
+    /// when none do.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub after: usize,
+}
+
+fn is_zero(n: &usize) -> bool {
+    *n == 0
 }
 
 /// A page in a section of the navigation.
@@ -314,6 +324,7 @@ fn section(project: &Project, section: &Section) -> InventorySection {
             .collect(),
         listed: section.listed,
         lists_pages: listed.is_some(),
+        after: section.after,
     }
 }
 

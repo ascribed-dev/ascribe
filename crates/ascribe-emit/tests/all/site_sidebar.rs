@@ -88,7 +88,8 @@ fn items(
 }
 
 /// The sidebar's groups: the root's own page and its pages that aren't a
-/// top section's, under its label, when it has any, then each top section.
+/// top section's, under its label, when it has any, and each top section,
+/// the root's group after the top sections `after` counts.
 fn sidebar(router: &AstroRouter, root: &SharedSection) -> Value {
     let mut groups = Vec::new();
     let start: Vec<Value> = root
@@ -97,13 +98,14 @@ fn sidebar(router: &AstroRouter, root: &SharedSection) -> Value {
         .chain(root.pages.iter().filter(|page| !beside(root, page)))
         .map(|page| entry(router, page, false))
         .collect();
-    if !start.is_empty() {
-        groups.push(json!({ "label": root.label, "pages": start }));
-    }
     for section in &root.sections {
         let mut out = Vec::new();
         items(router, section, None, false, &mut out);
         groups.push(json!({ "label": section.label, "pages": out }));
+    }
+    if !start.is_empty() {
+        let at = root.after.min(groups.len());
+        groups.insert(at, json!({ "label": root.label, "pages": start }));
     }
     Value::Array(groups)
 }

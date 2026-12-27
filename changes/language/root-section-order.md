@@ -1,0 +1,1 @@
+- **`ascribe.nav` can put top sections before Start, the content root's pages.** List them before `folder = ""`, and the sidebar, previous and next, `llms.txt`, and an archive follow. See [Navigation](docs/content/navigation/index.md).
