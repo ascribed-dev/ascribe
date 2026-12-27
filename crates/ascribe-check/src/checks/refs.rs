@@ -135,9 +135,15 @@ impl Ctx<'_> {
             self.project.layout(),
         );
         let at = Location::new(self.id, span);
-        if let Some(mut issue) =
-            reference_issue(RefKind::Link, &target, primary, &resolution, at, Some(span))
-        {
+        if let Some(mut issue) = reference_issue(
+            RefKind::Link,
+            &target,
+            primary,
+            &resolution,
+            path,
+            at,
+            Some(span),
+        ) {
             if issue.slug == diagnostics::LINK_TARGET_MISSING {
                 offer_closest(
                     &mut issue,
@@ -281,6 +287,7 @@ impl Ctx<'_> {
             &target,
             r.destination,
             &resolution,
+            &self.file.path,
             at,
             destination_at,
         ) {
