@@ -1065,7 +1065,10 @@ fn an_unknown_key_names_what_its_table_takes() {
     };
     assert_eq!(
         only("spec = \"0.1\"\n[fragments]\nfiles = [\"_shared/**\"]\n"),
-        (Some("takes"), Some("`patterns` and `frontmatter`".to_owned()))
+        (
+            Some("takes"),
+            Some("`patterns` and `frontmatter`".to_owned())
+        )
     );
     // The old keys reported apart aren't offered.
     let (variant, keys) = only("spec = \"0.1\"\n[glossary]\nwords = 1\n");

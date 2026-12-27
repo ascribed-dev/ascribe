@@ -518,9 +518,10 @@ impl Ctx<'_> {
 /// that line alone, `@permalink: <name>`, directly under a heading that has
 /// no `@id` yet: the line `@id {permalink=true}: <name>` would mark.
 fn permalink_under_heading(blocks: &[Block], text: &str, name: Span) -> bool {
-    let Some(i) = blocks.iter().position(|b| {
-        matches!(b.kind, BlockKind::Paragraph(_)) && b.span.start() == name.start()
-    }) else {
+    let Some(i) = blocks
+        .iter()
+        .position(|b| matches!(b.kind, BlockKind::Paragraph(_)) && b.span.start() == name.start())
+    else {
         return false;
     };
     let Some(heading) = i.checked_sub(1) else {
