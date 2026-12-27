@@ -513,6 +513,20 @@
 
 **Read more:** [`[listing]`](../content-model/output.md#17-listing) in the `ascribe.toml` reference.
 
+### ASC321 `type-paths-overlap`
+@id {permalink=true}: ASC321
+@summary: Page that names no content type, matched by the paths of two content types.
+
+[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
+
+**When:** Page that names no content type, matched by the paths of two content types.
+
+**Message:** `{page}` matches the `paths` of both `{first}` and `{second}`, so it has no type
+
+**Fix:** Narrow the patterns so each page matches the `paths` of one type, or give the page `type:` in its frontmatter, which a type's `paths` never replace. Until then the page has no type, and its fields aren't checked.
+
+**Read more:** [A page's type by path](../content-model/index.md#a-pages-type-by-path) in the `ascribe.toml` reference.
+
 ## Lists
 
 ### ASC052 `list-ended-by-directive`
