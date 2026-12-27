@@ -598,3 +598,177 @@ Where the time goes, from timings printed at each step in a build made for it an
 Half the time on `main` was reading the pages on one core, with the glossary's terms tried one by one at each word of each page. The memory was mostly every page resolved and kept at once, beside its reading, a piece of each reading for every word and every space (12.1 million pieces, now 1.9 million, the same bytes), and the parser's lists of inlines, which kept the room a vector doubles to (load took 776 MB, now 481 MB).
 
 Every answer is the same: each question of both sets, with and without a typo, in text, JSON, `--summary`, `--order path`, and `--word --case`, 1,194 searches of Ascribe's docs, and 28 of the large project, give the same output, errors, and exit code as `main`, byte for byte, so both sets' numbers above are `main`'s.
+
+## Search on long pages
+
+How often `ascribe search` finds the right subject on long pages that cover many subjects, where Ascribe's own docs are mostly short pages of one subject each (#1583). It's measured two ways, by `node scripts/search-quality/measure.ts --long --held-out` ([tests/search-quality/README.md](../tests/search-quality/README.md#search-on-long-pages)):
+
+- **The docs as long pages.** The docs are merged into one page a folder of `docs/content/`, 21 pages, 20 of them over 20,000 characters: the folder's name is its title, its description lists the merged pages' titles, and each merged page's title is an H2 over its sections. Each question of both sets counts where the first row whose section comes from a page that answers it is, a row being a section the text shows.
+- **Held-out questions on the repository's long files.** `tests/search-quality/questions-long.toml`'s 35 questions, each answered by named sections of SPEC.md, ARCHITECTURE.md, CONTRIBUTING.md, RELEASING.md, AGENTS.md, or `project-docs/{decisions,checklists,outside,measures}.md`, fixed before any run on them. A row counts when it is one of those sections. This part of `measures.md` is left out of what's searched, since its tables quote the questions.
+
+### The baseline, `main` at 0cf4d0e, 2026-12-27
+
+| Set | First | In the first three | In the first 10 | On the short pages: first |
+|---|---|---|---|---|
+| 33 questions, on long pages | 10 | 18 | 30 | 22 |
+| 63 held out, on long pages | 21 | 29 | 44 | 36 |
+| 35 on the repository's long files | 25 | 32 | 34 | |
+
+**On long pages, the right subject comes first for 31 of 96 questions, against 58 of 96 on the same docs as short pages.** It's usually near: in the first 10 rows for 74 of 96. The first row is often a section of another long page that holds every word of the question under a heading of its own: for `install windows`, a step of the tutorial, `4. Build it`, ranks first and the install page's `On your path, with npm` third. A short page's title and description are the words of its subject, and on a long page every section shares one title and one description, so those count for nothing.
+
+**On the repository's long files, the right section comes first for 25 of 35,** and in the first three for 32. Most misses are another section of the right page ranked just above it, such as `3.10 Nesting` above `3.9 Directives inside lists and blockquotes` for `how do I nest a directive inside a list item`. The one never shown is `which secrets does the npm account need`: `outside.md`'s `npm` section has none of `secrets`, `account`, and `need`, so three other sections of the page rank above it and the text folds it.
+
+The experiments for the plan modelled the scorer in Python, and measured 40 more questions on Ascribe's docs and 35 on pnpm's that aren't in the repository, so their 72 of 171 doesn't compare with these. On the two sets here, the model put the right subject first for 35 of 96, where the binary does for 31. On the held-out set both give 25 of 35.
+
+#### `tests/search-quality/questions.toml`, on long pages
+
+| Question | Right | Its row | First | In the first three | In the first 10 |
+|---|---|---|---|---|---|
+| `rename a page` | `command/references.md` | 2 |  | yes | yes |
+| `install windows` | `install.md` | 3 |  | yes | yes |
+| `what an error code means` | `command/questions.md` | 9 |  |  | yes |
+| `format markdown files` | `checks/check.md` | 4 |  |  | yes |
+| `find broken external links` | `checks/external-links.md` | 5 |  |  | yes |
+| `start a new project` | `getting-started.md` | 4 |  |  | yes |
+| `compare output with main` | `review/diff.md` | 2 |  | yes | yes |
+| `ignore existing warnings` | `checks/baseline.md` | not listed |  |  |  |
+| `which pages link here` | `command/references.md` | 13 |  |  |  |
+| `run checks in github actions` | `checks/ci.md` | 2 |  | yes | yes |
+| `require a frontmatter field` | `content-model/page-types.md` | 2 |  | yes | yes |
+| `reuse a paragraph` | `writing/write-it-once.md` | not listed |  |  |  |
+| `product name variable` | `writing/write-it-once.md` | 8 |  |  | yes |
+| `different content per platform` | `writing/variants.md` | 4 |  |  | yes |
+| `turn off a check` | `content-model/checks.md` | 9 |  |  | yes |
+| `define a term` | `content-model/glossary.md` | 9 |  |  | yes |
+| `page owner review date` | `content-model/keep-current.md` | 1 | yes | yes | yes |
+| `collapsible section` | `writing/directives.md` | 1 | yes | yes | yes |
+| `code sample from source file` | `examples/snippets.md` | 4 |  |  | yes |
+| `deploy to github pages` | `astro/deploy.md` | 1 | yes | yes | yes |
+| `redirect a moved page` | `publishing/redirects.md` | 4 |  |  | yes |
+| `generate llms.txt` | `astro/agents.md` | 4 |  |  | yes |
+| `docs for each version` | `versions/index.md` | 1 | yes | yes | yes |
+| `sitemap and robots` | `publishing/site.md` | 1 | yes | yes | yes |
+| `docs under a subpath` | `astro/more-than-docs.md` | 1 | yes | yes | yes |
+| `change sidebar order` | `navigation/order.md` | 2 |  | yes | yes |
+| `link from my app to the docs` | `permalinks/index.md` | 2 |  | yes | yes |
+| `preview a page in vscode` | `editor/preview.md` | 5 |  |  | yes |
+| `neovim setup` | `editor/language-server.md` | 1 | yes | yes | yes |
+| `quick fix a problem` | `editor/problems.md` | 1 | yes | yes | yes |
+| `editor autocomplete` | `editor/writing.md` | 3 |  | yes | yes |
+| `review a pull request` | `review/index.md` | 1 | yes | yes | yes |
+| `use with claude` | `agents/claude-code.md` | 1 | yes | yes | yes |
+
+First: 10 of 33. In the first three: 18 of 33. In the first 10: 30 of 33.
+
+#### `tests/search-quality/questions-2.toml`, on long pages
+
+| Question | Right | Its row | First | In the first three | In the first 10 |
+|---|---|---|---|---|---|
+| `set up on a mac` | `install.md` | not listed |  |  |  |
+| `brew` | `install.md` | 1 | yes | yes | yes |
+| `command not found after installing` | `install.md` | 18 |  |  |  |
+| `glibc error on linux` | `troubleshooting.md` | 1 | yes | yes | yes |
+| `my first doc page` | `getting-started.md` | 13 |  |  |  |
+| `migrate markdown folder` | `existing-docs.md` | not listed |  |  |  |
+| `too many old warnings` | `checks/baseline.md` | not listed |  |  |  |
+| `dead links to other websites` | `checks/external-links.md` | 1 | yes | yes | yes |
+| `lint the writing style` | `checks/vale.md` | 1 | yes | yes | yes |
+| `fail the build on warnings` | `checks/check.md` | 1 | yes | yes | yes |
+| `what does ASC036 mean` | `command/questions.md` | 1 | yes | yes | yes |
+| `turn off a check` | `content-model/checks.md` | 9 |  |  | yes |
+| `pages nobody links to` | `checks/diagnostics/project-checks.md` | 33 |  |  |  |
+| `health of the docs` | `checks/report.md` | 30 |  |  |  |
+| `reusable snippet of text across pages` | `writing/write-it-once.md` | not listed |  |  |  |
+| `variable for the product name` | `writing/write-it-once.md` | 16 |  |  |  |
+| `warning callout box` | `writing/directives.md` | 2 |  | yes | yes |
+| `tabs for npm and yarn` | `writing/directives.md` | 9 |  |  | yes |
+| `show different text per operating system` | `writing/variants.md` | not listed |  |  |  |
+| `collapsible section` | `writing/directives.md` | 1 | yes | yes | yes |
+| `numbered steps` | `writing/write-a-page.md` | 3 |  | yes | yes |
+| `custom anchor for a heading` | `writing/inline.md` | 23 |  |  |  |
+| `yaml header fields` | `writing/frontmatter.md`, `content-model/page-types.md` | not listed |  |  |  |
+| `mandatory metadata` | `content-model/page-types.md` | not listed |  |  |  |
+| `comment for the next editor` | `writing/memos.md` | 13 |  |  |  |
+| `define terms` | `content-model/glossary.md` | 9 |  |  | yes |
+| `stale pages review date` | `content-model/keep-current.md` | 7 |  |  | yes |
+| `sidebar order` | `navigation/order.md` | 5 |  |  | yes |
+| `page template for a tutorial` | `templates/index.md` | 1 | yes | yes | yes |
+| `code sample from the repo` | `examples/snippets.md` | 5 |  |  | yes |
+| `examples out of date with code` | `examples/index.md` | 2 |  | yes | yes |
+| `code lives in a separate repo` | `examples/docs-repository.md` | not listed |  |  |  |
+| `deploy to netlify` | `astro/deploy.md` | 1 | yes | yes | yes |
+| `github pages hosting` | `astro/deploy.md` | 1 | yes | yes | yes |
+| `docs under /docs path of marketing site` | `astro/more-than-docs.md` | 1 | yes | yes | yes |
+| `llms.txt` | `astro/agents.md` | 4 |  |  | yes |
+| `theme colors css variables` | `astro/elements.md` | 4 |  |  | yes |
+| `sitemap and robots` | `publishing/site.md` | 1 | yes | yes | yes |
+| `page moved old url 404` | `publishing/redirects.md` | 4 |  |  | yes |
+| `docs for v2 and v3 side by side` | `versions/index.md` | 32 |  |  |  |
+| `freeze docs for an old release` | `versions/archive.md` | not listed |  |  |  |
+| `cut a release` | `versions/release.md` | 7 |  |  | yes |
+| `stable links from error messages in the app` | `permalinks/index.md` | 1 | yes | yes | yes |
+| `tooltip help in the ui` | `permalinks/in-your-product.md` | 4 |  |  | yes |
+| `swagger` | `openapi/index.md` | 5 |  |  | yes |
+| `endpoints without docs` | `openapi/coverage.md` | 1 | yes | yes | yes |
+| `validate request body example` | `openapi/examples.md` | 2 |  | yes | yes |
+| `vscode plugin` | `editor/index.md` | 4 |  |  | yes |
+| `neovim` | `editor/language-server.md` | 1 | yes | yes | yes |
+| `autocomplete` | `editor/writing.md` | not listed |  |  |  |
+| `live preview while typing` | `editor/preview.md` | 1 | yes | yes | yes |
+| `see what a reviewer sees in a PR` | `review/index.md` | 1 | yes | yes | yes |
+| `html preview artifact in ci` | `review/ci-report.md` | 2 |  | yes | yes |
+| `what changed since last tag` | `review/diff.md` | 10 |  |  | yes |
+| `claude code setup` | `agents/claude-code.md` | 1 | yes | yes | yes |
+| `copilot` | `agents/copilot.md` | 1 | yes | yes | yes |
+| `cursor ai` | `agents/index.md` | 3 |  | yes | yes |
+| `mcp tools` | `agents/commands.md` | 2 |  | yes | yes |
+| `AGENTS.md file` | `agents/instructions.md` | 3 |  | yes | yes |
+| `privacy does it send my data` | `agents/whats-sent.md` | 1 | yes | yes | yes |
+| `json schema of command output` | `contracts/json-reports.md` | 4 |  |  | yes |
+| `what files to gitignore` | `command/project-files.md` | 1 | yes | yes | yes |
+| `change a phrase name everywhere` | `command/references.md` | 12 |  |  |  |
+
+First: 21 of 63. In the first three: 29 of 63. In the first 10: 44 of 63.
+
+#### `tests/search-quality/questions-long.toml`
+
+| Question | Right | Its row | First | In the first three | In the first 10 |
+|---|---|---|---|---|---|
+| `how do I nest a directive inside a list item` | `SPEC.md`: "3.9 Directives inside lists and blockquotes" | 2 |  | yes | yes |
+| `what attributes can a directive take` | `SPEC.md`: "3.3 Attributes" | 1 | yes | yes | yes |
+| `include another file in a page` | `SPEC.md`: "4.2 @include" | 2 |  | yes | yes |
+| `mark a feature as available only in some versions` | `SPEC.md`: "4.4 @available" | 1 | yes | yes | yes |
+| `show a region of a code file` | `SPEC.md`: "Regions" | 1 | yes | yes | yes |
+| `how are heading ids made` | `SPEC.md`: "5.5 Heading ids" | 1 | yes | yes | yes |
+| `glossary term inline` | `SPEC.md`: "5.4 Glossary terms" | 1 | yes | yes | yes |
+| `escape an at sign at the start of a line` | `SPEC.md`: "2.3 Escapes" | 1 | yes | yes | yes |
+| `what is the difference between a page and a fragment` | `SPEC.md`: "2.2 Pages and fragments" | 3 |  | yes | yes |
+| `validation levels error warning advice` | `SPEC.md`: "8.1 Validation levels" | 2 |  | yes | yes |
+| `canonical formatting of a document` | `SPEC.md`: "8.3 Canonical form" | 1 | yes | yes | yes |
+| `how does compilation resolve phrases and includes` | `SPEC.md`: "9.2 Resolution" | 2 |  | yes | yes |
+| `pull pages from another repository` | `SPEC.md`: "7.9 Taking from another project" | 3 |  | yes | yes |
+| `retired permalinks` | `SPEC.md`: "7.6 Retired and moved permalinks" | 1 | yes | yes | yes |
+| `why markdown and not a new syntax` | `SPEC.md`: "1.2 Design principles" | 1 | yes | yes | yes |
+| `which crate depends on which` | `ARCHITECTURE.md`: "How the crates depend on each other" | 1 | yes | yes | yes |
+| `why are there two html renderers` | `ARCHITECTURE.md`: "Two HTML renderers" | 1 | yes | yes | yes |
+| `where does a command start in the code` | `ARCHITECTURE.md`: "Each command's entry" | 1 | yes | yes | yes |
+| `rewrite generated test files` | `ARCHITECTURE.md`: "ASCRIBE_BLESS=1" | 2 |  | yes | yes |
+| `fuzz testing` | `CONTRIBUTING.md`: "Fuzzing" | 1 | yes | yes | yes |
+| `refactor must not change output` | `CONTRIBUTING.md`: "A clean-up that changes no output" | 9 |  |  | yes |
+| `my checkout moved and the build broke` | `CONTRIBUTING.md`: "If you move a checkout" | 1 | yes | yes | yes |
+| `naming conventions for command line flags` | `CONTRIBUTING.md`: "Command-line conventions" | 1 | yes | yes | yes |
+| `homebrew tap update after release` | `RELEASING.md`: "9. Update the Homebrew tap" | 1 | yes | yes | yes |
+| `npm trusted publishing setup` | `RELEASING.md`: "3. npm: trusted publishing" | 1 | yes | yes | yes |
+| `nightly build is broken` | `RELEASING.md`: "The nightly canary" | 1 | yes | yes | yes |
+| `vs code marketplace login fails` | `RELEASING.md`: "4. VS Code Marketplace: a managed identity" | 1 | yes | yes | yes |
+| `dry run before tagging a release` | `RELEASING.md`: "5. Dry run" | 1 | yes | yes | yes |
+| `who owns the domain` | `project-docs/outside.md`: "Netlify and the domain" | 1 | yes | yes | yes |
+| `which secrets does the npm account need` | `project-docs/outside.md`: "npm" | not listed |  |  |  |
+| `what must a new command touch` | `project-docs/checklists.md`: "A new command or option" | 6 |  |  | yes |
+| `changing the site markup checklist` | `project-docs/checklists.md`: "A change to the site output's markup" | 1 | yes | yes | yes |
+| `decisions about the npm packages` | `project-docs/decisions.md`: "The npm packages" | 1 | yes | yes | yes |
+| `why was the look of the site decided` | `project-docs/decisions.md`: "The look" | 1 | yes | yes | yes |
+| `how fast is search on a big project` | `project-docs/measures.md`: "Search: time and memory on a large project" | 1 | yes | yes | yes |
+
+First: 25 of 35. In the first three: 32 of 35. In the first 10: 34 of 35.
+

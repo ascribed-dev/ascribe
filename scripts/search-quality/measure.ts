@@ -9,16 +9,32 @@
 //   node scripts/search-quality/measure.ts --typos          measure each question with a typo (#1479)
 //   node scripts/search-quality/measure.ts --synonyms       measure the docs with tests/search-quality/synonyms.toml (#1497)
 //   node scripts/search-quality/measure.ts --shown          measure the first ten sections the text shows, not those it folds (#1559)
+//   node scripts/search-quality/measure.ts --long           measure the docs merged into one long page a folder (#1583)
+//   node scripts/search-quality/measure.ts --held-out       measure tests/search-quality/questions-long.toml on the repository's long files (#1583)
 //
 // It prints, for each set of questions, a Markdown table, one row a
 // question, and the totals.
 import { spawnSync } from "node:child_process";
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { parse } from "smol-toml";
+import {
+  HELD_OUT,
+  type LongPage,
+  type Row,
+  heldOutQuestions,
+  origin,
+  plainHeading,
+  rowPosition,
+  rowTotals,
+  rows,
+  writeHeldOutProject,
+  writeLongProject,
+} from "./long.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 /** The question sets, each measured on its own: #1464's, and the held-out set fixed before #1465's ranking ran. */
@@ -159,13 +175,8 @@ function build(): string {
   return path.join(target, "debug", process.platform === "win32" ? "ascribe.exe" : "ascribe");
 }
 
-function ask(
-  binary: string,
-  query: string,
-  sort: string,
-  config: string,
-  shown: boolean,
-): string[] {
+/** The JSON report of one question. */
+function report(binary: string, query: string, sort: string, config: string): string {
   const result = spawnSync(binary, command(query, sort, config), {
     cwd: root,
     encoding: "utf8",
@@ -177,7 +188,17 @@ function ask(
       `\`ascribe ${command(query, sort, config).join(" ")}\` wrote nothing:\n${result.stderr}`,
     );
   }
-  return order(result.stdout, shown ? SHOWN : undefined);
+  return result.stdout;
+}
+
+function ask(
+  binary: string,
+  query: string,
+  sort: string,
+  config: string,
+  shown: boolean,
+): string[] {
+  return order(report(binary, query, sort, config), shown ? SHOWN : undefined);
 }
 
 /** The table and totals of one set of questions. */
@@ -223,6 +244,89 @@ function measure(
   return lines;
 }
 
+/** The row of a table that says where a question's first right row came. */
+function rowLine(query: string, right: string, position: number | null): string {
+  const within = (most: number) => (position !== null && position <= most ? "yes" : "");
+  return `| \`${query}\` | ${right} | ${position ?? "not listed"} | ${within(1)} | ${within(3)} | ${within(10)} |`;
+}
+
+function rowSummary(positions: (number | null)[]): string {
+  const t = rowTotals(positions);
+  const n = positions.length;
+  return `First: ${t.first} of ${n}. In the first three: ${t.firstThree} of ${n}. In the first 10: ${t.firstTen} of ${n}.`;
+}
+
+const ROW_HEAD = [
+  "| Question | Right | Its row | First | In the first three | In the first 10 |",
+  "|---|---|---|---|---|---|",
+];
+
+/**
+ * Each question set on the docs merged into one long page a folder: where
+ * the first row whose section is of a right page comes, a row being a
+ * section the text shows, best first.
+ */
+function measureLong(binary: string, sort: string, tmp: string): string[] {
+  const docs = spawnSync(
+    binary,
+    ["build", "--config", "docs", "--emit", "plain", "--color", "never"],
+    {
+      cwd: root,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    },
+  );
+  if (docs.status !== 0) throw new Error(`\`ascribe build --config docs\` failed:\n${docs.stderr}`);
+  const plain = path.join(root, "docs/.ascribe/build/site/plain");
+  const long = writeLongProject(plain, path.join(root, "docs/content"), tmp);
+  const byFile = new Map<string, LongPage>(long.map((page) => [page.file, page]));
+  const config = path.join(tmp, "ascribe.toml");
+  const lines: string[] = [];
+  for (const file of QUESTIONS) {
+    lines.push(`### \`${file}\`, on long pages`, "", ...ROW_HEAD);
+    const positions: (number | null)[] = [];
+    for (const question of questions(file)) {
+      const answer = rows(report(binary, question.query, sort, config));
+      const merged = (row: Row) => {
+        const page = byFile.get(row.page);
+        return page ? origin(row.line, page.starts) : null;
+      };
+      const position = rowPosition(answer, (row) => question.pages.includes(merged(row) ?? ""));
+      positions.push(position);
+      const found = position === null ? null : merged(answer[position - 1] as Row);
+      const right = found ? `\`${found}\`` : question.pages.map((p) => `\`${p}\``).join(", ");
+      lines.push(rowLine(question.query, right, position));
+    }
+    lines.push("", rowSummary(positions), "");
+  }
+  return lines;
+}
+
+/** The held-out questions on the repository's long files: where the first row that is one of a question's sections comes. */
+function measureHeldOut(binary: string, sort: string, tmp: string): string[] {
+  writeHeldOutProject(root, tmp);
+  const config = path.join(tmp, "ascribe.toml");
+  const lines = [`### \`${HELD_OUT}\``, "", ...ROW_HEAD];
+  const positions: (number | null)[] = [];
+  for (const question of heldOutQuestions(path.join(root, HELD_OUT))) {
+    const headings = question.headings.map(plainHeading);
+    const answer = rows(report(binary, question.query, sort, config));
+    const position = rowPosition(
+      answer,
+      (row) => row.page === question.page && headings.includes(plainHeading(row.heading)),
+    );
+    positions.push(position);
+    const shown = (heading: string) => JSON.stringify(plainHeading(heading));
+    const right =
+      position === null
+        ? `\`${question.page}\`: ${question.headings.map(shown).join(", ")}`
+        : `\`${question.page}\`: ${shown((answer[position - 1] as Row).heading)}`;
+    lines.push(rowLine(question.query, right, position));
+  }
+  lines.push("", rowSummary(positions), "");
+  return lines;
+}
+
 function main(): void {
   const { values } = parseArgs({
     options: {
@@ -231,9 +335,30 @@ function main(): void {
       typos: { type: "boolean", default: false },
       synonyms: { type: "boolean", default: false },
       shown: { type: "boolean", default: false },
+      long: { type: "boolean", default: false },
+      "held-out": { type: "boolean", default: false },
     },
   });
   const binary = values.binary ?? build();
+  if (values.long || values["held-out"]) {
+    // Projects of their own, outside the repository, removed when the run ends.
+    const tmp = mkdtempSync(path.join(os.tmpdir(), "ascribe-search-quality-"));
+    try {
+      const project = (name: string) => {
+        const dir = path.join(tmp, name);
+        mkdirSync(dir);
+        return dir;
+      };
+      const lines = [
+        ...(values.long ? measureLong(binary, values.order, project("long")) : []),
+        ...(values["held-out"] ? measureHeldOut(binary, values.order, project("held-out")) : []),
+      ];
+      process.stdout.write(lines.join("\n"));
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+    return;
+  }
   // With synonyms, a copy of the docs' model beside it, so its paths read
   // the same, removed when the run ends.
   let config = "docs";
