@@ -40,7 +40,7 @@ See [](keys.md#rotate-keys).
 - **Empty link text** is filled in with the target's title: the heading's text with an id, or the page's `title`.
 - External URLs (`https://…`) pass through unchanged.
 - A destination that looks like a published URL (`/guides/install/`) instead of a file gets a warning, and the editor offers to convert it.
-- A link can't name a folder, though GitHub shows one. A link to a folder that's there (`../images/`) gets the same warning, which offers the folder's `index.md` when it has one.
+- A link can't name a folder, though GitHub shows one. A link to a folder that's there (`../images/`) gets the same warning, which offers the folder's `index.md` when it has one, and never the page beside the folder with its name, though that page publishes at the folder's address.
 - A folder in the content that holds an `ascribe.toml` is another project's, and its pages aren't this project's: a link to one is an error that names the other project, and a link to one of its folders gets the warning. When a [source](../content-model/sources.md) reads the file, the error names it [through the source](#a-file-outside-the-content).
 - For a file that doesn't exist, the check names a page only when the path is near enough to it to be the one meant, such as `keys.md` for `key.md`.
 - In each build, a link's target page must be published. To link from shared content to a page a build drops, put the link in a [`@variant`](directives.md#variant) alternative the same build removes.
@@ -106,6 +106,8 @@ A published site does this with `@ascribed/elements`' script, which `@ascribed/a
 ([SPEC §5.5]({repo}/blob/main/SPEC.md#55-heading-ids))
 
 Every heading has an id: its [`@id`](directives.md#id) if it has one, and otherwise a slug of its text, computed the way the site's slugger computes it (GitHub's, for Astro). Links and includes name headings by these ids. Ascribe warns about a heading whose id could change without the heading being edited (its text has a phrase, or duplicates another heading's) and about a heading whose slug is empty; add `@id` to fix each.
+
+For a heading that repeats another's, such as a `### Notes` under each `## …`, `ascribe check --fix` writes the `@id`: its parent heading's slug and its own, such as `beta-notes` under `## Beta`, or the next ancestor's too when that id is taken. The first heading with the slug keeps its id. A heading with an `@id` leaves the numbering, so the numbered ids after it can move, such as `#notes-2` becoming `#notes-1`. When a link or an include names an id that would move, the fix is left for you to choose, in the editor or with `ascribe check`, and says which.
 
 ## Glossary terms
 

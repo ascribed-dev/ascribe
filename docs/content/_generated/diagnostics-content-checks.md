@@ -309,6 +309,20 @@
 
 **Read more:** [`[checks]`](../content-model/checks.md#22-checks) in the `ascribe.toml` reference.
 
+### ASC316 `paragraph-long`
+@id {permalink=true}: ASC316
+@summary: A paragraph is longer than the limit: 150 words, or `[checks.paragraph-long] limit`.
+
+[Advice, off by default](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · Ascribe's own, not in SPEC
+
+**When:** A paragraph is longer than the limit: 150 words, or `[checks.paragraph-long] limit`. Its words are counted as a reader sees them, with phrases replaced, a link counted by its text, and a picture not at all. A paragraph in a list item counts unless it's the item's first, and a list item's first paragraph, a table, a quote, a heading, and code aren't counted. A paragraph in a fragment is reported once, in the fragment.
+
+**Message:** this paragraph is \{words} words, over the \{limit} limit; split it, or make part of it a list or a table
+
+**Fix:** Split the paragraph at a change of subject, or turn what it lists into a list or a table under a lead sentence. A search result shows a few words around a match, and a reader who scans a page reads the first sentence of each paragraph, so a short paragraph that opens with its point is found and read. The check is off unless the project names it in `[checks]`; the limit is 150 words, and `[checks.paragraph-long] limit = 100` turns it on with another.
+
+**Read more:** [`[checks]`](../content-model/checks.md#22-checks) in the `ascribe.toml` reference.
+
 ### ASC317 `code-path-missing`
 @id {permalink=true}: ASC317
 @summary: A code span is the path of a Markdown file under the content root, and no file is there.

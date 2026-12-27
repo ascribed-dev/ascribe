@@ -54,7 +54,7 @@ Keeps the project's baseline, `ascribe.baseline` beside `ascribe.toml`. The JSON
 @id {permalink=true}: cli-baseline-write
 @summary: Adds every advice-level problem `ascribe check` reports to `ascribe.baseline`, and makes the file when there's none, so a problem stays baselined until it's fixed and pruned. Warnings and errors are never added.
 
-Adds every advice-level problem `ascribe check` reports to `ascribe.baseline`, and makes the file when there's none. The entries it had stay, so a problem stays baselined until it's fixed and pruned. Warnings and errors are never added: it says how many it skipped, and how to baseline one. It writes the whole file in its own form, sorted, so running it twice gives the same file, byte for byte, and two people adding to it rarely change the same line.
+Adds every advice-level problem `ascribe check` reports to `ascribe.baseline`, and makes the file when there's none. The entries it had stay, so a problem stays baselined until it's fixed and pruned. Warnings and errors are never added: it says how many it skipped, and how to baseline one, lowering its check to advice in `[checks]`. A check `[checks]` can't set can't be put off, so of those it says they need fixing, and that `ascribe check --fix` fixes the ones with a safe fix. It writes the whole file in its own form, sorted, so running it twice gives the same file, byte for byte, and two people adding to it rarely change the same line.
 
 @include: ../_generated/cli-baseline-write-options.md
 

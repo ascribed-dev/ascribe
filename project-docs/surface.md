@@ -26,7 +26,7 @@ For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `doc
 | `ascribe link` | Says whether a link works, written on a given page: whether its target exists, the page's title or the heading's text, and the destination to write there. | `TARGET --from <PAGE>` | `text`, `json` |
 | `ascribe refs` |  | `TARGET [--limit <N>]` | `text`, `json` |
 | `ascribe search` | Finds the sections about a subject, best first, as their readers read them, and names the line to edit for each place. | `QUERY [PATHS]... [--type <NAME>] [--case] [--word] [--summary] [--order relevance\|path] [--build <NAME>]... [--limit <N>]` | `text`, `json` |
-| `ascribe resolve` | Resolves a page for one build and writes it as the build's plain Markdown output by default, as `ascribe build --emit plain` writes it, or, with `--emit site`, as its site output. | `PAGE [--build <NAME>] [--emit plain\|site] [--frontmatter]` | `text`, `json` |
+| `ascribe resolve` | Resolves a page for one build and writes it as the build's plain Markdown output by default, as `ascribe build --emit plain` writes it, or, with `--emit site`, as its site output. | `PAGE [--build <NAME>] [--emit plain\|site] [--frontmatter] [--links site\|path]` | `text`, `json` |
 | `ascribe rename` | Renames a phrase, a dimension's value, a heading's id, or a page, and changes everything that uses it, as the editor's rename does: it makes the same edits. | `TARGET NEW [--dry-run] [--force]` | `text`, `json` |
 | `ascribe baseline write` | Adds every advice-level problem `ascribe check` reports to `ascribe.baseline`, and makes the file when there's none. | `[--dry-run] [--force]` | `text`, `json` |
 | `ascribe baseline prune` | Removes the entries of `ascribe.baseline` that match nothing the project has any more: the problems that were fixed, and those whose text changed, which `ascribe check` reports as new. | `[--dry-run] [--force]` | `text`, `json` |
@@ -120,7 +120,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 
 For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 
-297 in all. By severity: 68 advice, 196 error, 33 warning. By level: 266 file, 31 page. By kind of next step: 62 choose, 23 fix, 15 outside, 13 review, 184 write.
+298 in all. By severity: 69 advice, 196 error, 33 warning. By level: 267 file, 31 page. By kind of next step: 62 choose, 23 fix, 15 outside, 13 review, 185 write.
 
 | Code | Name | Severity | Next step | Message |
 |---|---|---|---|---|
@@ -419,6 +419,7 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC310` | `model-source-scheme` | error | write | source `{source}` is named like the URL scheme `{source}:`, so a link to `{source}:…` would read both as a URL and as a file through the source; give the source another name |
 | `ASC311` | `model-search-synonym` | error | write | `{key}` is `{word}`, the key itself; every word searches for itself already |
 | `ASC313` | `table-cell-shown-as-text` | warning | outside | the `{column}` of row {row} in `{file}` comes from another repository, so it shows {shown} as text |
+| `ASC316` | `paragraph-long` | advice | write | this paragraph is {words} words, over the {limit} limit; split it, or make part of it a list or a table |
 | `ASC317` | `code-path-missing` | advice | write | `{path}` names a page that isn't there; if it moved, write where it is now, or link to it, so a check sees the next move |
 | `ASC318` | `link-section-quoted` | advice | choose | `{path}` has no heading "{quoted}"; to name a section, link to it with its id, as `{path}#<id>`, so a check sees it |
 

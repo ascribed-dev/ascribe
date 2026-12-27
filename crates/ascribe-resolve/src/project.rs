@@ -1223,6 +1223,7 @@ impl Project {
             &reference.target,
             &reference.destination,
             resolution,
+            &index.path,
             at,
             reference.destination_span,
         )

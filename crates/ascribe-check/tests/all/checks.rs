@@ -594,8 +594,8 @@ fn a_link_into_a_nested_project_says_whose_file_it_is() {
 }
 
 /// A link to a folder says so: it's offered the folder's `index.md` when it
-/// has one, and nothing when it doesn't, not a page named after the folder
-/// that isn't there. A page whose route the folder's name is stays the fix.
+/// has one, and nothing when it doesn't, not a page named after the folder,
+/// whether or not that page is there.
 #[test]
 fn a_link_to_a_folder_says_its_a_folder() {
     let dir = tempfile::tempdir().expect("a temporary directory");
@@ -615,11 +615,12 @@ fn a_link_to_a_folder_says_its_a_folder() {
     assert_eq!(slugs(&p), ["link-route"; 4]);
     let messages: Vec<&str> = all.iter().map(|d| d.message.as_str()).collect();
     assert_eq!(
-        messages[..3],
+        messages,
         [
             "`../images/` is a folder, which a link can't name, and it has no `index.md` to link to instead",
             "`../mechanics/` is a folder, which a link can't name; link to its `index.md` instead: `../mechanics/index.md`",
             "`../mechanics` is a folder, which a link can't name; link to its `index.md` instead: `../mechanics/index.md`",
+            "`../keys/` is a folder, which a link can't name, and it has no `index.md` to link to instead",
         ]
     );
     assert!(all[0].fixes.is_empty(), "{:#?}", all[0].fixes);
@@ -631,14 +632,68 @@ fn a_link_to_a_folder_says_its_a_folder() {
         page("[a](../images/) [b](../mechanics/index.md) [c](../mechanics) [d](../keys/)")
     );
     assert_eq!(all[1].fixes[0].applicability, Applicability::Safe);
-    assert!(
-        all[3]
-            .message
-            .starts_with("this looks like the published route of `keys.md`"),
-        "{}",
-        all[3].message
+    // `keys.md` publishes at the folder's route, but the folder is what's
+    // there, so the link isn't read as the page's route.
+    assert!(all[3].fixes.is_empty(), "{:#?}", all[3].fixes);
+}
+
+/// A page beside a folder of the same name, linking to the folder, is told
+/// it's a folder, and `check --fix` leaves the link as it is: the page
+/// publishes at the folder's route, but rewriting the link to the page's
+/// file would make the page link to itself.
+#[test]
+fn check_fix_leaves_a_link_to_the_folder_beside_its_page() {
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    let text = page("Pictures are in [diagrams/](diagrams/).");
+    let p = on_disk(
+        dir.path(),
+        "",
+        &[
+            ("docs/index.md", &page("[Diagrams](notes/diagrams.md)")),
+            ("docs/notes/diagrams.md", text.as_str()),
+            ("docs/notes/diagrams/flow.png", "x"),
+        ],
     );
-    assert_eq!(all[3].fixes[0].edits[0].new_text, "../keys.md");
+    let all = check_files(&p);
+    let d = one(&p);
+    assert_eq!(d.slug.as_str(), "link-route");
+    assert_eq!(
+        d.message,
+        "`diagrams/` is a folder, which a link can't name, and it has no `index.md` to link to instead"
+    );
+    let fixed = ascribe_check::fix::safe_fixes(&p, &dir.path().join("ascribe.toml"), &all);
+    assert!(fixed.is_empty(), "{fixed:#?}");
+}
+
+/// The route fix never makes a link name the page it's on, whatever led to
+/// it: a page linking to its own route, or a folder's `index.md` linking to
+/// its folder, is warned with nothing to apply.
+#[test]
+fn a_route_fix_never_links_a_page_to_itself() {
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    let p = on_disk(
+        dir.path(),
+        "",
+        &[
+            (
+                "docs/index.md",
+                &page("[Keys](keys.md) [Guides](guides/index.md)"),
+            ),
+            ("docs/keys.md", &page("[top](keys/) [part](/keys/#rotate)")),
+            (
+                "docs/guides/index.md",
+                &page("[all](../guides/) [here](/guides/)"),
+            ),
+        ],
+    );
+    let all = check_files(&p);
+    assert_eq!(slugs(&p), ["link-route"; 4]);
+    let fixed: Vec<&str> = all
+        .iter()
+        .filter(|d| !d.fixes.is_empty())
+        .map(|d| d.message.as_str())
+        .collect();
+    assert!(fixed.is_empty(), "{fixed:#?}");
 }
 
 /// A missing page is offered only the pages near enough to be the one
