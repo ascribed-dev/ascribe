@@ -1,6 +1,7 @@
 ---
 type: reference
 title: "Diagnostics: links and pages"
+nav-label: "Links and pages"
 description: "The diagnostics about links, images, phrases, headings, frontmatter, and lists."
 ---
 

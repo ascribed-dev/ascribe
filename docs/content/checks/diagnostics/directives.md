@@ -1,6 +1,7 @@
 ---
 type: reference
 title: "Diagnostics: directives"
+nav-label: "Directives"
 description: "The diagnostics about attributes, directives, containers, binding, titles, ids, includes, variants, availability, steps, details, and widgets."
 ---
 

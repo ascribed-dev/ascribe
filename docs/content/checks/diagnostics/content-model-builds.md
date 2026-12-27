@@ -1,6 +1,7 @@
 ---
 type: reference
 title: "Diagnostics: the content model's builds and site"
+nav-label: "The content model's builds and site"
 description: "The diagnostics about releases, phrases, widgets, the consumer, builds, the editor, permalinks, crawlers, listing, and checks in `ascribe.toml`, and how to fix each."
 ---
 

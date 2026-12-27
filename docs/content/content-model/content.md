@@ -1,6 +1,7 @@
 ---
 type: reference
 title: "`ascribe.toml`: what pages hold"
+nav-label: "What pages hold"
 description: "The content model's note types, phrases, glossary, images, and widgets: what a page can hold beyond its type's fields."
 ---
 

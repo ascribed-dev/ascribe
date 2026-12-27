@@ -1,6 +1,7 @@
 ---
 type: reference
 title: "`ascribe.toml`: how content varies"
+nav-label: "How content varies"
 description: "The content model's dimensions, versions and releases, lifecycle states, and features: what content varies along, and how a page says where it applies."
 ---
 

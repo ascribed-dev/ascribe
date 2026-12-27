@@ -99,23 +99,23 @@
       },
       {
         "href": "/docs/content-model/content/",
-        "label": "ascribe.toml: what pages hold"
+        "label": "What pages hold"
       },
       {
         "href": "/docs/content-model/variation/",
-        "label": "ascribe.toml: how content varies"
+        "label": "How content varies"
       },
       {
         "href": "/docs/content-model/output/",
-        "label": "ascribe.toml: where pages are published"
+        "label": "Where pages are published"
       },
       {
         "href": "/docs/content-model/sources/",
-        "label": "ascribe.toml: what pages draw from"
+        "label": "What pages draw from"
       },
       {
         "href": "/docs/content-model/checks/",
-        "label": "ascribe.toml: checks and the editor"
+        "label": "Checks and the editor"
       },
       {
         "href": "/docs/content-model/glossary/",
@@ -164,7 +164,7 @@
       },
       {
         "href": "/docs/editor/settings/",
-        "label": "Editor workspaces, settings, tasks, and commands"
+        "label": "Workspaces, settings, tasks, and commands"
       },
       {
         "href": "/docs/editor/language-server/",
@@ -193,47 +193,47 @@
       },
       {
         "href": "/docs/checks/diagnostics/content-checks/",
-        "label": "Diagnostics: content checks",
+        "label": "Content checks",
         "nested": true
       },
       {
         "href": "/docs/checks/diagnostics/project-checks/",
-        "label": "Diagnostics: content checks across the project",
+        "label": "Content checks across the project",
         "nested": true
       },
       {
         "href": "/docs/checks/diagnostics/output-checks/",
-        "label": "Diagnostics: content checks of outputs and the site",
+        "label": "Content checks of outputs and the site",
         "nested": true
       },
       {
         "href": "/docs/checks/diagnostics/directives/",
-        "label": "Diagnostics: directives",
+        "label": "Directives",
         "nested": true
       },
       {
         "href": "/docs/checks/diagnostics/pages/",
-        "label": "Diagnostics: links and pages",
+        "label": "Links and pages",
         "nested": true
       },
       {
         "href": "/docs/checks/diagnostics/sources/",
-        "label": "Diagnostics: sources, memo files, and navigation",
+        "label": "Sources, memo files, and navigation",
         "nested": true
       },
       {
         "href": "/docs/checks/diagnostics/project-files/",
-        "label": "Diagnostics: the addresses file and API specs",
+        "label": "The addresses file and API specs",
         "nested": true
       },
       {
         "href": "/docs/checks/diagnostics/content-model/",
-        "label": "Diagnostics: the content model",
+        "label": "The content model",
         "nested": true
       },
       {
         "href": "/docs/checks/diagnostics/content-model-builds/",
-        "label": "Diagnostics: the content model's builds and site",
+        "label": "The content model's builds and site",
         "nested": true
       },
       {

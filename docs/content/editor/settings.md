@@ -1,6 +1,7 @@
 ---
 type: reference
 title: Editor workspaces, settings, tasks, and commands
+nav-label: "Workspaces, settings, tasks, and commands"
 description: "How the VS Code extension handles a workspace with several projects, Project Settings, its tasks, and its settings and commands."
 ---
 

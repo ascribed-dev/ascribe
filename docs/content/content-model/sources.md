@@ -1,6 +1,7 @@
 ---
 type: reference
 title: "`ascribe.toml`: what pages draw from"
+nav-label: "What pages draw from"
 description: "How the content model names what pages draw from outside the content: the source folders and repositories snippets read, and the OpenAPI specs links point into."
 ---
 

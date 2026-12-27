@@ -1,6 +1,7 @@
 ---
 type: reference
 title: "`ascribe.toml`: checks and the editor"
+nav-label: "Checks and the editor"
 description: "How the content model sets the checks' levels and the editor's build, what an absent section means, and how the file is validated."
 ---
 
