@@ -271,7 +271,13 @@ pub const TOOLS: &[Spec] = &[
             `-es`, `-ed`, or `-ing` (`sign`: \"signs\", \"signed\"), though not always a word \
             ending in `e` for its plural (`page`, \"pages\"); sections that have the words only \
             inside longer ones, as path order finds them, are listed after, with a score of 0. \
-            Read the first sections with `ascribe_resolve`, giving `page.md#id`. A phrase \
+            Read the first sections with `ascribe_resolve`, giving `page.md#id`. When the \
+            first search misses, the right page often comes first while the right section \
+            doesn't, most often on a long page: read the first three sections, not only the \
+            first; on a long first page, read its headings with `ascribe_outline`, or search \
+            inside it by giving its path in `paths`; search again in the project's own words, \
+            its glossary terms from `ascribe_model` and the headings `ascribe_outline` shows; \
+            and use `summary` to see which pages talk about the subject. A phrase \
             in double quotes is matched as written. With `order` of `path`, every place that has \
             all the words in one block is listed, in path order, for finding each place a \
             wording is used. Example: {\"query\": \"install windows\", \"project\": \
