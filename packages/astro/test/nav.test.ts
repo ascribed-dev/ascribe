@@ -226,6 +226,55 @@ describe("navigationGroups", () => {
     );
   });
 
+  it("puts the root's group after the top sections `after` counts, the home page still read first", () => {
+    // `ascribe.nav` lists `guides/` before `folder = ""`, and leaves `ref/` out.
+    const placed: Navigation = {
+      version: 1,
+      root: {
+        folder: "",
+        label: "Start",
+        page: { source: "index.md", label: "Home" },
+        pages: [{ source: "about.md", label: "About" }],
+        sections: [
+          {
+            folder: "guides/",
+            label: "Guides",
+            pages: [{ source: "guides/alpha.md", label: "Alpha" }],
+            sections: [],
+          },
+          {
+            folder: "ref/",
+            label: "Reference",
+            pages: [{ source: "ref/api.md", label: "API" }],
+            sections: [],
+          },
+        ],
+        after: 1,
+      },
+    };
+    const entries = ["index.md", "about.md", "guides/alpha.md", "ref/api.md"].map((file) => ({
+      id: entryId(file),
+      filePath: file,
+    }));
+    const drawn = navigationGroups(
+      placed,
+      entries,
+      (entry) => `/${entry.id}`,
+      (entry) => entry.filePath,
+    );
+    expect(drawn.map((group) => [group.label, group.pages.map((page) => page.label)])).toEqual([
+      ["Guides", ["Alpha"]],
+      ["Start", ["Home", "About"]],
+      ["Reference", ["API"]],
+    ]);
+    expect(readingOrder(placed).map((page) => page.label)).toEqual([
+      "Home",
+      "Alpha",
+      "About",
+      "API",
+    ]);
+  });
+
   it("leaves the root out when it has no pages", () => {
     const empty: Navigation = {
       version: 1,

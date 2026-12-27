@@ -619,3 +619,88 @@ fn the_projects_reading_order_is_a_build_s_that_publishes_every_page() {
         assert_eq!(own.len(), files.len(), "every page once: {own:?}");
     }
 }
+
+#[test]
+fn the_root_listed_after_a_top_section_has_its_group_there() {
+    // `guides/` listed before `folder = ""`: the root's own group comes
+    // after it, and the home page still opens reading order; the top
+    // sections the file leaves out come after both (decision #1558).
+    let files = vec![
+        ("index.md", page("guide", "Home")),
+        ("about.md", page("guide", "About")),
+        ("guides.md", page("guide", "Guides")),
+        ("guides/one.md", page("guide", "One")),
+        ("ref/api.md", page("guide", "API")),
+        ("ref/hidden.md", page("guide", "Hidden")),
+    ];
+    let nav = "version = 1\n[[sections]]\nfolder = \"guides/\"\n[[sections]]\nfolder = \"\"\n";
+    let p = project(&files, Some(nav));
+    let navigation = p.navigation();
+    let root = &navigation.root;
+    assert_eq!(root.after, 1);
+    let folders: Vec<&str> = root.sections.iter().map(|s| s.folder.as_str()).collect();
+    assert_eq!(folders, ["guides/", "ref/"]);
+    let own: Vec<&str> = root.reading_order().into_iter().map(|p| p.as_str()).collect();
+    assert_eq!(
+        own,
+        [
+            "index.md",
+            "guides.md",
+            "guides/one.md",
+            "about.md",
+            "ref/api.md",
+            "ref/hidden.md"
+        ]
+    );
+    let build = p.model().build("site").expect("a build");
+    let resolved = p.resolve_build(build, &DefaultRouter::new());
+    let share = navigation.share(&p, &resolved);
+    assert_eq!(share.root.after, 1);
+    let shared: Vec<&str> = share
+        .root
+        .reading_order()
+        .into_iter()
+        .map(|nav| nav.page.path.as_str())
+        .collect();
+    assert_eq!(own, shared);
+
+    // The root listed first, or not at all, is the order it always had.
+    for nav in [
+        None,
+        Some("version = 1\n[[sections]]\nfolder = \"\"\n[[sections]]\nfolder = \"guides/\"\n"),
+        Some("version = 1\n[[sections]]\nfolder = \"guides/\"\n"),
+    ] {
+        let p = project(&files, nav);
+        let navigation = p.navigation();
+        assert_eq!(navigation.root.after, 0, "{nav:?}");
+        let order: Vec<&str> = navigation
+            .root
+            .reading_order()
+            .into_iter()
+            .map(|p| p.as_str())
+            .collect();
+        assert_eq!(order[..2], ["index.md", "about.md"], "{nav:?}");
+    }
+
+    // A section listed before the root that a build leaves with no pages
+    // isn't counted in the build's share.
+    let files = vec![
+        ("index.md", page("guide", "Home")),
+        ("about.md", page("guide", "About")),
+        (
+            "self/install.md",
+            "---\ntype: guide\ntitle: Install\nvariant:\n  deployment: self-managed\n---\n\nText.\n"
+                .to_owned(),
+        ),
+        ("guides/one.md", page("guide", "One")),
+    ];
+    let nav = "version = 1\n[[sections]]\nfolder = \"self/\"\n[[sections]]\nfolder = \"guides/\"\n[[sections]]\nfolder = \"\"\n";
+    let p = project(&files, Some(nav));
+    let navigation = p.navigation();
+    assert_eq!(navigation.root.after, 2);
+    let build = p.model().build("cloud").expect("a build");
+    let resolved = p.resolve_build(build, &DefaultRouter::new());
+    let share = navigation.share(&p, &resolved);
+    assert_eq!(share.root.sections.len(), 1);
+    assert_eq!(share.root.after, 1);
+}

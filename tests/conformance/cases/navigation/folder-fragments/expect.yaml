@@ -1,0 +1,11 @@
+description: >-
+  A listed `folder` that a fragment pattern in `[fragments]` covers holds
+  fragments, as one whose name begins with `_` does: no page added there
+  would make it a section, so it's `nav-folder-unknown`, an error, and not
+  `nav-section-empty`, the advice for a section left with no pages.
+spec: ["7.8", "2.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: nav-folder-unknown, file: ascribe.nav, line: 7}
+  - {slug: fragment-unused, file: snippets/note.md, line: 1, severity: advice}

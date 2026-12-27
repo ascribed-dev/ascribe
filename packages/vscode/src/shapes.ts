@@ -1445,6 +1445,12 @@ export interface ModelNavSection {
   /** Whether `ascribe.nav` lists it. */
   listed: boolean;
   /**
+   * At the root, how many of `sections` come before its own group of
+   * pages: the top sections `ascribe.nav` lists before the root. Absent
+   * when none do.
+   */
+  after?: number;
+  /**
    * Its own page: its `index.md`, or the page beside the folder with its
    * name, which is then one of the parent's `pages` too.
    */

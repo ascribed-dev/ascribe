@@ -153,6 +153,7 @@ The fields of [`schemas/model.schema.json`]({repo}/blob/v{version}/schemas/model
 | `pages` | `ModelNavPage[]` | yes | no | Its pages in order, its own page not among them. |
 | `sections` | `ModelNavSection[]` | yes | no | Its nested sections with a page, in order: each one whose own page is among `pages` right after that page, then the rest. |
 | `listed` | `boolean` | yes | no | Whether `ascribe.nav` lists it. |
+| `after` | `integer` | no | no | At the root, how many of `sections` come before its own group of pages: the top sections `ascribe.nav` lists before the root. Absent when none do. |
 | `page` | `ModelNavPage` | no | no | Its own page: its `index.md`, or the page beside the folder with its name, which is then one of the parent's `pages` too. |
 
 **`ModelNavPage`**: A page of the navigation.

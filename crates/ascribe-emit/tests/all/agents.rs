@@ -194,6 +194,41 @@ fn llms_txt_follows_ascribe_nav_with_nested_sections_folded_in_reading_order() {
 }
 
 #[test]
+fn llms_txt_places_the_root_s_section_where_ascribe_nav_lists_it() {
+    let page = |title: &str| format!("---\ntype: guide\ntitle: {title}\n---\n");
+    let sources = [
+        ("index.md", page("Home")),
+        ("about.md", page("About")),
+        ("guides/sync.md", page("Sync")),
+        ("reference/options.md", page("Options")),
+    ];
+    let refs: Vec<(&str, &str)> = sources.iter().map(|(p, t)| (*p, t.as_str())).collect();
+    let nav = "version = 1\n\n\
+        [[sections]]\nfolder = \"guides/\"\n\n\
+        [[sections]]\nfolder = \"\"\n";
+    let project = memory_project_with_files(&agents_model(), &refs, &[("ascribe.nav", nav)]);
+    let files = plain_files(&project, "site");
+    let url = |p: &str| format!("https://docs.quill.dev/docs/{p}");
+    assert_eq!(
+        files["llms.txt"],
+        format!(
+            "# Home\n\n> Every page of this documentation, each linked to its Markdown version.{RELEASES}\n\n\
+             ## Guides\n\n\
+             - [Sync]({})\n\n\
+             ## Start\n\n\
+             - [Home]({})\n- [About]({})\n\n\
+             ## Reference\n\n\
+             - [Options]({})\n",
+            url("guides/sync.md"),
+            url("index.md"),
+            url("about.md"),
+            url("reference/options.md"),
+        ),
+        "the root's section after `guides/`, as the sidebar has it"
+    );
+}
+
+#[test]
 fn an_index_over_the_limit_is_split_into_a_file_per_section() {
     let long = "x".repeat(1_000);
     let mut sources = vec![(
