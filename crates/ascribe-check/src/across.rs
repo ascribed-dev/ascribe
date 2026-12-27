@@ -14,7 +14,8 @@
 //!   target's current line in `[releases]`; `release-line-ended` compares
 //!   each live line's `ends` with the day the check runs as;
 //!   `build-filter-line-undeclared` places each build's filter in
-//!   `[releases]`;
+//!   `[releases]`; `project-exclude-unmatched` matches each pattern of
+//!   `[project] exclude` against the content root's listing;
 //!   `crawlers-disallowed` reads `[crawlers]`; and `description-too-long`
 //!   measures a description field's `default`, once, where `ascribe.toml`
 //!   writes it, since every page that leaves the field to it shares it;
@@ -82,6 +83,7 @@ const FILE_LEVEL: &[DiagnosticSlug] = &[
     diagnostics::FRONTMATTER_FIELD_REPEATED,
     diagnostics::API_OPERATION_UNREFERENCED,
     diagnostics::BUILD_FILTER_LINE_UNDECLARED,
+    diagnostics::PROJECT_EXCLUDE_UNMATCHED,
 ];
 
 /// The checks of this module the editor doesn't report: an image isn't a
@@ -238,6 +240,10 @@ pub(crate) fn for_every_build(
 
     if on(diagnostics::IMAGE_UNUSED) || on(diagnostics::IMAGE_LARGE) {
         self::images(project, index, &on, &mut issues);
+    }
+
+    if on(diagnostics::PROJECT_EXCLUDE_UNMATCHED) {
+        unmatched_excludes(project, index, &mut issues);
     }
 
     if crate::memos::MEMO_CHECKS.iter().any(|slug| on(*slug)) && crate::memos::any(project) {
@@ -677,11 +683,56 @@ fn listed_image(
     let layout = project.layout();
     is_image(path)
         && !content.segments().any(|s| s.starts_with('.'))
+        && !project.model().is_excluded(content.as_str())
         && !index
             .nested_projects()
             .iter()
             .any(|n| content.starts_with(n))
         && (layout.output_dir.is_root() || !path.starts_with(&layout.output_dir))
+}
+
+/// `project-exclude-unmatched`: a pattern in `[project] exclude` that
+/// matches none of the files that would be sources without it, reported at
+/// the pattern. The content root is listed again only when there's a
+/// pattern to match.
+fn unmatched_excludes(
+    project: &Project,
+    index: &ascribe_resolve::Project,
+    issues: &mut Vec<Issue>,
+) {
+    let exclude = &project.model().project.exclude;
+    if exclude.is_empty() {
+        return;
+    }
+    let found = project.file_system().sources();
+    let nested = index.nested_projects();
+    let candidates: Vec<&RelPath> = found
+        .paths
+        .iter()
+        .filter(|path| !ascribe_resolve::in_nested_project(path, nested))
+        .collect();
+    for excluded in exclude {
+        if candidates
+            .iter()
+            .any(|path| excluded.pattern.matches(path.as_str()))
+        {
+            continue;
+        }
+        let issue = Issue::new(
+            diagnostics::PROJECT_EXCLUDE_UNMATCHED,
+            Location::new(FileId::new(0), excluded.span),
+        )
+        .with_arg("pattern", excluded.written.clone());
+        // A bare folder name matches only a file of that name: say how to
+        // name what's in it.
+        let written = &excluded.written;
+        let folder = !written.contains(['*', '?', '{', '[', '/']) && !written.ends_with(".md");
+        issues.push(if folder {
+            issue.with_variant("folder")
+        } else {
+            issue
+        });
+    }
 }
 
 /// Whether a path's extension is an image's.

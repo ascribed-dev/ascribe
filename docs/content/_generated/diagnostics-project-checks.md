@@ -325,6 +325,20 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 
 **Read more:** [`[builds.<name>]`](../content-model/output.md#16-buildsname) in the `ascribe.toml` reference.
 
+### ASC315 `project-exclude-unmatched`
+@id {permalink=true}: ASC315
+@summary: A pattern in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out.
+
+[Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)
+
+**When:** A pattern in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out.
+
+**Message:** `{pattern}` in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out
+
+**Fix:** Fix the pattern so it matches the files to leave out, written from the content root: `archive/` or `archive/**` for everything in the folder `archive`, and `drafts/*.md` for the pages directly in `drafts`. A name with no `/` or wildcard, such as `archive`, matches only a file of that name. Remove the pattern once nothing it named is left in the content root.
+
+**Read more:** [Leaving files out](../content-model/index.md#leaving-files-out) in the `ascribe.toml` reference.
+
 ### ASC319 `nav-section-empty`
 @id {permalink=true}: ASC319
 @summary: A `folder` in `ascribe.nav` has no pages in it or under it, and no section's folder is close enough to it to be a misspelling.

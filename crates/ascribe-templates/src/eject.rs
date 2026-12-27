@@ -576,15 +576,20 @@ fn added(template: &Template, to: &RelPath, defaults: &Defaults) -> Added {
 }
 
 /// The project's pages that name no type in their frontmatter, from the
-/// folder `ascribe.toml` is in, in order. A fragment, and a file in a project
-/// nested in the content root, is no page; a page that can't be read, or
+/// folder `ascribe.toml` is in, in order. A fragment, a file `[project]
+/// exclude` leaves out, and a file in a project nested in the content root,
+/// is no page; a page that can't be read, or
 /// whose frontmatter isn't YAML, is left to `ascribe check`.
 fn untyped(model: &ContentModel, layout: &Layout, fs: &dyn FileSystem) -> Vec<String> {
     let sources = fs.sources();
     let mut pages: Vec<&RelPath> = sources
         .paths
         .iter()
-        .filter(|p| !in_nested_project(p, &sources.nested) && !model.is_fragment(p.as_str()))
+        .filter(|p| {
+            !in_nested_project(p, &sources.nested)
+                && !model.is_excluded(p.as_str())
+                && !model.is_fragment(p.as_str())
+        })
         .collect();
     pages.sort();
     pages
