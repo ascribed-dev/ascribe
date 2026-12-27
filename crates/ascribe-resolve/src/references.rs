@@ -401,30 +401,19 @@ pub fn resolve_reference(
     };
     // A file under `.git` is reported as such, not guessed to be a route.
     if local.route_like && !matches!(missing, Missing::Case(_) | Missing::Git) {
-        let route = route(model, local, path, written_in, sources);
-        // A folder that's there is what the link names, unless it has no
-        // `index.md` and the route is a page's.
+        // A folder that's there is what the link names, even when a page
+        // beside it publishes at the same route: a page beside a folder of
+        // its pictures, linking to the folder, means the folder.
         if missing == Missing::Absent && !path.is_root() && fs.is_folder(&layout.project_path(path))
         {
             let index = path.join("index.md").unwrap_or_else(|_| path.clone());
-            let page_exists = sources.contains(&index);
-            if page_exists
-                || !matches!(
-                    route,
-                    Resolution::Route {
-                        page_exists: true,
-                        ..
-                    }
-                )
-            {
-                return Resolution::Folder {
-                    suggestion: file_link(local, &index, written_in),
-                    page: index.to_string(),
-                    page_exists,
-                };
-            }
+            return Resolution::Folder {
+                suggestion: file_link(local, &index, written_in),
+                page_exists: sources.contains(&index),
+                page: index.to_string(),
+            };
         }
-        return route;
+        return route(model, local, path, written_in, sources);
     }
     Resolution::AssetMissing(missing)
 }
@@ -605,14 +594,16 @@ fn content_path_of(layout: &Layout, project_path: &RelPath) -> Option<RelPath> {
 /// fragment, or a link that looks like a route (with a fix, when the page it
 /// names exists).
 ///
-/// `at` is the whole link or image; `destination` is the destination as
-/// written, when it's known ([`destination_span`]). Diagnostics about the
-/// file are reported there.
+/// `at` is the whole link or image, in the file at content path `from`;
+/// `destination` is the destination as written, when it's known
+/// ([`destination_span`]). Diagnostics about the file are reported there.
+/// No fix rewrites a link to name `from`, the page it's on.
 pub fn reference_issue(
     kind: RefKind,
     target: &Target,
     written_destination: &str,
     resolution: &Resolution,
+    from: &RelPath,
     at: Location,
     destination: Option<Span>,
 ) -> Option<Issue> {
@@ -700,7 +691,9 @@ pub fn reference_issue(
             let mut issue = Issue::new(diagnostics::LINK_ROUTE, here)
                 .with_arg("page", page.clone())
                 .with_arg("suggestion", suggestion.clone());
-            if let (true, Some(span)) = (*page_exists, destination) {
+            if let (true, Some(span)) = (*page_exists, destination)
+                && page != from.as_str()
+            {
                 issue = issue.with_fix(page_fix(
                     "Link to the page's file instead of its route",
                     suggestion,
@@ -741,13 +734,15 @@ pub fn reference_issue(
                 .with_arg("page", page.clone())
                 .with_arg("suggestion", suggestion.clone());
             Some(match (*page_exists, destination) {
-                (true, Some(span)) => issue.with_variant("folder-index").with_fix(page_fix(
-                    "Link to the folder's `index.md`",
-                    suggestion,
-                    at.file,
-                    span,
-                )),
-                (true, None) => issue.with_variant("folder-index"),
+                (true, Some(span)) if page != from.as_str() => {
+                    issue.with_variant("folder-index").with_fix(page_fix(
+                        "Link to the folder's `index.md`",
+                        suggestion,
+                        at.file,
+                        span,
+                    ))
+                }
+                (true, _) => issue.with_variant("folder-index"),
                 (false, _) => issue.with_variant("folder"),
             })
         }

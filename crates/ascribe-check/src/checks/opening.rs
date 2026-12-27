@@ -13,10 +13,12 @@ impl Ctx<'_> {
     /// paragraph, after passing over what doesn't open the page: a level-1
     /// heading, which repeats the title; a memo and an HTML comment, which
     /// aren't published; and a directive that binds to the block below it.
+    /// A page whose type is missing or unknown is checked too: the check
+    /// doesn't use the type, so the first check of a project reports every
+    /// opening, not only those on pages already typed.
     pub(super) fn check_opening(&mut self, blocks: &[Block]) {
         if self.model.checks.is_off(diagnostics::PAGE_OPENING_MISSING)
             || self.model.is_fragment(self.file.path.as_str())
-            || self.page_type.is_none()
         {
             return;
         }

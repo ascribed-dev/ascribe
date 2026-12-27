@@ -120,7 +120,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 
 For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 
-296 in all. By severity: 67 advice, 196 error, 33 warning. By level: 265 file, 31 page. By kind of next step: 61 choose, 23 fix, 15 outside, 13 review, 184 write.
+297 in all. By severity: 68 advice, 196 error, 33 warning. By level: 266 file, 31 page. By kind of next step: 61 choose, 23 fix, 15 outside, 13 review, 185 write.
 
 | Code | Name | Severity | Next step | Message |
 |---|---|---|---|---|
@@ -420,6 +420,7 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC311` | `model-search-synonym` | error | write | `{key}` is `{word}`, the key itself; every word searches for itself already |
 | `ASC313` | `table-cell-shown-as-text` | warning | outside | the `{column}` of row {row} in `{file}` comes from another repository, so it shows {shown} as text |
 | `ASC315` | `project-exclude-unmatched` | advice | write | `{pattern}` in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out |
+| `ASC316` | `paragraph-long` | advice | write | this paragraph is {words} words, over the {limit} limit; split it, or make part of it a list or a table |
 
 ## The VS Code extension
 

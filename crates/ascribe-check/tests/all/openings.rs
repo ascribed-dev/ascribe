@@ -121,6 +121,20 @@ fn a_page_of_any_type_with_nothing_but_frontmatter_has_no_opening_to_check() {
 }
 
 #[test]
+fn a_page_whose_type_is_missing_or_unknown_is_checked_as_a_typed_page_is() {
+    let untyped = "---\ntitle: T\n---\n\n## Install\n";
+    assert_eq!(opening_of(untyped).len(), 1);
+    assert_eq!(opening_of(&page("recipe", "## Install")).len(), 1);
+    // A fragment is still passed over, whatever its frontmatter.
+    let fragment = project(&[("_a.md", untyped), ("b.md", &page("concept", "Text."))]);
+    assert!(messages(&fragment, "page-opening-missing").is_empty());
+}
+
+fn opening_of(text: &str) -> Vec<String> {
+    messages(&project(&[("a.md", text)]), "page-opening-missing")
+}
+
+#[test]
 fn the_opening_check_is_on_unless_turned_off() {
     let off = MODEL.replace("[checks]\n", "[checks]\npage-opening-missing = \"off\"\n");
     let p = project_with(&off, &[("a.md", &page("concept", "## Install"))]);

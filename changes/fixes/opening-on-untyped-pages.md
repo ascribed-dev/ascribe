@@ -1,0 +1,1 @@
+- **Fixed:** `page-opening-missing` is reported on a page whose type is missing or unknown. Before, a project's first `ascribe check` missed those pages' openings.
