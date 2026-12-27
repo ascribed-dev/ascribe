@@ -11881,7 +11881,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVZzkA",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Backlog",
+      "status": "Ready",
       "title": "Ascribe's docs check paragraphs with paragraph-long"
     },
     {
@@ -12024,13 +12024,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe search: read \"dropped\" as drop and \"running\" as run",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1587",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1587"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVaboI",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1603"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "ascribe search: read \"dropped\" as drop and \"running\" as run"
     },
     {
@@ -12074,13 +12075,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe search: name a section's parent headings in its line",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1602",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1602"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVlV1M",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1604"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "ascribe search: name a section's parent headings in its line"
     }
   ]
