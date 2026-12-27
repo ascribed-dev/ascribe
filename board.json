@@ -11663,7 +11663,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY8co",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Messages: an unknown ascribe.toml key names the table's keys, and @permalink names @id {permalink=true}"
     },
     {
@@ -11707,16 +11707,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Leave pages out of a project: [project] exclude?",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1557",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1557"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY9DM",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1577"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Leave pages out of a project: [project] exclude?"
     },
     {
@@ -11731,8 +11729,11 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY9Dw",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1593"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In review",
       "title": "ascribe.nav: place the content root's pages after a top section?"
     },
     {
@@ -11742,16 +11743,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe search: keep one page from filling the first screen?",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1559",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1559"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY9EE",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1578"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "ascribe search: keep one page from filling the first screen?"
     },
     {
@@ -11778,16 +11777,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Old docs: check a section named beside a link, and a page's path in code marks?",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1561",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1561"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY9FM",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1575"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Old docs: check a section named beside a link, and a page's path in code marks?"
     },
     {
@@ -11797,16 +11794,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe.nav: a listed section with no pages as advice, not an error?",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1562",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1562"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY9GU",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1576"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "ascribe.nav: a listed section with no pages as advice, not an error?"
     },
     {
@@ -11850,13 +11845,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe search: let a page type rank after the others?",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1568",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1568"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVZh0I",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1592"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "ascribe search: let a page type rank after the others?"
     },
     {
@@ -11901,8 +11897,11 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVaYEc",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1594"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "A content root at the repository's root: supported, with init and the default output folder?"
     },
     {
@@ -11912,13 +11911,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "May [project] guide, or a type's guide, be a page?",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1580",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1580"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVaYGk",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1590"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "May [project] guide, or a type's guide, be a page?"
     },
     {
@@ -11958,13 +11958,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Search quality: measure long pages, and a held-out set on the repository's long files",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1583",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1583"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVabmA",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1591"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "Search quality: measure long pages, and a held-out set on the repository's long files"
     },
     {
@@ -11996,7 +11997,7 @@
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVabms",
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "ascribe search: say in the text which needed words a section lacks"
     },
     {
@@ -12006,13 +12007,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Agents' instructions: what to do when the first search misses",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1586",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1586"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVabnk",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1589"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "Agents' instructions: what to do when the first search misses"
     },
     {
@@ -12030,6 +12032,22 @@
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "Ready",
       "title": "ascribe search: read \"dropped\" as drop and \"running\" as run"
+    },
+    {
+      "content": {
+        "body": "From review on #1577 (`[project] exclude`, #1557), narrowed after #1580 (PR 1590) on 27 December 2026.\n\n`[project] exclude` leaves files out of the project entirely, as a folder whose name starts with `.` does. Since #1580, a guide in an ordinary excluded folder already works. Two cases are still refused, because `read_as_page` in `crates/ascribe-check/src/type_files.rs` asks the content root's listing, which doesn't know `exclude`:\n\n- **A type's `template` in an excluded folder.** It's refused as a file inside the content root that \"would be read as a page\", though no page is read from it.\n- **A guide (`[project] guide` or a type's `guide`) in an excluded folder whose name starts with `_`.** It's refused as a fragment, though an excluded file isn't one.\n\nBoth errors are on the strict side, so nothing wrong is published.\n\n**Done looks like:**\n\n- A template, or a guide, whose path `[project] exclude` matches is accepted wherever it is in the content root, as one in a `.` folder is. That includes a folder starting with `_`.\n- The \"A template isn't a page\" paragraph in `docs/content/_fragments/content-model/types.md` names excluded files beside `.` folders.\n- Tests in `crates/ascribe-check/tests/all/type_files.rs` for both cases.\n\nPR 1594 (#1579, a content root at the repository's root) changes the same file, so this starts after it merges.\n\nTouches: crates/ascribe-check/src/type_files.rs, docs/content/_fragments/content-model/types.md\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1588,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Accept a template, or a guide in a _ folder, that [project] exclude leaves out",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1588",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVaoQA",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Ready",
+      "title": "Accept a template, or a guide in a _ folder, that [project] exclude leaves out"
     }
   ]
 }
