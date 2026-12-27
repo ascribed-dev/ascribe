@@ -11690,16 +11690,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe resolve: --links path, for docs read as files",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1556",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1556"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY8eA",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1570"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "ascribe resolve: --links path, for docs read as files"
     },
     {
@@ -11714,6 +11712,9 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY9DM",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1577"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "In progress",
       "title": "Leave pages out of a project: [project] exclude?"
@@ -11746,8 +11747,11 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY9EE",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1578"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In review",
       "title": "ascribe search: keep one page from filling the first screen?"
     },
     {
@@ -11757,16 +11761,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "A paragraph-long check?",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1560",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1560"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY9Ek",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1572"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "A paragraph-long check?"
     },
     {
@@ -11781,8 +11783,11 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY9FM",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1575"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Old docs: check a section named beside a link, and a page's path in code marks?"
     },
     {
@@ -11797,8 +11802,11 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY9GU",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1576"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "ascribe.nav: a listed section with no pages as advice, not an error?"
     },
     {
@@ -11808,16 +11816,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "check --fix turns a link to a folder beside its page into a link to the page itself",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1566",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1566"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVZgP8",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1574"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "check --fix turns a link to a folder beside its page into a link to the page itself"
     },
     {
@@ -11827,16 +11833,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ASC292 page-opening-missing is skipped on a page whose type is missing",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1567",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1567"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVZhz4",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1573"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "ASC292 page-opening-missing is skipped on a page whose type is missing"
     },
     {
@@ -11884,6 +11888,148 @@
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "Backlog",
       "title": "Ascribe's docs check paragraphs with paragraph-long"
+    },
+    {
+      "content": {
+        "body": "From feedback on 0.5.0, filed at Kyle's word on 27 December 2026.\n\nA team wanted to search one set of docs that is mostly `README.md` files beside the code, plus a `docs/` folder: a content root at the repository's root. Ascribe half-supports this today:\n\n- `ascribe init --content-root .` refuses: \"`.` isn't a folder inside it; give the pages a folder of their own, such as `docs`\" (`content_root` in `crates/ascribe-templates/src/init.rs`). Its reason is that the project's folder would hold the build's output.\n- A hand-written `content-root = \".\"` loads, but the default output folder `.ascribe/build` is then refused by ASC070 (`model-output-overlaps-content`, \"inside content root\"), although SPEC §2.1 never reads a folder whose name starts with `.`. The team set `output-dir` to a folder outside the repository.\n- SPEC already allows for it in places. §7 says `memos/` can't be used \"when the content root is the project's folder\", and ASC193's fix suggests a `.` folder for a guide inside the content root.\n- With the root as content root, every `node_modules/**/README.md` is a page. A source already leaves out `node_modules` and `.git` at any depth (SPEC §7.3), but the content walk doesn't.\n\nReproduced on `main`: `init --content-root .` exits 2, and `content-root = \".\"` with no `output-dir` fails to load with ASC070.\n\n**Question for Kyle: is a content root at the repository's root a supported layout?**\n\n- **A. Yes** (recommended):\n  - ASC070 allows an output folder inside the content root when a segment of its path from the content root starts with `.`, since those are never read. So the default `.ascribe/build` works.\n  - `init --content-root .` is accepted.\n  - The content walk leaves out `node_modules` and `.git` at any depth, as a source does.\n  - \"Bring existing docs\" (`docs/content/existing-docs.md`) says READMEs beside code are supported, and that such a project can't use `memos/` or sources' copies, which must sit outside the content root. `[project] exclude` (#1557) covers other folders to leave out.\n  - It's a SPEC change (§2.1 and the output folder rule), with a decision.\n- **B. No:** keep init's refusal, and make ASC070 and the docs say plainly that the content root must be a folder of its own.\n- **C. A without the `node_modules` rule,** leaving it to `exclude`.\n\nTouches (A): SPEC.md §2.1, crates/ascribe-model/ (ASC070), crates/ascribe-templates/src/init.rs, crates/ascribe-resolve/ (the source walk), docs/content/existing-docs.md, tests/conformance/cases/\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1579,
+        "repository": "ascribed-dev/ascribe",
+        "title": "A content root at the repository's root: supported, with init and the default output folder?",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1579",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVaYEc",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Ready",
+      "title": "A content root at the repository's root: supported, with init and the default output folder?"
+    },
+    {
+      "content": {
+        "body": "From feedback on 0.5.0, filed at Kyle's word on 27 December 2026.\n\nA team wanted their writing rules, a page in their docs, named as `[project] guide`, so tools starting a page read it and search finds it too. ASC193 (`model-type-file`) refuses a guide inside the content root, \"where it would be read as a page\". With the content root at the repository's root (see the issue on that layout), no file can be a guide except in a `.` folder. The team left `guide` out and named the page in `AGENTS.md` instead.\n\n**Question for Kyle: may a guide be a page?**\n\n- **A. Yes, for guides; not for templates** (recommended): `[project] guide` and a type's `guide` may name a page in the content root. It's then both a page and the guide, checked and published as any page. A type's `template` stays outside the content root, since a template's placeholders would fail the check as a page. ASC193's rule and message say which is which.\n- **B. No,** and the docs say to keep the guide outside, or in a `.` folder, as ASC193's fix already does.\n\nTouches (A): crates/ascribe-model/ or crates/ascribe-check/ (ASC193's rule), crates/ascribe-core/data/diagnostics.toml (its text), docs/content/content-model/ (the guide's reference)\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1580,
+        "repository": "ascribed-dev/ascribe",
+        "title": "May [project] guide, or a type's guide, be a page?",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1580",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVaYGk",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Ready",
+      "title": "May [project] guide, or a type's guide, be a page?"
+    },
+    {
+      "content": {
+        "body": "From feedback on 0.5.0, filed at Kyle's word on 27 December 2026.\n\nAnother tool writes one of a project's Markdown files whole, an `AGENTS.md` that a command regenerates. In a project with page types, its missing `type:` (ASC196) and missing description are errors, which can't be set in `[checks]` or put in the baseline. Front matter added by hand is lost each time the tool runs. The team runs the tool, then a script that puts the front matter back.\n\nMaking it a fragment (`[fragments] patterns`) drops the errors but takes it out of the pages, and search. Nothing in `ascribe.toml` gives a page a type or fields by its path.\n\n**Question for Kyle: should `ascribe.toml` be able to give a page its type by path?**\n\n- **A. `[types.<name>] paths = [\"tools/AGENTS.md\", \"generated/**\"]`** (recommended): a page matching a type's `paths` is that type without a `type:` line, and its fields take the type's defaults. A type for files another tool writes declares its description optional, or with a default, so nothing is missing. A page that also writes `type:` keeps its own. Two types matching one path is a load error. It's a SPEC §7.2 change, with a decision.\n- **B. Front matter for a path,** such as `[pages.\"tools/AGENTS.md\"] type = \"…\" description = \"…\"`. More general, but it puts page content in `ascribe.toml`.\n- **C. Neither:** document the fragment way round.\n\nTouches (A): SPEC.md §7.2, crates/ascribe-model/settings.toml ([types]), crates/ascribe-resolve/ (page type), crates/ascribe-check/src/checks/frontmatter.rs, tests/conformance/cases/\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1581,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Give a page its type by path, for files another tool writes?",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1581",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVaYGU",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Ready",
+      "title": "Give a page its type by path, for files another tool writes?"
+    },
+    {
+      "content": {
+        "body": "From feedback on 0.5.0, filed at Kyle's word on 27 December 2026. This takes only the `.gitignore` part. `[project] exclude` is #1557.\n\nA project whose content root takes in a whole repository found Markdown that isn't docs under it: generated reports, a `build/` folder, vendored add-ons. Several of those folders are in `.gitignore`. The team expected Ascribe to skip what git ignores, as many tools do. The only way today is an `ascribe.toml` in each such folder, which makes it another project. They needed eight, and one in an ignored folder needed its own `.gitignore` exception.\n\n**Question for Kyle: should the content walk skip what git ignores?**\n\n- **A. No; `exclude` covers it** (recommended): a project lists the folders to leave out in `[project] exclude` (#1557). Output doesn't depend on `.gitignore`, which differs between machines (a global ignore file) and often lists generated docs that a project does publish, such as a `_generated/` folder written before the build. The docs for `exclude` suggest copying the relevant lines from `.gitignore`.\n- **B. Opt in:** `[project] exclude-gitignored = true` reads the repository's `.gitignore` files (not the global one) and leaves out what they match, beside `exclude`. It'd likely need a new dependency (the `ignore` crate) or a small matcher of our own.\n- **C. By default,** with a setting to turn it off. This changes what existing projects read.\n\nTouches (B): crates/ascribe-model/settings.toml ([project]), crates/ascribe-resolve/ (the source walk), Cargo.toml if a crate is added\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1582,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Skip what .gitignore lists in the content walk?",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1582"
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVaYHI",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Done",
+      "title": "Skip what .gitignore lists in the content walk?"
+    },
+    {
+      "content": {
+        "body": "Part 1 of 5 of the plan for search on long pages, approved by Kyle on 27 December 2026. It makes the ranking change in part 2 measurable. It changes no ranking.\n\n**Why.** `tests/search-quality/` measures only Ascribe's docs as written, where most pages are short. Feedback on 0.5.0 says search misses on long pages that cover many subjects. Nothing measures that today.\n\n**What to build.**\n\n- `node scripts/search-quality/measure.ts --long` builds a long-page version of the docs: one page per folder of `docs/content/`, with the folder's name as its title and a description that lists the merged pages' titles. Each merged page's title becomes an H2 over its sections, and the merged pages' own descriptions are left out. It measures each question set by whether a section of the page that answers it comes first, in the first three, and in the first 10 rows.\n- A held-out set of 35 questions on the repository's long files (SPEC.md, ARCHITECTURE.md, CONTRIBUTING.md, RELEASING.md, AGENTS.md, `project-docs/{decisions,checklists,outside,measures}.md`). Each is judged by its section: a page and the headings that answer it. Record its SHA-256 in the README, as for `questions-2.toml`. The questions as fixed are in the project's research notes. Copy them as they are, and don't tune against them.\n- Record the baseline on `main` in `project-docs/measures.md`, under \"Search on long pages\".\n\n**Done when** both commands run from a fresh checkout, `tests/search-quality/README.md` says what each one measures, and the baseline is recorded. The experiments reproduced this baseline: on long pages, 72 of 171 questions get the right subject first (Ascribe's three sets plus pnpm's). On the held-out set, 25 of 35 get the right section first.\n\nTouches: scripts/search-quality/, tests/search-quality/, project-docs/measures.md\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1583,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Search quality: measure long pages, and a held-out set on the repository's long files",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1583",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVabmA",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "Search quality: measure long pages, and a held-out set on the repository's long files"
+    },
+    {
+      "content": {
+        "body": "Part 2 of 5 of the plan for search on long pages, approved by Kyle on 27 December 2026, with the lighter weights below. Depends on part 1 (#1583) for the long-page measure.\n\n**Why.** A section is scored on the page's title and description, its own heading, and its own text (`page_sections` in `crates/ascribe-query/src/search.rs`). Take a long page with `## Storage lockers` and then `### Why we dropped them`: the subsection is scored without \"storage lockers\", the words that name its subject. On a short page, the page's title carries the subject to every section. Long pages lose it.\n\n**What to build.** On a page with more than 20,000 characters of text, each section scores two more fields:\n\n- **Its parent headings,** weight 1.5. Today a `ReadBlock` knows only the heading it's under, so `ascribe_resolve::reading` needs each heading's level or its chain of parents.\n- **The opening of its subject:** the first 40 words of the text under its top-level heading (the H2 it's in), weight 1. A section that is itself under no heading gets none.\n\nPages at or under 20,000 characters rank as now. Record a decision for the ranking change. Add it to \"How a section is ranked\" on `docs/content/command/search.md`, and add a changelog entry.\n\n**Measured in the experiments** (Ascribe's docs, three sets, plus pnpm's docs, 171 questions):\n\n| | Short pages, right first | Long pages, right first | Wrong firsts from pages over 20,000 characters |\n|---|---|---|---|\n| `main` | 104 | 72 | 8 of 64 |\n| This change | 103 | 85 | 11 of 65 |\n\nThe held-out long-file set: 25 → 27 right sections first. Heavier weights (3 and 1.5) gained 2 more on long pages but let long pages win 5 more wrong firsts, so they weren't chosen.\n\n**Done when** `measure.ts` shows short pages losing at most 1 question on both sets. `--long` should gain about 13, with no more than 3 more wrong firsts from long pages. A unit test in `rank.rs` or `search.rs` shows a subsection found by its parent heading's words. `measures.md` records the numbers before and after.\n\nTouches: crates/ascribe-resolve/src/reading/, crates/ascribe-query/src/rank.rs, crates/ascribe-query/src/search.rs, docs/content/command/search.md\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1584,
+        "repository": "ascribed-dev/ascribe",
+        "title": "ascribe search: score a long page's sections with their parent headings and their subject's opening",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1584",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVabm0",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "ascribe search: score a long page's sections with their parent headings and their subject's opening"
+    },
+    {
+      "content": {
+        "body": "Part 3 of 5 of the plan for search on long pages, approved by Kyle on 27 December 2026. Independent of the other parts.\n\n**Why.** When a search's first result is wrong, the text output doesn't say so. JSON gives each section `has` and `lacks`, but the text doesn't. Feedback on 0.5.0 shows the cost. A word was on one page only, the right one, and a search for it alone found that page. Adding three common words put ten pages that lack the word above it. A reader of the text, or an agent, can't see that the word is missing. Ranking such sections lower was measured, and it found the right page less often on every question set, so the fix is in the output, not the ranking.\n\n**What to build.** In the text output of `ascribe search` (relevance order), add one line under a section that lacks a word the query needs, for example `lacks: cattle`. Stop words are left out, as in JSON's `lacks`. Sections that have every needed word don't change. Update the MCP tool's text if it uses the same writer. Update the `search` page's description of the text output, and add a changelog entry.\n\n**Done when** the output snapshots in `crates/ascribe-cli/tests/output/` are re-blessed and reviewed, `ascribe observe` is run again, and a test shows the line for a section that lacks a word and no line for one that has them all.\n\nTouches: crates/ascribe-query/src/search.rs (text writer), crates/ascribe-cli/src/commands/search.rs, crates/ascribe-cli/tests/output/, docs/content/command/search.md\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1585,
+        "repository": "ascribed-dev/ascribe",
+        "title": "ascribe search: say in the text which needed words a section lacks",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1585",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVabms",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "ascribe search: say in the text which needed words a section lacks"
+    },
+    {
+      "content": {
+        "body": "Part 4 of 5 of the plan for search on long pages, approved by Kyle on 27 December 2026. Reads best after part 3 (#1585), which adds the `lacks:` line, but doesn't need it.\n\n**Why.** Agents are told when to search, but not what to do when the first answer is wrong. The agents' instructions, the `ascribe` skill, `docs/AGENTS.md`, and the `ascribe_search` MCP tool's description all say the same thing: search before writing a page, then read the first few sections with `resolve`. When nothing matches, the output says \"The words aren't in any page.\" The experiments found that on long pages, the right page comes first more often than the right section does. On the long-page set that was 97 questions against 72, so `ascribe outline` on the first page would find the subject for many of the 25 in between.\n\n**What to build.** A short \"When the first search misses\" passage, in `docs/content/agents/instructions.md` (and through it what `ascribe agents sync` writes) and in the `ascribe_search` tool's description:\n\n1. Read the first three sections, not only the first.\n2. When the first page is long, run `ascribe outline` on it, or search inside it by giving its path.\n3. Search again in the project's own words: the glossary, and the headings `outline` shows.\n4. Use `--summary` to see which pages talk about the subject.\n5. Where a section shows `lacks:`, treat a missing rare word as a sign of a miss.\n\nPoint 5 waits for part 3. Leave it out if part 3 hasn't merged. Add a changelog entry.\n\n**Done when** the passage is on the page and in the tool's description, `ascribe agents sync` has run (`pnpm bless`), and `cargo run -q -p ascribe-cli -- check --config docs` is clean.\n\nTouches: docs/content/agents/instructions.md, crates/ascribe-cli/src/mcp/tools.rs, files `ascribe agents sync` writes\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1586,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Agents' instructions: what to do when the first search misses",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1586",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVabnk",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "Agents' instructions: what to do when the first search misses"
+    },
+    {
+      "content": {
+        "body": "Part 5 of 5 of the plan for search on long pages, approved by Kyle on 27 December 2026. Small and independent. Best done after part 2 (#1584), since both change `rank.rs`.\n\n**Why.** Ranking takes `-ed` and `-ing` off as written, so \"dropped\" is read as `dropp` and \"running\" as `runn`, never `drop` or `run`. A search for \"drop\" reaches \"dropped\" only through the typo fallback, which happens only when no section has the word \"drop\". Feedback on 0.5.0 had a page whose title and headings said \"dropped\" and a search that said \"drop\".\n\n**What to build.** In `stem` (`crates/ascribe-query/src/rank.rs`), after `-ed` or `-ing` comes off, drop the last letter when the word now ends in a doubled consonant other than `l`, `s`, or `z`, and still has more than three characters. \"dropped\" → `drop`, \"running\" → `run`, \"called\" → `call`, \"missed\" → `miss`. Update the \"Word endings\" point on the `search` page, and add a changelog entry.\n\n**Done when** a unit test covers those four words, and `measure.ts` (both sets, and `--long` once part 1 has landed) gives the same numbers as `main`. That is what the experiments found: no measured question changed.\n\nTouches: crates/ascribe-query/src/rank.rs, docs/content/command/search.md\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1587,
+        "repository": "ascribed-dev/ascribe",
+        "title": "ascribe search: read \"dropped\" as drop and \"running\" as run",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1587",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVaboI",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Backlog",
+      "title": "ascribe search: read \"dropped\" as drop and \"running\" as run"
     }
   ]
 }
