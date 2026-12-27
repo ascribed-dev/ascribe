@@ -1,0 +1,10 @@
+description: >-
+  A guide in the content root is a page, and can't be a fragment, since a
+  guide is read whole: a path to one, from `[project] guide` or a type's
+  guide, is an error at the path.
+spec: ["7.2"]
+tags: [model]
+
+diagnostics:
+  - {slug: model-type-file, file: ascribe.toml, line: 5}
+  - {slug: model-type-file, file: ascribe.toml, line: 9}

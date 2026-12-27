@@ -1,0 +1,1 @@
+- **A guide may be a page in the content root.** `[project] guide` and a type's `guide` can name a page of the docs, checked and published as any other, though not a fragment; a template still can't be a page. See [the content model](docs/content/content-model/index.md).
