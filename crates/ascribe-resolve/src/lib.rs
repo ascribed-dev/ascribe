@@ -124,7 +124,7 @@ pub use expand::{
 };
 pub use fs::{
     DiskFs, FileSystem, LinkCheck, MemoryFs, Probe, Sources, in_nested_project, is_link,
-    is_source_path, link_on_the_way,
+    is_skipped_name, is_source_path, link_on_the_way,
 };
 pub use glossary::{DuplicateTerm, Glossary, OffPage, Term};
 pub use incremental::{

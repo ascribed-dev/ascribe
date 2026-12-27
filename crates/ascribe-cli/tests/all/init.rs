@@ -228,10 +228,69 @@ fn init_refuses_the_templates_in_a_folder_of_pages_and_a_content_root_outside() 
         "{}",
         stderr(&output)
     );
-    let output = ascribe(dir.path(), &["init", "--content-root", "."]);
+    let output = ascribe(dir.path(), &["init", "--content-root", "../docs"]);
     assert_eq!(code_of(&output), 2);
     assert!(
-        stderr(&output).contains("`.` isn't a folder inside it"),
+        stderr(&output).contains("`../docs` isn't the project's folder or a folder inside it"),
+        "{}",
+        stderr(&output)
+    );
+    assert!(!dir.path().join("ascribe.toml").exists());
+}
+
+#[test]
+fn init_takes_the_projects_folder_as_the_content_root_for_pages_beside_the_code() {
+    // An empty folder: the project's folder is the content root, and the
+    // default output folder, `.ascribe/build`, inside it, loads and builds.
+    let dir = tempfile::tempdir().unwrap();
+    let output = ascribe(dir.path(), &["init", "--content-root", "."]);
+    assert_eq!(code_of(&output), 0, "{}", stderr(&output));
+    assert!(
+        stdout(&output).contains("Next, write a first page, index.md,"),
+        "{}",
+        stdout(&output)
+    );
+    let model = fs::read_to_string(dir.path().join("ascribe.toml")).unwrap();
+    assert!(model.contains("content-root = \".\"\n"), "{model}");
+    fs::write(
+        dir.path().join("index.md"),
+        "---\ntitle: Home\ntype: page\ndescription: The home page.\n---\n\nHi.\n",
+    )
+    .unwrap();
+    let output = ascribe(dir.path(), &["build"]);
+    assert_eq!(code_of(&output), 0, "{}", stderr(&output));
+    assert!(dir.path().join(".ascribe/build/site").is_dir());
+
+    // A folder with READMEs beside the code already: they're its pages, and
+    // a package's own `node_modules` isn't read, at any depth.
+    let dir = tempfile::tempdir().unwrap();
+    for folder in ["packages/app/node_modules/dep", "node_modules/dep"] {
+        fs::create_dir_all(dir.path().join(folder)).unwrap();
+    }
+    for file in [
+        "README.md",
+        "packages/app/README.md",
+        "packages/app/node_modules/dep/README.md",
+        "node_modules/dep/README.md",
+    ] {
+        fs::write(dir.path().join(file), "---\ntitle: A\n---\n\nHi.\n").unwrap();
+    }
+    let output = ascribe(
+        dir.path(),
+        &["init", "--content-root", ".", "--format", "json"],
+    );
+    assert_eq!(code_of(&output), 0, "{}", stderr(&output));
+    let answer: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(answer["content_root"], ".");
+    assert_eq!(answer["pages"], 2);
+    assert_eq!(answer["content_root_made"], false);
+
+    // The templates would be pages there.
+    let dir = tempfile::tempdir().unwrap();
+    let output = ascribe(dir.path(), &["init", "--content-root", ".", "--templates"]);
+    assert_eq!(code_of(&output), 2);
+    assert!(
+        stderr(&output).contains("`ascribe templates eject --to .templates`"),
         "{}",
         stderr(&output)
     );

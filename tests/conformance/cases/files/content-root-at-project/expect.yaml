@@ -1,0 +1,16 @@
+description: >-
+  A content root at the project's folder, for pages beside the code, loads
+  with the default output folder, `.ascribe/build`: it's inside the content
+  root, in a folder whose name starts with `.`, which is never read. A folder
+  named `node_modules` is skipped at any depth, with everything in it, so a
+  dependency's README is neither checked nor published.
+spec: ["2.1"]
+tags: [model, check, page-check, resolve]
+
+diagnostics: []
+builds:
+  site:
+    pages:
+      input.md:
+      packages/app/README.md:
+    diagnostics: []

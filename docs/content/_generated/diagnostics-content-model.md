@@ -187,15 +187,15 @@
 
 ### ASC070 `model-output-overlaps-content`
 @id {permalink=true}: ASC070
-@summary: The output folder and the content root are the same, or one is inside the other.
+@summary: The output folder and the content root are the same, or one is inside the other where a build would read it.
 
-[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.4]({repo}/blob/main/SPEC.md#94-outputs)
+[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)
 
-**When:** The output folder and the content root are the same, or one is inside the other.
+**When:** The output folder and the content root are the same, or one is inside the other where a build would read it.
 
 **Message:** output directory `{output}` is inside content root `{content}`; move it outside, or builds will read their own output as source
 
-**Fix:** Keep the output folder and the content root apart: neither inside the other, and not the same. The default output folder, `.ascribe/build`, is outside the default content root, `docs`.
+**Fix:** Keep the output folder and the content root apart: neither inside the other, and not the same. An output folder can be inside the content root only below a folder whose name starts with `.`, which is never read: the default output folder, `.ascribe/build`, works with any content root, `.` included.
 
 **Read more:** [`[project]`](../content-model/index.md#3-project) in the `ascribe.toml` reference.
 

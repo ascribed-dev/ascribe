@@ -1,0 +1,1 @@
+- **A content root at the project's folder, `content-root = "."`, is supported for READMEs beside code.** `init` accepts it, `.ascribe/build` works inside it, and `node_modules` is left out. See [Bring existing docs](docs/content/existing-docs.md#pages-beside-the-code).

@@ -437,7 +437,7 @@ impl Place {
             Place::Link => issue.with_variant("link"),
             Place::Content => issue
                 .with_variant("inside-content")
-                .with_arg("content", layout.content_root.as_str()),
+                .with_arg("content", shown(&layout.content_root)),
             Place::Output => issue
                 .with_variant("output")
                 .with_arg("output", layout.output_dir.as_str()),
@@ -453,7 +453,7 @@ impl Place {
             }
             Place::Content => format!(
                 "it's in the content root, `{}`, where its files would be read as pages",
-                layout.content_root
+                shown(&layout.content_root)
             ),
             Place::Output => format!(
                 "it's in the output directory, `{}`, which a build writes and removes",
@@ -461,6 +461,12 @@ impl Place {
             ),
         }
     }
+}
+
+/// A folder from the project's folder as a person reads it: `.` for the
+/// project's folder itself, which a [`RelPath`] holds as nothing.
+fn shown(folder: &RelPath) -> &str {
+    if folder.is_root() { "." } else { folder.as_str() }
 }
 
 /// Why no type can name a file in `folder`, a path from the project's
