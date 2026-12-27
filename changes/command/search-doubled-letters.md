@@ -1,0 +1,1 @@
+- **`ascribe search` reads "dropped" as `drop` and "running" as `run`.** A doubled letter before `-ed` or `-ing` counts once, apart from `l`, `s`, and `z`. See [`ascribe search`](docs/content/command/search.md#sections-best-first).

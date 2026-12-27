@@ -155,17 +155,42 @@ fn each_word(text: &str, case: bool, mut found: impl FnMut(&str, Range<usize>)) 
 }
 
 /// `word` with a simple English ending taken off: `-ing`, `-ed`, `-es`, or
-/// `-s`, when at least three characters are left.
+/// `-s`, when at least three characters are left. After `-ing` or `-ed`, a
+/// doubled consonant other than `l`, `s`, or `z` loses its last letter when
+/// more than three characters are left, so "dropped" is `drop` and
+/// "running" is `run`, while "called" stays `call`.
 pub fn stem(word: &str) -> &str {
     let chars = word.chars().count();
     for ending in ENDINGS {
         if chars > ending.len() + 2
             && let Some(stem) = word.strip_suffix(ending)
         {
+            if matches!(*ending, "ing" | "ed") {
+                return undouble(stem);
+            }
             return stem;
         }
     }
     word
+}
+
+/// `stem` without its last letter when it ends in a doubled consonant
+/// other than `l`, `s`, or `z` and has more than three characters.
+fn undouble(stem: &str) -> &str {
+    match stem.as_bytes() {
+        [.., b, c] if b == c && doubles(*c) && stem.chars().count() > 3 => &stem[..stem.len() - 1],
+        _ => stem,
+    }
+}
+
+/// Whether a consonant doubled before `-ed` or `-ing` is one letter of the
+/// word: `p` in "dropped", but not `l` in "called".
+fn doubles(letter: u8) -> bool {
+    letter.is_ascii_alphabetic()
+        && !matches!(
+            letter.to_ascii_lowercase(),
+            b'a' | b'e' | b'i' | b'o' | b'u' | b'l' | b's' | b'z'
+        )
 }
 
 /// A word or a phrase of the query, as its words.
@@ -735,6 +760,19 @@ mod tests {
         assert_eq!(stem("café"), "café");
         let t = tokens("a café, ok", false);
         assert_eq!(t[1].range, 2..7);
+    }
+
+    #[test]
+    fn a_doubled_consonant_before_ed_or_ing_is_one_letter() {
+        assert_eq!(stem("dropped"), "drop");
+        assert_eq!(stem("running"), "run");
+        assert_eq!(stem("called"), "call", "l stays doubled");
+        assert_eq!(stem("missed"), "miss", "s stays doubled");
+        assert_eq!(stem("buzzed"), "buzz", "z stays doubled");
+        assert_eq!(stem("added"), "add", "three characters stay");
+        assert_eq!(stem("seeded"), "seed", "a vowel isn't a consonant");
+        assert_eq!(stem("drops"), "drop");
+        assert_eq!(words("Dropped drop running"), ["drop", "drop", "run"]);
     }
 
     #[test]
