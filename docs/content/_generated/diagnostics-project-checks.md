@@ -324,3 +324,31 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 **Fix:** Say in one place which lines the project publishes. To keep a build for an old line, declare the line in `[releases.<target>]` as archived, with no address when nothing else publishes it, as `"3.3" = {}`. To publish every live line instead, give one build `versions = "<target>"` and remove the filtered build. A version between two declared lines is `available-line-undeclared`.
 
 **Read more:** [`[builds.<name>]`](../content-model/output.md#16-buildsname) in the `ascribe.toml` reference.
+
+### ASC315 `project-exclude-unmatched`
+@id {permalink=true}: ASC315
+@summary: A pattern in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out.
+
+[Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)
+
+**When:** A pattern in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out.
+
+**Message:** `{pattern}` in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out
+
+**Fix:** Fix the pattern so it matches the files to leave out, written from the content root: `archive/` or `archive/**` for everything in the folder `archive`, and `drafts/*.md` for the pages directly in `drafts`. A name with no `/` or wildcard, such as `archive`, matches only a file of that name. Remove the pattern once nothing it named is left in the content root.
+
+**Read more:** [Leaving files out](../content-model/index.md#leaving-files-out) in the `ascribe.toml` reference.
+
+### ASC319 `nav-section-empty`
+@id {permalink=true}: ASC319
+@summary: A `folder` in `ascribe.nav` has no pages in it or under it, and no section's folder is close enough to it to be a misspelling.
+
+[Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.8]({repo}/blob/main/SPEC.md#78-navigation)
+
+**When:** A `folder` in `ascribe.nav` isn't a section, because no page is in it or under it, and no section's folder is close enough to it to be a misspelling. One that is close, or whose name begins with `_`, is `nav-folder-unknown`, an error.
+
+**Message:** `{folder}` has no pages in it or under it, so the sidebar leaves it out until it has one
+
+**Fix:** Nothing needs fixing while the section is empty on purpose, as when its last page was deleted and another branch adds one: builds leave the section out, and its table counts again once the folder has a page. Remove the table if the section is gone for good, or check the folder's path if you meant another one.
+
+**Read more:** [The file](../navigation/index.md#the-file) in the navigation reference.

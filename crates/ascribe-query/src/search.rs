@@ -64,7 +64,15 @@ pub struct Search<'a> {
     pub limit: usize,
     /// The order to list them in.
     pub order: Order,
+    /// In `relevance` order, whether to leave out the sections that are
+    /// [`SearchSection::folded`], as the text does, so that they don't count
+    /// toward `limit` (#1559).
+    pub fold: bool,
 }
+
+/// How many sections of one page are listed before the rest are
+/// [`SearchSection::folded`] (#1559).
+pub const PAGE_SECTIONS: usize = 3;
 
 /// What `ascribe search <QUERY>` answers: what `--format json` writes.
 #[derive(Debug, Serialize)]
@@ -107,7 +115,8 @@ pub struct Searched {
     /// `--summary`, pages.
     pub shown: usize,
     /// Whether the list was cut: `shown` is less than `total`, or with
-    /// `--summary`, than `pages_matched`.
+    /// `--summary`, than `pages_matched`. When the text leaves out the
+    /// folded sections, whether one it doesn't leave out was cut.
     pub truncated: bool,
     /// The command that lists them all, when the list was cut.
     pub next_command: Option<String>,
@@ -143,6 +152,11 @@ pub struct Searched {
     /// answer is in path order.
     #[serde(skip)]
     pub unranked: bool,
+    /// How many of the `total` the list could give with no limit: in
+    /// `relevance` order, when the folded sections are left out, those not
+    /// folded; otherwise `total`.
+    #[serde(skip)]
+    pub listable: usize,
 }
 
 /// A word of the query that no section has, read as a typo.
@@ -203,6 +217,17 @@ pub struct SearchSection {
     pub places_total: usize,
     /// The builds that publish it, in the content model's order.
     pub builds: Vec<String>,
+    /// Whether the text leaves it out: its page has three sections before
+    /// it in this order. The text lists a page's first three sections, and
+    /// after the third, how many more the page has (#1559).
+    pub folded: bool,
+    /// How many sections of its page match.
+    #[serde(skip)]
+    pub page_sections: usize,
+    /// For the last section of its page the text lists, when the page has
+    /// more, the command that lists them all; set by the command.
+    #[serde(skip)]
+    pub page_command: Option<String>,
 }
 
 /// How many places that have some of the words it lists.
@@ -544,6 +569,7 @@ pub fn search(
         corrected: Vec::new(),
         nothing,
         unranked: asked.order == Order::Relevance,
+        listable: found.places.len(),
     })
 }
 
@@ -769,8 +795,12 @@ fn ranked(
             })
             .collect()
     });
+    let (folds, unfolded) = folds(&scored, &sections);
+    let listable = if asked.fold { unfolded } else { scored.len() };
+    let mut counted = 0;
+    let mut unshown = false;
     let mut page_at: HashMap<String, usize> = HashMap::new();
-    for (n, (scored, matched)) in scored.iter().zip(places).enumerate() {
+    for ((scored, matched), (folded, of_page)) in scored.iter().zip(places).zip(folds) {
         let Some(section) = sections.get(scored.section) else {
             continue;
         };
@@ -785,9 +815,14 @@ fn ranked(
                 });
             }
         }
-        if n >= limit {
+        if asked.fold && folded {
             continue;
         }
+        if counted >= limit {
+            unshown = true;
+            continue;
+        }
+        counted += 1;
         let place = |block: &ReadBlock, range: Range<usize>| {
             let mut place = reading::place_in(index, section.reading, block, range);
             place.builds.clone_from(&section.builds);
@@ -838,14 +873,19 @@ fn ranked(
                 .map(|i| place(matched[i].0, matched[i].1.clone()))
                 .collect(),
             builds: section.builds.clone(),
+            folded,
+            page_sections: of_page,
+            page_command: None,
         });
     }
     let pages_matched = pages.len();
-    let (shown, all, pages) = if asked.summary {
+    let (shown, truncated, pages) = if asked.summary {
         pages.truncate(asked.limit);
-        (pages.len(), pages_matched, Some(pages))
+        (pages.len(), pages.len() < pages_matched, Some(pages))
     } else {
-        (listed.len(), scored.len(), None)
+        // A folded section isn't cut: the line after its page's third
+        // says how to list it.
+        (listed.len(), unshown, None)
     };
     Some(Searched {
         schema_version: SEARCH_SCHEMA_VERSION,
@@ -859,7 +899,7 @@ fn ranked(
         pages_matched,
         total: scored.len(),
         shown,
-        truncated: shown < all,
+        truncated,
         next_command: None,
         source_places: Vec::new(),
         not_searched_builds: Vec::new(),
@@ -868,7 +908,34 @@ fn ranked(
         corrected: corrected(&terms),
         nothing: None,
         unranked: false,
+        listable,
     })
+}
+
+/// For each of the `scored` sections, whether it's folded, its page having
+/// [`PAGE_SECTIONS`] sections before it, and how many sections its page has;
+/// then how many aren't folded.
+fn folds(scored: &[rank::Scored], sections: &[Section<'_>]) -> (Vec<(bool, usize)>, usize) {
+    let page = |scored: &rank::Scored| sections.get(scored.section).map(|s| &s.reading.page);
+    let mut of_page: HashMap<&RelPath, usize> = HashMap::new();
+    let mut before: Vec<usize> = Vec::with_capacity(scored.len());
+    for scored in scored {
+        let n = page(scored).map_or(0, |p| *of_page.entry(p).or_default());
+        before.push(n);
+        if let Some(p) = page(scored) {
+            *of_page.entry(p).or_default() += 1;
+        }
+    }
+    let folds: Vec<(bool, usize)> = scored
+        .iter()
+        .zip(before)
+        .map(|(scored, n)| {
+            let total = page(scored).and_then(|p| of_page.get(p)).copied();
+            (n >= PAGE_SECTIONS, total.unwrap_or_default())
+        })
+        .collect();
+    let unfolded = folds.iter().filter(|(folded, _)| !folded).count();
+    (folds, unfolded)
 }
 
 /// The sections, by their place in `sections`, that aren't `ranked` and
@@ -1292,6 +1359,7 @@ mod tests {
             summary: false,
             limit,
             order: Order::Path,
+            fold: false,
         }
     }
 
@@ -2181,5 +2249,55 @@ mod tests {
         assert_eq!(found.sections[0].page, "install.md");
         assert_eq!(found.shown, 5);
         assert!(found.truncated);
+    }
+
+    #[test]
+    fn a_page_after_its_third_section_is_folded() {
+        let project = quill();
+        let ranked = |fold, limit| {
+            search(
+                &project,
+                project.index(),
+                &Readings::default(),
+                &Search {
+                    order: Order::Relevance,
+                    fold,
+                    ..asked("sync", &[], limit)
+                },
+            )
+            .unwrap()
+        };
+        // Unfolded, as JSON lists them: every section in its place, the
+        // fourth and later of a page marked.
+        let all = ranked(false, 100);
+        let mut seen: HashMap<&str, usize> = HashMap::new();
+        for section in &all.sections {
+            let n = seen.entry(section.page.as_str()).or_default();
+            *n += 1;
+            assert_eq!(section.folded, *n > PAGE_SECTIONS, "{}", section.address);
+        }
+        assert!(all.sections.iter().any(|s| s.folded));
+        // Folded, as the text lists them: the marked ones left out, the
+        // others in the same order, and nothing counted as cut.
+        let text = ranked(true, 100);
+        let kept: Vec<&str> = all
+            .sections
+            .iter()
+            .filter(|s| !s.folded)
+            .map(|s| s.address.as_str())
+            .collect();
+        let listed: Vec<&str> = text.sections.iter().map(|s| s.address.as_str()).collect();
+        assert_eq!(listed, kept);
+        assert_eq!((text.total, text.truncated), (all.total, false));
+        let install = text
+            .sections
+            .iter()
+            .find(|s| s.page == "install-agent.md")
+            .unwrap();
+        assert!(install.page_sections > PAGE_SECTIONS);
+        // A folded section doesn't take a place under the limit.
+        let two = ranked(true, kept.len() - 1);
+        assert_eq!(two.sections.len(), kept.len() - 1);
+        assert!(two.truncated);
     }
 }
