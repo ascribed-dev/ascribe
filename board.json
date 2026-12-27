@@ -11657,13 +11657,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Messages: an unknown ascribe.toml key names the table's keys, and @permalink names @id {permalink=true}",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1554",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1554"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY8co",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1595"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Messages: an unknown ascribe.toml key names the table's keys, and @permalink names @id {permalink=true}"
     },
     {
@@ -11724,16 +11725,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe.nav: place the content root's pages after a top section?",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1558",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1558"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVY9Dw",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1593"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "ascribe.nav: place the content root's pages after a top section?"
     },
     {
@@ -11892,16 +11891,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "A content root at the repository's root: supported, with init and the default output folder?",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1579",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1579"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVaYEc",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1594"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "A content root at the repository's root: supported, with init and the default output folder?"
     },
     {
@@ -11928,13 +11925,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Give a page its type by path, for files another tool writes?",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1581",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1581"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVaYGU",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1599"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "Give a page its type by path, for files another tool writes?"
     },
     {
@@ -11980,8 +11978,11 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVabm0",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1600"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In review",
       "title": "ascribe search: score a long page's sections with their parent headings and their subject's opening"
     },
     {
@@ -11991,13 +11992,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe search: say in the text which needed words a section lacks",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1585",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1585"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVabms",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1596"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "ascribe search: say in the text which needed words a section lacks"
     },
     {
@@ -12040,14 +12042,31 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Accept a template, or a guide in a _ folder, that [project] exclude leaves out",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1588",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1588"
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVaoQA",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1598"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Done",
+      "title": "Accept a template, or a guide in a _ folder, that [project] exclude leaves out"
+    },
+    {
+      "content": {
+        "body": "From #1588. A type's template can now be in a folder `[project] exclude` leaves out, but `ascribe templates eject --to <folder>` still refuses such a folder: `folder_problem` in `crates/ascribe-check/src/type_files.rs` checks a folder before anything is written in it, and doesn't know `exclude`. So `ascribe init --content-root . --templates` still only suggests `eject --to .templates`.\n\n**Done looks like:**\n\n- `ascribe templates eject --to templates` works in a project whose `[project] exclude` leaves out every file eject writes there (for example `exclude = [\"templates/\"]` with `content-root = \".\"`), and still refuses a folder that a narrower pattern leaves only partly out.\n- The `init --content-root . --templates` refusal names that way beside `.templates`, if it's simple to follow.\n- A test in `crates/ascribe-templates/tests/all/` for each.\n\nTouches: crates/ascribe-check/src/type_files.rs (`folder_problem`), crates/ascribe-templates/src/eject.rs, crates/ascribe-templates/src/init.rs\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1597,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Let templates eject into a folder [project] exclude leaves out",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1597",
         "author": "KyleBlankRollins",
         "approved": true
       },
-      "id": "PVTI_lADOFAMH984BmgbCzhVaoQA",
+      "id": "PVTI_lADOFAMH984BmgbCzhVb0tk",
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "Ready",
-      "title": "Accept a template, or a guide in a _ folder, that [project] exclude leaves out"
+      "title": "Let templates eject into a folder [project] exclude leaves out"
     }
   ]
 }
