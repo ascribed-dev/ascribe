@@ -349,7 +349,8 @@ fn loaded(text: &str) -> Option<ascribe_model::ContentModel> {
 /// listing never reads, so it can be inside the content root (SPEC §2.1).
 fn content_root(given: &str) -> Result<RelPath, &'static str> {
     let path = RelPath::parse(given).map_err(|_| "isn't a relative path")?;
-    if !path.is_inside() {
+    // Nothing at all is a slip, not the project's folder, which is `.`.
+    if given.is_empty() || !path.is_inside() {
         return Err(
             "isn't the project's folder or a folder inside it; give the pages a folder of their own, such as `docs`, or `.` for pages beside the code",
         );

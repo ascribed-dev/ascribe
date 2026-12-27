@@ -343,13 +343,35 @@ fn a_content_root_given_is_written_and_its_pages_counted() {
 }
 
 #[test]
-fn a_content_root_outside_a_folder_of_its_own_is_refused_with_nothing_written() {
+fn a_content_root_outside_the_projects_folder_is_refused_with_nothing_written() {
     let dir = tempfile::tempdir().expect("a temporary folder");
-    for given in [".", "", "..", "../docs", "docs/../..", "/docs"] {
+    for given in ["", "..", "../docs", "docs/../..", "/docs"] {
         let error = run_in(dir.path(), false, Some(given)).expect_err(given);
         assert_eq!(error.code(), "init_content_root_refused", "{given}");
         assert!(error.to_string().contains(&format!("`{given}`")), "{error}");
     }
+    assert!(entries(dir.path()).is_empty());
+}
+
+#[test]
+fn the_projects_folder_is_a_content_root_for_pages_beside_the_code() {
+    for given in [".", "./", "docs/.."] {
+        let dir = tempfile::tempdir().expect("a temporary folder");
+        std::fs::write(dir.path().join("README.md"), "Hello.\n").expect("written");
+        let answer = run_in(dir.path(), false, Some(given)).expect(given);
+        assert_eq!(answer.content_root, ".", "{given}");
+        assert_eq!(answer.pages, 1, "{given}");
+        assert!(!answer.content_root_made, "{given}");
+        assert!(
+            read(dir.path(), "ascribe.toml").contains("content-root = \".\"\n"),
+            "{given}"
+        );
+    }
+    // Its templates would be read as pages.
+    let dir = tempfile::tempdir().expect("a temporary folder");
+    let error = run_in(dir.path(), true, Some(".")).expect_err("refused");
+    assert_eq!(error.code(), "init_content_root_refused");
+    assert!(error.to_string().contains("--to .templates"), "{error}");
     assert!(entries(dir.path()).is_empty());
 }
 
