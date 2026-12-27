@@ -17,6 +17,7 @@
       "address": "docs/keys.md#sign-webhooks",
       "title": "API keys",
       "heading": "Sign webhook events",
+      "parents": [],
       "description": "Create and rotate the API keys the Quill agent uses.",
       "score": 22.22,
       "has": [
@@ -68,6 +69,7 @@
       "address": "docs/webhooks.md",
       "title": "Webhooks",
       "heading": null,
+      "parents": [],
       "description": "Send an event to your own service when a page changes.",
       "score": 9.24,
       "has": [

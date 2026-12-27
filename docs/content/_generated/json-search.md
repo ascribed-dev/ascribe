@@ -18,6 +18,7 @@ The fields of [`schemas/search.schema.json`]({repo}/blob/v{version}/schemas/sear
 | `sections[].address` | `string` | yes | no | The section as `ascribe resolve` reads it: `file#id`, or `file` for the text before the first heading. |
 | `sections[].title` | `string` | yes | yes | The page's title, as a reader reads it. |
 | `sections[].heading` | `string` | yes | yes | The section's heading, as a reader reads it; `null` for the text before the first heading. |
+| `sections[].parents` | `string[]` | yes | no | The headings the section is under, outermost first, as a reader reads them: those between the page's title and its own heading. A heading that opens the page with every other under it names the page as its title does, and isn't one of them (decision #1602). |
 | `sections[].description` | `string` | yes | yes | The page's description: the field its type marks `role = "description"`. |
 | `sections[].score` | `number` | yes | no | How well it matches: higher is better. It orders the sections of one search, and means nothing beside another's. |
 | `sections[].has` | `string[]` | yes | no | The query's words and phrases it has, as the query writes them, a phrase in its quotes, its stop words included, in the query's order. |

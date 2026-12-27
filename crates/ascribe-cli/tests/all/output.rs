@@ -1344,6 +1344,31 @@ fn resolve_site() {
     );
 }
 
+/// A project of one page longer than 20,000 characters of text, where a
+/// subsection, `### Rotate a key`, has the word "webhook" only in the
+/// heading it's under, `## Webhooks`.
+fn long_admin_guide() -> TempDir {
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    write(
+        dir.path(),
+        "ascribe.toml",
+        "spec = \"0.1\"\n\n[project]\ncontent-root = \"docs\"\n",
+    );
+    let mut page = String::from(
+        "---\ntitle: Admin guide\n---\n\nRun and look after a Quill server.\n\n\
+         ## Webhooks\n\nThe server posts an event to each webhook you add.\n\n\
+         ### Rotate a key\n\nMake a new signing key, deploy it, then delete the old one.\n",
+    );
+    for n in 1..=250 {
+        page.push_str(&format!(
+            "\n## Backups {n}\n\nCopy the data folder to another disk each night, \
+             and keep a week of copies before the oldest is removed.\n"
+        ));
+    }
+    write(dir.path(), "docs/guide.md", &page);
+    dir
+}
+
 /// `ascribe search` on `examples/quill`, run from the repository's root:
 /// the command reference's examples.
 #[test]
@@ -1387,6 +1412,13 @@ fn search() {
     expect(
         "search-folded.txt",
         &stdout(&run(&root, &["search", "sync", "--config", quill], 0)),
+    );
+    // A section of a long page found by its parent heading's words names
+    // the headings it's under (#1602).
+    let long = long_admin_guide();
+    expect(
+        "search-parents.txt",
+        &stdout(&run(long.path(), &["search", "rotate webhook keys"], 0)),
     );
     // Every place, in path order.
     expect(

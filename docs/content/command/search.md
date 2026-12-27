@@ -26,13 +26,17 @@ By default, search lists sections, best first: a section is a page's text under 
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/search.txt
 
-Each section is `file:line:` where its heading is, then the page's title, the heading, and its id, and the builds that publish it when they aren't all of those searched. `file#id` is the section's address, which [`ascribe resolve`](questions.md#cli-resolve) reads. The first section of each page shown gives the page's description after `>`. Then come the places in its text that have a word the query needs, at most three, each as path order shows a place: the three with the most of the query's words, in the page's order, and a long block cut where most of them are together, not at its start. A section that matches through its title, description, or heading alone has none. The text lists 10 sections, and JSON 100, unless `--limit` says otherwise.
+Each section is `file:line:` where its heading is, then the page's title, the headings it's under, the heading, and its id, and the builds that publish it when they aren't all of those searched. `file#id` is the section's address, which [`ascribe resolve`](questions.md#cli-resolve) reads. The first section of each page shown gives the page's description after `>`. Then come the places in its text that have a word the query needs, at most three, each as path order shows a place: the three with the most of the query's words, in the page's order, and a long block cut where most of them are together, not at its start. A section that matches through its title, description, or heading alone has none. The text lists 10 sections, and JSON 100, unless `--limit` says otherwise.
 
 A section that lacks a word the query needs says which on the next line, such as `lacks: sign`; common words such as `how` aren't named, since a section needn't have them. When the first sections lack a rare word the query needs, they may be the wrong ones: search for that word alone.
 
 The text lists at most three sections of one page, its best, so that one page doesn't fill the answer and hide the others that speak of the subject. After a page's third, a line says how many more of its sections match and gives the command that lists them: the same search with the page's path after the query. A search kept to one page lists all its sections. The sections left out don't count toward the 10, so the next pages' sections take their places; when the list is cut, its last line says how many sections the text lists, three a page, and the command that lists them. JSON lists them in their places, each marked `folded`. `ascribe search sync --config examples/quill`:
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/search-folded.txt
+
+The headings a section is under come between the title and its own, outermost first, on any page; a heading that opens the page with every other heading under it, as a file's one `#` heading is, names the page as its title does and isn't one of them. On a long page a section can rank on those headings' words, as the next list says, and its line shows where they are. `ascribe search "rotate webhook keys"` on a long admin guide, where only `## Webhooks` says "webhook":
+
+@snippet {lang=text}: code:crates/ascribe-cli/tests/output/search-parents.txt
 
 How a section is ranked:
 
@@ -149,7 +153,7 @@ With `--format json`, the document is a contract of its own, whose schema is in 
 
 @snippet {lang=json, phrases=true}: code:crates/ascribe-cli/tests/output/search-ranked.json
 
-Each section has the page's `file`, from the project's folder, the `line` of its heading, or of the title before the first heading, the page's content path as `page`, the heading's `id`, null before the first heading, and its `address`, `file#id`. Then the page's `title` and `description`, the `heading`, and the `score`, which orders the sections of one search and means nothing beside another's. `has` is the query's words and phrases it has, its common words included, and `lacks` those a match needs that it doesn't. `places` is the places in its text that have a word, at most three, each as in path order's `places`, and `places_total` how many there are. `builds` is the builds that publish it, `type` is its page's type, and `folded` is true when its page has three sections before it, so the text leaves it out.
+Each section has the page's `file`, from the project's folder, the `line` of its heading, or of the title before the first heading, the page's content path as `page`, the heading's `id`, null before the first heading, and its `address`, `file#id`. Then the page's `title` and `description`, the `heading`, the `parents`, the headings it's under, outermost first, and the `score`, which orders the sections of one search and means nothing beside another's. `has` is the query's words and phrases it has, its common words included, and `lacks` those a match needs that it doesn't. `places` is the places in its text that have a word, at most three, each as in path order's `places`, and `places_total` how many there are. `builds` is the builds that publish it, `type` is its page's type, and `folded` is true when its page has three sections before it, so the text leaves it out.
 
 `total` is how many sections match, `pages_matched` how many pages they're on, and `shown` how many are listed.
 

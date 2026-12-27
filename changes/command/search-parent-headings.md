@@ -1,0 +1,1 @@
+- **`ascribe search` names the headings a section is under.** A section's line reads `Admin guide › Webhooks › Rotate a key`, and JSON gives them as `parents`. See [`ascribe search`](docs/content/command/search.md#sections-best-first).

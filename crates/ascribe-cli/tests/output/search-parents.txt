@@ -1,0 +1,7 @@
+docs/guide.md:11: Admin guide › Webhooks › Rotate a key #rotate-a-key
+    docs/guide.md:13: Make a new signing key, deploy it, then delete the old one.
+docs/guide.md:7: Admin guide › Webhooks #webhooks
+    lacks: rotate, keys
+    docs/guide.md:9: The server posts an event to each webhook you add.
+
+2 sections match, on 1 page, best first; `--order path` lists every place.
