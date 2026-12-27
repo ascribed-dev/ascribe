@@ -1804,6 +1804,27 @@ fn a_page_path_in_code_marks_with_no_page_is_advice() {
     );
 }
 
+/// A path wrapped where a space was is read with the space, and the page
+/// with its name, spaces and all, is named.
+#[test]
+fn a_page_path_wrapped_at_a_space_names_the_page_with_its_name() {
+    let p = project(&[
+        ("guides/Install on Windows.md", &page("Run the installer.")),
+        (
+            "index.md",
+            &page("It was in `guides/old/Install on\nWindows.md`."),
+        ),
+    ]);
+    let d = one(&p);
+    assert_eq!(d.slug.as_str(), "code-path-missing");
+    assert!(
+        d.message
+            .contains("`guides/old/Install on Windows.md` names a page that isn't there, but `guides/Install on Windows.md` has its name"),
+        "{}",
+        d.message
+    );
+}
+
 /// A quoted phrase beside a link that's close to one heading is offered a
 /// fix that links to the heading and writes its text.
 #[test]

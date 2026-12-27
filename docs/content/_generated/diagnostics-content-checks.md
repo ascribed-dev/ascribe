@@ -329,7 +329,7 @@
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) with `@intended` above the block, or under the heading for a heading · Ascribe's own, not in SPEC
 
-**When:** A code span is the path of a Markdown file under the content root, and no file is there. A path counts as one when it ends in `.md` and starts with a folder of the content root, with the content root's own path from the project root, or with `./` or `../` from the page; a file's name alone isn't looked at. A code span wrapped over two lines is joined first.
+**When:** A code span is the path of a Markdown file under the content root, and no file is there. A path counts as one when it ends in `.md` and starts with a folder of the content root, with the content root's own path from the project root, or with `./` or `../` from the page, even with spaces in its names; a file's name alone isn't looked at. A code span wrapped over two lines is read with one space at the break and with none, and reported when neither names a file.
 
 **Message:** `{path}` names a page that isn't there; if it moved, write where it is now, or link to it, so a check sees the next move
 
