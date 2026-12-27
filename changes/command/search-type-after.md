@@ -1,0 +1,1 @@
+- **A page type can come after the others in `ascribe search`.** `search = "after"` on a type lists its pages' sections after every other match, under a line naming the type, and JSON gives each section's `type`. See [`ascribe search`](docs/content/command/search.md#sections-best-first).

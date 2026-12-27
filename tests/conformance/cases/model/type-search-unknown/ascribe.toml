@@ -1,0 +1,6 @@
+spec = "0.1"
+
+[types.guide]
+
+[types.record]
+search = "last"

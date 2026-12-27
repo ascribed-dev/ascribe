@@ -389,6 +389,13 @@
             "string",
             "null"
           ]
+        },
+        "type": {
+          "description": "The type of its page (decision #1568).",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
@@ -406,6 +413,7 @@
         "places",
         "places_total",
         "builds",
+        "type",
         "folded"
       ],
       "type": "object"
