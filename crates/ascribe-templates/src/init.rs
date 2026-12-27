@@ -248,10 +248,11 @@ pub fn init(request: &Init<'_>) -> Result<InitAnswer, InitError> {
         reason,
     };
     // The templates go in `templates/`, where the project's folder as the
-    // content root would read them as pages.
+    // content root would read them as pages: `.templates`, or `templates/`
+    // once `[project] exclude` leaves it out, can hold them.
     if request.templates && given.as_ref().is_some_and(RelPath::is_root) {
         return Err(refused(
-            "can't hold the templates, which would be read as pages there; run `ascribe init --content-root .` without --templates, then `ascribe templates eject --to .templates`, a folder the content root never reads",
+            "can't hold the templates, which would be read as pages there; run `ascribe init --content-root .` without --templates, then `ascribe templates eject --to .templates`, a folder the content root never reads, or add `exclude = [\"templates/\"]` to [project] and run `ascribe templates eject`",
         ));
     }
     let unloaded = || refused("can't be written in `ascribe.toml`");

@@ -372,7 +372,49 @@ fn the_projects_folder_is_a_content_root_for_pages_beside_the_code() {
     let error = run_in(dir.path(), true, Some(".")).expect_err("refused");
     assert_eq!(error.code(), "init_content_root_refused");
     assert!(error.to_string().contains("--to .templates"), "{error}");
+    assert!(
+        error.to_string().contains("`exclude = [\"templates/\"]`"),
+        "{error}"
+    );
     assert!(entries(dir.path()).is_empty());
+}
+
+/// The other way the refusal names: `init` without the templates, then
+/// `exclude = ["templates/"]`, then eject into `templates/`.
+#[test]
+fn the_templates_go_in_a_folder_exclude_leaves_out_beside_the_code() {
+    let dir = tempfile::tempdir().expect("a temporary folder");
+    run_in(dir.path(), false, Some(".")).expect("started");
+    let text = read(dir.path(), "ascribe.toml").replace(
+        "content-root = \".\"\n",
+        "content-root = \".\"\nexclude = [\"templates/\"]\n",
+    );
+    std::fs::write(dir.path().join("ascribe.toml"), &text).expect("written");
+    let file = ascribe_check::LOADER
+        .load_model(&dir.path().join("ascribe.toml"))
+        .expect("the model loads");
+    assert!(file.model.is_excluded("templates/how-to.md"));
+    let fs = ascribe_resolve::DiskFs::new(
+        dir.path(),
+        &ascribe_resolve::Layout::from_model(&file.model),
+    );
+    let to = RelPath::parse("templates").expect("a relative path");
+    let answer = ascribe_templates::eject(
+        &ascribe_templates::Eject {
+            root: dir.path(),
+            model: &file.model,
+            model_text: &file.text,
+            names: &[],
+            to: &to,
+            ascribe_version: "9.9.9",
+            keep_type: false,
+            dry_run: false,
+        },
+        &fs,
+    )
+    .expect("ejected");
+    assert!(answer.refused.is_empty());
+    assert!(dir.path().join("templates/how-to.md").exists());
 }
 
 #[test]

@@ -502,11 +502,21 @@ fn shown(folder: &RelPath) -> &str {
 /// Why no type can name a file in `folder`, a path from the project's
 /// folder, in words, when none can: it's above the project's folder, a link
 /// on the way leads there, it's where the content root's listing would read
-/// its files as pages, or it's in the output directory. The rule [`check`] holds each file to, for a folder that
-/// needn't exist yet: `ascribe templates eject` asks it before writing one.
-pub fn folder_problem(folder: &RelPath, layout: &Layout, fs: &dyn FileSystem) -> Option<String> {
+/// its files as pages, or it's in the output directory. The rule [`check`]
+/// holds each file to, for a folder that needn't exist yet: `ascribe
+/// templates eject` asks it before writing one. `files` are the files, from
+/// the project's folder, that would be written in `folder`: a folder in the
+/// content root is no problem when `model`'s `[project] exclude` leaves out
+/// every one of them.
+pub fn folder_problem(
+    folder: &RelPath,
+    files: &[RelPath],
+    layout: &Layout,
+    fs: &dyn FileSystem,
+    model: &ContentModel,
+) -> Option<String> {
     let words = |place: Place| place.words(layout);
-    if let Some(place) = where_it_is(folder, layout, fs, None) {
+    if let Some(place) = where_folder_is(folder, files, layout, fs, model) {
         return Some(words(place));
     }
     let real = fs.real_path(folder)?;
@@ -518,10 +528,42 @@ pub fn folder_problem(folder: &RelPath, layout: &Layout, fs: &dyn FileSystem) ->
             .real_path(&layout.output_dir)
             .unwrap_or_else(|| layout.output_dir.clone()),
     };
-    where_it_is(&real, &real_layout, fs, None).map(|place| match place {
+    // The files where the link leads, which is where they'd be written.
+    let real_files: Vec<RelPath> = files
+        .iter()
+        .filter_map(|file| real.join(file.relative_to(folder)?.as_str()).ok())
+        .collect();
+    where_folder_is(&real, &real_files, &real_layout, fs, model).map(|place| match place {
         Place::Outside => words(Place::Link),
         other => words(other),
     })
+}
+
+/// Where `folder`, from the project's folder, is, when no type can name a
+/// file written there: [`where_it_is`], but a folder in the content root is
+/// somewhere a type can name a file when `model`'s `[project] exclude`
+/// leaves out each of `files`, those that would be written there, unless
+/// it's in the output directory too.
+fn where_folder_is(
+    folder: &RelPath,
+    files: &[RelPath],
+    layout: &Layout,
+    fs: &dyn FileSystem,
+    model: &ContentModel,
+) -> Option<Place> {
+    match where_it_is(folder, layout, fs, None) {
+        Some(Place::Content)
+            if files
+                .iter()
+                .all(|file| !read_as_page(file, layout, fs, Some(model))) =>
+        {
+            folder
+                .relative_to(&layout.output_dir)
+                .is_some()
+                .then_some(Place::Output)
+        }
+        place => place,
+    }
 }
 
 /// Where the file at `path`, from the project's folder, is, when the type

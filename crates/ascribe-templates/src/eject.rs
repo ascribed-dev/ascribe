@@ -262,8 +262,9 @@ pub struct Eject<'a> {
 ///
 /// # Errors
 ///
-/// The folder is in the content root or the output directory, or outside the
-/// project's folder; `templates.lock` is there and can't be read as one; the
+/// The folder is in the content root, where `[project] exclude` doesn't
+/// leave out every file eject writes, or in the output directory, or
+/// outside the project's folder; `templates.lock` is there and can't be read as one; the
 /// types can't be added to `ascribe.toml`; or a file can't be written. A
 /// template refused isn't an error: the answer lists it, and nothing is
 /// written.
@@ -282,7 +283,21 @@ pub fn eject(request: &Eject<'_>, fs: &dyn FileSystem) -> Result<EjectAnswer, Ej
     };
     let chosen = chosen(&set, request.names, &mut answer.refused);
     let layout = Layout::from_model(request.model);
-    if let Some(reason) = ascribe_check::type_files::folder_problem(request.to, &layout, fs) {
+    // `[project] exclude` may leave out every file eject writes in a folder
+    // of the content root, which a type can then name.
+    let writes: Vec<RelPath> = chosen
+        .iter()
+        .flat_map(|t| {
+            [t.template.as_str(), t.guide.as_str()]
+                .into_iter()
+                .chain(t.notes().map(|n| n.name))
+        })
+        .chain([LOCK_FILE])
+        .map(|file| at(request.to, file))
+        .collect();
+    if let Some(reason) =
+        ascribe_check::type_files::folder_problem(request.to, &writes, &layout, fs, request.model)
+    {
         return Err(EjectError::Folder {
             folder: shown(request.to),
             reason,

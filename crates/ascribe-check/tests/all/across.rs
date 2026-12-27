@@ -519,11 +519,13 @@ fn with_the_content_root_at_the_project_a_folder_is_left_out_with_or_without_sta
         ("README.md", "---\ntitle: Home\n---\n\nText.\n"),
         ("node_modules/dep/README.md", BROKEN),
         (".cache/x.md", BROKEN),
+        (".notes.md", BROKEN),
     ];
     for exclude in [
         "\"**/node_modules/\"",
         "\"node_modules\"",
         "\".cache/*.md\"",
+        "\".notes.md\"",
     ] {
         let p = project_at_root(exclude, &files);
         let all = check_all_builds(&p);
@@ -531,7 +533,7 @@ fn with_the_content_root_at_the_project_a_folder_is_left_out_with_or_without_sta
         assert_eq!(
             unmatched(&all),
             [format!(
-                "`{written}` in `[project] exclude` names files the content root already leaves out, in a folder named `node_modules` or whose name starts with `.`, so it leaves nothing more out"
+                "`{written}` in `[project] exclude` names files the content root already leaves out, in a folder named `node_modules`, or whose name, or a folder's on the way, starts with `.`, so it leaves nothing more out"
             )],
             "{exclude}"
         );

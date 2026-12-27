@@ -54,7 +54,7 @@ Every `.md` file in the repository is then a page, in the folders it's in: `pack
 
 The build's output, `.ascribe/build`, is inside the content root, which is allowed because the content root never reads a folder whose name starts with `.`. An `output-dir` that's inside the content root and in no such folder is an error ([`model-output-overlaps-content`](content-model/index.md#3-project)).
 
-Two folders must be outside the content root, so a project whose content root is its own folder can't have them: [`memos/`](writing/memos.md), and the copies of a [source in another repository](examples/docs-repository.md), `sources/<name>/`. Nor can `init` take `--templates` there, since `templates/` would be read as pages: run `init` without it, then `ascribe templates eject --to .templates`.
+Two folders must be outside the content root, so a project whose content root is its own folder can't have them: [`memos/`](writing/memos.md), and the copies of a [source in another repository](examples/docs-repository.md), `sources/<name>/`. Nor can `init` take `--templates` there, since `templates/` would be read as pages: run `init` without it, then `ascribe templates eject --to .templates`, or add `"templates/"` to `exclude` and run `ascribe templates eject`.
 
 ### Give many pages a type
 

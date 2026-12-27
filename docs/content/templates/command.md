@@ -45,7 +45,7 @@ ascribe templates eject how-to
 
 @include: ../_generated/cli-templates-eject-options.md
 
-For each template, it writes the template, its guide, and Ascribe's notes on the type into `templates/`, beside `ascribe.toml`, or into `--to`'s folder, which is a path from the current folder. The folder must be inside the folder `ascribe.toml` is in, and outside the output folder and the content root, where no type can name a file, unless its name, or a folder's on the way, starts with `.`, which the content root's pages skip. Then it adds the type at the end of `ascribe.toml`, changing nothing above it, so its comments and order stay as they are:
+For each template, it writes the template, its guide, and Ascribe's notes on the type into `templates/`, beside `ascribe.toml`, or into `--to`'s folder, which is a path from the current folder. The folder must be inside the folder `ascribe.toml` is in, and outside the output folder and the content root, where no type can name a file, unless its name, or a folder's on the way, starts with `.`, which the content root's pages skip, or [`[project] exclude`](../content-model/index.md#leaving-files-out) leaves out every file it writes there, as `exclude = ["templates/"]` does for `templates/`. Then it adds the type at the end of `ascribe.toml`, changing nothing above it, so its comments and order stay as they are:
 
 ```toml
 [types.how-to]

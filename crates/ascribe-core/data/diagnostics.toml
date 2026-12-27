@@ -5650,7 +5650,7 @@ reference = "content-model/index.md#leaving-files-out"
 when = "A pattern in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out"
 message = "`{pattern}` in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out"
 messages.folder = "`{pattern}` in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out; to leave out everything in the folder `{pattern}`, write `{pattern}/`"
-messages.skipped = "`{pattern}` in `[project] exclude` names files the content root already leaves out, in a folder named `node_modules` or whose name starts with `.`, so it leaves nothing more out"
+messages.skipped = "`{pattern}` in `[project] exclude` names files the content root already leaves out, in a folder named `node_modules`, or whose name, or a folder's on the way, starts with `.`, so it leaves nothing more out"
 fix = "Fix the pattern so it matches the files to leave out, written from the content root: `archive/` or `archive/**` for everything in the folder `archive`, and `drafts/*.md` for the pages directly in `drafts`. A name with no `/` or wildcard, such as `archive`, matches only a file of that name. Remove the pattern once nothing it named is left in the content root, and one that names a folder named `node_modules` or whose name starts with `.`, which the content root leaves out by itself, at any depth."
 
 [[diagnostic]]
