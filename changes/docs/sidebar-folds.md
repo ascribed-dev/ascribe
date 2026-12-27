@@ -1,0 +1,1 @@
+- **The docs' sidebar folds its sections.** Each section is one row, and only the one holding the page you're on is open, so the whole sidebar fits on one screen. See [the docs](docs/content/index.md).

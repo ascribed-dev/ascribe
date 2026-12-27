@@ -624,7 +624,6 @@ pre {
   font: var(--type-small) var(--font);
 }
 
-.sidebar h2,
 .toc h2 {
   margin: 0 0 0.5rem;
   padding-inline: 0.5rem;
@@ -634,8 +633,83 @@ pre {
   text-transform: uppercase;
 }
 
-.sidebar section + section {
-  margin-top: 1.5rem;
+/* Each top section folds: its label is a <summary> with a chevron, open when it holds the current page (src/components/Sidebar.astro). */
+.sidebar summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.sidebar summary::-webkit-details-marker {
+  display: none;
+}
+
+.sidebar .group > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.sidebar .group > summary::after {
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-right: 0.15rem;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  content: "";
+  transform: rotate(-45deg);
+}
+
+.sidebar .group[open] > summary::after {
+  transform: rotate(45deg);
+}
+
+.sidebar summary:hover {
+  background: var(--surface);
+}
+
+.sidebar .group > ul {
+  margin: 0.125rem 0 0.5rem 0.5rem;
+  padding-left: 0.25rem;
+  border-left: 1px solid var(--border);
+}
+
+/* A nested section's pages fold under its own page, behind a count beside its link. */
+.sidebar li.folds {
+  position: relative;
+}
+
+.sidebar li.folds > a {
+  padding-right: 2.75rem;
+}
+
+.sidebar li.folds > details > summary {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius);
+  color: var(--muted);
+  font: var(--type-caption) var(--font);
+  line-height: 1.75;
+}
+
+.sidebar li.folds > details > summary::before {
+  border-block: 0.25rem solid transparent;
+  border-left: 0.35rem solid currentcolor;
+  content: "";
+}
+
+.sidebar li.folds > details[open] > summary::before {
+  transform: rotate(90deg);
 }
 
 .sidebar ul,

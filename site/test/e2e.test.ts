@@ -713,17 +713,81 @@ test("the sidebar lists the pages and marks the current one", async () => {
 test("the sidebar is the docs' navigation, entry by entry", async () => {
   const fixture = path.join(siteDir, "test", "fixtures", "sidebar.json");
   const page = await open("/docs/");
+  // Every group and folded list opened, so each page is read as a reader sees it.
+  await page.evaluate(() => {
+    for (const details of document.querySelectorAll<HTMLDetailsElement>("#sidebar details"))
+      details.open = true;
+  });
   const groups = await page.evaluate(() =>
-    [...document.querySelectorAll("#sidebar section")].map((section) => ({
-      label: section.querySelector("h2")?.textContent ?? "",
-      pages: [...section.querySelectorAll("li")].map((li) => ({
-        href: li.querySelector("a")?.getAttribute("href") ?? "",
-        label: li.textContent?.trim() ?? "",
-        ...(li.classList.contains("nested") ? { nested: true } : {}),
-      })),
+    [...document.querySelectorAll("#sidebar details.group")].map((group) => ({
+      label: group.querySelector(":scope > summary")?.textContent ?? "",
+      pages: [...group.querySelectorAll("li")].map((li) => {
+        const link = li.querySelector(":scope > a");
+        return {
+          href: link?.getAttribute("href") ?? "",
+          label: link?.textContent?.trim() ?? "",
+          ...(li.classList.contains("nested") ? { nested: true } : {}),
+        };
+      }),
     })),
   );
   expect(groups).toEqual(JSON.parse(readFileSync(fixture, "utf8")));
+  await page.close();
+});
+
+// Each group folds (src/components/Sidebar.astro): the build opens only the
+// one holding the current page, and a nested section's pages stay folded
+// under its own page until the current page is that page or among them.
+test("the sidebar opens only the current page's group, and fits on one screen", async () => {
+  const page = await open("/docs/checks/baseline/");
+  const groups = page.locator("#sidebar details.group");
+  const current = page.locator("#sidebar details.group[open]");
+  expect(await current.count()).toBe(1);
+  expect(await current.locator(":scope > summary").textContent()).toBe("Checks and reports");
+  expect(await current.locator('a[aria-current="page"]').isVisible()).toBe(true);
+  // Every group's row is on the first screen, the open one's pages included.
+  const last = await groups.last().locator(":scope > summary").boundingBox();
+  expect(last && last.y + last.height).toBeLessThanOrEqual(900);
+  // Diagnostics' pages are folded, behind a count that names them.
+  const diagnostics = current.locator("li.folds", {
+    has: page.locator(':scope > a[href="/docs/checks/diagnostics/"]'),
+  });
+  const count = diagnostics.locator(":scope > details > summary");
+  expect(await count.getAttribute("aria-label")).toMatch(/^\d+ pages in Diagnostics$/);
+  const folded = diagnostics.locator("li").first();
+  expect(await folded.isVisible()).toBe(false);
+  await count.click();
+  expect(await folded.isVisible()).toBe(true);
+  await page.close();
+});
+
+test("a closed sidebar group opens on a click", async () => {
+  const page = await open("/docs/checks/baseline/");
+  const review = page.locator("#sidebar details.group", {
+    has: page.locator(":scope > summary", { hasText: /^Review$/ }),
+  });
+  expect(await review.getAttribute("open")).toBeNull();
+  const first = review.locator("a").first();
+  expect(await first.isVisible()).toBe(false);
+  await review.locator(":scope > summary").click();
+  expect(await first.isVisible()).toBe(true);
+  await page.close();
+});
+
+test("a nested section's pages are open when the current page is among them", async () => {
+  const page = await open("/docs/checks/diagnostics/content-checks/");
+  const current = page.locator('#sidebar a[aria-current="page"]');
+  expect(await current.isVisible()).toBe(true);
+  const folds = page.locator("#sidebar li.folds", {
+    has: page.locator(':scope > a[href="/docs/checks/diagnostics/"]'),
+  });
+  expect(await folds.locator(":scope > details").getAttribute("open")).not.toBeNull();
+  // On Diagnostics' own page too.
+  await page.goto(`${server.url}/docs/checks/diagnostics/`);
+  expect(await folds.locator(":scope > details").getAttribute("open")).not.toBeNull();
+  // And not from a page beside it.
+  await page.goto(`${server.url}/docs/checks/baseline/`);
+  expect(await folds.locator(":scope > details").getAttribute("open")).toBeNull();
   await page.close();
 });
 
@@ -809,6 +873,19 @@ test("at phone width, the sidebar opens from the menu and nothing scrolls sidewa
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBe(0);
+  await page.close();
+});
+
+test("at phone width, the menu moves focus into the sidebar on a page with no current page", async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
+  await page.goto(`${server.url}/no/such/page/`);
+  // Every group is closed here, so focus goes to the first group's summary.
+  expect(await page.locator("#sidebar details.group[open]").count()).toBe(0);
+  await page.getByRole("button", { name: "Menu" }).click();
+  expect(
+    await page.evaluate(() => document.getElementById("sidebar")?.contains(document.activeElement)),
+  ).toBe(true);
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("SUMMARY");
   await page.close();
 });
 
