@@ -21,6 +21,10 @@
             "label": "Bring existing docs to Ascribe"
           },
           {
+            "href": "/docs/from-another-tool/",
+            "label": "Coming from another tool"
+          },
+          {
             "href": "/docs/install/",
             "label": "Install Ascribe"
           },

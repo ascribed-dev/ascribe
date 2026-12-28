@@ -23,7 +23,7 @@ label = "Reference"
 [[sections]]
 folder = ""
 part = "Write"
-pages = ["getting-started.md", "how-it-works.md", "existing-docs.md", "install.md", "troubleshooting.md", "glossary.md"]
+pages = ["getting-started.md", "how-it-works.md", "existing-docs.md", "from-another-tool.md", "install.md", "troubleshooting.md", "glossary.md"]
 
 [[sections]]
 folder = "writing/"

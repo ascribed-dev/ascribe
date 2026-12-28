@@ -1034,6 +1034,7 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `examples/sources.md` | `ascribe sources` and `observe` | reference |
 | `examples/tested.md` | Show what an example was tested with | how-to |
 | `existing-docs.md` | Bring existing docs to Ascribe | how-to |
+| `from-another-tool.md` | Coming from Docusaurus, Starlight, MkDocs, or Hugo | reference |
 | `getting-started.md` | Getting started | tutorial |
 | `glossary.md` | Glossary | reference |
 | `how-it-works.md` | How Ascribe works | concept |
