@@ -71,7 +71,7 @@ The layout keeps the character set, the viewport, icons, theme colors, styles, t
 
 Of a [versioned build](../astro/reference.md#versions), a page is listed only when its canonical address is its own, so an older line adds only the pages the current line has nothing in the place of, and each current page is listed once.
 
-A sitemap needs absolute addresses, so a site with no `site` (`[consumer] site`, or Astro's) gets none, and the build warns. A site with its own `sitemap.xml` in `public/` keeps it, the integration writes none, and `robots.txt` points to the site's.
+A sitemap needs absolute addresses, so it needs the site's address: `[consumer] site`, which the integration gives Astro when Astro's own `site` isn't set, or Astro's `site`. A site with neither gets none, and the build warns. Canonical links are different: they come from the page records, so they need `[consumer] site` itself. A site with its own `sitemap.xml` in `public/` keeps it, the integration writes none, and `robots.txt` points to the site's.
 
 ## `robots.txt`
 
@@ -128,7 +128,7 @@ Each rule is for one exact path, never a pattern, so a rule for a page can't rea
 
 ## The host's files
 
-`[consumer] host` names the host the site is deployed to. With it, each build writes that host's own files in its site output, in `_ascribe/host/` ([output-layout contract](../contracts/output-layout.md#19-the-hosts-files)), and `@ascribed/astro` places them at the root of the built site, where the host reads them. `"netlify"` is the one host Ascribe writes for, and Cloudflare Pages reads the same files:
+`[consumer] host` names the host the site is deployed to. With it, each build writes that host's own files in its site output, in `_ascribe/host/` ([output-layout contract](../contracts/output-layout.md#19-the-hosts-files)), and `@ascribed/astro` places them at the root of the built site, where the host reads them. `"netlify"` is the one host Ascribe writes for, and Cloudflare Pages reads part of what it writes, as [on Cloudflare Pages](#on-cloudflare-pages) says:
 
 ```toml
 [consumer]
@@ -148,3 +148,10 @@ With several projects, each file holds the lines of each project that sets `host
 - **A site whose Astro `base` isn't `/`** has no root to write the files to, so the build prints the lines instead, for the host's own configuration.
 
 Without `host`, nothing is written for a host, and the redirects and headers are in `_ascribe/redirects.json` and `_ascribe/headers.json`, for a deploy step to read.
+
+### On Cloudflare Pages
+
+Cloudflare Pages reads files named `_headers` and `_redirects` at the root too, so set `host = "netlify"` there. It reads less of them than Netlify does:
+
+- **`_headers`:** every line, up to 100 rules. There's one rule for each Markdown version, so a larger site gives the rules to a Worker instead ([Serve the Markdown versions](../astro/serve-markdown.md)).
+- **`_redirects`:** only the plain `301` lines, which are the [recorded moves](redirects.md). It ignores the lines it doesn't support: a line that matches a query parameter, a status with `!`, and a `404` or `410` status. So a [permalink's address](redirects.md#permalinks-on-netlify) is served by its forwarding page, which forwards in the browser, a retired permalink's page answers 200 instead of 410, and a [retired address](redirects.md#a-retired-addresss-page) gets the site's not-found page instead of the page that says why it was removed.

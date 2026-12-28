@@ -15,7 +15,7 @@ A site has readers that aren't people: search engines, the crawlers that gather 
 
 Each build writes every page's record, with its title, description, canonical address, and listing, and the project's crawler rules, to `_ascribe/pages.json` in the site output ([output-layout contract](../contracts/output-layout.md#13-the-page-records)). A site writes its head, sitemap, and `robots.txt` from the records: `@ascribed/astro` does, as [the head, sitemap, `robots.txt`, and headers](site.md) says, and any other generator can read the same file. `llms.txt` and the Markdown versions are written by the build itself.
 
-A canonical address needs [`[consumer] site`](../content-model/output.md#consumer): without it, a site gets no canonical links and no sitemap, which needs absolute addresses.
+Canonical links need [`[consumer] site`](../content-model/output.md#consumer): without it, the pages have no canonical address. The sitemap needs absolute addresses, so it needs the site's address: `[consumer] site`, which `@ascribed/astro` gives Astro when Astro's own `site` isn't set, or Astro's `site`. With neither, a site gets no sitemap ([the sitemap](site.md#the-sitemap)).
 
 ## How a page is listed
 
