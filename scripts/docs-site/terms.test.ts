@@ -8,7 +8,9 @@
 // source, which this test names. Two kinds of text are left out: what's quoted
 // from SPEC §8.2's table, since SPEC is a contract whose words change only by
 // a decision, and a diagnostic's message, which is the program's output, left
-// as it is on purpose (#1353, #1361).
+// as it is on purpose (#1353, #1361). The `ascribe.toml` contract's tables of
+// validation rules, `validation-*.md`, are left out whole: they're the
+// contract's text, which `.vale.ini` doesn't hold to the terms either (#1647).
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -71,7 +73,7 @@ test("generated pages write the settled terms", () => {
   const quoted = specConditions();
   const found: string[] = [];
   for (const file of readdirSync(generated)
-    .filter((name) => name.endsWith(".md"))
+    .filter((name) => name.endsWith(".md") && !name.startsWith("validation-"))
     .sort()) {
     const lines = prose(readFileSync(path.join(generated, file), "utf8"), quoted);
     lines.forEach((line, i) => {

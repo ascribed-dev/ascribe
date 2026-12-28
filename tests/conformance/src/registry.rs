@@ -141,6 +141,11 @@ pub struct Entry {
     /// an entry whose `when` is as long as `summary-long`'s limit or longer.
     #[serde(default)]
     pub summary: Option<String>,
+    /// For a loader rule, the rule a loader enforces, as the `ascribe.toml`
+    /// format contract states it: its tables of validation rules are
+    /// generated from it.
+    #[serde(default)]
+    pub rule: Option<String>,
     /// The group of the diagnostics reference a loader rule is listed in.
     #[serde(default)]
     pub group: Option<String>,
