@@ -97,8 +97,11 @@ node = "24"
 glibc = "2.28"
 # `engines.vscode` in packages/vscode/package.json.
 vscode = "1.138"
-# The repository. Link to a file as `{repo}/blob/main/<path>`, and to a folder
-# as `{repo}/tree/main/<path>`.
+# The repository. Link to a file as it is in the latest release, as
+# `{repo}/blob/v{version}/<path>`, and to a folder as
+# `{repo}/tree/v{version}/<path>`, so the link shows what readers run. Link to
+# `main` only for what's about this repository's own CI, such as a workflow
+# that runs on `main`.
 repo = "https://github.com/ascribed-dev/ascribe"
 
 # A picture of the editor is one for each scheme, `![…](images/status-bar-light.png){scheme=light}`
