@@ -1,0 +1,1 @@
+- **Fixed:** `ascribe search --word` no longer ranks a quoted phrase found inside longer words. Relevance order now matches it only where it's whole, as path order does. See [`ascribe search`](docs/content/command/search.md).

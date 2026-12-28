@@ -1,0 +1,5 @@
+---
+section: The binary
+---
+
+**In relevance order, `ascribe search` matches a phrase in quotes as path order does with `--word` too, only where it's whole, amending decision [#1465](1465-search-ranked.md), which matched it as written and inside longer words whatever `--word` said.** A phrase in quotes is matched as written and inside longer words unless `--word`; with `--word`, only where the characters on either side of it aren't letters, digits, or `_`, as `--word` says for path order. That holds for its score, for whether a section has it, and for the places listed, so `ascribe search '"page type"' --word` no longer lists a section that says only "page types". Without `--word`, nothing changes, and no field of the JSON changes. _Why:_ relevance order built a phrase without `--word`, so it listed, and ranked first, sections path order doesn't, against what the command's page says `--word` does; decision [#1619](1619-search-as-written-first.md) already matched a word as written this way. _From:_ [#1630](https://github.com/ascribed-dev/ascribe/issues/1630), found reviewing #1628, 28 December 2026.
