@@ -961,7 +961,7 @@ fn ranked(
     rank::synonyms(&mut terms, &index.model().search.synonyms, case);
     ranking.correct(&mut terms, case);
     let scored = ranking.score(&terms);
-    let scored = ordered(&sections, &ranking, scored, &terms, parsed, case);
+    let scored = ordered(&sections, &ranking, scored, &terms, parsed, asked.word);
     if scored.is_empty() {
         return None;
     }
@@ -1126,8 +1126,9 @@ fn ordered(
     mut scored: Vec<rank::Scored>,
     terms: &[Term],
     parsed: &Query,
-    case: bool,
+    word: bool,
 ) -> Vec<rank::Scored> {
+    let case = parsed.case();
     let ranked: HashSet<usize> = scored.iter().map(|s| s.section).collect();
     for i in path_order_only(sections, &ranked, parsed) {
         scored.push(rank::Scored {
@@ -1137,7 +1138,7 @@ fn ordered(
         });
     }
     let whole = whole_query(sections, &scored, parsed, case);
-    let written = as_written(ranking, &scored, parsed, case);
+    let written = as_written(ranking, &scored, parsed, case, word);
     // A stable sort keeps each group's order.
     scored.sort_by_key(|s| {
         let after = sections.get(s.section).is_some_and(|s| s.after);
@@ -1153,12 +1154,14 @@ fn ordered(
 
 /// For each of the `scored` sections, by its place, how many of the
 /// query's words it has as written ([`rank::written`]), matched as a phrase
-/// in quotes is; a section with none isn't listed (decision #1619).
+/// in quotes is: inside longer words too, unless `word`, case folded unless
+/// `case`. A section with none isn't listed (decision #1619).
 fn as_written(
     ranking: &rank::Index<'_>,
     scored: &[rank::Scored],
     parsed: &Query,
     case: bool,
+    word: bool,
 ) -> HashMap<usize, usize> {
     let mut sought: Vec<String> = Vec::new();
     for word in parsed.words() {
@@ -1171,7 +1174,7 @@ fn as_written(
     let phrases: Vec<Query> = sought
         .iter()
         .filter_map(|w| Query::parse(&format!("\"{w}\"")).ok())
-        .map(|q| q.matching_case(case))
+        .map(|q| q.matching_case(case).whole_words(word))
         .collect();
     let mut counts = HashMap::new();
     if phrases.is_empty() {
@@ -3089,6 +3092,10 @@ mod as_written {
     }
 
     fn found(project: &Project, query: &str) -> Vec<SearchSection> {
+        found_with(project, query, false)
+    }
+
+    fn found_with(project: &Project, query: &str, word: bool) -> Vec<SearchSection> {
         search(
             project,
             project.index(),
@@ -3099,7 +3106,7 @@ mod as_written {
                 scope: None,
                 page_type: None,
                 case: false,
-                word: false,
+                word,
                 summary: false,
                 limit: 50,
                 order: Order::Relevance,
@@ -3182,6 +3189,33 @@ mod as_written {
         let sections = found(&project, "depth=");
         let pages: Vec<_> = sections.iter().map(|s| s.page.as_str()).collect();
         assert_eq!(pages, ["a.md", "b.md", "c.md"]);
+    }
+
+    #[test]
+    fn with_whole_words_it_is_found_as_written_only_as_a_whole_word() {
+        let project = project(&[
+            (
+                "a.md".to_owned(),
+                "---\ntitle: A\n---\n\nSet `maxdepth=` here. The depth is one of many settings this long paragraph names, with other words that say nothing much about it.\n".to_owned(),
+            ),
+            (
+                "b.md".to_owned(),
+                "---\ntitle: B\n---\n\nThe depth.\n".to_owned(),
+            ),
+        ]);
+        let pages = |sections: Vec<SearchSection>| -> Vec<String> {
+            sections.into_iter().map(|s| s.page).collect()
+        };
+        // Inside a longer word, `maxdepth=` has `depth=` as written.
+        assert_eq!(
+            pages(found_with(&project, "depth=", false)),
+            ["a.md", "b.md"]
+        );
+        // With `--word`, it doesn't, and the scores order them.
+        assert_eq!(
+            pages(found_with(&project, "depth=", true)),
+            ["b.md", "a.md"]
+        );
     }
 
     #[test]
