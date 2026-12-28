@@ -5,7 +5,7 @@ description: "Installing the VS Code extension, which `ascribe` it runs, and a p
 permalink: editor-guide
 ---
 
-The Ascribe extension for VS Code checks pages as you type, previews them as the site shows them, and writes directives for you. Its features come from the [language server](language-server.md), `ascribe lsp`, which runs the same checks as `ascribe check`: what the editor reports is what CI reports.
+The Ascribe extension for VS Code checks pages as you type, previews them as the site shows them, and writes directives for you. Its features come from the [language server](language-server.md), `ascribe lsp`, which runs the same checks as `ascribe check` for the editor's build. A few problems only **Check Every Build** or `ascribe check` reports: see [The Problems panel](problems.md#the-problems-panel).
 
 On these pages, the editor is VS Code with the extension. For any other editor, see [The language server](language-server.md).
 
@@ -38,11 +38,11 @@ After you install the extension, VS Code opens its walkthrough, **Get Started wi
 Each of the extension's features is on the page for what you're doing with it:
 
 - [Problems and fixes](problems.md): the problems the editor shows as you type, checking every build, their quick fixes, and applying the safe ones.
-- [Writing in the editor](writing.md): completion, hover, navigation, the lens on code files a page shows, renaming, formatting, and highlighting.
+- [Writing in the editor](writing.md): completion, hover, navigation, the code lens on code files a page shows, renaming, formatting, and highlighting.
 - [Actions, new pages, and memos](actions.md): the actions that write Ascribe for you, starting a page from its template, and memo files.
 - [The preview and builds](preview.md): the page preview, the site preview, the build you're looking at, and the build lens.
 - [The sidebar and the status bar](sidebar.md): the Project, This page, Pages, and Content model views, the status bar item, and switching the project they show.
-- [Review in the preview](review.md): what changed against a base, the Review view, and a pull request's comments.
+- [Review in the page preview](review.md): what changed against a base, the Review view, and a pull request's comments.
 - [Agents in the editor](agents.md): prompting your agent to fix a problem, and the tools and skill an agent in VS Code gets.
 - [Workspaces, settings, tasks, and commands](settings.md): several projects in one workspace, Project Settings, the tasks, and every setting and command.
 - [The language server](language-server.md): `ascribe lsp`, for an editor other than VS Code.

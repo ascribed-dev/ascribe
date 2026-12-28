@@ -65,7 +65,7 @@ Health                                   1 to do
 | Write | **Build** | A task: `ascribe build`, in the terminal |
 | Write | **Sync Agent Files** | A task: `ascribe agents sync`, in the terminal |
 | Write | **Observe Examples** | A task: `ascribe observe`, in the terminal, in the folder of a source with [tested examples](../examples/tested.md). It lists the commands `ascribe.examples.toml` names and asks before running them. |
-| Review and agents | **Start Review** | As **Ascribe: Start Review**: marks what changed in the preview, against a base it asks for. See [Review in the preview](review.md). |
+| Review and agents | **Start Review** | As **Ascribe: Start Review**: marks what changed in the preview, against a base it asks for. See [Review in the page preview](review.md). |
 | Review and agents | **Prompt Agent to Fix This Project** | As **Ascribe: Prompt Agent to Fix This Project**: builds a prompt about the project's problems for your agent, without sending it. See [Prompt your agent](../agents/prompts.md). |
 
 The tasks are in **Tasks: Run Task** too, and [Tasks](settings.md#tasks) says where they run.
@@ -96,7 +96,7 @@ In a project that [keeps its addresses](../publishing/redirects.md), Health has 
 
 ## This page
 
-**This page** says what's known about the page you're working in. Its sections are **About**, **Health**, **Connections**, and **Memos**. While review is on, **Review** comes after About ([Review in the preview](review.md#the-review-view)).
+**This page** says what's known about the page you're working in. Its sections are **About**, **Health**, **Connections**, and **Memos**. While review is on, **Review** comes after About ([Review in the page preview](review.md#the-review-view)).
 
 ![The This page view beside the page Install the Quill agent, with its About, Health, Connections, and Memos sections for the heading under the cursor.](../images/this-page-light.png){scheme=light}
 ![The This page view beside the page Install the Quill agent, with its About, Health, Connections, and Memos sections for the heading under the cursor.](../images/this-page-dark.png){scheme=dark}
@@ -298,7 +298,7 @@ The list leaves out [build output, dependencies, and what git ignores](settings.
 ### While a server starts, fails, or isn't trusted
 
 - In a workspace with no project, Pages says how to start one.
-- A project's language server starts when one of its pages opens, so until then nothing has checked it. While no page of a project is active, the status bar says so, counting the projects when there are several, and its tooltip names them. Otherwise a file that isn't in a project shows nothing.
+- Until a project's language server starts ([When servers start](settings.md#when-servers-start)), nothing has checked it. While no page of a project is active, the status bar says so, counting the projects when there are several, and its tooltip names them. Otherwise a file that isn't in a project shows nothing.
 - In place of a page, This page says when no page is open, and when the page's language server is starting.
 - When a project's server fails to start, Pages, Content model, and This page say so, with **Show Output** and **Restart**.
 - While the project has several builds and the Problems panel holds the problems of the editor build alone, the status bar's tooltip says what the panel covers. Once you [check every build](problems.md#the-problems-panel), and until something changes, it doesn't.

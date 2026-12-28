@@ -55,14 +55,14 @@ Your docs repository needs a workflow that runs `ascribe check` on pull requests
 
 The pull request's title names each source and its new pin. Its description is what `ascribe sources update --format markdown` writes: the commits that came in, linked to the comparison on GitHub, the copies that changed, the [tested examples](tested.md#when-the-code-is-in-another-repository) that went stale or were tested again, and the pages to reread, as `ascribe drift` groups them. When an example no longer resolves, because its region was renamed or its file moved, the description says so, with `ascribe check`'s errors, and the pull request fails your docs' checks like any other. So does one that brings an example that went stale: [`example-stale`](../checks/diagnostics/output-checks.md#ASC199) is a warning, which `--deny-warnings` fails on, until the code's repository runs `ascribe observe` again.
 
-Because the copies are in its diff, the pull request is reviewed like any change to the docs: your checks, the [HTML preview](../review/index.md), and your site's preview all show the pages with the new code.
+Because the copies are in its diff, the pull request is reviewed like any change to the docs: your checks, the [HTML preview](../review/ci-report.md), and your site's preview all show the pages with the new code.
 
 - **When it opens one.** Only when a copy changed. A run where the code moved but no example did changes nothing: no branch, no pull request, a green run. A run that can't reach the code's repository fails, with `git`'s message. If the examples go back to what the default branch has, it closes the open pull request.
 - **Fixing a page.** Push the fix to the pull request's branch. From then on, the job leaves the branch alone, so your commits aren't overwritten, until the pull request is merged or closed. The next run after that opens a new one.
 - **Merging it** brings the docs up to date with the code. Nothing merges it for you.
 - **The schedule.** The default is once each weekday. GitHub stops a scheduled workflow in a public repository after 60 days without activity there; you can start it again from the Actions tab, and run it by hand at any time.
 
-This repository runs this workflow on a pair of made-up repositories, built by [`scripts/sources-fixture/setup.ts`]({repo}/blob/main/scripts/sources-fixture/setup.ts) from [`examples/docs-repository`]({repo}/tree/main/examples/docs-repository): the workflow above is taken from that folder.
+This repository runs this workflow on a pair of made-up repositories, built by [`scripts/sources-fixture/setup.ts`]({repo}/blob/v{version}/scripts/sources-fixture/setup.ts) from [`examples/docs-repository`]({repo}/tree/v{version}/examples/docs-repository): the workflow above is taken from that folder.
 
 ## See also
 

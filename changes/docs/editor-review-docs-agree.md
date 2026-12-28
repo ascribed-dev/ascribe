@@ -1,0 +1,1 @@
+- **The editor and review pages agree with the editor.** They say the editor checks its own build, link one rule for when a server starts, retitle the editor's page Review in the page preview, and link the release a reader has. See [Review in the page preview](docs/content/editor/review.md).
