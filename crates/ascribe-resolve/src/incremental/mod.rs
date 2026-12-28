@@ -1024,11 +1024,16 @@ impl IncrementalProject {
             .map(|u| u.path.clone())
             .collect();
         // Files that couldn't be read and are gone, without becoming a source
-        // the index holds (a deletion): their diagnostic goes.
+        // the index holds (a deletion): their diagnostic goes. One the index
+        // still holds isn't removed, which a file system that listed it as
+        // both read and unreadable at load leaves (#1625); one it held and
+        // no longer does is in `gone` already.
         let no_longer_unreadable: BTreeSet<RelPath> = old_unreadable
             .iter()
             .filter(|u| {
-                !new_unreadable.iter().any(|n| n.path == u.path) && !created.contains_key(&u.path)
+                !new_unreadable.iter().any(|n| n.path == u.path)
+                    && !created.contains_key(&u.path)
+                    && self.project.file(&u.path).is_none()
             })
             .map(|u| u.path.clone())
             .collect();
