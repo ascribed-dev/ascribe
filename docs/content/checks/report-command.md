@@ -12,7 +12,7 @@ description: "Report on a project's health, section by section: options, output,
 @id {permalink=true}: cli-report
 @summary: Reports what state a project is in, section by section: what's too slow, needs the network, or is too broad for `ascribe check`, each problem with its kind of next step.
 
-Reports what state a project is in, section by section: what's too slow, needs the network, or is too broad for `ascribe check`. Every problem in it carries its kind of next step, as in the editor. It's for a scheduled job, or for a look at the whole project; [Reading the report](report.md) says how to act on each section.
+Reports what state a project is in, section by section: what's too slow, needs the network, or is too broad for `ascribe check`. Every problem in it carries its kind of next step, as in the editor. It's for a scheduled job, or for a look at the whole project; [Act on the project report](report.md) says how to act on each section.
 
 @include: ../_generated/cli-report-options.md
 

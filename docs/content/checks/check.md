@@ -1,10 +1,10 @@
 ---
 type: reference
-title: "`ascribe check`, `build`, `preview`, and `fmt`"
-description: "Check a project's sources, build its outputs, preview its pages, and format its Markdown: options, output, and exit codes."
+title: "`ascribe check`, `build`, `preview`, `export`, and `fmt`"
+description: "Check a project's sources, build its outputs, preview its pages, export them, and format its Markdown: options, output, and exit codes."
 ---
 
-`ascribe check`, `build`, `preview`, and `fmt` check a project, build its outputs, preview its pages, and format its Markdown.
+`ascribe check`, `build`, `preview`, `export`, and `fmt` check a project, build its outputs, preview its pages, export them, and format its Markdown.
 
 @include: ../_fragments/command-options.md
 
@@ -50,7 +50,7 @@ ascribe check --stdin --path docs/guides/new.md < draft.md
 
 ### Output for agents
 
-`--format concise` writes a line for each problem, grouped by file in file order, and by line within a file, and ends with the summary line. A problem with a fix ends its line with `→` and what the fix does, the help the full output gives:
+`--format concise` writes a line for each problem, grouped by file in file order, and by line within a file, with advice after the errors and warnings of its file, and ends with the summary line. A problem with a fix ends its line with `→` and what the fix does, the help the full output gives:
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/check-concise.txt
 

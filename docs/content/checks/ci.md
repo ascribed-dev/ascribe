@@ -33,7 +33,7 @@ Where there's no Node, [install `ascribe`](../install.md#without-node) with the 
 
 Name the release your team runs, as its number, such as `{version}` (a leading `v` is accepted too), and change it as you would a dependency. Without `--version`, the script installs the latest release, and a release with a new check fails pull requests nobody changed.
 
-[`ascribe check`, `build`, `preview`, and `fmt`](check.md) has each command's options and exit codes.
+[`ascribe check`, `build`, `preview`, `export`, and `fmt`](check.md) has each command's options and exit codes.
 
 ### The problems on the pull request's lines
 

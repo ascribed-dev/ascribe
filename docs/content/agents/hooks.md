@@ -4,7 +4,7 @@ title: Check an agent's edits with hooks
 description: "Have Claude Code, Codex, or GitHub Copilot check each file it writes, and the whole project before it finishes."
 ---
 
-A hook is a command your agent runs at a point in its work. Ascribe's hooks check an agent's work without the agent having to remember: each file it writes, as it writes it, and the whole project before it finishes. One command, [`ascribe agents hook`](commands.md#cli-agents-hook), serves Claude Code, Codex, and GitHub Copilot, which share a hook format. Cursor's and Gemini CLI's formats differ, and Ascribe writes neither.
+A hook is a command your agent runs at a point in its work. Ascribe's hooks check an agent's work without the agent having to remember: each file it writes, as it writes it, and the whole project before it finishes. One command, [`ascribe agents hook`](commands.md#cli-agents-hook), serves Claude Code, Codex, and GitHub Copilot, each in its own events and output fields. Ascribe writes no hooks for Cursor or Gemini CLI.
 
 ## Add the hooks
 

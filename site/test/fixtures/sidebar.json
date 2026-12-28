@@ -179,7 +179,7 @@
         "pages": [
           {
             "href": "/docs/checks/check/",
-            "label": "ascribe check, build, preview, and fmt"
+            "label": "ascribe check, build, preview, export, and fmt"
           },
           {
             "href": "/docs/checks/report-command/",
