@@ -26,7 +26,12 @@ it("reads git's name-status lines", () => {
 });
 
 describe("a contract", () => {
-  it.each(["SPEC.md", "docs/content/contracts/json.md", "packages/elements/CONTRACT.md"])(
+  it.each([
+    "SPEC.md",
+    "docs/content/contracts/json.md",
+    "docs/content/_generated/validation-file.md",
+    "packages/elements/CONTRACT.md",
+  ])(
     "%s changed with no decision fails",
     (path) => {
       const { errors } = review([modified(path)], "");
