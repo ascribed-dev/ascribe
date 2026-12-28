@@ -1,0 +1,1 @@
+- **Fixed:** The writing guides, the templates page, and the content model reference no longer disagree with the binary. The page types guide's output now comes from a tested run. See [Define your page types and fields](docs/content/content-model/page-types.md).

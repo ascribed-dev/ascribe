@@ -60,14 +60,17 @@ When the reason is longer than a few lines, or it's about something with no line
    ```markdown
    ---
    about: install-agent.md#install-agent
-   quote: Install the agent package
    ---
 
    The agent goes first because its installer writes the config file that
    `quill init` reads.
    ```
 
-3. To narrow the memo to one block of that section, add `quote`, with words from the block as they're written in the source.
+3. To narrow the memo to one block of that section, add `quote`, with words from the block as they're written in the source:
+
+   ```yaml
+   quote: Install the agent package
+   ```
 4. Write the reason after the frontmatter, as long as it needs to be.
 5. Run `ascribe check`. It reports a memo file that names nothing, or whose quote it can't find.
 
