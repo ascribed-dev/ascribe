@@ -1,0 +1,1 @@
+- **A page of its own for pages from another docs tool.** The tables that map Docusaurus, Starlight, MkDocs, and Hugo syntax to Ascribe moved out of the existing-docs guide, which now keeps to its steps. See [Coming from Docusaurus, Starlight, MkDocs, or Hugo](docs/content/from-another-tool.md).
