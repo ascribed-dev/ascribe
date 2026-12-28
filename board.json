@@ -12368,8 +12368,11 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1676"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In review",
       "title": "Docs inaccuracies: writing, templates, and the content model"
     },
     {
@@ -12379,16 +12382,17 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Docs inaccuracies: checks, commands, and agents",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1641",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1641"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-oQM",
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1669"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "Docs inaccuracies: checks, commands, and agents"
     },
     {
@@ -12406,8 +12410,11 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1668"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In review",
       "title": "Docs inaccuracies: the editor, review, and examples"
     },
     {
@@ -12425,8 +12432,11 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1670"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In review",
       "title": "Docs inaccuracies: the output, render, and archive contracts"
     },
     {
@@ -12444,8 +12454,11 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1675"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In review",
       "title": "Docs inaccuracies: publishing, navigation, and Cloudflare's `_redirects`"
     },
     {
@@ -12463,8 +12476,11 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1677"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Agent skill: say how to run commands at a root with several projects, and what CI needs with `ascribe.addresses`"
     },
     {
@@ -12474,16 +12490,17 @@
         "repository": "ascribed-dev/ascribe",
         "title": "`diagnostics.toml`: its header says a new diagnostic takes the next code",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1646",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1646"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-oXU",
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1667"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "`diagnostics.toml`: its header says a new diagnostic takes the next code"
     },
     {
@@ -12501,8 +12518,11 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1678"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Generate the content model's validation tables from `diagnostics.toml`"
     },
     {
@@ -12559,7 +12579,7 @@
         "documentation"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Split `checks/check.md` into one reference per command"
     },
     {
@@ -12577,8 +12597,11 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1672"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In review",
       "title": "Split `ascribe search`'s page: how to use it, and how it ranks"
     },
     {
@@ -12702,16 +12725,17 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Move the migration tables out of the \"existing docs\" how-to",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1658",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1658"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-onQ",
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1673"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "Move the migration tables out of the \"existing docs\" how-to"
     },
     {
@@ -12824,8 +12848,11 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1674"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "JSON reference: a heading for each object and variant, so the tables can be found"
     },
     {
@@ -12862,8 +12889,11 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1671"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In review",
       "title": "OpenAPI pages: steps for the how-tos, and the reference out of the how-to"
     }
   ]
