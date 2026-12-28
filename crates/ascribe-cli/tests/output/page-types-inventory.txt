@@ -1,0 +1,7 @@
+Inventory
+  2 pages.
+  By type: how-to 1, reference 1.
+  By owner: docs 1, platform 1.
+  Overdue rechecks: none.
+  Pages nothing links to: none.
+  Entries nothing uses: none.

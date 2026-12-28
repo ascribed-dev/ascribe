@@ -115,7 +115,7 @@ pnpm add -g @quill/agent
 - A value set (`{platform=cloud|on-prem}`) matches any of its values. Several keys on one arm (`{deployment=cloud, pm=npm}`) must all match.
 - The arms of a group share at least one dimension.
 - A dimension is declared before it's used. In a project that declares none, `ascribe check` gives the table to add to `ascribe.toml`, `[dimensions.<name>]` with the `values` the pages give it.
-- `@variant` varies whole blocks. For a single term that differs, use a [phrase](../glossary.md#phrase).
+- `@variant` varies whole blocks. A [phrase](../content-model/content.md#phrases) is the same for every reader, so for a single term that differs by reader, put its sentence in an arm. For a version that differs by release line, use a phrase whose value is a target's `line`.
 
 Each build decides what happens to a group: `switch` keeps every arm, for readers to switch between (the site shows tabs), and a selection such as `{ deployment = "cloud" }` keeps only the matching arms. See [builds](../glossary.md#build). A whole page that differs by dimension is a page for each, with [`variant`](frontmatter.md#whole-page-variants) in its frontmatter.
 

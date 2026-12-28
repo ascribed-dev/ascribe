@@ -138,7 +138,7 @@ Create `docs/_prerequisites.md`, with no frontmatter:
 ```markdown
 Before you configure {product}, you need:
 
-- {product} {version} or later, [installed](install.md).
+- {product} {version} or later, [installed](index.md).
 - A docs repository {product} can read.
 ```
 
@@ -201,7 +201,7 @@ Run the check on the page:
 npx ascribe check docs/configure.md
 ```
 
-It reports anything the page names that isn't there: here, `images/settings.png` until you add the picture, and `keys.md` until that page exists. In VS Code, the editor reports the same problems as you type, and its actions bar writes directives for you ([Writing in the editor](../editor/writing.md)).
+It reports anything the page names that isn't there: here, `images/settings.png` until you add the picture, and `keys.md` until that page exists. Checking one page doesn't report a problem inside a fragment it includes, such as a broken link in `_prerequisites.md`: run `npx ascribe check` with no path to check the whole project, fragments included, as CI does. In VS Code, the editor reports the same problems as you type, and its actions bar writes directives for you ([Writing in the editor](../editor/writing.md)).
 
 ## Next
 

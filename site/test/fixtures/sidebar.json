@@ -21,6 +21,10 @@
             "label": "Bring existing docs to Ascribe"
           },
           {
+            "href": "/docs/from-another-tool/",
+            "label": "Coming from another tool"
+          },
+          {
             "href": "/docs/install/",
             "label": "Install Ascribe"
           },
@@ -158,7 +162,7 @@
           },
           {
             "href": "/docs/editor/review/",
-            "label": "Review in the preview"
+            "label": "Review in the page preview"
           },
           {
             "href": "/docs/editor/agents/",
@@ -436,7 +440,7 @@
         ]
       },
       {
-        "label": "Search engines and crawlers",
+        "label": "Publishing",
         "pages": [
           {
             "href": "/docs/publishing/",
@@ -502,24 +506,28 @@
             "label": "Link to your API reference"
           },
           {
-            "href": "/docs/openapi/examples/",
-            "label": "Check a JSON example against its schema"
+            "href": "/docs/openapi/editor/",
+            "label": "OpenAPI operations in the editor"
           },
           {
             "href": "/docs/openapi/coverage/",
-            "label": "Find the operations no guide links to"
+            "label": "Operations no guide links to"
+          },
+          {
+            "href": "/docs/openapi/examples/",
+            "label": "Check a JSON example against its schema"
           },
           {
             "href": "/docs/openapi/no-id/",
             "label": "Link to an operation with no id"
           },
           {
-            "href": "/docs/openapi/editor/",
-            "label": "Link to operations in the editor"
-          },
-          {
             "href": "/docs/openapi/operation/",
             "label": "Show an operation in a page"
+          },
+          {
+            "href": "/docs/openapi/spec-changes/",
+            "label": "When the OpenAPI spec changes"
           }
         ]
       }
@@ -559,6 +567,10 @@
           {
             "href": "/docs/command/search/",
             "label": "ascribe search"
+          },
+          {
+            "href": "/docs/command/search-ranking/",
+            "label": "How ascribe search ranks sections"
           },
           {
             "href": "/docs/command/references/",

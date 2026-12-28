@@ -19,25 +19,35 @@ spec = "0.1"
 description = "string"
 ```
 
-This guide's project has two pages, a how-to and a reference:
+This guide's project has two pages, a how-to and a reference, each linking to the other:
 
-```yaml
+```markdown
 ---
 title: Install the agent
 description: Install the agent on a server, and check that it reports in.
 ---
+
+Install the agent on each server it watches.
+
+@steps
+1. Download the agent.
+2. Start it, and check that it shows in the [API reference](api.md).
 ```
 
-```yaml
+```markdown
 ---
 title: API reference
 description: Every endpoint the agent reports to.
 ---
+
+The agent reports to these endpoints once you [install it](install.md).
 ```
+
+The steps matter once the first page is a `how-to`: a page of a type named `how-to` that has none gets [`how-to-steps-missing`](../checks/diagnostics/content-checks.md#ASC291) advice.
 
 `ascribe check` finds nothing wrong with either. To find the pages that need something, such as an owner, declare the kinds of page and what each needs.
 
-To start from a set of types that's written already, a how-to, a reference, a tutorial, a concept, and a troubleshooting page, each with a template, take the [page templates](../templates/index.md#take-the-templates) instead, and then change their fields as this guide does.
+To start from a set of types that's written already, a how-to, a reference, a tutorial, a concept, a troubleshooting page, and release notes, each with a template, take the [page templates](../templates/index.md#take-the-templates) instead, and then change their fields as this guide does.
 
 ## Declare the types
 
@@ -54,11 +64,7 @@ To start from a set of types that's written already, a how-to, a reference, a tu
 
 2. Run `ascribe check`. A project that declares types has no implicit `page`, so every page now has to say which type it is:
 
-    ```text
-    docs/api.md:1: [ASC196] this page doesn't say what type it is; give it `type:` in its frontmatter, with one of: how-to, reference → Add `type: how-to`
-    docs/install.md:1: [ASC196] this page doesn't say what type it is; give it `type:` in its frontmatter, with one of: how-to, reference → Add `type: how-to`
-    checked 2 files for every build, 2 with problems: 2 errors, 0 warnings, 0 advice
-    ```
+   @snippet {lang=text}: code:crates/ascribe-cli/tests/output/page-types-untyped.txt
 
 3. Give each page its type, as the first key of its frontmatter:
 
@@ -98,17 +104,11 @@ The fields every type has go in `[frontmatter]`, written once. A field only one 
 
 3. Run `ascribe check`. It reports each page that doesn't have the new required field:
 
-    ```text
-    docs/api.md:1: [ASC048] the required field `team` is missing; the content type `reference` needs it
-    docs/install.md:1: [ASC048] the required field `team` is missing; the content type `how-to` needs it
-    checked 2 files for every build, 2 with problems: 2 errors, 0 warnings, 0 advice
-    ```
+   @snippet {lang=text}: code:crates/ascribe-cli/tests/output/page-types-missing.txt
 
     A value that isn't one of the list is an error too, as `team: writers` is:
 
-    ```text
-    docs/api.md:4: [ASC049] `team` must be one of: docs, platform, support, but it's a string
-    ```
+   @snippet {lang=text}: code:crates/ascribe-cli/tests/output/page-types-not-listed.txt
 
 4. Add the field to each page that's missing it:
 
@@ -123,12 +123,7 @@ The fields every type has go in `[frontmatter]`, written once. A field only one 
 
     `ascribe check` then finds nothing wrong, and `ascribe report inventory` counts the pages by type and by team:
 
-    ```text
-    Inventory
-      2 pages.
-      By type: how-to 1, reference 1.
-      By owner: docs 1, platform 1.
-    ```
+   @snippet {lang=text}: code:crates/ascribe-cli/tests/output/page-types-inventory.txt
 
 The whole content model, with both types:
 
@@ -161,10 +156,7 @@ A type can also make a field `[frontmatter]` declares different for its own page
 
 `ascribe model --section types` lists each type's fields, with where each is declared:
 
-```text
-- `how-to`: frontmatter `title` (string, required, implicit), `description` (string, required, from `[frontmatter]`), `team` (enum(docs, platform, support), required, from `[frontmatter]`), `audience` (enum(admin, developer), own)
-- `reference`: frontmatter `title` (string, required, implicit), `description` (string, required, from `[frontmatter]`), `team` (enum(docs, platform, support), required, from `[frontmatter]`)
-```
+@snippet {lang=text}: code:crates/ascribe-cli/tests/output/page-types-model.txt
 
 In VS Code, hovering a frontmatter key in a page says the same for that field. `ascribe agents sync` writes the types into the rules agents read, so an agent writing a page gives it the fields its type needs.
 

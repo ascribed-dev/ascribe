@@ -1,6 +1,6 @@
 ---
 type: reference
-title: Review in the preview
+title: Review in the page preview
 description: "Reviewing a change in the VS Code preview: what changed against a base, the Review view, and a pull request's comments."
 ---
 
