@@ -1,1 +1,0 @@
-- **A fragment's page keys and links to it say why it's a fragment.** The message names the `_` or the `[fragments]` pattern, and what to change for a page of its own. See [fragments](docs/content/content-model/index.md#43-fragments).

@@ -1,1 +1,0 @@
-- **Fixed:** `ascribe init --content-root .` says it found pages in `.`, not `./`.

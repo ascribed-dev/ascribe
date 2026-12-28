@@ -1,1 +1,0 @@
-- **`[project] exclude` leaves files in the content root out of the project.** A file its patterns match isn't checked, built, or searched, as one in a `.` folder isn't. See [`[project]`](docs/content/content-model/index.md#leaving-files-out).

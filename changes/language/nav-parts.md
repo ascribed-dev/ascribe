@@ -1,1 +1,0 @@
-- **`ascribe.nav` can sort its top sections into parts, by product, workflow, or role.** List them in `[[parts]]` and name each top section's with `part`; the sidebar shows a part's groups together. See [Parts](docs/content/navigation/index.md#parts).

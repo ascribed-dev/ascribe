@@ -101,7 +101,6 @@ With `--build`, it lists only the pages that build publishes, each with the head
 With `--format json`, the document has `build` and `pages`, a list of the documents `ascribe outline <page>` writes, in the same order. The [schema](../contracts/json-reports/questions.md#ascribe-outline-with-no-page) has the fields. The text leaves out the memo files; the JSON has them.
 
 ### A folder, and a depth
-@available: ascribe planned
 
 A large project's outline is long. Two options cut it down, alone or together:
 
@@ -173,7 +172,6 @@ Set the API key, then start Quill.
 An id the page has no heading for writes nothing, names the closest ids the page has on standard error, and exits with `1`, as does a heading the page has but the build leaves out, such as one available only to another build, which standard error says. A section has one form: `--emit site` with it is an error, exit `2`, and `--frontmatter` adds nothing. Its JSON has `id`, the id asked for, and `text` is the section.
 
 ### Links as paths
-@available: ascribe planned
 
 `--links path` writes each link to a page of the project as the page's path from the content root, then `#` and the heading's id, where `--links site`, the default, writes the page's address on the site. It's for docs read as files: an agent that reads a section can give its link back to `ascribe resolve` as it is, without guessing a page from its address. A link written `../guides/setup.md#install` in a page comes out as `guides/setup.md#install`:
 

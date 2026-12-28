@@ -1,1 +1,0 @@
-- **`ascribe search`'s text says which needed words a section lacks.** A `lacks:` line under a section names the query's words it doesn't have, leaving out common words, as JSON's `lacks` does. See [`ascribe search`](docs/content/command/search.md#sections-best-first).

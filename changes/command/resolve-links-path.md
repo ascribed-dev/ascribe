@@ -1,1 +1,0 @@
-- **`ascribe resolve --links path` writes links to pages as their paths.** A link comes out as `guides/setup.md#install`, from the content root, which `ascribe resolve` takes back, for docs read as files. See [`ascribe resolve`](docs/content/command/questions.md).

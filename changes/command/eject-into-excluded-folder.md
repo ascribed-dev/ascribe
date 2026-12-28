@@ -1,1 +1,0 @@
-- **`ascribe templates eject` writes into a folder `[project] exclude` leaves out.** With `exclude = ["templates/"]`, a project whose content root is its own folder can take the templates in `templates/`. See [`ascribe templates eject`](docs/content/templates/command.md).

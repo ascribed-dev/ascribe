@@ -106,7 +106,6 @@ Two projects beside each other, such as a product's docs and its landing site, o
 @include: ../_fragments/content-model/project-defaults.md
 
 ### Leaving files out
-@available: ascribe planned
 
 `exclude` keeps files in the content root that aren't part of the project yet, such as pages moved in from old docs that nobody has decided on. Each pattern is written from the content root, as `[fragments] patterns` are ([SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)):
 
@@ -151,7 +150,6 @@ A pattern that matches no `.md` file is advice at the pattern (`project-exclude-
 A page type can't declare `formatted`, where the site output writes the formatted form of fields that set `inline` (§5.3), or `source`, where it writes each page's path for a layout's edit link (`model-field-reserved`). With the `astro` profile, it can't declare `slug` either, which Astro keeps for itself. Which of these keys a site's generated schemas include is in the [format contract](../contracts/content-model.md#4-typesname-and-fragments).
 
 ### A page's type by path
-@available: ascribe planned
 
 `paths` gives a type to pages that can't say what type they are, such as a file another tool writes whole, which loses any frontmatter added by hand each time the tool runs. Each pattern is written from the content root, as `[project] exclude`'s are ([SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)):
 

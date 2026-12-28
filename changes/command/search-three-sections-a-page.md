@@ -1,1 +1,0 @@
-- **`ascribe search` lists at most three sections of a page, then how many more it has.** The other pages about the subject take the places, and JSON marks the sections the text leaves out `folded`. See [`ascribe search`](docs/content/command/search.md#sections-best-first).

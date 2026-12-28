@@ -1,1 +1,0 @@
-- **`ascribe search` lists first a section that has a word as you typed it.** Searching for `depth=`, `--depth`, or a word in backticks finds where it's written that way before sections that only say "depth". See [`ascribe search`](docs/content/command/search.md#sections-best-first).

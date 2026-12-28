@@ -79,7 +79,6 @@ key = "name"
 kind = "text"
 type = "string"
 default-text = ""
-available = "ascribe planned"
 description = '''The project's name, as a person reads it. `ascribe preview` ends each page's title with it and labels its search box with it, in place of the build's name, and `ascribe agents index` heads its index with it when no page is at the base path and there's no `[consumer] site`. It isn't the published site's name, which `[consumer]` and the site set.'''
 
 [[setting]]
@@ -104,7 +103,6 @@ key = "guide"
 kind = "list"
 type = "array of paths"
 default = []
-available = "ascribe planned"
 description = '''What to read before writing a page of any type, in the order to read it, such as a project's own writing rules: files from the folder `ascribe.toml` is in, outside the content root, as a type's `guide` is (below). A type that writes no `guide`, the implicit `page` included, takes it; a type's own `guide` replaces it, and `guide = []` reads none.'''
 
 [[setting]]
@@ -113,7 +111,6 @@ key = "exclude"
 kind = "list"
 type = "array of patterns"
 default = []
-available = "ascribe planned"
 description = '''Files under the content root to leave out of the project ([SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)): patterns from the content root, matched as `[fragments] patterns` are, such as `"drafts/*.md"`. A pattern that ends in `/`, such as `"archive/"`, leaves out everything in that folder, as `"archive/**"` does. A file one matches isn't a source file: it isn't checked, built, searched, or counted, and a link or an include that names it names a file that doesn't exist. An image one matches isn't checked either. A pattern that matches no `.md` file is advice (`project-exclude-unmatched`).'''
 
 [[setting]]
@@ -122,7 +119,6 @@ key = "preview-banner"
 kind = "switch"
 type = "boolean"
 default = true
-available = "ascribe planned"
 description = '''Whether each page of `ascribe preview` starts with a line saying it's a preview of the build, and that the published site has its own look. `false` leaves it out, for a project read only through the preview, with no published site.'''
 
 # ---- 4. `[types.<name>]` and `[fragments]` ----------------------------------
@@ -166,7 +162,6 @@ kind = "choice"
 type = "string"
 choices = ["normal", "after"]
 default = "normal"
-available = "ascribe planned"
 description = '''Where `ascribe search` lists the type's pages: `"normal"`, ranked with every other page, or `"after"`, after every other page's matching sections, in their own order, for pages that should still be found but not first, such as old studies kept beside the live pages (below).'''
 
 [[setting]]
@@ -190,7 +185,6 @@ key = "paths"
 kind = "list"
 type = "array of patterns"
 default = []
-available = "ascribe planned"
 description = '''The pages that are of the type without saying so ([SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)), such as a file another tool writes whole: patterns from the content root, matched as `[fragments] patterns` are, such as `"tools/AGENTS.md"` or `"generated/**"`. A pattern that ends in `/`, such as `"generated/"`, matches everything in that folder, as `"generated/**"` does. A page one matches that has no `type:` line is of the type, and its fields take the type's defaults; one that writes `type:` keeps its own. A field the type requires with no default is still missing from such a page, so a type for files another tool writes makes its fields optional or gives them defaults. A page that the `paths` of two types match is an error (`type-paths-overlap`), and a pattern that matches no page is advice (`type-paths-unmatched`).'''
 
 [[setting]]
@@ -544,7 +538,6 @@ table = ""
 key = "search"
 kind = "table"
 type = "table"
-available = "ascribe planned"
 description = '''How `ascribe search` and the agents' tool `ascribe_search` read a query.'''
 
 [[setting]]
@@ -553,7 +546,6 @@ key = "synonyms"
 kind = "table"
 type = "table of arrays of strings"
 default = {}
-available = "ascribe planned"
 description = '''Readers' words for the project's own: each key is a word a reader might search for, and its value the words or phrases the pages use for it, as in `swagger = ["openapi"]`. A query word that is a key also searches for its words, each counting a little less than the word itself, and it's never read as a typo. A key is one word, matched as a query word is: case ignored and a simple ending taken off, so `swagger` is also `Swagger` and `swaggers`.'''
 
 # ---- 13. `[images]` -----------------------------------------------------------
@@ -579,7 +571,6 @@ key = "enlarge"
 kind = "switch"
 type = "boolean"
 default = true
-available = "ascribe planned"
 description = '''Whether a reader can open a picture larger than the page shows it. When `true`, a picture the page shows narrower than its file opens over the page on a click or Enter, as large as the window allows and never larger than its file, but only when that's at least a quarter wider than the page shows it; Escape closes it. Published sites, `ascribe preview`, and the exports all do this. When `false`, pictures are left as written: no link, no overlay, and no script for them.'''
 
 # ---- 14. `[widgets.<name>]` ---------------------------------------------------

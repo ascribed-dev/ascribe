@@ -1,1 +1,0 @@
-- **Behavior change: a folder named `node_modules` is never part of the content.** In every project, at any depth, its `.md` files aren't pages, as a `.` folder's aren't. See [Leaving files out](docs/content/content-model/index.md#leaving-files-out).

@@ -1,1 +1,0 @@
-- **Fixed:** a link to a heading's id from before its `@id` names that heading now. It no longer offers an unrelated heading as the fix. See [`ascribe link`](docs/content/command/references.md).

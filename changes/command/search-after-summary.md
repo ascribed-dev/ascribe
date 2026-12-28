@@ -1,1 +1,0 @@
-- **`ascribe search --summary` marks where pages of a type that comes after start.** When `--limit` cuts all of those sections off, a line after the total counts them. See [`ascribe search`](docs/content/command/search.md#sections-best-first).
