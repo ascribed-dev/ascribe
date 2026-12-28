@@ -371,6 +371,48 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 
 **Read more:** [Sections and pages](../navigation/index.md#sections-and-pages) in the navigation reference.
 
+### ASC323 `nav-part-unknown`
+@id {permalink=true}: ASC323
+@summary: A `part` in `ascribe.nav` that names no `[[parts]]` table's `label`.
+
+[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.8]({repo}/blob/main/SPEC.md#78-navigation)
+
+**When:** A `part` in `ascribe.nav` that names no `[[parts]]` table's `label`.
+
+**Message:** `{part}` isn't a part in ascribe.nav; its parts are: \{values}
+
+**Fix:** Write the `label` of one of the file's `[[parts]]` tables, as it's written there, case included, or add a `[[parts]]` table with that label where the part should come. The fix offered changes it to the closest part's label; check it's the one you meant. Until it names a part, the section is in the part of the section before it, as if it had no `part`.
+
+**Read more:** [Parts](../navigation/index.md#parts) in the navigation reference.
+
+### ASC324 `nav-part-nested`
+@id {permalink=true}: ASC324
+@summary: A `part` on a nested section's table in `ascribe.nav`.
+
+[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.8]({repo}/blob/main/SPEC.md#78-navigation)
+
+**When:** A `part` on a nested section's table in `ascribe.nav`.
+
+**Message:** `{folder}` is a nested section, in the part of its top section, `{top}`; only a top section's table, or the root's, takes `part`
+
+**Fix:** Remove `part` from the nested section's table: a nested section is always in its top section's part, and is drawn inside that section's group. To put it in another part, give its top section that part, or move the folder to the top of the content root. The fix removes the line. Until then, `part` is passed over.
+
+**Read more:** [Parts](../navigation/index.md#parts) in the navigation reference.
+
+### ASC325 `nav-part-duplicate`
+@id {permalink=true}: ASC325
+@summary: Two `[[parts]]` tables in `ascribe.nav` with one `label`.
+
+[Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.8]({repo}/blob/main/SPEC.md#78-navigation)
+
+**When:** Two `[[parts]]` tables in `ascribe.nav` with one `label`.
+
+**Message:** the part `{part}` is in ascribe.nav already, earlier in the file; its first table is the one that counts
+
+**Fix:** Remove the second table, or give it a label of its own: a `part` names a part by its label, so two with one label can't be told apart. The first one's place is the part's place. The fix removes the second table.
+
+**Read more:** [Parts](../navigation/index.md#parts) in the navigation reference.
+
 ## Glossary
 
 ### ASC239 `glossary-term-duplicate`

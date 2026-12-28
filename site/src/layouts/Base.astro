@@ -178,8 +178,8 @@ const canonical = new URL(Astro.url.pathname, site).href;
       // The sidebar is a drawer at narrow widths, over a backdrop that dims the
       // page. It follows the page in the HTML, so opening it moves focus into
       // it, to the current page's link, or with none, as on the 404 page, to the
-      // first thing a reader can reach, a group's summary while the groups are
-      // closed. Focus leaving it closes it. A click on the backdrop or Escape
+      // first thing a reader can reach: the first part's link, above the groups,
+      // or with no parts, a group's summary while the groups are closed. Focus leaving it closes it. A click on the backdrop or Escape
       // closes it and returns focus to the menu.
       const button = document.querySelector<HTMLButtonElement>(".menu-button");
       const sidebar = document.getElementById("sidebar");

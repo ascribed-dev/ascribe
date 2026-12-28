@@ -1,0 +1,1 @@
+- **Fixed:** a conflict whose sides disagree about a code fence names its other markers. It no longer says the `=======` and `>>>>>>>` lines are missing. See [files](docs/content/writing/frontmatter.md#files).

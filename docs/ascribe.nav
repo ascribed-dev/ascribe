@@ -5,28 +5,46 @@
 # the published sidebar to site/test/fixtures/sidebar.json, and
 # crates/ascribe-emit/tests/all/site_sidebar.rs this navigation to it, which
 # `ASCRIBE_BLESS=1 cargo test -p ascribe-emit --test all site_sidebar` rewrites.
+#
+# The sections are in three parts, by what the reader is doing: Write,
+# Publish, and Reference. The tables are written in part order, so the file
+# reads as the sidebar does.
 version = 1
+
+[[parts]]
+label = "Write"
+
+[[parts]]
+label = "Publish"
+
+[[parts]]
+label = "Reference"
 
 [[sections]]
 folder = ""
+part = "Write"
 pages = ["getting-started.md", "how-it-works.md", "existing-docs.md", "install.md", "troubleshooting.md", "glossary.md"]
 
 [[sections]]
 folder = "writing/"
+part = "Write"
 label = "Writing pages"
 pages = ["write-a-page.md", "write-it-once.md", "syntax.md", "directives.md", "frontmatter.md", "inline.md", "memo-files.md", "memos.md", "variants.md"]
 
 [[sections]]
 folder = "templates/"
+part = "Write"
 label = "Page templates"
 
 [[sections]]
 folder = "content-model/"
+part = "Write"
 label = "The content model"
 pages = ["page-types.md", "content.md", "variation.md", "output.md", "sources.md", "checks.md", "glossary.md", "keep-current.md"]
 
 [[sections]]
 folder = "editor/"
+part = "Write"
 label = "The editor"
 pages = [
   "problems.md",
@@ -42,52 +60,23 @@ pages = [
 
 [[sections]]
 folder = "checks/"
+part = "Write"
 label = "Checks and reports"
 
 [[sections]]
 folder = "review/"
+part = "Write"
 label = "Review"
 pages = ["how-it-works.md", "site-preview.md", "ci-report.md", "diff.md", "troubleshooting.md"]
 
 [[sections]]
-folder = "navigation/"
-pages = ["order.md", "site-list.md"]
-
-[[sections]]
-folder = "astro/"
-label = "Publishing with Astro"
-pages = [
-  "deploy.md",
-  "more-than-docs.md",
-  "agents.md",
-  "serve-markdown.md",
-  "reference.md",
-  "elements.md",
-]
-
-[[sections]]
-folder = "publishing/"
-pages = ["site.md", "redirects.md", "addresses.md"]
-
-[[sections]]
-folder = "versions/"
-label = "Versions"
-pages = ["archive.md", "lines.md", "release.md"]
-
-[[sections]]
-folder = "permalinks/"
-label = "Permalinks"
-
-[[sections]]
 folder = "examples/"
+part = "Write"
 pages = ["snippets.md", "docs-repository.md", "drift.md", "tested.md", "pictures.md", "sources.md"]
 
 [[sections]]
-folder = "openapi/"
-label = "OpenAPI"
-
-[[sections]]
 folder = "agents/"
+part = "Write"
 label = "Agents"
 pages = [
   "loop.md",
@@ -104,7 +93,47 @@ pages = [
 ]
 
 [[sections]]
+folder = "navigation/"
+part = "Publish"
+pages = ["order.md", "site-list.md"]
+
+[[sections]]
+folder = "astro/"
+part = "Publish"
+label = "Publishing with Astro"
+pages = [
+  "deploy.md",
+  "more-than-docs.md",
+  "agents.md",
+  "serve-markdown.md",
+  "reference.md",
+  "elements.md",
+]
+
+[[sections]]
+folder = "publishing/"
+part = "Publish"
+pages = ["site.md", "redirects.md", "addresses.md"]
+
+[[sections]]
+folder = "versions/"
+part = "Publish"
+label = "Versions"
+pages = ["archive.md", "lines.md", "release.md"]
+
+[[sections]]
+folder = "permalinks/"
+part = "Publish"
+label = "Permalinks"
+
+[[sections]]
+folder = "openapi/"
+part = "Publish"
+label = "OpenAPI"
+
+[[sections]]
 folder = "command/"
+part = "Reference"
 label = "The command"
 pages = ["init.md", "questions.md", "search.md", "references.md", "site-output.md", "project-files.md"]
 
@@ -112,6 +141,7 @@ pages = ["init.md", "questions.md", "search.md", "references.md", "site-output.m
 # guides.
 [[sections]]
 folder = "contracts/"
+part = "Reference"
 label = "For implementers"
 pages = [
   "content-model.md",

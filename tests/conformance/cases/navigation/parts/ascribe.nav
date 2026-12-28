@@ -1,0 +1,38 @@
+version = 1
+
+[[parts]]
+label = "Write"
+
+[[parts]]
+label = "Publish"
+
+[[parts]]
+label = "Reference"
+
+[[parts]]
+label = "Publish"
+
+[[parts]]
+label = "Archive"
+
+[[sections]]
+folder = "ref/"
+part = "Reference"
+
+[[sections]]
+folder = ""
+
+[[sections]]
+folder = "astro/"
+part = "publish"
+
+[[sections]]
+folder = "guides/"
+part = "Write"
+
+[[sections]]
+folder = "guides/deep/"
+part = "Write"
+
+[[sections]]
+folder = "more/"

@@ -708,3 +708,182 @@ fn the_root_listed_after_a_top_section_has_its_group_there() {
     assert_eq!(share.root.sections.len(), 1);
     assert_eq!(share.root.after, 1);
 }
+
+#[test]
+fn parts_order_the_top_sections_and_the_root_s_group() {
+    // Two parts. `ref/` is in Reference, `guides/` in Write, the root's group
+    // defaults to Write, `astro/` names Publish, and `more/`, with no `part`,
+    // is in the part of the section before it, Publish. The top sections are
+    // ordered by part, then as the file lists them (decision #1613).
+    let files = vec![
+        ("index.md", page("guide", "Home")),
+        ("about.md", page("guide", "About")),
+        ("ref/api.md", page("guide", "API")),
+        ("astro/deploy.md", page("guide", "Deploy")),
+        ("more/extra.md", page("guide", "Extra")),
+        ("guides/one.md", page("guide", "One")),
+        ("guides/nested/deep.md", page("guide", "Deep")),
+    ];
+    let nav = r#"version = 1
+
+[[parts]]
+label = "Write"
+
+[[parts]]
+label = "Publish"
+
+[[parts]]
+label = "Reference"
+
+[[sections]]
+folder = "ref/"
+part = "Reference"
+
+[[sections]]
+folder = "astro/"
+part = "Publish"
+
+[[sections]]
+folder = "more/"
+
+[[sections]]
+folder = ""
+
+[[sections]]
+folder = "guides/"
+part = "Write"
+"#;
+    let p = project(&files, Some(nav));
+    let navigation = p.navigation();
+    assert_eq!(navigation.parts, ["Write", "Publish", "Reference"]);
+    let root = &navigation.root;
+    let folders: Vec<(&str, usize)> = root
+        .sections
+        .iter()
+        .map(|s| (s.folder.as_str(), s.part))
+        .collect();
+    assert_eq!(
+        folders,
+        [("guides/", 0), ("astro/", 1), ("more/", 1), ("ref/", 2)]
+    );
+    // The root's group is in Write, and `guides/` was listed after it.
+    assert_eq!((root.part, root.after), (0, 0));
+    assert_eq!(
+        root.sections[0].sections[0].part, 0,
+        "a nested section is in its top section's part"
+    );
+    let own: Vec<&str> = root
+        .reading_order()
+        .into_iter()
+        .map(|p| p.as_str())
+        .collect();
+    assert_eq!(
+        own,
+        [
+            "index.md",
+            "about.md",
+            "guides/one.md",
+            "guides/nested/deep.md",
+            "astro/deploy.md",
+            "more/extra.md",
+            "ref/api.md",
+        ]
+    );
+    let build = p.model().build("site").expect("a build");
+    let resolved = p.resolve_build(build, &DefaultRouter::new());
+    let share = navigation.share(&p, &resolved);
+    let parts: Vec<(&str, usize)> = share.parts.iter().map(|p| (p.label, p.groups)).collect();
+    assert_eq!(parts, [("Write", 2), ("Publish", 2), ("Reference", 1)]);
+    let shared: Vec<&str> = share
+        .root
+        .reading_order()
+        .into_iter()
+        .map(|nav| nav.page.path.as_str())
+        .collect();
+    assert_eq!(own, shared);
+}
+
+#[test]
+fn the_root_s_group_takes_its_own_part_and_keeps_its_place_in_it() {
+    // The root's group names Publish and is listed after `astro/`: it comes
+    // after `astro/` within Publish, so `after` counts Write's section too.
+    let files = vec![
+        ("index.md", page("guide", "Home")),
+        ("about.md", page("guide", "About")),
+        ("write/one.md", page("guide", "One")),
+        ("astro/deploy.md", page("guide", "Deploy")),
+        ("site/host.md", page("guide", "Host")),
+    ];
+    let nav = r#"version = 1
+[[parts]]
+label = "Write"
+[[parts]]
+label = "Publish"
+[[sections]]
+folder = "astro/"
+part = "Publish"
+[[sections]]
+folder = ""
+part = "Publish"
+[[sections]]
+folder = "write/"
+part = "Write"
+[[sections]]
+folder = "site/"
+part = "Nowhere"
+"#;
+    let p = project(&files, Some(nav));
+    let navigation = p.navigation();
+    let root = &navigation.root;
+    let folders: Vec<&str> = root.sections.iter().map(|s| s.folder.as_str()).collect();
+    // `site/`'s part names no part, so it's in Write's, the section before it.
+    assert_eq!(folders, ["write/", "site/", "astro/"]);
+    assert_eq!((root.part, root.after), (1, 3));
+    let build = p.model().build("site").expect("a build");
+    let resolved = p.resolve_build(build, &DefaultRouter::new());
+    let share = navigation.share(&p, &resolved);
+    let parts: Vec<(&str, usize)> = share.parts.iter().map(|p| (p.label, p.groups)).collect();
+    assert_eq!(parts, [("Write", 2), ("Publish", 2)]);
+    let order: Vec<&str> = share
+        .root
+        .reading_order()
+        .into_iter()
+        .map(|nav| nav.page.path.as_str())
+        .collect();
+    assert_eq!(
+        order,
+        [
+            "index.md",
+            "write/one.md",
+            "site/host.md",
+            "astro/deploy.md",
+            "about.md"
+        ]
+    );
+}
+
+#[test]
+fn without_parts_nothing_changes_and_a_part_with_no_group_is_left_out() {
+    let files = vec![
+        ("index.md", page("guide", "Home")),
+        ("a/one.md", page("guide", "One")),
+    ];
+    let p = project(
+        &files,
+        Some("version = 1\n[[sections]]\nfolder = \"a/\"\npart = \"X\"\n"),
+    );
+    let navigation = p.navigation();
+    assert!(navigation.parts.is_empty());
+    let build = p.model().build("site").expect("a build");
+    let resolved = p.resolve_build(build, &DefaultRouter::new());
+    assert!(navigation.share(&p, &resolved).parts.is_empty());
+
+    let nav = "version = 1\n[[parts]]\nlabel = \"A\"\n[[parts]]\nlabel = \"Empty\"\n[[parts]]\nlabel = \"A\"\n[[sections]]\nfolder = \"a/\"\npart = \"A\"\n";
+    let p = project(&files, Some(nav));
+    let navigation = p.navigation();
+    assert_eq!(navigation.parts, ["A", "Empty"], "a label once");
+    let resolved = p.resolve_build(build, &DefaultRouter::new());
+    let share = navigation.share(&p, &resolved);
+    let parts: Vec<(&str, usize)> = share.parts.iter().map(|p| (p.label, p.groups)).collect();
+    assert_eq!(parts, [("A", 2)]);
+}
