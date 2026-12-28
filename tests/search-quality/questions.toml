@@ -24,7 +24,7 @@ pages = ["command/questions.md", "checks/diagnostics.md"]
 
 [[question]]
 query = "format markdown files"
-pages = ["checks/check.md"]
+pages = ["command/fmt.md"]
 
 [[question]]
 query = "find broken external links"

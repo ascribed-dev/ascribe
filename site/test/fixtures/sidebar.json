@@ -179,7 +179,7 @@
         "pages": [
           {
             "href": "/docs/checks/check/",
-            "label": "ascribe check, build, preview, export, and fmt"
+            "label": "ascribe check"
           },
           {
             "href": "/docs/checks/report-command/",
@@ -237,6 +237,10 @@
             "href": "/docs/checks/diagnostics/content-model-builds/",
             "label": "The content model's builds and site",
             "nested": true
+          },
+          {
+            "href": "/docs/checks/set-aside/",
+            "label": "Set a problem aside"
           },
           {
             "href": "/docs/checks/baseline/",
@@ -535,6 +539,18 @@
           {
             "href": "/docs/command/init/",
             "label": "ascribe init"
+          },
+          {
+            "href": "/docs/command/build/",
+            "label": "ascribe build"
+          },
+          {
+            "href": "/docs/command/preview/",
+            "label": "ascribe preview and export"
+          },
+          {
+            "href": "/docs/command/fmt/",
+            "label": "ascribe fmt"
           },
           {
             "href": "/docs/command/questions/",

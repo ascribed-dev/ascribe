@@ -1,0 +1,1 @@
+- **`ascribe build`, `preview` and `export`, and `fmt` each have a reference page of their own.** `ascribe check`'s page keeps the check alone, and a new page compares the five ways to quiet a problem. See [Set a problem aside](docs/content/checks/set-aside.md).

@@ -33,13 +33,13 @@ Every other part of Ascribe runs these checks rather than its own, so a problem 
 
 ## Builds and their outputs
 
-A **build** is a named set of choices in `ascribe.toml`: which variants a page keeps, and which availability, so one project can publish a site for each product, platform, or release. [`ascribe build`](checks/check.md#cli-build) runs the checks first, and writes nothing if they find an error. Then it writes three outputs for each build:
+A **build** is a named set of choices in `ascribe.toml`: which variants a page keeps, and which availability, so one project can publish a site for each product, platform, or release. [`ascribe build`](command/build.md#cli-build) runs the checks first, and writes nothing if they find an error. Then it writes three outputs for each build:
 
 - **site**: Markdown with Ascribe's elements, such as `<ascribe-note>` and `<ascribe-tabs>`, for a site generator to render.
 - **plain Markdown**: every directive resolved to ordinary Markdown with no HTML, for search indexes, AI agents, and export.
 - **JSON**: each page's resolved tree, for your own tools.
 
-Where each is written, and what it holds, is in [the outputs of `ascribe build`](checks/check.md#outputs) and [the output-layout contract](contracts/output-layout.md).
+Where each is written, and what it holds, is in [the outputs of `ascribe build`](command/build.md#outputs) and [the output-layout contract](contracts/output-layout.md).
 
 ## Publishing the site
 
