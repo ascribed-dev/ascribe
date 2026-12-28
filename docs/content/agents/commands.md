@@ -34,9 +34,11 @@ With `--with-hook`, each target's file gets the edit hook and the stop hook, whi
 
 In a file it shares, it merges its entries. The entries it wrote before are updated in place, keeping what you set on them, such as a longer `timeout` or an `env` on the MCP server; every other entry and setting is left as it was. A file whose meaning wouldn't change is left alone, however it's formatted. `.github/hooks/ascribe.json` is wholly Ascribe's. `--check` covers them. `sync` adds the MCP server back to `.mcp.json` only with `--with-hook`, so one you removed stays removed.
 
-`sync` writes only between its markers in a file it shares with your team, and whole files where the file is its own. It lists each file, `wrote` or `unchanged` (with `--check`, `stale` or `up to date`), with the agents that read it:
+`sync` writes only between its markers in a file it shares with your team, and whole files where the file is its own. It lists each file, `wrote` or `unchanged`, with the agents that read it:
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/agents-sync.txt
+
+With `--check`, it prints each file that's out of date as a unified diff, then ``error: N files are out of date; run `ascribe agents sync` to update them``, and prints nothing when every file is current.
 
 With `--format json`, it writes the same list in the document its [schema](../contracts/json-reports/agents.md#ascribe-agents-sync) describes. Each file has its path, whether it `changed` (with `--check`, whether it's out of date), and the agents that read it. After the files come the notes, what an agent doesn't read, and with `--cloud`, the MCP server's JSON. The exit codes are the same. With `--check`, after a sync:
 
@@ -110,7 +112,7 @@ Prints a file of the Ascribe skill, the same for every project: its `SKILL.md`, 
 @id {permalink=true}: cli-agents-prompt
 
 @summary
-Prints a named prompt for an agent, in the same form as [Prompt agent](commands.md#what-a-prompt-says)'s. The MCP server offers the same prompts, which some hosts show as slash commands.
+Prints a named prompt for an agent, in the same form as [What a prompt says](commands.md#what-a-prompt-says) describes. The MCP server offers the same prompts, which some hosts show as slash commands.
 
 @include: ../_generated/cli-agents-prompt-options.md
 
@@ -119,6 +121,8 @@ Prints a named prompt for an agent, in the same form as [Prompt agent](commands.
 | `new-page` | `type`, `title`, and `path` | Write a new page of that type: first, search for its subject with `ascribe search` and edit the page that covers it instead, when there is one; then where its file goes, the type's `guide` to read first, the type's template with the title set, or, for a type with no template, the frontmatter to start it with, and the type's fields |
 | `fix` | `path` | Fix what `ascribe check` reports: the prompt `ascribe check --format prompt` writes when there are problems, else the loop of checking and fixing |
 | `review` | `path` and `base` | Review what the branch does to its pages, as readers see them: the prompt [`ascribe diff --format prompt`](../review/diff.md#cli-diff) writes, or a line saying no page changed |
+
+`type` is one of the project's own page types, as its `ascribe.toml` names them: a type the project doesn't have is refused, with the types it has: ``the content model has no page type `how-to`; its types are `page` ``.
 
 `path` is a file or folder in the project, by default the current folder; `fix` reports on it. For `new-page`, a `path` in the content root, from the current folder or from the content root, is where the page goes: its file, or a folder for it.
 

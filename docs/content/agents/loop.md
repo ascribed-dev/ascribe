@@ -16,7 +16,7 @@ An agent working alone runs one loop: edit a page, check it, fix what's reported
    ascribe check docs/guides/install.md --format concise --editor-build
    ```
 
-   It writes one line per problem, `file:line: [code] message`, with what to change in the message. `--editor-build` checks only the editor's build, which is quick enough to run after every edit on a project of thousands of pages. [Checking some files](../checks/check.md#checking-some-files) has the other ways to narrow a check, such as one code's problems across the project.
+   It writes one line per problem, `file:line: [code] message`, with what to change in the message. `--editor-build` checks only the editor's build, which is quick enough to run after every edit on a project of thousands of pages. [Checking some files](../checks/check.md#checking-some-files) has the other ways to narrow a check, and [Checking one rule at a time](../checks/check.md#checking-one-rule-at-a-time) checks one code's problems across the project.
 3. Fix what it reports. Each problem says what kind of next step it has ([What to do next](../checks/diagnostics.md#what-to-do-next)), and `--format json` gives the edits that would fix it, each marked `safe` to apply as given, or `unsafe`, to read first.
 4. Before finishing, check every build of the whole project:
 
@@ -57,7 +57,7 @@ Cursor, Codex, Gemini CLI, and most other agents have no page of their own here,
 - **The MCP server**, for an agent whose host speaks MCP. Add `ascribe mcp` to the host's list of servers, as [Set up the MCP server](mcp.md) shows.
 - **Prompt agent.** With `clipboard`, the default, a prompt pastes into any agent. `ascribe check --format prompt` and `ascribe agents prompt` write prompts in a terminal.
 
-What doesn't reach every agent is the hooks: Cursor's and Gemini CLI's hook formats differ from the one Claude Code, Codex, and Copilot share, and Ascribe writes neither. Without a hook, an agent checks only when it remembers to. The skill and `AGENTS.md` tell it to, after each edit and before it finishes, but check the project yourself when it's done, or in CI:
+What doesn't reach every agent is the hooks: `ascribe agents hook` serves Claude Code, Codex, and Copilot, and Ascribe writes no hooks for Cursor or Gemini CLI. Without a hook, an agent checks only when it remembers to. The skill and `AGENTS.md` tell it to, after each edit and before it finishes, but check the project yourself when it's done, or in CI:
 
 ```shell
 ascribe check --deny-warnings
