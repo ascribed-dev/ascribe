@@ -48,7 +48,7 @@ In VS Code, the Ascribe sidebar's [**Pages** view](../editor/sidebar.md#pages) s
 
 ## Leave a page out
 
-A page that's [`listing: unlisted`](../content-model/index.md#listing-a-page) is published at its address and left out of the navigation, so out of the sidebar, previous and next, and `llms.txt`. A page a build doesn't publish isn't in that build's navigation either.
+A page that's [`listing: unlisted`](../content-model/types.md#listing-a-page) is published at its address and left out of the navigation, so out of the sidebar, previous and next, and `llms.txt`. A page a build doesn't publish isn't in that build's navigation either.
 
 ## See also
 

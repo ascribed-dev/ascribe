@@ -104,6 +104,10 @@
             "label": "Define your page types and fields"
           },
           {
+            "href": "/docs/content-model/types/",
+            "label": "Page types and fields"
+          },
+          {
             "href": "/docs/content-model/content/",
             "label": "What pages hold"
           },

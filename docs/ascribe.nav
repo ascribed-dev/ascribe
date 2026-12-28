@@ -40,7 +40,7 @@ label = "Page templates"
 folder = "content-model/"
 part = "Write"
 label = "The content model"
-pages = ["page-types.md", "content.md", "variation.md", "output.md", "sources.md", "checks.md", "glossary.md", "keep-current.md"]
+pages = ["page-types.md", "types.md", "content.md", "variation.md", "output.md", "sources.md", "checks.md", "glossary.md", "keep-current.md"]
 
 [[sections]]
 folder = "editor/"
