@@ -12619,8 +12619,11 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1679"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Split `agents/commands.md`: `agents`, `prompt` and `hook`, and `mcp`"
     },
     {
