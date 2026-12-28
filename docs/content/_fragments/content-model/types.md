@@ -78,7 +78,7 @@ purpose = "One task, done step by step, for someone who knows why they're doing 
 
 The rules for agents say it at the end of the type's line. A type `ascribe templates eject` added and that has no `purpose` says their index's summary instead, from the `templates.lock` beside its template. When the rules don't fit in their 4,000 characters, a type's line keeps its name and what it's for after the rest of it is cut, and the page types are [the last thing cut](../../agents/instructions.md#when-the-rules-are-long), with `ascribe model --section types` named for the rest.
 
-**Where its pages come in search.** `search = "after"` puts a type's pages after the other pages that match as well in [`ascribe search`](../../command/search.md#sections-best-first), and in the agents' tool that shares it, for pages that should still be found, but not first:
+**Where its pages come in search.** `search = "after"` puts a type's pages after the other pages that match as well in [`ascribe search`](../../command/search-ranking.md#page-types-that-come-after), and in the agents' tool that shares it, for pages that should still be found, but not first:
 
 ```toml
 [types.record]

@@ -1,0 +1,3 @@
+docs/api.md:1: [ASC196] this page doesn't say what type it is; give it `type:` in its frontmatter, with one of: how-to, reference → Add `type: how-to`
+docs/install.md:1: [ASC196] this page doesn't say what type it is; give it `type:` in its frontmatter, with one of: how-to, reference → Add `type: how-to`
+checked 2 files for every build, 2 with problems: 2 errors, 0 warnings, 0 advice

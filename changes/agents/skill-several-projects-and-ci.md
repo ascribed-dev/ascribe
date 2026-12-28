@@ -1,0 +1,1 @@
+- **The skill says where to run whole-project commands, and what CI needs with `ascribe.addresses`.** At a root with several projects, run them from a project's folder or with `--config`; CI needs the whole history and `--base`. See [The skill](docs/content/agents/instructions.md#the-skill).

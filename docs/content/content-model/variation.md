@@ -66,9 +66,9 @@ A mark's [`planned`](../writing/directives.md#the-planned-line) is the target's 
 
 **A badge.** A build that badges availability and isn't versioned, such as one site, shows every version. So there:
 
-- `ascribe 0.1.1` still reads "since 0.1.1", and content in no line is still published, so `available-in-no-line` stays quiet.
+- `self-managed 3.3`, in a project whose oldest live line is 3.4, as Quill's is, still reads "since 3.3", and content in no line is still published, so `available-in-no-line` stays quiet.
 - When every version a mark names is before the oldest live line and every live line has the content, though, that badge says only that the content is older than any reader's line. So `available-same-in-every-line` reports it too, saying the badge is shown, with an unsafe fix, since removing the versions removes the badge.
-- A project that keeps such badges, as "new in 0.2", sets `available-same-in-every-line = "off"` in `[checks]`.
+- A project that keeps such badges, as "new in 3.3", sets `available-same-in-every-line = "off"` in `[checks]`.
 
 **When the fix removes the mark.** Sometimes the mark would then be its target alone, generally available, and the target is the only value of its dimension. That mark says nothing even as a badge ("Available: Ascribe (GA)" in a project with one product), so the fix removes the mark instead of rewriting it: the `@available` line, the page's `available` key, or the row's `{available=…}`. It does so only when the mark names nothing else and no build filters for another target, since content with no mark applies everywhere, and there that's the one target. Content with no mark reads as the scope around it, though, so the fix rewrites the mark instead of removing it when it's:
 
@@ -77,7 +77,7 @@ A mark's [`planned`](../writing/directives.md#the-planned-line) is the target's 
 
 **What neither check reports.**
 
-- A version in the oldest live line still says what came with it, so `ascribe 0.4.0` with 0.4.0 the only live line isn't reported there.
+- A version in the oldest live line still says what came with it, so `self-managed 3.4` with 3.4 the oldest live line isn't reported there.
 - A build filtered for the target at a version before the oldest live line still decides by the mark's versions, so neither check reports a mark while one publishes it.
 
 [`availability-left-behind`](../checks/diagnostics/content-checks.md) compares a feature's versions with each target's current line, and a live line whose `ends` date has passed is advice, `release-line-ended`, as of [the day the checks run as](../checks/check.md#checking-as-of-another-day).

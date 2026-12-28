@@ -138,7 +138,7 @@ label = "OpenAPI"
 folder = "command/"
 part = "Reference"
 label = "The command"
-pages = ["init.md", "questions.md", "search.md", "references.md", "site-output.md", "project-files.md"]
+pages = ["init.md", "questions.md", "search.md", "search-ranking.md", "references.md", "site-output.md", "project-files.md"]
 
 # Contracts keep an order of their own, in a section at the end apart from the
 # guides.

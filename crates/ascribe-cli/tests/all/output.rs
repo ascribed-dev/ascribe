@@ -2110,3 +2110,75 @@ fn serve_once(status: &str, body: &str) -> (String, std::thread::JoinHandle<()>)
     });
     (folder, server)
 }
+
+/// The project "Define your page types and fields" takes from no types to
+/// two, checked with `ascribe check --format concise` at each step the guide
+/// shows: once the types are declared, once `team` is required, with a value
+/// that isn't one of its list, and once every page has its fields; then
+/// `ascribe report inventory` and `ascribe model --section types`.
+#[test]
+fn page_types() {
+    const INSTALL: &str = "title: Install the agent\n\
+        description: Install the agent on a server, and check that it reports in.\n---\n\n\
+        Install the agent on each server it watches.\n\n@steps\n1. Download the agent.\n2. Start it, and check that it shows in the [API reference](api.md).\n";
+    const API: &str = "title: API reference\n\
+        description: Every endpoint the agent reports to.\n---\n\n\
+        The agent reports to these endpoints once you [install it](install.md).\n";
+    const MODEL: &str = "spec = \"0.1\"\n\n[frontmatter]\ndescription = \"string\"\n";
+    const TEAM: &str = "team = { type = \"enum(docs, platform, support)\", role = \"owner\" }\n";
+    const TYPES: &str = "\n[types.how-to.frontmatter]\n\
+        audience = { type = \"enum(admin, developer)\", default = \"developer\" }\n\n[types.reference]\n";
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let check = |name: &str, code: i32| {
+        expect(
+            name,
+            &stdout(&run(root, &["check", "--format", "concise"], code)),
+        );
+    };
+
+    write(
+        root,
+        "ascribe.toml",
+        &format!("{MODEL}\n[types.how-to]\n\n[types.reference]\n"),
+    );
+    write(root, "docs/install.md", &format!("---\n{INSTALL}"));
+    write(root, "docs/api.md", &format!("---\n{API}"));
+    check("page-types-untyped.txt", 1);
+
+    write(root, "ascribe.toml", &format!("{MODEL}{TEAM}{TYPES}"));
+    write(
+        root,
+        "docs/install.md",
+        &format!("---\ntype: how-to\n{INSTALL}"),
+    );
+    write(root, "docs/api.md", &format!("---\ntype: reference\n{API}"));
+    check("page-types-missing.txt", 1);
+
+    write(
+        root,
+        "docs/install.md",
+        &format!("---\ntype: how-to\nteam: platform\n{INSTALL}"),
+    );
+    write(
+        root,
+        "docs/api.md",
+        &format!("---\ntype: reference\nteam: writers\n{API}"),
+    );
+    check("page-types-not-listed.txt", 1);
+
+    write(
+        root,
+        "docs/api.md",
+        &format!("---\ntype: reference\nteam: docs\n{API}"),
+    );
+    check("page-types-checked.txt", 0);
+    expect(
+        "page-types-inventory.txt",
+        &stdout(&run(root, &["report", "inventory"], 0)),
+    );
+    expect(
+        "page-types-model.txt",
+        &stdout(&run(root, &["model", "--section", "types"], 0)),
+    );
+}

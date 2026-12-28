@@ -981,6 +981,7 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `command/project-files.md` | Files Ascribe writes | reference |
 | `command/questions.md` | `ascribe explain`, `model`, `outline`, and `resolve` | reference |
 | `command/references.md` | `ascribe link`, `refs`, and `rename` | reference |
+| `command/search-ranking.md` | How `ascribe search` ranks sections | reference |
 | `command/search.md` | `ascribe search` | reference |
 | `command/site-output.md` | A page in the site output | reference |
 | `content-model/checks.md` | `ascribe.toml`: checks and the editor | reference |
@@ -1024,7 +1025,7 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `editor/language-server.md` | The language server | reference |
 | `editor/preview.md` | The preview and builds | reference |
 | `editor/problems.md` | Problems and fixes | reference |
-| `editor/review.md` | Review in the preview | reference |
+| `editor/review.md` | Review in the page preview | reference |
 | `editor/settings.md` | Editor workspaces, settings, tasks, and commands | reference |
 | `editor/sidebar.md` | The sidebar and the status bar | reference |
 | `editor/writing.md` | Writing in the editor | reference |
@@ -1045,12 +1046,13 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `navigation/index.md` | Navigation | reference |
 | `navigation/order.md` | Put your pages in order | how-to |
 | `navigation/site-list.md` | Move a site's own list to the navigation | how-to |
-| `openapi/coverage.md` | Find the operations no guide links to | how-to |
-| `openapi/editor.md` | Link to operations in the editor | how-to |
+| `openapi/coverage.md` | Operations no guide links to | reference |
+| `openapi/editor.md` | OpenAPI operations in the editor | reference |
 | `openapi/examples.md` | Check a JSON example against its schema | how-to |
 | `openapi/index.md` | Link to your API reference | how-to |
 | `openapi/no-id.md` | Link to an operation with no id | how-to |
 | `openapi/operation.md` | Show an operation in a page | how-to |
+| `openapi/spec-changes.md` | When the OpenAPI spec changes | concept |
 | `permalinks/command.md` | `ascribe permalinks` | reference |
 | `permalinks/in-your-product.md` | Show the docs in your product | how-to |
 | `permalinks/index.md` | Link to the docs from your product | how-to |

@@ -1,0 +1,1 @@
+- **Fixed:** The writing guides and the content model reference now agree with what ascribe does. The page types guide's output comes from a tested run. See [Define your page types and fields](docs/content/content-model/page-types.md).

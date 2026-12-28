@@ -126,3 +126,54 @@ fn tables_are_in(fixture: &str, cases: &[&str]) {
         }
     }
 }
+
+/// The site-render contract's tables of constructs (§6, and §7.6 for source
+/// anchors) name each construct a fixture covers, and only those: a
+/// construct the tables leave out is one a reader of the contract can't
+/// find a fixture for.
+#[test]
+fn the_contract_names_every_construct_a_fixture_covers() {
+    let index: Index = toml::from_str(
+        &std::fs::read_to_string(repo().join("tests/render/fixtures.toml")).unwrap(),
+    )
+    .unwrap();
+    let covered: BTreeSet<String> = index.fixture.into_iter().flat_map(|f| f.covers).collect();
+
+    let contract =
+        std::fs::read_to_string(repo().join("docs/content/contracts/site-render.md")).unwrap();
+    let mut named = BTreeSet::new();
+    let mut in_table = false;
+    for line in contract.lines() {
+        if line.starts_with("| Construct |") {
+            in_table = true;
+            continue;
+        }
+        if !line.starts_with('|') {
+            in_table = false;
+            continue;
+        }
+        if !in_table || line.starts_with("|---") {
+            continue;
+        }
+        let cell = line.split('|').nth(1).unwrap().trim();
+        let name = cell
+            .strip_prefix('`')
+            .and_then(|c| c.strip_suffix('`'))
+            .unwrap_or_else(|| panic!("a construct is named in backticks: {line}"));
+        assert!(
+            named.insert(name.to_owned()),
+            "{name} is in the contract twice"
+        );
+    }
+
+    let missing: Vec<_> = covered.difference(&named).collect();
+    assert!(
+        missing.is_empty(),
+        "site-render.md's tables of constructs leave out {missing:?}, which a fixture covers"
+    );
+    let extra: Vec<_> = named.difference(&covered).collect();
+    assert!(
+        extra.is_empty(),
+        "site-render.md's tables of constructs name {extra:?}, which no fixture covers"
+    );
+}
