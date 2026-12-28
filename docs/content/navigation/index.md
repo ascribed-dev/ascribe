@@ -50,6 +50,8 @@ folder = ""
 
 Here the sidebar shows Guides, then Start, then the other top sections. Reading order follows the sidebar, but the home page always comes first and has no previous: its next is the first page of Guides, and the last page of Guides leads to Start's other pages. A file that lists the root first, or doesn't list it, keeps Start first.
 
+An archive, and `ascribe preview` and `ascribe export`, head Start's pages with its label, `Start` or the `label` the file gives `folder = ""`, when it comes after a top section or has a label of its own. First and unlabeled, its pages have no heading there, at the top of the sidebar and the contents page.
+
 ## Parts
 @id: parts
 

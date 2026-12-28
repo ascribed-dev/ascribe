@@ -1,0 +1,1 @@
+- **Fixed:** `ascribe preview`, `ascribe export`, and an archive head the content root's pages with the root's label when `ascribe.nav` labels `folder = ""` or lists it after a top section. See the [archive contract](docs/content/contracts/archive.md).
