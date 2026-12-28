@@ -16,9 +16,9 @@ use ascribe_workspace::SourceFile;
 use crate::Project;
 
 /// The conflicts in `text`, whose parsed blocks are `blocks`, leaving out
-/// the conflicts that start in a code block. An open conflict's `=======`
-/// and `>>>>>>>` count inside one too: when its sides disagree about a code
-/// fence, the parse puts them in a code block.
+/// the lines of code blocks. A conflict missing its `=======` or `>>>>>>>`
+/// outside them takes it from a code block after it: when its sides
+/// disagree about a code fence, the parse puts them in one.
 pub(super) fn in_document(text: &str, blocks: &[Block]) -> Vec<Conflict> {
     if !conflict::may_have(text) {
         return Vec::new();

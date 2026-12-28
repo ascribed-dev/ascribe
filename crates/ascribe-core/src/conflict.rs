@@ -31,26 +31,64 @@ pub struct Conflict {
 /// `skip` is true: `skip` is given each marker line's start, so a caller
 /// can pass over the lines of code blocks.
 ///
-/// `skip` decides only whether a line starts a conflict: a `<<<<<<<`, or a
-/// `>>>>>>>` with no conflict open. Once one is open, its `=======` and
-/// `>>>>>>>` are taken wherever they are, since the two sides can disagree
-/// about a code fence and leave the later markers inside a code block.
+/// A conflict that comes out without its `=======` or its `>>>>>>>` then
+/// takes the one it's missing from the skipped lines after it, up to the
+/// next conflict: its two sides can disagree about a code fence, which puts
+/// its later markers in a code block. A complete conflict takes nothing
+/// from them, so markers quoted in a code block inside one side stay out.
 pub fn find(text: &str, skip: impl Fn(usize) -> bool) -> Vec<Conflict> {
-    let mut out = Vec::new();
-    let mut open: Option<Conflict> = None;
-    let mut start = 0;
-    for full in text.split_inclusive('\n') {
-        let line = full.trim_end_matches(['\n', '\r']);
-        let at = start;
-        start += full.len();
-        let Some(marker) = Marker::of(line) else {
-            continue;
-        };
-        let starts = marker == Marker::Open || open.is_none();
-        if starts && skip(at) {
+    let mut found = scan(text, &skip);
+    let starts: Vec<usize> = found.iter().map(|c| c.start.start()).collect();
+    for (i, conflict) in found.iter_mut().enumerate() {
+        if conflict.lone_end || (conflict.middle.is_some() && conflict.end.is_some()) {
             continue;
         }
-        let span = Span::new(at, at + line.len());
+        let bound = conflict
+            .end
+            .or_else(|| starts.get(i + 1).copied())
+            .unwrap_or(text.len());
+        for (span, marker) in markers(text) {
+            let at = span.start();
+            if at <= conflict.start.start() || conflict.middle.is_some_and(|m| at <= m) {
+                continue;
+            }
+            if at >= bound || !skip(at) {
+                break;
+            }
+            match marker {
+                Marker::Middle if conflict.middle.is_none() => conflict.middle = Some(at),
+                Marker::Close if conflict.end.is_none() => {
+                    conflict.end = Some(at);
+                    break;
+                }
+                _ => {}
+            }
+        }
+    }
+    found
+}
+
+/// The marker lines of `text`: each one's span, without its line ending,
+/// and its marker.
+fn markers(text: &str) -> impl Iterator<Item = (Span, Marker)> + '_ {
+    let mut start = 0;
+    text.split_inclusive('\n').filter_map(move |full| {
+        let at = start;
+        start += full.len();
+        let line = full.trim_end_matches(['\n', '\r']);
+        Marker::of(line).map(|marker| (Span::new(at, at + line.len()), marker))
+    })
+}
+
+/// The conflicts in `text`, leaving out every line for which `skip` is true.
+fn scan(text: &str, skip: &impl Fn(usize) -> bool) -> Vec<Conflict> {
+    let mut out = Vec::new();
+    let mut open: Option<Conflict> = None;
+    for (span, marker) in markers(text) {
+        let at = span.start();
+        if skip(at) {
+            continue;
+        }
         match (marker, open.as_mut()) {
             (Marker::Open, _) => {
                 out.extend(open.take());
@@ -203,6 +241,18 @@ mod tests {
             .map(|c| (c.start.start(), c.middle, c.end))
             .collect();
         assert_eq!(found, vec![(0, Some(21), Some(39))]);
+    }
+
+    #[test]
+    fn a_complete_conflict_leaves_quoted_markers_alone() {
+        // One side quotes a conflict in a code block, the skipped lines.
+        let text = "<<<<<<< HEAD\n```text\n=======\n>>>>>>> x\n```\n=======\nB\n>>>>>>> dev\n";
+        let code = 13..43;
+        let found: Vec<_> = find(text, |at| code.contains(&at))
+            .into_iter()
+            .map(|c| (c.start.start(), c.middle, c.end, c.lone_end))
+            .collect();
+        assert_eq!(found, vec![(0, Some(43), Some(53), false)]);
     }
 
     #[test]
