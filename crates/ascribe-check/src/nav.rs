@@ -24,6 +24,16 @@
 //!   (`nav-section-empty`), advice without a fix, since the table is
 //!   right again once a page is added there.
 //!
+//! - The parts (decision #1613): a second `[[parts]]` table with a label
+//!   already used, at its label (`nav-part-duplicate`), with a safe fix
+//!   that removes it; a `part` on a nested section's table
+//!   (`nav-part-nested`), with a safe fix that removes the line; and a
+//!   `part` naming no part (`nav-part-unknown`), with an unsafe fix to the
+//!   closest label. Advice: a part that holds no group (`nav-part-empty`),
+//!   at its label, and in a file with parts, a top section's table or the
+//!   root's with no `part` (`nav-part-missing`), at its `folder`, with a
+//!   safe fix that adds the part it's in now.
+//!
 //! And whether or not there's a file, a folder with an `index.md` and a
 //! page beside it with its name (`section-page-both`), on the `index.md`.
 //!
@@ -36,7 +46,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use ascribe_core::{
     Applicability, DiagnosticSlug, FileId, Fix, Issue, Location, RelPath, TextEdit, diagnostics,
 };
-use ascribe_model::nav_text::{append_names, item_span, table_span, toml_string};
+use ascribe_model::nav_text::{
+    add_to_table, append_names, item_span, key_line, part_table_span, table_span, toml_string,
+};
 use ascribe_model::{Checks, Listing, NavFile, NavSection};
 use ascribe_resolve::{FileKind, Navigation, Section};
 
@@ -67,10 +79,17 @@ pub(crate) fn check(
             nav,
             text: entry.text,
             index,
+            navigation: &navigation,
             sections: sections(&navigation.root),
             empty: runs(diagnostics::NAV_SECTION_EMPTY),
         };
         checker.file(&mut issues);
+        if runs(diagnostics::NAV_PART_EMPTY) {
+            checker.empty_parts(&mut issues);
+        }
+        if runs(diagnostics::NAV_PART_MISSING) {
+            checker.missing_parts(&mut issues);
+        }
         if runs(diagnostics::NAV_PAGE_UNPLACED) {
             checker.unplaced_pages(&mut issues);
         }
@@ -138,6 +157,7 @@ struct Checker<'a> {
     nav: &'a NavFile,
     text: &'a str,
     index: &'a ascribe_resolve::Project,
+    navigation: &'a Navigation,
     sections: BTreeMap<String, &'a Section>,
     /// Whether `nav-section-empty` runs.
     empty: bool,
@@ -146,6 +166,25 @@ struct Checker<'a> {
 impl Checker<'_> {
     /// The file's own problems.
     fn file(&self, out: &mut Vec<Issue>) {
+        let mut labels: BTreeSet<&str> = BTreeSet::new();
+        for part in &self.nav.parts {
+            if labels.insert(&part.label) {
+                continue;
+            }
+            let mut issue = Issue::new(
+                diagnostics::NAV_PART_DUPLICATE,
+                Location::new(NAV_FILE_ID, part.label_span),
+            )
+            .with_arg("part", part.label.clone());
+            if let Some(span) = part_table_span(self.text, part.label_span) {
+                issue = issue.with_fix(fix(
+                    format!("Remove the second part `{}`", part.label),
+                    vec![TextEdit::delete(span)],
+                    Applicability::Safe,
+                ));
+            }
+            out.push(issue);
+        }
         let mut seen: BTreeSet<&str> = BTreeSet::new();
         for entry in &self.nav.sections {
             let at = Location::new(NAV_FILE_ID, entry.folder_span);
@@ -162,11 +201,126 @@ impl Checker<'_> {
                 out.push(issue);
                 continue;
             }
+            out.extend(self.part(entry));
             let Some(section) = self.sections.get(&entry.folder) else {
                 out.extend(self.unknown_folder(entry, at));
                 continue;
             };
             self.pages(entry, section, out);
+        }
+    }
+
+    /// The problem with a table's `part`: `nav-part-nested` on a nested
+    /// section's, with a safe fix that removes the line, else
+    /// `nav-part-unknown` where it names no part, with an unsafe fix to the
+    /// closest part's label.
+    fn part(&self, entry: &NavSection) -> Option<Issue> {
+        let (label, span) = entry.part.as_ref()?;
+        let at = Location::new(NAV_FILE_ID, *span);
+        let path = entry.folder.trim_end_matches('/');
+        if let Some((top, _)) = path.split_once('/') {
+            let mut issue = Issue::new(diagnostics::NAV_PART_NESTED, at)
+                .with_arg("folder", entry.folder.clone())
+                .with_arg("top", format!("{top}/"));
+            if let Some(line) = key_line(self.text, entry.folder_span, "part") {
+                issue = issue.with_fix(fix(
+                    format!("Remove `part` from `{}`", entry.folder),
+                    vec![TextEdit::delete(line)],
+                    Applicability::Safe,
+                ));
+            }
+            return Some(issue);
+        }
+        if self.nav.part(label).is_some() {
+            return None;
+        }
+        let labels: Vec<&str> = self.navigation.parts.iter().map(String::as_str).collect();
+        let issue = Issue::new(diagnostics::NAV_PART_UNKNOWN, at)
+            .with_arg("part", label.clone())
+            .with_arg("values", quoted_list(&labels));
+        if labels.is_empty() {
+            return Some(issue.with_variant("none"));
+        }
+        Some(match closest(label, labels.iter().copied()) {
+            Some(suggestion) => issue
+                .with_variant("suggestion")
+                .with_arg("suggestion", suggestion.to_owned())
+                .with_fix(fix(
+                    format!("Change the part to `{suggestion}`"),
+                    vec![TextEdit::replace(*span, toml_string(suggestion))],
+                    Applicability::Unsafe,
+                )),
+            None => issue,
+        })
+    }
+
+    /// `nav-part-empty`, at the label of each part that holds no group in
+    /// the project's navigation: no top section, and not the root's group
+    /// with a page.
+    fn empty_parts(&self, out: &mut Vec<Issue>) {
+        let root = &self.navigation.root;
+        let root_group = root.page.is_some()
+            || root
+                .pages
+                .iter()
+                .any(|p| !root.sections.iter().any(|s| s.page.as_ref() == Some(p)));
+        for (at, label) in self.navigation.parts.iter().enumerate() {
+            let held = root.sections.iter().any(|s| s.part == at) || (root_group && root.part == at);
+            if held {
+                continue;
+            }
+            let Some(part) = self.nav.parts.iter().find(|p| &p.label == label) else {
+                continue;
+            };
+            out.push(
+                Issue::new(
+                    diagnostics::NAV_PART_EMPTY,
+                    Location::new(NAV_FILE_ID, part.label_span),
+                )
+                .with_arg("part", label.clone()),
+            );
+        }
+    }
+
+    /// `nav-part-missing`, in a file with parts, at the `folder` of each top
+    /// section's table, and the root's, that has no `part`, naming the part
+    /// it's in, with a safe fix that adds it, so nothing moves.
+    fn missing_parts(&self, out: &mut Vec<Issue>) {
+        if self.navigation.parts.is_empty() {
+            return;
+        }
+        let mut seen: BTreeSet<&str> = BTreeSet::new();
+        for entry in &self.nav.sections {
+            if !seen.insert(&entry.folder)
+                || entry.part.is_some()
+                || entry.folder.trim_end_matches('/').contains('/')
+            {
+                continue;
+            }
+            let Some(section) = self.sections.get(&entry.folder) else {
+                continue;
+            };
+            let Some(part) = self.navigation.parts.get(section.part) else {
+                continue;
+            };
+            let mut issue = Issue::new(
+                diagnostics::NAV_PART_MISSING,
+                Location::new(NAV_FILE_ID, entry.folder_span),
+            )
+            .with_arg("folder", entry.folder.clone())
+            .with_arg("part", part.clone());
+            if entry.folder.is_empty() {
+                issue = issue.with_variant("root");
+            }
+            let line = format!("part = {}", toml_string(part));
+            if let Some(edit) = add_to_table(self.text, entry.folder_span, &line) {
+                issue = issue.with_fix(fix(
+                    format!("Add `{line}` to `{}`'s table", entry.folder),
+                    vec![edit],
+                    Applicability::Safe,
+                ));
+            }
+            out.push(issue);
         }
     }
 

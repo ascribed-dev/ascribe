@@ -1,0 +1,10 @@
+description: >-
+  Each top section's table, and the root's, names one of the file's parts,
+  and nothing is reported. The top sections are ordered by their part's
+  place, then as the file lists them: the root's group and `guides/`, in
+  Write, come before `ref/`, in Reference, though the file lists `ref/`
+  first.
+spec: ["7.8"]
+tags: [check]
+
+diagnostics: []

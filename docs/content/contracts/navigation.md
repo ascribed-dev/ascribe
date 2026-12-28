@@ -61,6 +61,7 @@ Each build's site output has its share of the project's [navigation](../navigati
 | `pages` | A section's pages in order, its own page never among them. |
 | `sections` | A section's nested sections that keep a page in the build, in order. |
 | `after` | In `root` only: how many of its `sections` come before its own group, its `page` and its other `pages`, because `ascribe.nav` lists them before `folder = ""` (§2). Absent when none do, so `root`'s group comes first. |
+| `parts` | In `root` only, when `ascribe.nav` has [parts](../navigation/index.md#parts): each part the build keeps a group in, in order, as `{ "label", "groups" }`, where `groups` is how many of the sidebar's groups it holds, counted off in order: `root`'s `sections`, with `root`'s own group in its place when it has a page (§2). Absent when the file has none. A reader that ignores it draws the same groups, in the same order. |
 | `source` | A page's path from the content root, with `/`: the `source` of its record in `_ascribe/pages.json` ([output-layout contract §1.3](output-layout.md#13-the-page-records)), which is keyed by route, and its path in the site output, so a collection entry's file joins to it. Routes aren't repeated here: a page's route is its record's. |
 | `type` | The page's type. Absent for a page whose type isn't declared, which `ascribe check` reports. |
 
@@ -75,10 +76,11 @@ At `root` no section is placed by a page: a top section's `page` beside its fold
 
 ## 3. Reading order
 
-The pages in reading order are a section's `page`, then its `pages`, each followed by the nested section it places, then the nested sections no page places, from `root`, depth first, each page once. At `root`, a page that's a top section's `page` is read with that section: `root`'s `page` comes first, then the first `after` of its `sections`, each from its `page`, then `root`'s other `pages`, then the rest of its `sections`, so the order is a sidebar's groups read one after another, but for the home page, which always opens it. It's the order of previous and next in `neighbors()` and in an archive.
+The pages in reading order are a section's `page`, then its `pages`, each followed by the nested section it places, then the nested sections no page places, from `root`, depth first, each page once. At `root`, a page that's a top section's `page` is read with that section: `root`'s `page` comes first, then the first `after` of its `sections`, each from its `page`, then `root`'s other `pages`, then the rest of its `sections`, so the order is a sidebar's groups read one after another, but for the home page, which always opens it. It's the order of previous and next in `neighbors()` and in an archive. With parts, a part's groups are together, in its place, so reading order goes through each part in turn.
 
 ## 4. What a reader can rely on
 
 - Every `source` is a page the build publishes, that isn't `unlisted`, and has a record in `pages.json`. A page is in the file once, but for the page beside a folder with its name, which is in its parent's `pages`, `root`'s for a top folder (§2), and is that folder's section's `page`.
 - The file is the same text for the same project and build on every platform.
+- When `root` has `parts`, their `groups` add up to the number of the sidebar's groups: `root`'s `sections`, and one more when `root`'s own group has a page.
 - A later version may add keys; it doesn't change these.

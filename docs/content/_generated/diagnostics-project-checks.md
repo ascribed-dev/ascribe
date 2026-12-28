@@ -366,3 +366,31 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 **Fix:** Fix the pattern so it matches the pages to give the type, written from the content root, such as `generated/**` for every page in the folder `generated`. A fragment isn't a page, so a pattern naming only fragments matches nothing. Remove it once nothing it named is left in the content root.
 
 **Read more:** [A page's type by path](../content-model/index.md#a-pages-type-by-path) in the `ascribe.toml` reference.
+
+### ASC326 `nav-part-empty`
+@id {permalink=true}: ASC326
+@summary: A `[[parts]]` table in `ascribe.nav` has no section in it, so no sidebar shows it.
+
+[Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.8]({repo}/blob/main/SPEC.md#78-navigation)
+
+**When:** A `[[parts]]` table in `ascribe.nav` has no section in it: no top section names it in `part` or comes after one that does, and the root's group isn't in it.
+
+**Message:** no section is in the part `{part}`, so no sidebar shows it
+
+**Fix:** Give a top section the part, with `part` and the part's label in its `[[sections]]` table, or remove the `[[parts]]` table if the part is gone for good. A part with no section is left out of every build's navigation, as a section with no pages is.
+
+**Read more:** [Parts](../navigation/index.md#parts) in the navigation reference.
+
+### ASC327 `nav-part-missing`
+@id {permalink=true}: ASC327
+@summary: `ascribe.nav` has `[[parts]]`, and a top section's table has no `part`.
+
+[Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.8]({repo}/blob/main/SPEC.md#78-navigation)
+
+**When:** `ascribe.nav` has `[[parts]]`, and a top section's table, or the content root's, has no `part`, so the section is in the part of the section before it, and the content root's group in the first part.
+
+**Message:** `{folder}` has no `part`, so it's in `{part}`, the part of the section before it
+
+**Fix:** Add `part` to the table, naming the part the section belongs in, so that moving a table doesn't move the section to another part. The fix adds the part it's in now, so nothing moves.
+
+**Read more:** [Parts](../navigation/index.md#parts) in the navigation reference.

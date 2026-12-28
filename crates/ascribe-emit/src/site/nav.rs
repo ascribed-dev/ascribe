@@ -30,6 +30,16 @@ struct Section<'a> {
     /// pages; absent when none do.
     #[serde(skip_serializing_if = "is_zero")]
     after: usize,
+    /// At the root, the parts, each with how many of the sidebar's groups
+    /// it holds, in order; absent when `ascribe.nav` has none.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    parts: Vec<Part<'a>>,
+}
+
+#[derive(Serialize)]
+struct Part<'a> {
+    label: &'a str,
+    groups: usize,
 }
 
 fn is_zero(n: &usize) -> bool {
@@ -58,7 +68,8 @@ pub(crate) type Format = dyn Fn(&[Segment]) -> serde_json::Value;
 
 /// The navigation, as JSON: the root section, each section with its folder,
 /// its label, its own page, its pages, and its nested sections, in order,
-/// and each page with its source path, its label, and its type. A build
+/// and each page with its source path, its label, and its type; at the
+/// root, the parts, when the project has them. A build
 /// with no pages has an empty root. `format` writes a label's formatted
 /// form.
 pub(crate) fn list(
@@ -68,9 +79,18 @@ pub(crate) fn list(
     format: &Format,
 ) -> String {
     let share = navigation.share(project, build);
+    let mut root = section(&share.root, format);
+    root.parts = share
+        .parts
+        .iter()
+        .map(|p| Part {
+            label: p.label,
+            groups: p.groups,
+        })
+        .collect();
     let file = File {
         version: VERSION,
-        root: section(&share.root, format),
+        root,
     };
     // Serializing strings and lists of them can't fail.
     let mut text = serde_json::to_string_pretty(&file).unwrap_or_default();
@@ -89,6 +109,7 @@ fn section<'a>(s: &'a SharedSection<'a>, format: &Format) -> Section<'a> {
         pages: s.pages.iter().map(|p| page(p, format)).collect(),
         sections: s.sections.iter().map(|n| section(n, format)).collect(),
         after: s.after,
+        parts: Vec::new(),
     }
 }
 

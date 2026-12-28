@@ -303,3 +303,8 @@
 | [ASC319](../checks/diagnostics/project-checks.md#ASC319) | `nav-section-empty` | Advice | File | write |
 | [ASC320](../checks/diagnostics/project-checks.md#ASC320) | `type-paths-unmatched` | Advice | File | write |
 | [ASC321](../checks/diagnostics/pages.md#ASC321) | `type-paths-overlap` | Error | File | choose |
+| [ASC323](../checks/diagnostics/sources.md#ASC323) | `nav-part-unknown` | Error | File | choose |
+| [ASC324](../checks/diagnostics/sources.md#ASC324) | `nav-part-nested` | Error | File | fix |
+| [ASC325](../checks/diagnostics/sources.md#ASC325) | `nav-part-duplicate` | Error | File | fix |
+| [ASC326](../checks/diagnostics/project-checks.md#ASC326) | `nav-part-empty` | Advice | File | write |
+| [ASC327](../checks/diagnostics/project-checks.md#ASC327) | `nav-part-missing` | Advice | File | fix |

@@ -633,6 +633,48 @@ pre {
   text-transform: uppercase;
 }
 
+/* The docs' parts: a row of links above the groups, the current part's raised (src/components/Sidebar.astro). */
+.sidebar .parts {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0 0 1rem;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 2);
+}
+
+.sidebar .parts li {
+  flex: 1 1 auto;
+}
+
+.sidebar .parts a {
+  color: var(--muted);
+  font-weight: 600;
+  text-align: center;
+}
+
+.sidebar .parts a[aria-current="true"],
+.sidebar .parts-menu a[aria-current="true"] {
+  background: var(--accent-surface);
+  color: var(--text);
+}
+
+/* Parts that won't fit in a row: a menu showing the current one. */
+.sidebar .parts-menu {
+  margin: 0 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 2);
+}
+
+.sidebar .parts-menu > summary {
+  padding: 0.5rem;
+  font-weight: 600;
+}
+
+.sidebar .parts-menu > ul {
+  padding: 0 0.25rem 0.25rem;
+}
+
 /* Each top section folds: its label is a <summary> with a chevron, open when it holds the current page (src/components/Sidebar.astro). */
 .sidebar summary {
   list-style: none;

@@ -87,7 +87,7 @@ pub use model::*;
 pub use names::{
     KEY_RULE, NAME_WORD_RULE, edit_distance, edit_distance_within, is_key, is_name_word, suggest,
 };
-pub use nav::{NAV_FILE, NAV_VERSION, NavFile, NavSection};
+pub use nav::{NAV_FILE, NAV_VERSION, NavFile, NavPart, NavSection};
 pub use pattern::{Pattern, PatternError};
 pub use permalinks::{
     Current, ListedAlias, ListedMoved, ListedPermalink, ListedRetired, PERMALINKS_FILE,

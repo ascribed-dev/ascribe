@@ -50,6 +50,39 @@ folder = ""
 
 Here the sidebar shows Guides, then Start, then the other top sections. Reading order follows the sidebar, but the home page always comes first and has no previous: its next is the first page of Guides, and the last page of Guides leads to Start's other pages. A file that lists the root first, or doesn't list it, keeps Start first.
 
+## Parts
+@id: parts
+
+A large doc set can sort its top sections one level higher, into **parts**: by product, by workflow, or by role. A site shows the parts above the sidebar's groups, as Ascribe's own docs show Write, Publish, and Reference, and each part's groups under it. List the parts in `[[parts]]` tables, each with a `label`, in the order they come, and give each top section's table, and the root's, the part it's in:
+
+```toml
+version = 1
+
+[[parts]]
+label = "Write"
+
+[[parts]]
+label = "Publish"
+
+[[sections]]
+folder = ""
+part = "Write"
+
+[[sections]]
+folder = "guides/"
+part = "Write"
+
+[[sections]]
+folder = "deploy/"
+part = "Publish"
+```
+
+- The top sections come in their part's order, then in the order they'd have without parts, so a part's groups are always together, in the sidebar and in reading order. Start, the root's group, is ordered among the top sections of its part, [as it is without parts](#where-start-sits).
+- A nested section is in its top section's part, and only a top section's table, or the root's, takes `part`.
+- A top section with no `part` is in the part of the section before it, in the order without parts, and Start is in the first part unless the root's table names another. Both are advice, `nav-part-missing`, so a part is never a matter of where a table happens to sit.
+- A file with no `[[parts]]` has one part, and the sidebar has no parts above its groups.
+- A build leaves out a part none of whose sections it keeps.
+
 ## A page's label
 @id: a-page-s-label
 
@@ -92,6 +125,8 @@ pages = ["My Setup.md", "Upgrade.md"]
 | `folder` | The section's folder, from the content root, ending in `/`, or `""` for the content root. | `folder = "Guides/"` |
 | `pages` | Optional. File names in that folder, in the order they come; the section's other pages come after them, by title. It may name the page beside a nested folder, which [places that section](#a-nested-section-s-place). A section without `pages` has the default order. | `pages = ["My Setup.md"]` |
 | `label` | Optional. The section's label, on one line. | `label = "How-to guides"` |
+| `part` | Optional, on a top section or `folder = ""`. The label of the [part](#parts) it's in. | `part = "Write"` |
+| `[[parts]]` | One table for each part, in the order they come, each with a `label` on one line and nothing else. | `label = "Write"` |
 
 A file that isn't TOML, has no `version` or another one, has a key other than these, or a value of the wrong kind is `nav-invalid`, and the project has the default order until it reads.
 
@@ -108,6 +143,11 @@ Once the file reads, `ascribe check` and the editor hold it to the project. Each
 | `nav-folder-unknown`, error | At a `folder` that isn't a section and is likely a mistake: its case or spelling is close to a section's folder, or it's a folder of fragments | Write a section's folder as it is on disk. The fix offered changes it to the closest section's. |
 | `nav-section-empty`, advice | At a `folder` with no pages in it or under it whose name isn't close to any section's, such as a section whose last page was deleted. Builds carry on and leave the section out. | Nothing, while it's empty on purpose: its table counts again once the folder has a page. Remove the table if the section is gone for good. |
 | `nav-duplicate`, error | At a folder listed a second time, or a page named a second time in one `pages` | Only the first counts. The fix removes the second table or entry, so keep what you need from it in the first. |
+| `nav-part-unknown`, error | At a `part` that names no part's `label`, such as one in another case | Write a part's label as it's written in its `[[parts]]` table. The fix offered changes it to the closest. Until then, the section is in the part of the section before it. |
+| `nav-part-nested`, error | At a `part` on a nested section's table | A nested section is in its top section's part. The fix removes the line. |
+| `nav-part-duplicate`, error | At a part's `label` that an earlier `[[parts]]` table has | Only the first counts. The fix removes the second table. |
+| `nav-part-empty`, advice | At the `label` of a part no section is in | Give a top section the part, or remove its table. Builds leave the part out. |
+| `nav-part-missing`, advice | At the `folder` of a top section's table, or the root's, with no `part`, in a file with parts | The fix adds the part it's in now, so nothing moves. |
 | `section-page-both`, error | On a folder's `index.md` when the page beside the folder has its name too, with or without the file | Keep one of them as the section's own page. Until then, the `index.md` is. |
 | `nav-page-unplaced`, advice | At a section's `pages`, once for the section, naming the pages it doesn't name, apart from `unlisted` ones, which no sidebar shows. It calls the section by its `label`, else its folder, and the root section without a label as the root section. A section without `pages` reports nothing. | The fix adds the section's unnamed pages to `pages`, in the order they come in now, so nothing moves. Then move them where you want them. |
 | `nav-section-unplaced`, advice | On the first page of a section the file doesn't list when it lists one of the section's siblings. A folder none of whose sections are listed reports nothing, nor does a section [its own page places](#a-nested-section-s-place), which a table wouldn't move. | The fix adds a `[[sections]]` table for each, in the order they come in now. A file that writes `sections = [...]` inline gets no fix: add the sections to its list. |
@@ -117,7 +157,7 @@ The fixes keep the file's comments and layout. `nav-page-unplaced` and `nav-sect
 
 ## What a build shows
 
-The navigation is the project's, and each build shows its share: the pages it publishes and offers, and the sections left with one. A page that's [`listing: unlisted`](../content-model/index.md#listing-a-page) is published at its address and left out of the navigation, so out of the sidebar too. A section the file lists with no pages in its folder is left out, and its table counts again once the folder has one. A build with no pages has an empty navigation.
+The navigation is the project's, and each build shows its share: the pages it publishes and offers, and the sections left with one, in the parts left with a group. A page that's [`listing: unlisted`](../content-model/index.md#listing-a-page) is published at its address and left out of the navigation, so out of the sidebar too. A section the file lists with no pages in its folder is left out, and its table counts again once the folder has one. A build with no pages has an empty navigation.
 
 Each build's site output has its share as `_ascribe/nav.json`, beside the page records, and so does its JSON output, with each formatted label in its own form. In a [versioned build](../versions/index.md), each line has its own: a page a newer line adds isn't in an older line's navigation.
 
@@ -125,7 +165,7 @@ Each build's site output has its share as `_ascribe/nav.json`, beside the page r
 
 | Reader | What it takes |
 |---|---|
-| A site's sidebar | `sidebar()` in `@ascribed/astro`: the root's pages under its label, then a group for each top section, with nested sections inside. |
+| A site's sidebar | `sidebar()` in `@ascribed/astro`: the root's pages under its label, then a group for each top section, with nested sections inside. `sidebarParts()` gives the same groups in their parts. |
 | Previous and next | `neighbors()` in `@ascribed/astro`: the pages before and after one in reading order. |
 | [`llms.txt`](../content-model/output.md#consumer) and `ascribe agents index` | A section for the root's pages, under its label, then one for each top section, with its nested sections' pages in reading order. A page keeps its title there. |
 | An [archive](../versions/archive.md) | Its sidebar and contents page, nested sections in their place, and previous and next in reading order. |

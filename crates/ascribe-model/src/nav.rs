@@ -4,8 +4,12 @@
 //! A section is a folder of the content root, and the file lists some of
 //! them, each at most once, in order: `folder`, a path from the content root
 //! ending in `/` (`""` for the root), and optionally `pages`, the file names
-//! of its pages in order, and `label`. What it leaves out has a default
-//! order, which `ascribe_resolve::navigation` works out.
+//! of its pages in order, `label`, and `part`. What it leaves out has a
+//! default order, which `ascribe_resolve::navigation` works out.
+//!
+//! It may also list **parts**, `[[parts]]` tables each with a `label`, in
+//! order: named sets of top sections, which a top section joins with
+//! `part`, the part's label (decision #1613).
 //!
 //! [`NavFile::parse`] reads the file. A file that can't be read as that
 //! grammar is `nav-invalid`, and the project has the default order, as if it
@@ -16,7 +20,7 @@ use ascribe_core::{FileId, Issue, Location, Span, diagnostics};
 
 use toml::de::{DeTable, DeValue};
 
-use crate::toml_util::{describe, entries, sp};
+use crate::toml_util::{V, describe, entries, sp};
 
 /// The file's name, beside `ascribe.toml`.
 pub const NAV_FILE: &str = "ascribe.nav";
@@ -24,11 +28,23 @@ pub const NAV_FILE: &str = "ascribe.nav";
 /// The file's format, its `version`.
 pub const NAV_VERSION: i64 = 1;
 
-/// What the file says: its sections, in the order it lists them.
+/// What the file says: its parts and its sections, each in the order it
+/// lists them.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct NavFile {
+    /// Each `[[parts]]` entry, in order.
+    pub parts: Vec<NavPart>,
     /// Each `[[sections]]` entry, in order.
     pub sections: Vec<NavSection>,
+}
+
+/// One `[[parts]]` entry: a named set of top sections.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NavPart {
+    /// Its label, one line.
+    pub label: String,
+    /// Where `label`'s value is.
+    pub label_span: Span,
 }
 
 /// One `[[sections]]` entry.
@@ -45,6 +61,9 @@ pub struct NavSection {
     pub pages_span: Option<Span>,
     /// Its label, when it sets one.
     pub label: Option<String>,
+    /// The label of the part it's in, when it names one, with where the
+    /// value is.
+    pub part: Option<(String, Span)>,
 }
 
 impl NavFile {
@@ -77,6 +96,12 @@ impl NavFile {
     pub fn position(&self, folder: &str) -> Option<usize> {
         self.sections.iter().position(|s| s.folder == folder)
     }
+
+    /// The part labeled `label`, by its place among the parts: the first,
+    /// when two have that label.
+    pub fn part(&self, label: &str) -> Option<usize> {
+        self.parts.iter().position(|p| p.label == label)
+    }
 }
 
 struct Reader {
@@ -106,7 +131,7 @@ impl Reader {
         };
         let root = parsed.get_ref();
         for (key, span, _) in entries(root) {
-            if !matches!(key, "version" | "sections") {
+            if !matches!(key, "version" | "parts" | "sections") {
                 self.problem(span, format!("it has no key `{key}`"));
             }
         }
@@ -126,6 +151,32 @@ impl Reader {
                     format!("`version` is {}, not a number", describe(other)),
                 ),
             },
+        }
+        if let Some(parts) = root.get("parts") {
+            match parts.get_ref() {
+                DeValue::Array(list) => {
+                    for item in list.iter() {
+                        match item.get_ref() {
+                            DeValue::Table(table) => {
+                                if let Some(part) = self.part(table, sp(item)) {
+                                    nav.parts.push(part);
+                                }
+                            }
+                            other => self.problem(
+                                sp(item),
+                                format!("a part is {}, not a table", describe(other)),
+                            ),
+                        }
+                    }
+                }
+                other => self.problem(
+                    sp(parts),
+                    format!(
+                        "`parts` is {}, not a list of `[[parts]]` tables",
+                        describe(other)
+                    ),
+                ),
+            }
         }
         let Some(sections) = root.get("sections") else {
             return nav;
@@ -156,9 +207,48 @@ impl Reader {
         nav
     }
 
+    fn part(&mut self, table: &DeTable<'_>, span: Span) -> Option<NavPart> {
+        for (key, key_span, _) in entries(table) {
+            if key != "label" {
+                self.problem(key_span, format!("a part has no key `{key}`"));
+            }
+        }
+        let Some(value) = table.get("label") else {
+            self.problem(span, "a part has no `label`");
+            return None;
+        };
+        let label = self.line(value, "label")?;
+        Some(NavPart {
+            label,
+            label_span: sp(value),
+        })
+    }
+
+    /// A one-line string, `key`'s value, or the problem with it.
+    fn line(&mut self, value: &V<'_>, key: &str) -> Option<String> {
+        match value.get_ref() {
+            DeValue::String(text) if text.trim().is_empty() => {
+                self.problem(sp(value), format!("`{key}` is empty"));
+                None
+            }
+            DeValue::String(text) if text.contains(['\n', '\r']) => {
+                self.problem(sp(value), format!("`{key}` is more than one line"));
+                None
+            }
+            DeValue::String(text) => Some(text.to_string()),
+            other => {
+                self.problem(
+                    sp(value),
+                    format!("`{key}` is {}, not a string", describe(other)),
+                );
+                None
+            }
+        }
+    }
+
     fn section(&mut self, table: &DeTable<'_>, span: Span) -> Option<NavSection> {
         for (key, key_span, _) in entries(table) {
-            if !matches!(key, "folder" | "pages" | "label") {
+            if !matches!(key, "folder" | "pages" | "label" | "part") {
                 self.problem(key_span, format!("a section has no key `{key}`"));
             }
         }
@@ -213,24 +303,10 @@ impl Reader {
                 None
             }
         });
-        let label = table.get("label").and_then(|v| match v.get_ref() {
-            DeValue::String(text) if text.trim().is_empty() => {
-                self.problem(sp(v), "`label` is empty");
-                None
-            }
-            DeValue::String(text) if text.contains(['\n', '\r']) => {
-                self.problem(sp(v), "`label` is more than one line");
-                None
-            }
-            DeValue::String(text) => Some(text.to_string()),
-            other => {
-                self.problem(
-                    sp(v),
-                    format!("`label` is {}, not a string", describe(other)),
-                );
-                None
-            }
-        });
+        let label = table.get("label").and_then(|v| self.line(v, "label"));
+        let part = table
+            .get("part")
+            .and_then(|v| Some((self.line(v, "part")?, sp(v))));
         let (folder, folder_span) = folder?;
         Some(NavSection {
             folder,
@@ -238,6 +314,7 @@ impl Reader {
             pages,
             pages_span,
             label,
+            part,
         })
     }
 }
@@ -361,6 +438,58 @@ mod tests {
         assert_eq!(
             bad("version = 1\n[[sections]]\nfolder = \"\"\nlabel = \"a\\nb\"\n"),
             ["`label` is more than one line"]
+        );
+    }
+
+    #[test]
+    fn parts_in_order_and_a_section_s_part() {
+        let text = "version = 1\n\n[[parts]]\nlabel = \"Write\"\n\n[[parts]]\nlabel = \"Publish\"\n\n[[sections]]\nfolder = \"astro/\"\npart = \"Publish\"\n\n[[sections]]\nfolder = \"\"\n";
+        let nav = read(text);
+        let labels: Vec<&str> = nav.parts.iter().map(|p| p.label.as_str()).collect();
+        assert_eq!(labels, ["Write", "Publish"]);
+        assert_eq!(&text[nav.parts[1].label_span.range()], "\"Publish\"");
+        let astro = nav.section("astro/").expect("listed");
+        let (part, span) = astro.part.as_ref().expect("it names a part");
+        assert_eq!(part, "Publish");
+        assert_eq!(&text[span.range()], "\"Publish\"");
+        assert_eq!(nav.part("Publish"), Some(1));
+        assert_eq!(nav.part("Reference"), None);
+        assert_eq!(nav.section("").and_then(|s| s.part.as_ref()), None);
+        // Two parts with one label both read; the checks report the second.
+        let nav = read("version = 1\n[[parts]]\nlabel = \"A\"\n[[parts]]\nlabel = \"A\"\n");
+        assert_eq!(nav.parts.len(), 2);
+        assert_eq!(nav.part("A"), Some(0));
+    }
+
+    #[test]
+    fn parts_problems() {
+        assert_eq!(
+            bad("version = 1\nparts = 1\n"),
+            ["`parts` is a number, not a list of `[[parts]]` tables"]
+        );
+        assert_eq!(
+            bad("version = 1\nparts = [\"A\"]\n"),
+            ["a part is a string, not a table"]
+        );
+        assert_eq!(
+            bad("version = 1\n[[parts]]\nname = \"A\"\n"),
+            ["a part has no key `name`", "a part has no `label`"]
+        );
+        assert_eq!(
+            bad("version = 1\n[[parts]]\nlabel = \"\"\n"),
+            ["`label` is empty"]
+        );
+        assert_eq!(
+            bad("version = 1\n[[parts]]\nlabel = \"a\\nb\"\n"),
+            ["`label` is more than one line"]
+        );
+        assert_eq!(
+            bad("version = 1\n[[sections]]\nfolder = \"\"\npart = 1\n"),
+            ["`part` is a number, not a string"]
+        );
+        assert_eq!(
+            bad("version = 1\n[[sections]]\nfolder = \"\"\npart = \" \"\n"),
+            ["`part` is empty"]
         );
     }
 

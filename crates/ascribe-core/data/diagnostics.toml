@@ -5816,3 +5816,77 @@ reference = "content-model/index.md#a-pages-type-by-path"
 row = "Frontmatter | Page that names no content type, matched by the paths of two content types"
 message = "`{page}` matches the `paths` of both `{first}` and `{second}`, so it has no type"
 fix = "Narrow the patterns so each page matches the `paths` of one type, or give the page `type:` in its frontmatter, which a type's `paths` never replace. Until then the page has no type, and its fields aren't checked."
+
+[[diagnostic]]
+code = "ASC323"
+slug = "nav-part-unknown"
+severity = "error"
+level = "file"
+next = "choose"
+evidence = []
+spec = "7.8"
+reference = "navigation/index.md#parts"
+row = "Navigation | A `part` in `ascribe.nav` that names no `[[parts]]` table's `label`"
+message = "`{part}` isn't a part in ascribe.nav; its parts are: {values}"
+messages.suggestion = "`{part}` isn't a part in ascribe.nav; did you mean `{suggestion}`?"
+messages.none = "`{part}` isn't a part: ascribe.nav has no `[[parts]]`"
+fix = "Write the `label` of one of the file's `[[parts]]` tables, as it's written there, case included, or add a `[[parts]]` table with that label where the part should come. The fix offered changes it to the closest part's label; check it's the one you meant. Until it names a part, the section is in the part of the section before it, as if it had no `part`."
+
+[[diagnostic]]
+code = "ASC324"
+slug = "nav-part-nested"
+severity = "error"
+level = "file"
+next = "fix"
+evidence = []
+spec = "7.8"
+reference = "navigation/index.md#parts"
+row = "Navigation | A `part` on a nested section's table in `ascribe.nav`"
+message = "`{folder}` is a nested section, in the part of its top section, `{top}`; only a top section's table, or the root's, takes `part`"
+fix = "Remove `part` from the nested section's table: a nested section is always in its top section's part, and is drawn inside that section's group. To put it in another part, give its top section that part, or move the folder to the top of the content root. The fix removes the line. Until then, `part` is passed over."
+
+[[diagnostic]]
+code = "ASC325"
+slug = "nav-part-duplicate"
+severity = "error"
+level = "file"
+next = "fix"
+evidence = []
+spec = "7.8"
+reference = "navigation/index.md#parts"
+row = "Navigation | Two `[[parts]]` tables in `ascribe.nav` with one `label`"
+message = "the part `{part}` is in ascribe.nav already, earlier in the file; its first table is the one that counts"
+fix = "Remove the second table, or give it a label of its own: a `part` names a part by its label, so two with one label can't be told apart. The first one's place is the part's place. The fix removes the second table."
+
+[[diagnostic]]
+code = "ASC326"
+slug = "nav-part-empty"
+severity = "advice"
+level = "file"
+next = "write"
+evidence = []
+spec = "7.8"
+reference = "navigation/index.md#parts"
+configurable = true
+area = "project"
+when = "A `[[parts]]` table in `ascribe.nav` has no section in it: no top section names it in `part` or comes after one that does, and the root's group isn't in it"
+summary = "A `[[parts]]` table in `ascribe.nav` has no section in it, so no sidebar shows it"
+message = "no section is in the part `{part}`, so no sidebar shows it"
+fix = "Give a top section the part, with `part` and the part's label in its `[[sections]]` table, or remove the `[[parts]]` table if the part is gone for good. A part with no section is left out of every build's navigation, as a section with no pages is."
+
+[[diagnostic]]
+code = "ASC327"
+slug = "nav-part-missing"
+severity = "advice"
+level = "file"
+next = "fix"
+evidence = []
+spec = "7.8"
+reference = "navigation/index.md#parts"
+configurable = true
+area = "project"
+when = "`ascribe.nav` has `[[parts]]`, and a top section's table, or the content root's, has no `part`, so the section is in the part of the section before it, and the content root's group in the first part"
+summary = "`ascribe.nav` has `[[parts]]`, and a top section's table has no `part`"
+message = "`{folder}` has no `part`, so it's in `{part}`, the part of the section before it"
+messages.root = "the root section has no `part`, so its group is in `{part}`, the first part"
+fix = "Add `part` to the table, naming the part the section belongs in, so that moving a table doesn't move the section to another part. The fix adds the part it's in now, so nothing moves."

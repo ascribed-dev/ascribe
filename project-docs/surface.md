@@ -120,7 +120,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 
 For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 
-302 in all. By severity: 72 advice, 197 error, 33 warning. By level: 271 file, 31 page. By kind of next step: 63 choose, 23 fix, 15 outside, 14 review, 187 write.
+307 in all. By severity: 74 advice, 200 error, 33 warning. By level: 276 file, 31 page. By kind of next step: 64 choose, 26 fix, 15 outside, 14 review, 188 write.
 
 | Code | Name | Severity | Next step | Message |
 |---|---|---|---|---|
@@ -426,6 +426,11 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC319` | `nav-section-empty` | advice | write | `{folder}` has no pages in it or under it, so the sidebar leaves it out until it has one |
 | `ASC320` | `type-paths-unmatched` | advice | write | `{pattern}` in the `paths` of `{type}` matches no page under the content root, so it gives no page the type |
 | `ASC321` | `type-paths-overlap` | error | choose | `{page}` matches the `paths` of both `{first}` and `{second}`, so it has no type |
+| `ASC323` | `nav-part-unknown` | error | choose | `{part}` isn't a part in ascribe.nav; its parts are: {values} |
+| `ASC324` | `nav-part-nested` | error | fix | `{folder}` is a nested section, in the part of its top section, `{top}`; only a top section's table, or the root's, takes `part` |
+| `ASC325` | `nav-part-duplicate` | error | fix | the part `{part}` is in ascribe.nav already, earlier in the file; its first table is the one that counts |
+| `ASC326` | `nav-part-empty` | advice | write | no section is in the part `{part}`, so no sidebar shows it |
+| `ASC327` | `nav-part-missing` | advice | fix | `{folder}` has no `part`, so it's in `{part}`, the part of the section before it |
 
 ## The VS Code extension
 

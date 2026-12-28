@@ -69,6 +69,34 @@ export interface NavSection {
    * the top sections `ascribe.nav` lists before the root. Absent when none do.
    */
   after?: number;
+  /**
+   * At the root, the parts `ascribe.nav` sorts the top sections into, in
+   * order, each with how many of the sidebar's groups it holds, the root's
+   * group counting as one. Absent when the file has no parts.
+   */
+  parts?: NavPart[];
+}
+
+/** A part in `_ascribe/nav.json`: its label, and how many of the sidebar's groups it holds. */
+export interface NavPart {
+  label: string;
+  groups: number;
+}
+
+/**
+ * A part of the sidebar: a named set of its groups, linking to its first
+ * page in reading order. A project with no parts has one, with an empty
+ * label.
+ */
+export interface SidebarPart<E> {
+  label: string;
+  /** Its label as HTML, when it's read with inline markup; a part's label never is yet. */
+  formatted?: Formatted;
+  /** The address of its first page in reading order. */
+  href: string;
+  /** Whether it holds the page the sidebar is on. */
+  current: boolean;
+  groups: SidebarGroup<E>[];
 }
 
 /** `_ascribe/nav.json`. */
@@ -173,6 +201,50 @@ export function navigationGroups<E extends NavEntry>(
     );
   }
   return groups;
+}
+
+/**
+ * The sidebar's groups in their parts: `groups`, as `navigationGroups`
+ * gives them, counted off by the navigation's `parts`, in order, or all in
+ * one part with an empty label when it has none. Each part links to its
+ * first page, and `current` marks the one holding the page `isCurrent`
+ * picks. A part left with no page is left out.
+ */
+export function navigationParts<E>(
+  navigation: Navigation,
+  groups: readonly SidebarGroup<E>[],
+  isCurrent: (page: SidebarPage<E>) => boolean,
+): SidebarPart<E>[] {
+  const counts = navigation.root.parts ?? [{ label: "", groups: groups.length }];
+  const parts: SidebarPart<E>[] = [];
+  let at = 0;
+  for (const part of counts) {
+    const held = groups.slice(at, at + part.groups);
+    at += part.groups;
+    const first = held.map(firstPage).find((page) => page !== undefined);
+    if (first === undefined) continue;
+    parts.push({
+      label: part.label,
+      href: first.href,
+      current: held.some((group) => holds(group, isCurrent)),
+      groups: held,
+    });
+  }
+  return parts;
+}
+
+/** A group's first page in reading order: its first page, else its first nested section's. */
+function firstPage<E>(group: SidebarGroup<E>): SidebarPage<E> | undefined {
+  return group.pages[0] ?? group.sections.map(firstPage).find((page) => page !== undefined);
+}
+
+/** Whether `group`, or a section nested in it, has a page `isCurrent` picks. */
+function holds<E>(group: SidebarGroup<E>, isCurrent: (page: SidebarPage<E>) => boolean): boolean {
+  return (
+    (group.page !== undefined && isCurrent(group.page)) ||
+    group.pages.some(isCurrent) ||
+    group.sections.some((nested) => holds(nested, isCurrent))
+  );
 }
 
 /**

@@ -706,32 +706,68 @@ test("the sidebar lists the pages and marks the current one", async () => {
 });
 
 // The sidebar is ../docs/ascribe.nav's order over the docs' pages, held to
-// test/fixtures/sidebar.json group by group and page by page. A page added,
-// moved, or relabeled changes the fixture with it, which
+// test/fixtures/sidebar.json part by part, group by group, and page by page.
+// A page added, moved, or relabeled changes the fixture with it, which
 // ../crates/ascribe-emit/tests/all/site_sidebar.rs rewrites:
 // `ASCRIBE_BLESS=1 cargo test -p ascribe-emit --test all site_sidebar`.
 test("the sidebar is the docs' navigation, entry by entry", async () => {
   const fixture = path.join(siteDir, "test", "fixtures", "sidebar.json");
+  const parts = JSON.parse(readFileSync(fixture, "utf8")) as {
+    label: string;
+    href: string;
+    groups: unknown[];
+  }[];
   const page = await open("/docs/");
-  // Every group and folded list opened, so each page is read as a reader sees it.
-  await page.evaluate(() => {
-    for (const details of document.querySelectorAll<HTMLDetailsElement>("#sidebar details"))
-      details.open = true;
-  });
-  const groups = await page.evaluate(() =>
-    [...document.querySelectorAll("#sidebar details.group")].map((group) => ({
-      label: group.querySelector(":scope > summary")?.textContent ?? "",
-      pages: [...group.querySelectorAll("li")].map((li) => {
-        const link = li.querySelector(":scope > a");
-        return {
-          href: link?.getAttribute("href") ?? "",
-          label: link?.textContent?.trim() ?? "",
-          ...(li.classList.contains("nested") ? { nested: true } : {}),
-        };
-      }),
-    })),
+  for (const part of parts) {
+    // Each part's link leads to its first page, where its groups are drawn.
+    await page.goto(`${server.url}${part.href}`);
+    const row = await page.evaluate(() =>
+      [...document.querySelectorAll("#sidebar .parts a")].map((link) => ({
+        label: link.textContent?.trim() ?? "",
+        href: link.getAttribute("href") ?? "",
+        current: link.getAttribute("aria-current") === "true",
+      })),
+    );
+    expect(row).toEqual(
+      parts.map((each) => ({ label: each.label, href: each.href, current: each === part })),
+    );
+    // Every group and folded list opened, so each page is read as a reader sees it.
+    await page.evaluate(() => {
+      for (const details of document.querySelectorAll<HTMLDetailsElement>("#sidebar details"))
+        details.open = true;
+    });
+    const groups = await page.evaluate(() =>
+      [...document.querySelectorAll("#sidebar details.group")].map((group) => ({
+        label: group.querySelector(":scope > summary")?.textContent ?? "",
+        pages: [...group.querySelectorAll("li")].map((li) => {
+          const link = li.querySelector(":scope > a");
+          return {
+            href: link?.getAttribute("href") ?? "",
+            label: link?.textContent?.trim() ?? "",
+            ...(li.classList.contains("nested") ? { nested: true } : {}),
+          };
+        }),
+      })),
+    );
+    expect(groups, part.label).toEqual(part.groups);
+  }
+  await page.close();
+});
+
+// The docs' parts (src/components/Sidebar.astro): a row of links above the
+// groups, the current page's part marked, and only its groups drawn.
+test("the sidebar shows the current page's part, and links to the others", async () => {
+  const page = await open("/docs/astro/deploy/");
+  const current = page.locator('#sidebar .parts a[aria-current="true"]');
+  expect(await current.textContent()).toBe("Publish");
+  expect(
+    await page.locator("#sidebar details.group > summary", { hasText: /^Writing pages$/ }).count(),
+  ).toBe(0);
+  await page.locator("#sidebar .parts a", { hasText: /^Reference$/ }).click();
+  await page.waitForURL(/\/docs\/command\/$/);
+  expect(await page.locator('#sidebar .parts a[aria-current="true"]').textContent()).toBe(
+    "Reference",
   );
-  expect(groups).toEqual(JSON.parse(readFileSync(fixture, "utf8")));
   await page.close();
 });
 

@@ -45,13 +45,24 @@ fn is_header(line: &str) -> bool {
 /// lines right before that one, which are about it. `None` for a table
 /// written inline.
 pub fn table_span(text: &str, folder: Span) -> Option<Span> {
+    header_table_span(text, folder, "[[sections]]")
+}
+
+/// The text a `[[parts]]` table whose `label` is at `label` takes up, as
+/// [`table_span`] has a section's. `None` for a table written inline.
+pub fn part_table_span(text: &str, label: Span) -> Option<Span> {
+    header_table_span(text, label, "[[parts]]")
+}
+
+/// The text of the table headed `header` that holds the value at `value`.
+fn header_table_span(text: &str, value: Span, header: &str) -> Option<Span> {
     let mut start = None;
-    let mut at = line_start(text, folder.start());
+    let mut at = line_start(text, value.start());
     loop {
         let line = &text[at..line_end(text, at)];
         if is_header(line) {
             let compact: String = line.split_whitespace().collect();
-            if compact == "[[sections]]" || compact.starts_with("[[sections]]#") {
+            if compact == header || compact.starts_with(&format!("{header}#")) {
                 start = Some(at);
             }
             break;

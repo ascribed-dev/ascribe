@@ -145,7 +145,9 @@ pub use memos::{
     place,
 };
 pub use named::{BadTarget, EntryKind, Named, PREFIXES};
-pub use navigation::{BuildNavigation, NavPage, Navigation, Section, SharedSection, file_label};
+pub use navigation::{
+    BuildNavigation, NavPage, Navigation, Section, SharedPart, SharedSection, file_label,
+};
 pub use project::{
     AssetSite, IncludeEdge, LinkSite, Missing, PageAsset, Project, Resolution, TableLink,
     Unreadable,
