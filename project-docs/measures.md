@@ -565,6 +565,45 @@ The text lists at most three sections of a page, and after the third, how many m
 | `change a phrase name everywhere` | `command/references.md` | 2 | 7 | 7 |
 
 
+### A heading that is the whole query, #1608, 2026-12-27
+
+A section whose own heading is the whole query, or a page's first section when its title is, comes before every other (decision [#1608](decisions/1608-search-whole-heading-first.md)). Measured with the debug binary of the branch against `main` at 9a610e2's, one after the other.
+
+| Set | `main`: first | Branch: first | `main`: in the first three or five | Branch | `main`: in the first 10 | Branch |
+|---|---|---|---|---|---|---|
+| 33 questions, the docs as they are | 22 | 22 | 27 | 27 | | |
+| 63 held out, the docs as they are | 35 | 35 | 47 | 47 | | |
+| 33 questions, on long pages | 15 | 15 | 21 | 21 | 28 | 28 |
+| 63 held out, on long pages | 24 | 24 | 31 | 31 | 47 | 47 |
+| 35 on the repository's long files | 27 | 27 | 33 | 33 | 34 | 34 |
+| 87 of the docs' own headings | 63 | **81** | 71 | **84** | | |
+
+**No question moves, and the docs' headings come first more often.** Every question of every set has the same place on both, row for row: none of them is a heading, word for word, so none is lifted. The last row asks what the question sets don't: every 15th `##` or `###` heading under `docs/content/`, 87 of them, each searched as written, without its Markdown, and a heading's place is the place of the first section the answer lists with that heading. On `main`, 63 were first; on the branch, 81. Of the six still not first, three are headings inside a Markdown example in a code block, `Configuration`, `Rotate a key`, and `Region`, which no section has; and three are the query of another section too, as ranking reads words, which scores higher: the glossary's `HTML preview` for `The HTML preview` and `In review` for `Review`, without their common words, and `Variants` for `Variant`, without its ending. The headings whose place changed:
+
+| Heading | `main` | Branch |
+|---|---|---|
+| `install` | 9 | 1 |
+| `the file` | 9 | 1 |
+| `your checkout and the pull request` | 2 | 1 |
+| `the html preview` | not in the 10 | 2 |
+| `check the names in the product's ci` | 2 | 1 |
+| `keep the output current` | 2 | 1 |
+| `what the check reports` | not in the 10 | 1 |
+| `the host's files` | 4 | 1 |
+| `permalinks` | not in the 10 | 1 |
+| `check it` | not in the 10 | 1 |
+| `review` | not in the 10 | 2 |
+| `6. in the json output` | 5 | 1 |
+| `binding` | 2 | 1 |
+| `page type` | 3 | 1 |
+| `variant` | 9 | 3 |
+| `a file outside the content` | 4 | 1 |
+| `the whole page` | 3 | 1 |
+| `next steps` | 3 | 1 |
+| `@variant` | 4 | 1 |
+| `in the editor, in review, and in the tools` | 2 | 1 |
+| `25. validation` | not in the 10 | 1 |
+
 ## Search: time and memory on a large project
 
 How long `ascribe search` takes, and its peak memory, on a project of about 5,000 pages: Ascribe's docs, with their content copied 15 times into folders beside it (5,024 pages), run by `node scripts/search-quality/speed.ts` ([tests/search-quality/README.md](../tests/search-quality/README.md#how-fast-it-is)). Each query is a plain one, `sidebar configuration`, and the same misspelt, `configuraiton of the sidebar`, which reads the vocabulary for the nearest words (#1479).

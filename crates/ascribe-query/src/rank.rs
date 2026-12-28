@@ -154,6 +154,22 @@ fn each_word(text: &str, case: bool, mut found: impl FnMut(&str, Range<usize>)) 
     }
 }
 
+/// The words of `text` a heading or a title is compared to a whole query
+/// by: its words as [`tokens`] reads them, without the stop words, or all of
+/// them when every one is a stop word, as a query of only stop words needs
+/// them all (decision #1608).
+pub fn whole_words(text: &str, case: bool) -> Vec<String> {
+    let mut all = Vec::new();
+    let mut kept = Vec::new();
+    each_word(text, case, |word, range| {
+        if !text.get(range).is_some_and(is_stop_word) {
+            kept.push(word.to_owned());
+        }
+        all.push(word.to_owned());
+    });
+    if kept.is_empty() { all } else { kept }
+}
+
 /// `word` with a simple English ending taken off: `-ing`, `-ed`, `-es`, or
 /// `-s`, when at least three characters are left. After `-ing` or `-ed`, a
 /// doubled consonant other than `l`, `s`, or `z` loses its last letter when
