@@ -12289,9 +12289,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe search: with --word, a quoted phrase still matches inside longer words in relevance order",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1630",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1630"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVtfX0",
       "labels": [
@@ -12301,7 +12299,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1631"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "ascribe search: with --word, a quoted phrase still matches inside longer words in relevance order"
     },
     {
@@ -12311,13 +12309,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe search: `search = \"after\"` puts a strong match below every weak one",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1632",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1632"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVtuy8",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1639"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "ascribe search: `search = \"after\"` puts a strong match below every weak one"
     },
     {
@@ -12327,13 +12326,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Put off a warning for one page: `[checks.<check>] skip`",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1633",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1633"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVtuzk",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1636"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "Put off a warning for one page: `[checks.<check>] skip`"
     },
     {
@@ -12343,13 +12343,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe preview and export: head the content root's group with its label",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1634",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1634"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVtuzE",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1635"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "ascribe preview and export: head the content root's group with its label"
     }
   ]
