@@ -12218,9 +12218,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Add parts to ascribe.nav: a layer above sections",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1613",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1613"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVpi9Y",
       "labels": [
@@ -12230,7 +12228,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1622"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Add parts to ascribe.nav: a layer above sections"
     },
     {
@@ -12240,13 +12238,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe search: rank a section that has the query as written above one that only has its word",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1619",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1619"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVpwyA",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1628"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "ascribe search: rank a section that has the query as written above one that only has its word"
     },
     {
@@ -12256,16 +12255,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ASC322: name a conflict's other markers when its sides disagree about a code fence",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1623",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1623"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVqdsk",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1624"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "ASC322: name a conflict's other markers when its sides disagree about a code fence"
     },
     {
@@ -12275,14 +12272,34 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Incremental update drops a page that was unreadable after its folder stops being a nested project",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1625",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1625"
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVrA1U",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1626"
+      ],
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Done",
+      "title": "Incremental update drops a page that was unreadable after its folder stops being a nested project"
+    },
+    {
+      "content": {
+        "body": "**Ascribe version** (`ascribe --version`): `main` at 2359ef8 and before; found reviewing #1628.\n\n**Platform:** Linux\n\n**What happened, and what you expected:**\n\nWith `--word`, a phrase in double quotes should match only where the characters on either side aren't letters, digits, or `_`, as `docs/content/command/search.md` says, and as `--order path` does. In relevance order, the default, a quoted phrase still matches inside longer words: `ascribe search '\"page type\"' --word` lists a section that only says \"page types\", and ranks it above the section that says \"page type\".\n\n`--order path` gets it right and lists one place. In relevance order, `rank::terms` in `crates/ascribe-query/src/rank.rs` builds the phrase's `Query` with `.matching_case(case)` and never `.whole_words(word)`, so both the score and `has` treat it as a substring. #1628 fixed the same gap for a word looked for as written (`depth=`), in `as_written` in `crates/ascribe-query/src/search.rs`, but left quoted phrases alone because the gap predates it.\n\n**The smallest input that shows it:**\n\n`ascribe.toml`:\n\n```toml\nspec = \"0.1\"\n[project]\ncontent-root = \"docs\"\n[types.page.frontmatter]\ntitle = \"string\"\n```\n\n`docs/a.md`:\n\n```markdown\n---\ntype: page\ntitle: A\n---\n\nThe page types list, with page types again and page types once more.\n```\n\n`docs/b.md`:\n\n```markdown\n---\ntype: page\ntitle: B\n---\n\nA page type.\n```\n\n```text\n$ ascribe search '\"page type\"' --word\ndocs/a.md:3: A\n    docs/a.md:6: The page types list, with page types again and page types once more.\ndocs/b.md:3: B\n    docs/b.md:6: A page type.\n\n2 sections match, on 2 pages, best first; `--order path` lists every place.\n\n$ ascribe search '\"page type\"' --word --order path\ndocs/b.md:6: A page type.\n\n1 place matches, on 1 page.\n```\n\nExpected: relevance order lists only `b.md`, the same as path order.\n\n**Done looks like:** `rank::terms` takes whether `--word` is on and builds a quoted phrase with `.whole_words(word)`, so its score, `has`, and the places listed agree with path order. Add a test in `crates/ascribe-query` with the pair above. Update decision #1465's text (\"as written and inside longer words\") to add \"unless `--word`\", in a decision file amending it, the same way #1619's does. Add a changelog entry under `changes/fixes/`. Check whether `rank::found` (which picks the places) needs the same change.\n\n**Touches:** `crates/ascribe-query/src/rank.rs`, `crates/ascribe-query/src/search.rs`.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1630,
+        "repository": "ascribed-dev/ascribe",
+        "title": "ascribe search: with --word, a quoted phrase still matches inside longer words in relevance order",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1630",
         "author": "KyleBlankRollins",
         "approved": true
       },
-      "id": "PVTI_lADOFAMH984BmgbCzhVrA1U",
+      "id": "PVTI_lADOFAMH984BmgbCzhVtfX0",
+      "labels": [
+        "bug"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
-      "title": "Incremental update drops a page that was unreadable after its folder stops being a nested project"
+      "status": "Backlog",
+      "title": "ascribe search: with --word, a quoted phrase still matches inside longer words in relevance order"
     }
   ]
 }
