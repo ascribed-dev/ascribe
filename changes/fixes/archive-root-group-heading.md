@@ -1,1 +1,1 @@
-- **Fixed:** `ascribe preview`, `ascribe export`, and an archive head the content root's pages with the root's label when `ascribe.nav` labels `folder = ""` or lists it after a top section. See the [archive contract](docs/content/contracts/archive.md).
+- **Fixed:** An archive's sidebar and contents page head the root's pages when `ascribe.nav` moves them. They're under the root's label when the file lists `folder = ""` after a top section or labels it. See the [archive contract](docs/content/contracts/archive.md).
