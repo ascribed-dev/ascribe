@@ -31,14 +31,11 @@ describe("a contract", () => {
     "docs/content/contracts/json.md",
     "docs/content/_generated/validation-file.md",
     "packages/elements/CONTRACT.md",
-  ])(
-    "%s changed with no decision fails",
-    (path) => {
-      const { errors } = review([modified(path)], "");
-      expect(errors).toHaveLength(1);
-      expect(errors[0]).toContain(path);
-    },
-  );
+  ])("%s changed with no decision fails", (path) => {
+    const { errors } = review([modified(path)], "");
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain(path);
+  });
 
   it("changed with a decision added or changed passes", () => {
     expect(
