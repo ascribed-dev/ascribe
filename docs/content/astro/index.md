@@ -90,7 +90,7 @@ base-path = "/docs/"        # add: the docs under /docs/, not at the site's root
 trailing-slash = "never"    # add: addresses without a final /
 ```
 
-Set `base-path` before the pages' first commit if you can. Once a commit has them under another one, `ascribe check` reports that the change moved their addresses, as [`address-lost`](../checks/diagnostics/project-files.md#ASC255): see [before the first deploy](../publishing/redirects.md#before-the-first-deploy) for what to do when nothing was published.
+Set `base-path` before the pages' first commit if you can. Once a commit has them under another one, `ascribe check` reports that the change moved their addresses, as [`address-lost`](../checks/diagnostics/project-files.md#ASC255): see [before the first deploy](../publishing/routing-settings.md#before-the-first-deploy) for what to do when nothing was published.
 
 ### 3. Add the integration
 

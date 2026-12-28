@@ -114,7 +114,7 @@ pages = [
 folder = "publishing/"
 part = "Publish"
 label = "Publishing"
-pages = ["site.md", "redirects.md", "addresses.md"]
+pages = ["site.md", "redirects.md", "routing-settings.md", "addresses-file.md", "addresses.md"]
 
 [[sections]]
 folder = "versions/"
