@@ -8,6 +8,10 @@
 //! moved, or retitled fails here, in `cargo test`, before CI's browser does.
 //! Run `ASCRIBE_BLESS=1 cargo test -p ascribe-emit --test all site_sidebar`
 //! to rewrite the fixture, and read its diff: it's the sidebar's change.
+//!
+//! The fixture is the sidebar's parts, as `sidebarParts()` gives them, each
+//! with its label, the address of its first page, and its groups; a project
+//! with no parts would have one, with an empty label.
 
 #![allow(clippy::expect_used, clippy::panic)]
 
@@ -17,7 +21,7 @@ use std::collections::BTreeSet;
 use std::fs;
 
 use ascribe_core::Router;
-use ascribe_resolve::{AstroRouter, NavPage, SharedSection};
+use ascribe_resolve::{AstroRouter, BuildNavigation, NavPage, SharedSection};
 use serde_json::{Value, json};
 
 const FIXTURE: &str = "site/test/fixtures/sidebar.json";
@@ -89,8 +93,10 @@ fn items(
 
 /// The sidebar's groups: the root's own page and its pages that aren't a
 /// top section's, under its label, when it has any, and each top section,
-/// the root's group after the top sections `after` counts.
-fn sidebar(router: &AstroRouter, root: &SharedSection) -> Value {
+/// the root's group after the top sections `after` counts; counted off into
+/// the parts, each with the address of its first page.
+fn sidebar(router: &AstroRouter, share: &BuildNavigation) -> Value {
+    let root = &share.root;
     let mut groups = Vec::new();
     let start: Vec<Value> = root
         .page
@@ -107,7 +113,24 @@ fn sidebar(router: &AstroRouter, root: &SharedSection) -> Value {
         let at = root.after.min(groups.len());
         groups.insert(at, json!({ "label": root.label, "pages": start }));
     }
-    Value::Array(groups)
+    let counts: Vec<(&str, usize)> = if share.parts.is_empty() {
+        vec![("", groups.len())]
+    } else {
+        share.parts.iter().map(|p| (p.label, p.groups)).collect()
+    };
+    let mut groups = groups.into_iter();
+    let parts: Vec<Value> = counts
+        .into_iter()
+        .map(|(label, count)| {
+            let held: Vec<Value> = groups.by_ref().take(count).collect();
+            let href = held
+                .iter()
+                .find_map(|g| g["pages"][0]["href"].as_str().map(str::to_owned))
+                .unwrap_or_default();
+            json!({ "label": label, "href": href, "groups": held })
+        })
+        .collect();
+    Value::Array(parts)
 }
 
 #[test]
@@ -124,8 +147,8 @@ fn the_docs_sidebar_is_the_fixture_the_site_is_held_to() {
     let navigation = project.navigation();
     let share = navigation.share(&project, &resolved);
 
-    let mut text = serde_json::to_string_pretty(&sidebar(&router, &share.root))
-        .expect("JSON values serialize");
+    let mut text =
+        serde_json::to_string_pretty(&sidebar(&router, &share)).expect("JSON values serialize");
     text.push('\n');
     let path = repository().join(FIXTURE);
     if std::env::var_os("ASCRIBE_BLESS").is_some() {

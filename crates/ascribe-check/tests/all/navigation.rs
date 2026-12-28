@@ -3,8 +3,9 @@
 //! section, by its label, its folder, or as the root section, that it comes
 //! once a section with every page it leaves out, and that its fix appends
 //! them all; and which `folder` that isn't a section is an error and which
-//! is a section left empty, advice that `[checks]` can turn off. What
-//! `ascribe check --fix` does with it is in `ascribe-cli`'s tests.
+//! is a section left empty, advice that `[checks]` can turn off; and the
+//! parts' problems, their messages and fixes. What `ascribe check --fix`
+//! does with it is in `ascribe-cli`'s tests.
 
 #![allow(clippy::expect_used, clippy::panic)]
 
@@ -220,4 +221,163 @@ fn a_section_left_empty_is_advice_checks_can_turn_off() {
     let p = project_with(&model, &["index.md", "guides/start.md"], EMPTY_NAV);
     let slugs: Vec<String> = folders(&p).into_iter().map(|(slug, _, _)| slug).collect();
     assert_eq!(slugs, ["nav-folder-unknown", "nav-folder-unknown"]);
+}
+
+/// Each diagnostic about the parts, with its line in `ascribe.nav`.
+fn part_problems(project: &Project) -> Vec<(Diagnostic, u32)> {
+    check_files(project)
+        .into_iter()
+        .filter(|d| d.slug.as_str().starts_with("nav-part-"))
+        .map(|d| {
+            let line = project
+                .line_index(d.location.file)
+                .and_then(|index| index.line_col(d.location.span.start()))
+                .map_or(0, |at| at.line + 1);
+            (d, line)
+        })
+        .collect()
+}
+
+const PART_PAGES: [&str; 4] = [
+    "index.md",
+    "guides/one.md",
+    "guides/deep/two.md",
+    "ref/api.md",
+];
+
+#[test]
+fn a_part_naming_no_part_is_an_error_with_the_closest_label() {
+    let nav = "version = 1\n\n[[parts]]\nlabel = \"Write\"\n\n[[parts]]\nlabel = \"Reference\"\n\n[[sections]]\nfolder = \"\"\npart = \"Write\"\n\n[[sections]]\nfolder = \"guides/\"\npart = \"write\"\n\n[[sections]]\nfolder = \"ref/\"\npart = \"Publish\"\n";
+    // Reference has no section left in it, which is advice of its own.
+    let found: Vec<(Diagnostic, u32)> = part_problems(&project(&PART_PAGES, nav))
+        .into_iter()
+        .filter(|(d, _)| d.slug.as_str() == "nav-part-unknown")
+        .collect();
+    let [(close, 15), (far, 19)] = found.as_slice() else {
+        panic!("two, at each `part`: {found:?}");
+    };
+    assert_eq!(close.slug.as_str(), "nav-part-unknown");
+    assert_eq!(
+        close.message,
+        "`write` isn't a part in ascribe.nav; did you mean `Write`?"
+    );
+    let [fix] = close.fixes.as_slice() else {
+        panic!("one fix: {:?}", close.fixes);
+    };
+    assert!(
+        apply_edits(nav, &fix.edits)
+            .expect("the edits apply")
+            .contains("folder = \"guides/\"\npart = \"Write\"\n")
+    );
+    assert_eq!(
+        far.message,
+        "`Publish` isn't a part in ascribe.nav; its parts are: `Write`, `Reference`"
+    );
+    assert!(far.fixes.is_empty());
+
+    // With no `[[parts]]`, any `part` names none.
+    let nav = "version = 1\n[[sections]]\nfolder = \"guides/\"\npart = \"Write\"\n";
+    let found = part_problems(&project(&PART_PAGES, nav));
+    let [(d, 4)] = found.as_slice() else {
+        panic!("one: {found:?}");
+    };
+    assert_eq!(
+        d.message,
+        "`Write` isn't a part: ascribe.nav has no `[[parts]]`"
+    );
+}
+
+#[test]
+fn a_part_on_a_nested_section_is_an_error_whose_fix_removes_it() {
+    let nav = "version = 1\n\n[[parts]]\nlabel = \"Write\"\n\n[[sections]]\nfolder = \"\"\npart = \"Write\"\n\n[[sections]]\nfolder = \"guides/\"\npart = \"Write\"\n\n[[sections]]\nfolder = \"guides/deep/\"\npart = \"Write\"\nlabel = \"Deep\"\n\n[[sections]]\nfolder = \"ref/\"\npart = \"Write\"\n";
+    let found = part_problems(&project(&PART_PAGES, nav));
+    let [(d, 16)] = found.as_slice() else {
+        panic!("one, at the nested section's `part`: {found:?}");
+    };
+    assert_eq!(d.slug.as_str(), "nav-part-nested");
+    assert_eq!(
+        d.message,
+        "`guides/deep/` is a nested section, in the part of its top section, `guides/`; only a top section's table, or the root's, takes `part`"
+    );
+    let [fix] = d.fixes.as_slice() else {
+        panic!("one fix: {:?}", d.fixes);
+    };
+    assert!(
+        apply_edits(nav, &fix.edits)
+            .expect("the edits apply")
+            .contains("folder = \"guides/deep/\"\nlabel = \"Deep\"\n")
+    );
+}
+
+#[test]
+fn a_part_twice_is_an_error_at_the_second_whose_fix_removes_its_table() {
+    let nav = "version = 1\n\n[[parts]]\nlabel = \"Write\"\n\n[[parts]]\nlabel = \"Write\"\n\n[[sections]]\nfolder = \"\"\npart = \"Write\"\n\n[[sections]]\nfolder = \"guides/\"\npart = \"Write\"\n\n[[sections]]\nfolder = \"ref/\"\npart = \"Write\"\n";
+    let found = part_problems(&project(&PART_PAGES, nav));
+    let [(d, 7)] = found.as_slice() else {
+        panic!("one, at the second label: {found:?}");
+    };
+    assert_eq!(d.slug.as_str(), "nav-part-duplicate");
+    let [fix] = d.fixes.as_slice() else {
+        panic!("one fix: {:?}", d.fixes);
+    };
+    assert_eq!(
+        apply_edits(nav, &fix.edits).expect("the edits apply"),
+        "version = 1\n\n[[parts]]\nlabel = \"Write\"\n\n[[sections]]\nfolder = \"\"\npart = \"Write\"\n\n[[sections]]\nfolder = \"guides/\"\npart = \"Write\"\n\n[[sections]]\nfolder = \"ref/\"\npart = \"Write\"\n"
+    );
+}
+
+#[test]
+fn a_part_with_no_section_and_a_table_with_no_part_are_advice() {
+    let nav = "version = 1\n\n[[parts]]\nlabel = \"Write\"\n\n[[parts]]\nlabel = \"Publish\"\n\n[[parts]]\nlabel = \"Reference\"\n\n[[sections]]\nfolder = \"\"\n\n[[sections]]\nfolder = \"ref/\"\npart = \"Reference\"\n\n[[sections]]\nfolder = \"guides/\"\n";
+    let found = part_problems(&project(&PART_PAGES, nav));
+    let summary: Vec<(&str, u32, &str)> = found
+        .iter()
+        .map(|(d, line)| (d.slug.as_str(), *line, d.message.as_str()))
+        .collect();
+    assert_eq!(
+        summary,
+        [
+            (
+                "nav-part-empty",
+                7,
+                "no section is in the part `Publish`, so no sidebar shows it"
+            ),
+            (
+                "nav-part-missing",
+                13,
+                "the root section has no `part`, so its group is in `Write`, the first part"
+            ),
+            (
+                "nav-part-missing",
+                20,
+                "`guides/` has no `part`, so it's in `Reference`, the part of the section before it"
+            ),
+        ]
+    );
+    // Applying both fixes moves nothing, and leaves only the empty part.
+    let mut text = nav.to_owned();
+    for (d, _) in found
+        .iter()
+        .rev()
+        .filter(|(d, _)| d.slug.as_str() == "nav-part-missing")
+    {
+        let [fix] = d.fixes.as_slice() else {
+            panic!("one fix: {:?}", d.fixes);
+        };
+        text = apply_edits(&text, &fix.edits).expect("the edits apply");
+    }
+    assert!(text.contains("folder = \"\"\npart = \"Write\"\n"), "{text}");
+    assert!(
+        text.contains("folder = \"guides/\"\npart = \"Reference\"\n"),
+        "{text}"
+    );
+    let left: Vec<String> = part_problems(&project(&PART_PAGES, &text))
+        .into_iter()
+        .map(|(d, _)| d.slug.as_str().to_owned())
+        .collect();
+    assert_eq!(left, ["nav-part-empty"]);
+
+    // `[checks]` turns either off.
+    let model = format!("{MODEL}[checks]\nnav-part-empty = \"off\"\nnav-part-missing = \"off\"\n");
+    assert!(part_problems(&project_with(&model, &PART_PAGES, nav)).is_empty());
 }

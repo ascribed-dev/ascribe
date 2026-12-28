@@ -1,6 +1,7 @@
 //! `ascribe.nav` in the editor: its problems as it's typed, their quick
 //! fixes, among them the advice on the pages a section leaves out, with
-//! each page a related place, and completion in it. The rules are `ascribe-check`'s.
+//! each page a related place, the parts' quick fixes, and completion in it.
+//! The rules are `ascribe-check`'s.
 
 #![allow(clippy::expect_used, clippy::panic, clippy::unwrap_used)]
 
@@ -158,6 +159,52 @@ fn the_files_problems_are_shown_as_its_typed_with_their_fixes() {
     client.close(&nav);
     client.settle();
     assert_eq!(client.codes(&nav), ["nav-page-unplaced"]);
+}
+
+#[test]
+fn the_parts_problems_have_quick_fixes_that_clear_them() {
+    // A part twice, a `part` on a nested section, and a top section's table
+    // with no `part`: each fix, applied in the editor, clears its problem.
+    let f = Fixture::new(
+        MODEL,
+        &[
+            ("ascribe.nav", "version = 1\n"),
+            ("docs/index.md", "---\ntitle: Home\n---\n\nText.\n"),
+            ("docs/Reference/Options.md", PAGE),
+            ("docs/Reference/Deep/One.md", PAGE),
+        ],
+    );
+    let mut client = Client::start(&f.root());
+    client.settle();
+    let nav = f.path("ascribe.nav");
+    let typed = "version = 1\n\n[[parts]]\nlabel = \"Write\"\n\n[[parts]]\nlabel = \"Write\"\n\n[[sections]]\nfolder = \"\"\npart = \"Write\"\n\n[[sections]]\nfolder = \"Reference/\"\n\n[[sections]]\nfolder = \"Reference/Deep/\"\npart = \"Write\"\n";
+    client.open(&nav, 1, "version = 1\n");
+    client.replace(&nav, 2, typed);
+    client.settle();
+    assert_eq!(
+        client.codes(&nav),
+        ["nav-part-duplicate", "nav-part-missing", "nav-part-nested"]
+    );
+    let mut text = typed.to_owned();
+    for (version, slug_of) in
+        (3..).zip(["nav-part-nested", "nav-part-missing", "nav-part-duplicate"])
+    {
+        let offered = actions(&mut client, &nav, slug_of);
+        assert_eq!(offered[0]["isPreferred"], true, "{slug_of}'s fix is safe");
+        text = applied(&offered[0], &nav, &text);
+        client.replace(&nav, version, &text);
+        client.settle();
+        assert!(
+            !client.codes(&nav).contains(&slug_of.to_owned()),
+            "{slug_of}: {:?}",
+            client.codes(&nav)
+        );
+    }
+    assert!(client.codes(&nav).is_empty(), "{:?}", client.codes(&nav));
+    assert_eq!(
+        text,
+        "version = 1\n\n[[parts]]\nlabel = \"Write\"\n\n[[sections]]\nfolder = \"\"\npart = \"Write\"\n\n[[sections]]\nfolder = \"Reference/\"\npart = \"Write\"\n\n[[sections]]\nfolder = \"Reference/Deep/\"\n"
+    );
 }
 
 #[test]

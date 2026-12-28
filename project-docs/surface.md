@@ -120,7 +120,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 
 For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 
-303 in all. By severity: 72 advice, 198 error, 33 warning. By level: 272 file, 31 page. By kind of next step: 63 choose, 23 fix, 15 outside, 14 review, 188 write.
+308 in all. By severity: 74 advice, 201 error, 33 warning. By level: 277 file, 31 page. By kind of next step: 64 choose, 26 fix, 15 outside, 14 review, 189 write.
 
 | Code | Name | Severity | Next step | Message |
 |---|---|---|---|---|
@@ -427,6 +427,11 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC320` | `type-paths-unmatched` | advice | write | `{pattern}` in the `paths` of `{type}` matches no page under the content root, so it gives no page the type |
 | `ASC321` | `type-paths-overlap` | error | choose | `{page}` matches the `paths` of both `{first}` and `{second}`, so it has no type |
 | `ASC322` | `merge-conflict-markers` | error | write | a merge conflict is still in this file: `<<<<<<<` here, `=======` on line {middle}, and `>>>>>>>` on line {end}; keep the side you want and delete the three marker lines |
+| `ASC323` | `nav-part-unknown` | error | choose | `{part}` isn't a part in ascribe.nav; its parts are: {values} |
+| `ASC324` | `nav-part-nested` | error | fix | `{folder}` is a nested section, in the part of its top section, `{top}`; only a top section's table, or the root's, takes `part` |
+| `ASC325` | `nav-part-duplicate` | error | fix | the part `{part}` is in ascribe.nav already, earlier in the file; its first table is the one that counts |
+| `ASC326` | `nav-part-empty` | advice | write | no section is in the part `{part}`, so no sidebar shows it |
+| `ASC327` | `nav-part-missing` | advice | fix | `{folder}` has no `part`, so it's in `{part}`, the part of the section before it |
 
 ## The VS Code extension
 

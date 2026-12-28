@@ -858,3 +858,82 @@ fn an_archive_places_the_root_s_group_where_ascribe_nav_lists_it() {
         "{faq}"
     );
 }
+
+#[test]
+fn parts_order_nav_json_and_the_archive_alike() {
+    // Two parts: `ref/` in Reference, listed first, and the root's group and
+    // `guide/` in Write. Write's groups come first, in `nav.json`'s sections,
+    // in its `parts`, and in the archive's sidebar (decision #1613).
+    let nav = "version = 1\n\n\
+        [[parts]]\nlabel = \"Write\"\n\n\
+        [[parts]]\nlabel = \"Reference\"\n\n\
+        [[sections]]\nfolder = \"ref/\"\npart = \"Reference\"\n\n\
+        [[sections]]\nfolder = \"\"\n";
+    let project = support::memory_project_with_files(
+        FOLDERS,
+        &[
+            ("index.md", "---\ntitle: Home\n---\n\nText.\n"),
+            ("guide/index.md", "---\ntitle: The guide\n---\n\nText.\n"),
+            ("ref/z.md", "---\ntitle: Z\n---\n\nText.\n"),
+            ("zfaq.md", "---\ntitle: Zebra FAQ\n---\n\nText.\n"),
+        ],
+        &[("ascribe.nav", nav)],
+    );
+    let expected = ["index.md", "zfaq.md", "guide/index.md", "ref/z.md"];
+    let line = ascribe_model::named_line("app 1.0").expect("a line").1;
+    let build = project
+        .model()
+        .line_build("site", &line)
+        .expect("the line's build");
+    let index = project.for_build(&build);
+    let router = ascribe_resolve::AstroRouter::from_consumer(&index.model().consumer);
+    let resolved = index.resolve_build(&build, &router);
+    let cx = ascribe_emit::EmitContext::new(&index, std::path::Path::new("/nowhere"), &build);
+    let site = ascribe_emit::emit(
+        &ascribe_emit::SiteEmitter::new(index.model()),
+        &cx,
+        &resolved,
+    )
+    .expect("the site emits");
+    let nav_json = site
+        .files
+        .iter()
+        .find(|f| f.path.as_str() == "_ascribe/nav.json")
+        .and_then(|f| match &f.contents {
+            Contents::Text(text) => serde_json::from_str::<serde_json::Value>(text).ok(),
+            Contents::Copy(_) => None,
+        })
+        .expect("the site's navigation");
+    assert_eq!(
+        nav_json["root"]["parts"],
+        serde_json::json!([
+            { "label": "Write", "groups": 2 },
+            { "label": "Reference", "groups": 1 },
+        ])
+    );
+    assert!(nav_json["root"].get("after").is_none());
+    assert!(nav_json["root"]["sections"][0].get("parts").is_none());
+    assert_eq!(sidebar_order(&nav_json), expected);
+    let archive = archive(
+        &project,
+        std::path::Path::new("/nowhere"),
+        &build,
+        &ArchiveOptions::default(),
+    )
+    .expect("archived");
+    let texts = texts(&archive);
+    let contents = &texts["contents.html"];
+    let side = &contents[contents.find("archive-sidebar").expect("a sidebar")..];
+    let side = &side[..side.find("</nav>").expect("its end")];
+    let hrefs: Vec<String> = values(side, "href")
+        .into_iter()
+        .skip(1)
+        .map(|h| h.trim_start_matches("./").replace(".html", ".md"))
+        .collect();
+    assert_eq!(hrefs, expected, "the archive's sidebar");
+    let guide = &texts["guide/index.html"];
+    assert!(
+        guide.contains("<a rel=\"next\" href=\"../ref/z.html\">Next: Z</a>"),
+        "{guide}"
+    );
+}

@@ -37,6 +37,7 @@ import {
 } from "./versions.js";
 import {
   navigationGroups,
+  navigationParts,
   neighborsIn,
   pageRoute,
   readingPages,
@@ -47,17 +48,20 @@ import {
   type Neighbors,
   type SidebarGroup,
   type SidebarPage,
+  type SidebarPart,
 } from "./nav.js";
 
 export type {
   Formatted,
   NavGroup,
   NavPage,
+  NavPart,
   NavSection,
   Navigation,
   Neighbors,
   SidebarGroup,
   SidebarPage,
+  SidebarPart,
 } from "./nav.js";
 export type { Listing, ListingFrom, PageRecord, Step } from "./records.js";
 export type { LineNotice } from "./versions.js";
@@ -213,6 +217,31 @@ export function sidebar<E extends NavEntry>(
     (entry) => at.route(entry.id),
     at.source,
   );
+}
+
+/**
+ * The sidebar in its parts: the groups `sidebar` gives, sorted into the
+ * parts `ascribe.nav` lists (`[[parts]]`), in order, each with its label,
+ * the address of its first page in reading order, and whether it holds
+ * `entry`, the page the sidebar is on. A project with no parts, and a
+ * site's own list, `nav`, have one part with an empty label, holding every
+ * group. A part none of whose pages the build publishes is left out.
+ * `entries`, `name`, `entry`, and `nav` are as for `sidebar`, which this
+ * calls.
+ */
+export function sidebarParts<E extends NavEntry>(
+  entries: readonly E[],
+  options: { name?: string; entry?: { data?: unknown }; nav?: readonly NavGroup[] } = {},
+): SidebarPart<E>[] {
+  const groups = sidebar(entries, options);
+  const on = options.entry as { id?: unknown } | undefined;
+  const isCurrent = (page: SidebarPage<E>) =>
+    on !== undefined && (page.entry === on || page.entry.id === on.id);
+  const navigation: Navigation =
+    options.nav === undefined
+      ? readNavigation(scope(entries, options, "sidebar").shownRoot)
+      : { version: 1, root: { folder: "", label: "", pages: [], sections: [] } };
+  return navigationParts(navigation, groups, isCurrent);
 }
 
 /**

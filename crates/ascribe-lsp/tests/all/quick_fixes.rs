@@ -1144,7 +1144,12 @@ fn every_fix_diagnostic_has_a_quick_fix() {
         .filter(|e| {
             !matches!(
                 e.slug.as_str(),
-                "nav-duplicate" | "nav-page-unplaced" | "nav-section-unplaced"
+                "nav-duplicate"
+                    | "nav-page-unplaced"
+                    | "nav-section-unplaced"
+                    | "nav-part-nested"
+                    | "nav-part-duplicate"
+                    | "nav-part-missing"
             )
         })
         // Theirs edit `ascribe.addresses`, which only `ascribe check` reads:

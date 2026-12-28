@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   entryId,
   navigationGroups,
+  navigationParts,
   navProblems,
   neighborsIn,
   pageRoute,
@@ -299,6 +300,99 @@ describe("navigationGroups", () => {
         (e) => e.filePath,
       ),
     ).toThrow(/_ascribe\/nav\.json\) names pages the collection has no entry for:\n- index\.md\n/);
+  });
+});
+
+describe("navigationParts", () => {
+  // Two parts: Write holds Start and Guides, Publish holds Deploy, whose
+  // first page is in a nested section.
+  const navigation: Navigation = {
+    version: 1,
+    root: {
+      folder: "",
+      label: "Start",
+      page: { source: "index.md", label: "Home" },
+      pages: [],
+      sections: [
+        {
+          folder: "guides/",
+          label: "Guides",
+          pages: [{ source: "guides/one.md", label: "One" }],
+          sections: [],
+        },
+        {
+          folder: "deploy/",
+          label: "Deploy",
+          pages: [],
+          sections: [
+            {
+              folder: "deploy/hosts/",
+              label: "Hosts",
+              pages: [{ source: "deploy/hosts/netlify.md", label: "Netlify" }],
+              sections: [],
+            },
+          ],
+        },
+      ],
+      parts: [
+        { label: "Write", groups: 2 },
+        { label: "Publish", groups: 1 },
+      ],
+    },
+  };
+  const pages = ["index.md", "guides/one.md", "deploy/hosts/netlify.md"].map((file) => ({
+    id: entryId(file),
+    filePath: file,
+  }));
+  const groups = navigationGroups(
+    navigation,
+    pages,
+    (entry) => `/${entry.id}`,
+    (entry) => entry.filePath,
+  );
+
+  it("counts the groups off into the parts, each linking to its first page", () => {
+    const parts = navigationParts(navigation, groups, (page) => page.entry.id === "guides/one");
+    expect(
+      parts.map(({ label, href, current, groups }) => ({
+        label,
+        href,
+        current,
+        groups: groups.map((group) => group.label),
+      })),
+    ).toEqual([
+      { label: "Write", href: "/index", current: true, groups: ["Start", "Guides"] },
+      { label: "Publish", href: "/deploy/hosts/netlify", current: false, groups: ["Deploy"] },
+    ]);
+    const nested = navigationParts(
+      navigation,
+      groups,
+      (page) => page.entry.id === "deploy/hosts/netlify",
+    );
+    expect(nested.map((part) => part.current)).toEqual([false, true]);
+  });
+
+  it("is one part with an empty label when the navigation has none", () => {
+    const { parts: _, ...root } = navigation.root;
+    const parts = navigationParts({ version: 1, root }, groups, () => false);
+    expect(parts).toHaveLength(1);
+    expect(parts[0]?.label).toBe("");
+    expect(parts[0]?.groups).toEqual(groups);
+    expect(parts[0]?.current).toBe(false);
+  });
+
+  it("leaves out a part with no page", () => {
+    const empty: Navigation = {
+      version: 1,
+      root: {
+        ...navigation.root,
+        parts: [...(navigation.root.parts ?? []), { label: "Gone", groups: 0 }],
+      },
+    };
+    expect(navigationParts(empty, groups, () => false).map((part) => part.label)).toEqual([
+      "Write",
+      "Publish",
+    ]);
   });
 });
 

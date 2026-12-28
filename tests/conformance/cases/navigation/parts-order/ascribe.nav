@@ -1,0 +1,19 @@
+version = 1
+
+[[parts]]
+label = "Write"
+
+[[parts]]
+label = "Reference"
+
+[[sections]]
+folder = "ref/"
+part = "Reference"
+
+[[sections]]
+folder = ""
+part = "Write"
+
+[[sections]]
+folder = "guides/"
+part = "Write"

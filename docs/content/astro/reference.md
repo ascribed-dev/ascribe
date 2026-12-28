@@ -208,6 +208,21 @@ A site that passed its list first, `sidebar(nav, entries, options)`, passes it a
 
 A page's label is its [`nav-label`](../navigation/index.md#a-page-s-label) when it has one, and its title otherwise.
 
+### Parts
+@id: sidebar-parts
+@available: ascribe planned
+
+`sidebarParts(entries, options)`, from `@ascribed/astro/content`, gives the same groups sorted into the project's [parts](../navigation/index.md#parts), for a sidebar that shows the parts above the groups, as a row of links or a menu, and only the current part's groups. It takes the options `sidebar()` takes, and `entry` says which part is current. It returns the parts in order:
+
+| Field | Meaning |
+|---|---|
+| `label` | The part's label, as `ascribe.nav` writes it. |
+| `href` | The address of the part's first page in reading order, for a link that changes parts. |
+| `current` | Whether the part holds `entry`. |
+| `groups` | Its groups, in order, as `sidebar()` gives them. |
+
+A project with no parts, and a site's own list, `nav`, have one part with an empty label, holding every group, so a layout draws no parts for it. A part none of whose pages the build publishes is left out. `sidebar()` is unchanged: it gives every part's groups in order, one after another.
+
 ### Previous and next
 @id: neighbors
 

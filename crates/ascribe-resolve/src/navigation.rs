@@ -26,6 +26,14 @@
 //!    section that lists `pages`, those pages in its order, then the rest by
 //!    title. A name that's no page of the folder, or a folder with no pages,
 //!    is passed over.
+//! 4. **Parts** (decision #1613), when the file has `[[parts]]`: each top
+//!    section, and the root's group, is in a part, the one its `part`
+//!    names, else the one of the top section before it in the order above,
+//!    and the root's group in the first part unless it names one. The top
+//!    sections are ordered by their part's place, then as above, so a
+//!    part's groups are together, and the root's group's place among them,
+//!    [`Section::after`], moves with them. A `part` naming no part, or one
+//!    on a nested section, is passed over.
 //!
 //! [`Navigation::share`] is a build's share of it: the pages the build
 //! publishes and offers (not `unlisted`), and the sections left with one,
@@ -51,6 +59,9 @@ pub const ROOT_LABEL: &str = "Start";
 pub struct Navigation {
     /// The content root's section.
     pub root: Section,
+    /// The parts' labels, in order, each once: `ascribe.nav`'s `[[parts]]`,
+    /// or none, when it has none, and the navigation is one part.
+    pub parts: Vec<String>,
 }
 
 /// A section: a folder and its pages, in order.
@@ -78,6 +89,10 @@ pub struct Section {
     /// aren't beside a top folder: the top sections `ascribe.nav` lists
     /// before `folder = ""` (decision #1558). Zero below the root.
     pub after: usize,
+    /// The part it's in, by its place in [`Navigation::parts`]: a top
+    /// section's, a nested section's top section's, and at the content
+    /// root, its own group's. Zero when the navigation has no parts.
+    pub part: usize,
 }
 
 impl Section {
@@ -193,6 +208,40 @@ pub(crate) fn folder_label(folder: &str) -> String {
 pub struct BuildNavigation<'a> {
     /// The content root's section, which a build with no pages has empty.
     pub root: SharedSection<'a>,
+    /// The parts that keep a group in the build, in order, each with how
+    /// many of the sidebar's groups it holds; none when the navigation has
+    /// no parts.
+    pub parts: Vec<SharedPart<'a>>,
+}
+
+/// A part as one build has it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SharedPart<'a> {
+    /// Its label.
+    pub label: &'a str,
+    /// How many of the sidebar's groups, in order, it holds: its top
+    /// sections, and the root's group when it's in it and has a page.
+    pub groups: usize,
+}
+
+impl<'a> BuildNavigation<'a> {
+    /// The sidebar's groups in order, each with its part: the top sections,
+    /// with the root's group, `None`, after the first
+    /// [`after`](SharedSection::after) of them when it has a page, its own
+    /// or one that isn't beside a top folder.
+    pub fn groups(&self) -> Vec<(usize, Option<&SharedSection<'a>>)> {
+        let root = &self.root;
+        let mut out: Vec<(usize, Option<&SharedSection<'a>>)> = root
+            .sections
+            .iter()
+            .map(|s| (s.section.part, Some(s)))
+            .collect();
+        if root.page.is_some() || root.pages.iter().any(|p| !root.is_beside(p)) {
+            let at = root.after.min(out.len());
+            out.insert(at, (root.section.part, None));
+        }
+        out
+    }
 }
 
 /// A section as one build has it.
@@ -327,9 +376,21 @@ impl Navigation {
             by_path,
             folders,
         };
-        Navigation {
-            root: maker.section(""),
+        let mut root = maker.section("");
+        let mut parts: Vec<String> = Vec::new();
+        if let Some(file) = file {
+            for part in &file.parts {
+                if !parts.contains(&part.label) {
+                    parts.push(part.label.clone());
+                }
+            }
         }
+        if !parts.is_empty()
+            && let Some(file) = file
+        {
+            in_parts(&mut root, file, &parts);
+        }
+        Navigation { root, parts }
     }
 
     /// The share of `build`: the pages it publishes and offers, and the
@@ -352,7 +413,8 @@ impl Navigation {
         let published: BTreeMap<&RelPath, &ResolvedPage> =
             pages.iter().map(|p| (&p.path, p)).collect();
         let sharer = Sharer { project, published };
-        BuildNavigation {
+        let mut share = BuildNavigation {
+            parts: Vec::new(),
             root: sharer
                 .section(&self.root, true)
                 .unwrap_or_else(|| SharedSection {
@@ -369,7 +431,70 @@ impl Navigation {
                     sections: Vec::new(),
                     after: 0,
                 }),
+        };
+        let mut parts: Vec<SharedPart<'a>> = Vec::new();
+        let mut last = None;
+        for (part, _) in share.groups() {
+            let Some(label) = self.parts.get(part) else {
+                continue;
+            };
+            match parts.last_mut() {
+                Some(shared) if last == Some(part) => shared.groups += 1,
+                _ => parts.push(SharedPart { label, groups: 1 }),
+            }
+            last = Some(part);
         }
+        share.parts = parts;
+        share
+    }
+}
+
+/// Puts the root's top sections and its group in their parts, and orders
+/// them by part: each is in the part its table's `part` names, else the
+/// top section before it's, and the root's group in the first part unless
+/// it names one. A stable sort keeps the order within a part.
+fn in_parts(root: &mut Section, file: &NavFile, parts: &[String]) {
+    let named = |folder: &str| {
+        file.section(folder)
+            .and_then(|e| e.part.as_ref())
+            .and_then(|(label, _)| parts.iter().position(|p| p == label))
+    };
+    root.part = named("").unwrap_or(0);
+    let after = root.after.min(root.sections.len());
+    // The groups in order, the root's as `None`, each with its part.
+    let mut previous = 0;
+    let mut placed: Vec<(usize, Option<Section>)> = Vec::new();
+    let sections = std::mem::take(&mut root.sections);
+    for (at, section) in sections.into_iter().enumerate() {
+        if at == after {
+            placed.push((root.part, None));
+            previous = root.part;
+        }
+        let part = named(&section.folder).unwrap_or(previous);
+        previous = part;
+        placed.push((part, Some(section)));
+    }
+    if placed.iter().all(|(_, s)| s.is_some()) {
+        placed.push((root.part, None));
+    }
+    placed.sort_by_key(|(part, _)| *part);
+    root.after = 0;
+    for (part, section) in placed {
+        match section {
+            Some(mut section) => {
+                set_part(&mut section, part);
+                root.sections.push(section);
+            }
+            None => root.after = root.sections.len(),
+        }
+    }
+}
+
+/// Puts `section` and every section nested in it in `part`.
+fn set_part(section: &mut Section, part: usize) {
+    section.part = part;
+    for nested in &mut section.sections {
+        set_part(nested, part);
     }
 }
 
@@ -450,6 +575,7 @@ impl Maker<'_> {
             sections,
             listed: entry.is_some(),
             after,
+            part: 0,
         }
     }
 

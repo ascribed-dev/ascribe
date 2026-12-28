@@ -600,6 +600,88 @@ pub fn file_name(path: &str) -> &str {
 mod tests {
     use super::*;
 
+    /// The navigation of pages at `paths`, titled by their file names, with
+    /// `nav` as `ascribe.nav`.
+    #[allow(clippy::expect_used)]
+    fn navigation(paths: &[&str], nav: &str) -> Navigation {
+        use std::sync::Arc;
+        let model = ascribe_model::load_str(
+            "spec = \"0.1\"\n[project]\ncontent-root = \"docs\"\n",
+            FileId::new(0),
+        )
+        .expect("the model loads");
+        let layout = ascribe_resolve::Layout::from_model(&model);
+        let mut fs = ascribe_resolve::MemoryFs::new(&layout).with_file("ascribe.nav", nav);
+        for path in paths {
+            fs = fs.with_source(path, &format!("---\ntitle: {path}\n---\n\nText.\n"));
+        }
+        let project = ascribe_resolve::Project::load(Arc::new(model), layout, &fs);
+        project.navigation()
+    }
+
+    #[test]
+    #[allow(clippy::expect_used)]
+    fn a_change_keeps_each_table_s_part() {
+        // The Pages view doesn't show parts yet: what it rewrites keeps every
+        // `part` key where it was, so a section stays in its part.
+        let text = "version = 1\n\n[[parts]]\nlabel = \"Write\"\n\n[[parts]]\nlabel = \"Publish\"\n\n[[sections]]\nfolder = \"\"\npart = \"Write\"\n\n[[sections]]\nfolder = \"guides/\"\npart = \"Write\"\n\n[[sections]]\nfolder = \"ref/\"\npart = \"Write\"\n\n[[sections]]\nfolder = \"astro/\"\npart = \"Publish\"\n";
+        let pages = [
+            "index.md",
+            "guides/a.md",
+            "guides/b.md",
+            "ref/api.md",
+            "astro/deploy.md",
+        ];
+        let before = navigation(&pages, text);
+        let asked = NavChange::MoveSection {
+            folder: "ref/".to_owned(),
+            before: Some("guides/".to_owned()),
+        };
+        let moved = change(Some(text), &before, &asked).expect("the section moves");
+        assert_eq!(
+            moved,
+            "version = 1\n\n[[parts]]\nlabel = \"Write\"\n\n[[parts]]\nlabel = \"Publish\"\n\n[[sections]]\nfolder = \"\"\npart = \"Write\"\n\n[[sections]]\nfolder = \"ref/\"\npart = \"Write\"\n\n[[sections]]\nfolder = \"guides/\"\npart = \"Write\"\n\n[[sections]]\nfolder = \"astro/\"\npart = \"Publish\"\n"
+        );
+        let made = navigation(&pages, &moved);
+        assert!(follows(&before, &made, &asked));
+        assert_eq!(made.parts, before.parts);
+
+        let asked = NavChange::MovePage {
+            page: RelPath::parse("guides/b.md").expect("a path"),
+            before: Some(RelPath::parse("guides/a.md").expect("a path")),
+        };
+        let paged = change(Some(&moved), &made, &asked).expect("the page moves");
+        assert!(
+            paged
+                .contains("folder = \"guides/\"\npages = [\"b.md\", \"a.md\"]\npart = \"Write\"\n"),
+            "{paged}"
+        );
+        let asked = NavChange::SetLabel {
+            folder: "astro/".to_owned(),
+            label: Some("Astro".to_owned()),
+        };
+        let labeled =
+            change(Some(&paged), &navigation(&pages, &paged), &asked).expect("the label is set");
+        assert!(
+            labeled.contains("folder = \"astro/\"\n") && labeled.contains("part = \"Publish\"\n"),
+            "{labeled}"
+        );
+        let folders: Vec<(String, usize)> = navigation(&pages, &labeled)
+            .root
+            .sections
+            .iter()
+            .map(|s| (s.folder.clone(), s.part))
+            .collect();
+        assert_eq!(
+            folders,
+            [
+                ("ref/".to_owned(), 0),
+                ("guides/".to_owned(), 0),
+                ("astro/".to_owned(), 1)
+            ]
+        );
+    }
+
     #[test]
     fn the_one_edit_is_what_differs() {
         let edit = text_edit("a = 1\nb = 2\nc = 3\n", "a = 1\nb = 22\nc = 3\n");

@@ -1,0 +1,20 @@
+description: >-
+  Parts in `ascribe.nav`. A second part with a label already used is an
+  error at its label, and so is a `part` that names no part (`publish`, for
+  `Publish`), and a `part` on a nested section's table. A part no section is
+  in, Archive, is advice, and so is a top section's table, or the root's,
+  with no `part` once the file has parts: the root's group is in the first
+  part, and `more/` in the part of the section before it. `astro/`, whose
+  `part` names no part, is in that part too, so Publish is left with no
+  section, which is advice as well.
+spec: ["7.8", "8.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: nav-part-empty, file: ascribe.nav, line: 7, severity: advice}
+  - {slug: nav-part-duplicate, file: ascribe.nav, line: 13}
+  - {slug: nav-part-empty, file: ascribe.nav, line: 16, severity: advice}
+  - {slug: nav-part-missing, file: ascribe.nav, line: 23, severity: advice}
+  - {slug: nav-part-unknown, file: ascribe.nav, line: 27}
+  - {slug: nav-part-nested, file: ascribe.nav, line: 35}
+  - {slug: nav-part-missing, file: ascribe.nav, line: 38, severity: advice}
