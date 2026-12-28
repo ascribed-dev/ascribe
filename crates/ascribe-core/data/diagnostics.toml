@@ -11,9 +11,12 @@
 #
 # Required fields:
 #
-#   code      "ASC" and three digits, assigned in file order. Codes are never
-#             renumbered: a new diagnostic is appended with the next code,
-#             and one that's removed is deleted, which leaves a gap.
+#   code      "ASC" and three digits. A new diagnostic takes a code from its
+#             issue's `Reserved codes:` line, never the next free one after
+#             the last entry here. Entries are kept in code order. Codes are
+#             never renumbered, and one that's removed is deleted, which
+#             leaves a gap. Decision #982 says why:
+#             project-docs/decisions/982-reserved-diagnostic-codes.md.
 #   slug      Kebab-case, unique, and stable. Loader rules start with `model-`.
 #   severity  "error", "warning", or "advice". For a §8.2 row, the row's
 #             severity. Advice is below a warning: shown, and never failing
