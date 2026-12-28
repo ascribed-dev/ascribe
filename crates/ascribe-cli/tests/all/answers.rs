@@ -2271,6 +2271,72 @@ fn search_lists_a_better_match_of_a_type_that_comes_after_first() {
     assert!(!first.contains("From pages"), "{first}");
 }
 
+/// A section of a type that comes after the others that its words leave
+/// between other types' sections, where its score puts it, has no line:
+/// the line marks only the run of them that ends the list, so no other
+/// type's section is listed under it (#1632).
+#[test]
+fn search_marks_only_the_run_of_a_type_that_comes_after_at_the_end() {
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    let site = dir.path();
+    write(
+        &site.join("ascribe.toml"),
+        "spec = \"0.1\"\n\n[types.live]\n\n[types.record]\nsearch = \"after\"\n",
+    );
+    for (name, title, text) in [
+        (
+            "offline",
+            "Offline mode",
+            "Offline mode works without sync.",
+        ),
+        ("setup", "Setup", "Turn on offline mode if you travel."),
+        ("accounts", "Accounts", "An account can sync its settings."),
+        ("export", "Export", "The old export was retired."),
+    ] {
+        write(
+            &site.join(format!("docs/{name}.md")),
+            &format!("---\ntype: live\ntitle: {title}\n---\n\n{text}\n"),
+        );
+    }
+    // All three words, in a section long enough to score low.
+    let filler = "Assorted remarks on hedges and weather kept for later. ".repeat(150);
+    write(
+        &site.join("docs/long.md"),
+        &format!(
+            "---\ntype: record\ntitle: Old notes\n---\n\n## Notes from 2023\n\nWe retired offline sync. {filler}\n"
+        ),
+    );
+    write(
+        &site.join("docs/hooks.md"),
+        "---\ntype: record\ntitle: Webhooks history\n---\n\n## Webhooks\n\nWebhooks were offline once.\n",
+    );
+    let text = stdout(&run(site, &["search", "offline sync retired"], 0));
+    let lines: Vec<&str> = text.lines().filter(|l| !l.starts_with(' ')).collect();
+    assert_eq!(
+        &lines[..7],
+        [
+            "docs/offline.md:3: Offline mode",
+            "docs/long.md:6: Old notes › Notes from 2023 #notes-from-2023",
+            "docs/export.md:3: Export",
+            "docs/accounts.md:3: Accounts",
+            "docs/setup.md:3: Setup",
+            "From pages of type `record`:",
+            "docs/hooks.md:6: Webhooks history › Webhooks #webhooks",
+        ],
+        "{text}"
+    );
+    let summary = stdout(&run(
+        site,
+        &["search", "offline sync retired", "--summary"],
+        0,
+    ));
+    assert!(
+        summary.contains("  1  docs/setup.md\nFrom pages of type `record`:\n  1  docs/hooks.md\n"),
+        "{summary}"
+    );
+    assert_eq!(summary.matches("From pages").count(), 1, "{summary}");
+}
+
 /// A section that lacks a word the query needs says which, under its line;
 /// one that has them all, and a stop word it lacks, add nothing (#1585).
 #[test]

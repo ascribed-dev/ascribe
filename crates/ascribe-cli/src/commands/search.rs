@@ -453,26 +453,22 @@ fn write_sections(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
 }
 
 /// Where the line naming the types that come after the others goes: before
-/// the first section, or with `--summary` page, of such a type listed below
-/// one of another type. `None` when there's none, as when every one listed
-/// is of such a type, or was listed above the others for having more of
-/// the query's words or a heading that is the whole query (decisions
-/// #1568, #1632).
-fn after_start(after: impl Iterator<Item = bool>) -> Option<usize> {
-    let mut other = false;
-    for (at, after) in after.enumerate() {
-        if after && other {
-            return Some(at);
-        }
-        other |= !after;
-    }
-    None
+/// the run of sections, or with `--summary` pages, of such a type that ends
+/// the list, when one of another type comes before that run. `None` when
+/// the list doesn't end with one, or has no other type before it, so that
+/// nothing of another type is ever listed under the line; a section of
+/// such a type that its words or its heading keep among the others has no
+/// line (decisions #1568, #1632).
+fn after_start(after: impl DoubleEndedIterator<Item = bool> + ExactSizeIterator) -> Option<usize> {
+    let len = after.len();
+    let run = after.rev().take_while(|after| *after).count();
+    (run > 0 && run < len).then(|| len - run)
 }
 
 /// `From pages of type `record`:`, before the first section, or with
-/// `--summary` page, of a type that comes after the others listed below
-/// one of another type, naming the types of those listed from there on, in
-/// the order they first come (decisions #1568, #1632).
+/// `--summary` page, of the run of a type that comes after the others that
+/// ends the list, naming the types of that run, in the order they first
+/// come (decisions #1568, #1632).
 fn after_line<'a>(types: impl Iterator<Item = Option<&'a str>>) -> String {
     format!("From pages of {}:", type_names(types.flatten()))
 }
