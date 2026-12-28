@@ -382,9 +382,11 @@ struct Nav {
     /// How many of `pages` are in the navigation, and so have a previous
     /// and a next.
     listed: usize,
-    /// The groups: the root's pages, with no label, and each top section,
-    /// its label as HTML, and its parts, the root's after the top sections
-    /// `ascribe.nav` lists before it (decision #1558).
+    /// The groups: the root's pages, with its label as HTML when
+    /// `ascribe.nav` labels it or places it after a top section and else
+    /// none, and each top section, its label as HTML, and its parts, the
+    /// root's after the top sections `ascribe.nav` lists before it
+    /// (decisions #1558 and #1634).
     groups: Vec<(Option<String>, Vec<Part>)>,
     /// The contents page.
     contents: RelPath,
@@ -430,8 +432,13 @@ impl Nav {
             .filter_map(|s| s.page.as_ref())
             .map(|p| &p.page.path)
             .collect();
+        // The root's group is headed by its label when `ascribe.nav` gives
+        // it one or places it after a top section; first and unlabeled, it
+        // has no heading, as before decision #1558 let it move (#1634).
+        let name = (root.section.label.is_some() || root.after > 0)
+            .then(|| label_html(&root.label, root.formatted));
         let start = (
-            None,
+            name,
             root.page
                 .iter()
                 .chain(&root.pages)

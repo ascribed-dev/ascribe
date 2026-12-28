@@ -937,3 +937,121 @@ fn parts_order_nav_json_and_the_archive_alike() {
         "{guide}"
     );
 }
+
+/// The archive's text files of the line `app 1.0` of a project in memory
+/// with `pages` and `ascribe.nav` as `nav`.
+fn archived_with_nav(pages: &[(&str, &str)], nav: &str) -> BTreeMap<String, String> {
+    let project = support::memory_project_with_files(FOLDERS, pages, &[("ascribe.nav", nav)]);
+    let line = ascribe_model::named_line("app 1.0").expect("a line").1;
+    let build = project
+        .model()
+        .line_build("site", &line)
+        .expect("the line's build");
+    let archive = archive(
+        &project,
+        std::path::Path::new("/nowhere"),
+        &build,
+        &ArchiveOptions::default(),
+    )
+    .expect("archived");
+    texts(&archive)
+}
+
+/// The pages of the project the root's group's headings are tried on.
+const HEADED_PAGES: &[(&str, &str)] = &[
+    ("index.md", "---\ntitle: Home\n---\n\nText.\n"),
+    ("about.md", "---\ntitle: About\n---\n\nText.\n"),
+    ("guides/index.md", "---\ntitle: Guides\n---\n\nText.\n"),
+    ("guides/setup.md", "---\ntitle: Setup\n---\n\nText.\n"),
+    ("records/index.md", "---\ntitle: Records\n---\n\nText.\n"),
+    ("records/first.md", "---\ntitle: First\n---\n\nText.\n"),
+];
+
+/// The sidebar of `html`, from its `<nav>` to its end.
+fn sidebar_of(html: &str) -> &str {
+    let side = &html[html.find("archive-sidebar").expect("a sidebar")..];
+    &side[..side.find("</nav>").expect("its end")]
+}
+
+#[test]
+fn a_labeled_root_group_after_a_section_is_headed_by_its_label() {
+    // `folder = ""` after `guides/` with a label: its group is headed with
+    // it, in the sidebar and on the contents page, so its pages don't read
+    // as more of the guides (decision #1634).
+    let nav = "version = 1\n\n\
+        [[sections]]\nfolder = \"guides/\"\n\n\
+        [[sections]]\nfolder = \"\"\nlabel = \"More\"\n\n\
+        [[sections]]\nfolder = \"records/\"\n";
+    let texts = archived_with_nav(HEADED_PAGES, nav);
+    let side = sidebar_of(&texts["about.html"]);
+    let headings: Vec<&str> = side
+        .match_indices("<p class=\"archive-folder\">")
+        .map(|(at, open)| {
+            let rest = &side[at + open.len()..];
+            &rest[..rest.find("</p>").expect("its end")]
+        })
+        .collect();
+    assert_eq!(headings, ["Guides", "More", "Records"], "{side}");
+    let more = side.find(">More</p>").expect("the root's heading");
+    let about = side.find("href=\"./about.html\"").expect("the root's page");
+    assert!(more < about, "{side}");
+    let contents = &texts["contents.html"];
+    let main = &contents[contents.find("<h1>Contents</h1>").expect("its heading")..];
+    let h2s: Vec<&str> = main
+        .match_indices("<h2>")
+        .map(|(at, open)| {
+            let rest = &main[at + open.len()..];
+            &rest[..rest.find("</h2>").expect("its end")]
+        })
+        .collect();
+    assert_eq!(h2s, ["Guides", "More", "Records"], "{main}");
+}
+
+#[test]
+fn an_unlabeled_root_group_after_a_section_is_headed_start() {
+    let nav = "version = 1\n\n\
+        [[sections]]\nfolder = \"guides/\"\n\n\
+        [[sections]]\nfolder = \"\"\n";
+    let texts = archived_with_nav(HEADED_PAGES, nav);
+    let side = sidebar_of(&texts["about.html"]);
+    assert!(
+        side.contains("<p class=\"archive-folder\">Start</p>"),
+        "{side}"
+    );
+    assert!(texts["contents.html"].contains("<h2>Start</h2>"));
+}
+
+#[test]
+fn a_first_unlabeled_root_group_has_no_heading() {
+    // Listed first with no label, or not listed: no heading, as every
+    // archive made before decision #1634 has it.
+    for nav in [
+        "version = 1\n\n[[sections]]\nfolder = \"\"\n\n[[sections]]\nfolder = \"guides/\"\n",
+        "version = 1\n\n[[sections]]\nfolder = \"guides/\"\n",
+    ] {
+        let texts = archived_with_nav(HEADED_PAGES, nav);
+        let side = sidebar_of(&texts["about.html"]);
+        assert!(!side.contains(">Start</p>"), "{side}");
+        let first = side
+            .find("<p class=\"archive-folder\">")
+            .expect("a section's heading");
+        let about = side.find("href=\"./about.html\"").expect("the root's page");
+        assert!(about < first, "{side}");
+        assert!(!texts["contents.html"].contains("<h2>Start</h2>"));
+    }
+}
+
+#[test]
+fn a_labeled_first_root_group_is_headed_by_its_label() {
+    let nav = "version = 1\n\n\
+        [[sections]]\nfolder = \"\"\nlabel = \"Overview\"\n\n\
+        [[sections]]\nfolder = \"guides/\"\n";
+    let texts = archived_with_nav(HEADED_PAGES, nav);
+    let side = sidebar_of(&texts["about.html"]);
+    let overview = side
+        .find("<p class=\"archive-folder\">Overview</p>")
+        .expect("the root's heading");
+    let about = side.find("href=\"./about.html\"").expect("the root's page");
+    assert!(overview < about, "{side}");
+    assert!(texts["contents.html"].contains("<h2>Overview</h2>"));
+}
