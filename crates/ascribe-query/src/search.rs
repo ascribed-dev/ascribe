@@ -956,7 +956,7 @@ fn ranked(
     asked: &Search<'_>,
 ) -> Option<Searched> {
     let case = parsed.case();
-    let mut terms = rank::terms(&parsed.words(), case);
+    let mut terms = rank::terms(&parsed.words(), case, asked.word);
     let (sections, mut ranking) = sections(index, read, asked, case);
     rank::synonyms(&mut terms, &index.model().search.synonyms, case);
     ranking.correct(&mut terms, case);
@@ -3216,6 +3216,33 @@ mod as_written {
             pages(found_with(&project, "depth=", true)),
             ["b.md", "a.md"]
         );
+    }
+
+    #[test]
+    fn with_whole_words_a_phrase_matches_only_as_whole_words() {
+        let project = project(&[
+            (
+                "a.md".to_owned(),
+                "---\ntitle: A\n---\n\nThe page types list, with page types again and page types once more.\n".to_owned(),
+            ),
+            (
+                "b.md".to_owned(),
+                "---\ntitle: B\n---\n\nA page type.\n".to_owned(),
+            ),
+        ]);
+        let pages = |sections: &[SearchSection]| -> Vec<String> {
+            sections.iter().map(|s| s.page.clone()).collect()
+        };
+        // Without `--word`, the phrase is found inside "page types" too.
+        let inside = found_with(&project, "\"page type\"", false);
+        assert_eq!(pages(&inside), ["a.md", "b.md"]);
+        // With it, only where it's whole: as path order lists it.
+        let whole = found_with(&project, "\"page type\"", true);
+        assert_eq!(pages(&whole), ["b.md"]);
+        assert!(whole[0].lacks.is_empty());
+        let lines: Vec<u32> = whole[0].places.iter().map(|p| p.line).collect();
+        assert_eq!(lines, [5], "the place path order lists");
+        assert_eq!(whole[0].places_total, 1);
     }
 
     #[test]

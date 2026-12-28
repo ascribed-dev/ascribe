@@ -12,7 +12,8 @@
 //! ignored unless the query matches it, and with a simple English ending
 //! (`-ing`, `-ed`, `-es`, `-s`) taken off, so `signs`, `signed`, and
 //! `signing` are `sign`. A phrase in quotes is matched as path order matches
-//! it, as written and inside longer words, in each block of a field.
+//! it, as written and inside longer words unless `--word`, in each block of
+//! a field.
 //!
 //! A section with any word the query needs is a match. A stop word adds to
 //! a section's score, by its own rarity, without counting as a word it has,
@@ -254,7 +255,8 @@ pub struct Term {
     /// Whether a section needs it to match: false for a stop word.
     pub needed: bool,
     /// For a phrase, the phrase as path order matches it: as written,
-    /// inside longer words too, so `"page type"` finds "page types".
+    /// inside longer words too unless whole words are matched, so
+    /// `"page type"` finds "page types" without `--word`.
     pub phrase: Option<Query>,
     /// When it's a word no section has, the words it's read as in its
     /// place, each weighing [`TYPO_WEIGHT`], most common first: set by
@@ -286,8 +288,9 @@ pub struct Near {
 }
 
 /// The terms of a query: each word of each word it writes (`llms.txt` is
-/// two), and each phrase, once each.
-pub fn terms(words: &[Word], case: bool) -> Vec<Term> {
+/// two), and each phrase, once each. `case` is whether case is matched,
+/// and `word` whether a phrase matches only as whole words (`--word`).
+pub fn terms(words: &[Word], case: bool, word: bool) -> Vec<Term> {
     let mut out: Vec<Term> = Vec::new();
     let mut push = |term: Term| {
         if term.words.is_empty() {
@@ -302,25 +305,27 @@ pub fn terms(words: &[Word], case: bool) -> Vec<Term> {
             None => out.push(term),
         }
     };
-    for word in words {
-        if word.phrase {
-            let written = format!("\"{}\"", word.text);
+    for asked in words {
+        if asked.phrase {
+            let written = format!("\"{}\"", asked.text);
             push(Term {
-                words: tokens(&word.text, case)
+                words: tokens(&asked.text, case)
                     .into_iter()
                     .map(|t| t.word)
                     .collect(),
                 needed: true,
-                phrase: Query::parse(&written).ok().map(|q| q.matching_case(case)),
+                phrase: Query::parse(&written)
+                    .ok()
+                    .map(|q| q.matching_case(case).whole_words(word)),
                 written,
                 near: Vec::new(),
                 also: Vec::new(),
             });
             continue;
         }
-        let parts = tokens(&word.text, case);
+        let parts = tokens(&asked.text, case);
         for token in parts {
-            let raw = &word.text[token.range.clone()];
+            let raw = &asked.text[token.range.clone()];
             push(Term {
                 written: raw.to_owned(),
                 needed: !is_stop_word(raw),
@@ -809,7 +814,7 @@ mod tests {
 
     fn query(text: &str) -> Vec<Term> {
         let q = Query::parse(text).unwrap();
-        terms(&q.words(), false)
+        terms(&q.words(), false, false)
     }
 
     #[test]
@@ -979,7 +984,7 @@ mod tests {
             cased.add(fields, s.map(|t| vec![t]));
         }
         let q = Query::parse("brew").unwrap().matching_case(true);
-        let mut cased_terms = super::terms(&q.words(), true);
+        let mut cased_terms = super::terms(&q.words(), true, false);
         cased.correct(&mut cased_terms, true);
         let near: Vec<&str> = cased_terms[0]
             .near
