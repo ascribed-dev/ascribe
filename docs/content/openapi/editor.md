@@ -1,6 +1,6 @@
 ---
-type: how-to
-title: Link to operations in the editor
+type: reference
+title: OpenAPI operations in the editor
 description: "Complete an OpenAPI operation after a link's `#`, see its method, path, and summary on hover, open it in the spec, and fix a link whose operation was renamed, in VS Code or any editor with the language server."
 ---
 
@@ -32,7 +32,7 @@ A regenerated spec can rename an operation: the code's method was renamed, or th
 
 The editor knows where `getUser` was from the spec as it read it before the change, or from a base revision's: the one `ascribe check` reads, which the editor reads once the project loads, and the branch you compare with in [Review](../editor/review.md). The fix is safe only when exactly one operation is at that method and path, with an id that's new there. Otherwise the closest operations are offered, as for any missing one, for you to choose.
 
-`ascribe check` offers the same fix, from the same base: see [A renamed id](index.md#a-renamed-id).
+`ascribe check` offers the same fix, from the same base: see [A renamed id](spec-changes.md#a-renamed-id).
 
 ## A deprecated operation
 

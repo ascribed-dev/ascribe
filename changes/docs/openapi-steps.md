@@ -1,0 +1,1 @@
+- **The OpenAPI how-tos give their tasks as steps.** What `ascribe check` and `ascribe diff` do when the spec changes has a page of its own. See [When the OpenAPI spec changes](docs/content/openapi/spec-changes.md).
