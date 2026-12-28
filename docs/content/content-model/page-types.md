@@ -64,7 +64,7 @@ To start from a set of types that's written already, a how-to, a reference, a tu
 
 2. Run `ascribe check`. A project that declares types has no implicit `page`, so every page now has to say which type it is:
 
-    @snippet {lang=text}: code:crates/ascribe-cli/tests/output/page-types-untyped.txt
+   @snippet {lang=text}: code:crates/ascribe-cli/tests/output/page-types-untyped.txt
 
 3. Give each page its type, as the first key of its frontmatter:
 
@@ -104,11 +104,11 @@ The fields every type has go in `[frontmatter]`, written once. A field only one 
 
 3. Run `ascribe check`. It reports each page that doesn't have the new required field:
 
-    @snippet {lang=text}: code:crates/ascribe-cli/tests/output/page-types-missing.txt
+   @snippet {lang=text}: code:crates/ascribe-cli/tests/output/page-types-missing.txt
 
     A value that isn't one of the list is an error too, as `team: writers` is:
 
-    @snippet {lang=text}: code:crates/ascribe-cli/tests/output/page-types-not-listed.txt
+   @snippet {lang=text}: code:crates/ascribe-cli/tests/output/page-types-not-listed.txt
 
 4. Add the field to each page that's missing it:
 
@@ -123,7 +123,7 @@ The fields every type has go in `[frontmatter]`, written once. A field only one 
 
     `ascribe check` then finds nothing wrong, and `ascribe report inventory` counts the pages by type and by team:
 
-    @snippet {lang=text}: code:crates/ascribe-cli/tests/output/page-types-inventory.txt
+   @snippet {lang=text}: code:crates/ascribe-cli/tests/output/page-types-inventory.txt
 
 The whole content model, with both types:
 
