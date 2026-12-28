@@ -4,6 +4,65 @@ Every Ascribe release: the `ascribe` binary, the npm packages (`@ascribed/cli`, 
 
 ## Unreleased
 
+## 0.5.1 (2026-12-28)
+
+### The language
+
+- **An unknown `ascribe.toml` key that's like no other is told the keys its table takes.** `@permalink` under a heading is told to write `@id {permalink=true}`, with a fix. See [Content model diagnostics](docs/content/checks/diagnostics/content-model.md).
+- **A content root at the project's folder, `content-root = "."`, is supported for READMEs beside code.** `init` accepts it, and the default output folder, `.ascribe/build`, works inside it. See [Bring existing docs](docs/content/existing-docs.md#pages-beside-the-code).
+- **`project-exclude-unmatched` says when a pattern names a folder left out already.** A pattern for `node_modules` or a `.` folder, which the content root skips by itself, is reported as needless. See [Leaving files out](docs/content/content-model/index.md#leaving-files-out).
+- **A fragment's page keys and links to it say why it's a fragment.** The message names the `_` or the `[fragments]` pattern, and what to change for a page of its own. See [fragments](docs/content/content-model/index.md#43-fragments).
+- **A guide may be a page in the content root.** `[project] guide` and a type's `guide` can name a page of the docs, checked and published as any other, though not a fragment; a template still can't be a page. See [the content model](docs/content/content-model/index.md).
+- **`ascribe check --fix` gives a repeated heading a stable `@id`.** It joins the parent heading's slug to its own, and is left for you to choose when a link names an id it would move. See [Heading ids](docs/content/writing/inline.md#heading-ids).
+- **`ascribe check` reports a merge conflict's markers left in a file.** It's an error, `merge-conflict-markers`, at each conflict's first line, in a page, a fragment, `ascribe.toml`, or `ascribe.nav`. See [Files](docs/content/writing/frontmatter.md#files).
+- **`ascribe.nav` can sort its top sections into parts, by product, workflow, or role.** List them in `[[parts]]` and name each top section's with `part`; the sidebar shows a part's groups together. See [Parts](docs/content/navigation/index.md#parts).
+- **A section in `ascribe.nav` with no pages is advice, not an error.** Builds leave it out; a folder close to a section's stays an error with its "did you mean". See [Navigation](docs/content/navigation/index.md).
+- **Behavior change: a folder named `node_modules` is never part of the content.** In every project, at any depth, its `.md` files aren't pages, as a `.` folder's aren't. See [Leaving files out](docs/content/content-model/index.md#leaving-files-out).
+- **Two checks find pages that old docs name without a link.** `code-path-missing` reports a page's path in code marks, spaces and all, with no page there; `link-section-quoted`, off by default, a quoted heading beside a link that the page lacks. See [Bring existing docs to Ascribe](docs/content/existing-docs.md).
+- **`paragraph-long` reports a paragraph longer than a limit in words, when `[checks]` turns it on.** It counts the words a reader sees, 150 unless `limit` sets another. See [`[checks]`](docs/content/content-model/checks.md).
+- **`[project] exclude` leaves files in the content root out of the project.** A file its patterns match isn't checked, built, or searched, as one in a `.` folder isn't. See [`[project]`](docs/content/content-model/index.md#leaving-files-out).
+- **`ascribe.nav` can put top sections before Start, the content root's pages.** List them before `folder = ""`, and the sidebar, previous and next, `llms.txt`, and an archive follow. See [Navigation](docs/content/navigation/index.md).
+- **`ascribe check --fix` takes a heading with code marks as the title when `title` reads them.** Otherwise, and for emphasis or a link, the problem says why the heading has no fix. See [Bring existing docs to Ascribe](docs/content/existing-docs.md).
+- **A template or guide can be in a folder `[project] exclude` leaves out.** No page is read from it, so it's accepted as one in a `.` folder is, and a guide there isn't a fragment, though its folder's name starts with `_`. See [the content model](docs/content/content-model/index.md).
+- **A page type can name the pages that are of it without a `type:` line.** `[types.<name>] paths` gives a type to files another tool writes whole, whose frontmatter can't be kept. See [A page's type by path](docs/content/content-model/index.md#a-pages-type-by-path).
+
+### The `ascribe` command
+
+- **`ascribe baseline write` no longer suggests `[checks]` for a check it can't set.** It says those warnings need fixing, and names `ascribe check --fix` when they have a safe fix. See [`ascribe baseline`](docs/content/checks/baseline.md#cli-baseline-write).
+- **`ascribe templates eject` writes into a folder `[project] exclude` leaves out.** With `exclude = ["templates/"]`, a project whose content root is its own folder can take the templates in `templates/`. See [`ascribe templates eject`](docs/content/templates/command.md).
+- **`ascribe outline` takes a folder, and `--depth`.** A folder lists the pages in it and under it; `--depth 2` keeps each page's title and `##` headings, so a large project's outline stays short. See [`ascribe outline`](docs/content/command/questions.md).
+- **`ascribe resolve --links path` writes links to pages as their paths.** A link comes out as `guides/setup.md#install`, from the content root, which `ascribe resolve` takes back, for docs read as files. See [`ascribe resolve`](docs/content/command/questions.md).
+- **`ascribe search --summary` marks where pages of a type that comes after start.** When `--limit` cuts all of those sections off, a line after the total counts them. See [`ascribe search`](docs/content/command/search.md#sections-best-first).
+- **`ascribe search` lists first a section that has a word as you typed it.** Searching for `depth=`, `--depth`, or a word in backticks finds where it's written that way before sections that only say "depth". See [`ascribe search`](docs/content/command/search.md#sections-best-first).
+- **`ascribe search` reads "dropped" as `drop` and "running" as `run`.** A doubled letter before `-ed` or `-ing` counts once, apart from `l`, `s`, and `z`. See [`ascribe search`](docs/content/command/search.md#sections-best-first).
+- **`ascribe search`'s text says which needed words a section lacks.** A `lacks:` line under a section names the query's words it doesn't have, leaving out common words, as JSON's `lacks` does. See [`ascribe search`](docs/content/command/search.md#sections-best-first).
+- **`ascribe search` ranks a long page's sections by the headings they're under.** On a page of over 20,000 characters, a section also scores its parent headings and the opening of its subject. See [`ascribe search`](docs/content/command/search.md#sections-best-first).
+- **`ascribe search` names the headings a section is under.** A section's line reads `Admin guide › Webhooks › Rotate a key`, and JSON gives them as `parents`. See [`ascribe search`](docs/content/command/search.md#sections-best-first).
+- **`ascribe search` lists at most three sections of a page, then how many more it has.** The other pages about the subject take the places, and JSON marks the sections the text leaves out `folded`. See [`ascribe search`](docs/content/command/search.md#sections-best-first).
+- **A page type can come after the others in `ascribe search`.** `search = "after"` on a type lists its pages' sections after every other match, under a line naming the type, and JSON gives each section's `type`. See [`ascribe search`](docs/content/command/search.md#sections-best-first).
+- **`ascribe search` lists first a section whose heading is the whole query.** Searching for a heading's words finds its section first, before sections that only say the words more often; a page's title counts the same. See [`ascribe search`](docs/content/command/search.md#sections-best-first).
+
+### Astro and the elements
+
+- **`sidebarParts()` gives the sidebar's groups in their parts.** Each part has its label, its first page's address, and whether it holds the current page; `_ascribe/nav.json` gains `root.parts`. See [Parts](docs/content/astro/reference.md#sidebar-parts).
+
+### Agents
+
+- **The skill and `ascribe_search` say what to do when the first search misses.** Read three sections, outline a long first page or search inside it, search again in the project's words, and use `--summary`. See [Write the agent files](docs/content/agents/instructions.md#the-skill).
+
+### The docs and the site
+
+- **The docs' sidebar folds its sections.** Each section is one row, and only the one holding the page you're on is open, so the whole sidebar fits on one screen. See [the docs](docs/content/index.md).
+- **The docs' sidebar is in three parts: Write, Publish, and Reference.** A row of links above the groups switches between them, and Examples and drift and Agents move up into Write. See [Navigation](docs/content/navigation/index.md#parts).
+
+### Fixes
+
+- **Fixed:** a conflict whose sides disagree about a code fence names its other markers. It no longer says the `=======` and `>>>>>>>` lines are missing. See [files](docs/content/writing/frontmatter.md#files).
+- **Fixed:** `ascribe check --fix` no longer turns a link to a folder into a link to the page beside it. The link is reported as a folder, with no fix. See [Links](docs/content/writing/inline.md#links).
+- **Fixed:** `ascribe init --content-root .` says it found pages in `.`, not `./`.
+- **Fixed:** a link to a heading's id from before its `@id` names that heading now. It no longer offers an unrelated heading as the fix. See [`ascribe link`](docs/content/command/references.md).
+- **Fixed:** `page-opening-missing` is reported on a page whose type is missing or unknown. Before, a project's first `ascribe check` missed those pages' openings.
+
 ## 0.5.0 (2026-12-26)
 
 ### The language

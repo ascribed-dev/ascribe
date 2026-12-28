@@ -1,1 +1,0 @@
-- **`sidebarParts()` gives the sidebar's groups in their parts.** Each part has its label, its first page's address, and whether it holds the current page; `_ascribe/nav.json` gains `root.parts`. See [Parts](docs/content/astro/reference.md#sidebar-parts).

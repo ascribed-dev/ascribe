@@ -1,1 +1,0 @@
-- **`project-exclude-unmatched` says when a pattern names a folder left out already.** A pattern for `node_modules` or a `.` folder, which the content root skips by itself, is reported as needless. See [Leaving files out](docs/content/content-model/index.md#leaving-files-out).

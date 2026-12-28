@@ -1,1 +1,0 @@
-- **An unknown `ascribe.toml` key that's like no other is told the keys its table takes.** `@permalink` under a heading is told to write `@id {permalink=true}`, with a fix. See [Content model diagnostics](docs/content/checks/diagnostics/content-model.md).

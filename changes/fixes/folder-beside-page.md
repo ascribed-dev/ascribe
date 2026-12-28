@@ -1,1 +1,0 @@
-- **Fixed:** `ascribe check --fix` no longer turns a link to a folder into a link to the page beside it. The link is reported as a folder, with no fix. See [Links](docs/content/writing/inline.md#links).

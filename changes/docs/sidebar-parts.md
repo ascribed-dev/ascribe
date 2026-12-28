@@ -1,1 +1,0 @@
-- **The docs' sidebar is in three parts: Write, Publish, and Reference.** A row of links above the groups switches between them, and Examples and drift and Agents move up into Write. See [Navigation](docs/content/navigation/index.md#parts).

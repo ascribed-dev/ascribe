@@ -36,7 +36,6 @@ In an empty folder, `init` declares the type `page` instead, which each page nam
 
 ### Pages beside the code
 @id: pages-beside-the-code
-@available: ascribe planned
 
 When the docs are mostly `README.md` files beside the code they describe, perhaps with a `docs/` folder too, make the repository's root the content root:
 
@@ -143,7 +142,6 @@ grep -rnE '^(:::|!!! )|\{#[^}]*\}\s*$|\[\[' docs/
 The callout types are `note`, `tip`, `important`, `warning`, and `caution`; `[notes]` in `ascribe.toml` declares others. Only `.md` files are pages: rename a `.mdx` file once its components are replaced, as [the next section](#components-and-versions-from-another-tool) maps them, and keep a file that isn't a page out of the content root, in a folder whose name starts with `.`, or in a folder [`[project] exclude`](content-model/index.md#leaving-files-out) names.
 
 ### Pages named without a link
-@available: ascribe planned
 
 Older pages often name another page without linking to it, which a link check can't see. Two checks look for that:
 

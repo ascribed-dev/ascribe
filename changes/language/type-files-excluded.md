@@ -1,1 +1,0 @@
-- **A template or guide can be in a folder `[project] exclude` leaves out.** No page is read from it, so it's accepted as one in a `.` folder is, and a guide there isn't a fragment, though its folder's name starts with `_`. See [the content model](docs/content/content-model/index.md).
