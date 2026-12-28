@@ -47,7 +47,7 @@ use ascribe_core::info_string::InfoString;
 use ascribe_core::{
     Applicability, DirectiveSchema, FileId, Fix, Issue, Location, Span, TextEdit, diagnostics,
 };
-use ascribe_model::{ContentModel, ContentType};
+use ascribe_model::{ContentModel, ContentType, FragmentCause};
 use ascribe_syntax::{
     Block, BlockKind, DirectiveLine, Heading, Inline, InlineKind, ParseOptions, PrimaryValue, parse,
 };
@@ -568,4 +568,18 @@ fn heading_marks(siblings: &[Block], index: usize) -> Vec<&str> {
             _ => None,
         })
         .collect()
+}
+
+/// Words a fragment's `frontmatter-reserved-in-fragment` or
+/// `link-to-fragment` by why the file is one, `cause`, so that its message
+/// says what to change for a page instead: the `_` off its name, the file
+/// out of the folder, or the pattern.
+fn with_fragment_cause(issue: Issue, cause: FragmentCause<'_>) -> Issue {
+    match cause {
+        FragmentCause::Name => issue.with_variant("name"),
+        FragmentCause::Folder(folder) => issue.with_variant("folder").with_arg("folder", folder),
+        FragmentCause::Pattern(pattern) => {
+            issue.with_variant("pattern").with_arg("pattern", pattern)
+        }
+    }
 }

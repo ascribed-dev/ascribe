@@ -53,6 +53,12 @@ fn model() -> ascribe_model::ContentModel {
 
 /// A project of in-memory pages under `docs/`, whose root is `root`.
 fn project_in(root: PathBuf, files: &[(&str, &str)]) -> Project {
+    project_with(root, MODEL, files)
+}
+
+/// A project of in-memory pages under `docs/`, whose root is `root`, with
+/// the model `text`.
+fn project_with(root: PathBuf, text: &str, files: &[(&str, &str)]) -> Project {
     let sources =
         Vec::<(ascribe_core::RelPath, String)>::from_iter(files.iter().map(|(path, text)| {
             (
@@ -64,8 +70,8 @@ fn project_in(root: PathBuf, files: &[(&str, &str)]) -> Project {
         ascribe_check::in_memory(
             root,
             RelPath::parse("docs").expect("a relative path"),
-            model(),
-            MODEL.to_owned(),
+            ascribe_model::load_str(text, FileId::new(0)).expect("the model loads"),
+            text.to_owned(),
             sources,
         )
         .snapshot(),
@@ -443,6 +449,89 @@ Text.",
             page("@available: self-managed 3.2\nText."),
             page("@available: self-managed 3.4\nText.")
         ]
+    );
+}
+
+/// A file meant as a page, with a page's keys and a link to it, is told why
+/// it's a fragment and what makes it a page: the `_` off its name, out of
+/// the `_` folder, or out of the pattern.
+#[test]
+fn a_fragment_with_page_keys_is_told_why_it_is_one() {
+    let keys = "---\ntype: page\nlisting: unlisted\n---\n\nNotes.\n";
+    let text = format!("{MODEL}\n[fragments]\npatterns = [\"archive/**\"]\n");
+    let p = project_with(
+        PathBuf::from("/nonexistent-ascribe-project"),
+        &text,
+        &[
+            (
+                "index.md",
+                &page("[a](_old-notes.md), [b](_kept/notes.md), [c](archive/notes.md)"),
+            ),
+            ("_old-notes.md", keys),
+            ("_kept/notes.md", keys),
+            ("archive/notes.md", keys),
+        ],
+    );
+    let messages = |file: &str, slug: &str| -> Vec<String> {
+        check_files(&p)
+            .into_iter()
+            .filter(|d| {
+                d.slug.to_string() == slug
+                    && p.file(d.location.file)
+                        .expect("a known file")
+                        .content_path
+                        .map(RelPath::as_str)
+                        == Some(file)
+            })
+            .map(|d| d.message)
+            .collect()
+    };
+    assert_eq!(
+        messages("_old-notes.md", "frontmatter-reserved-in-fragment"),
+        [
+            "`type` is reserved for pages, and `_old-notes.md` is a fragment because its name \
+             starts with `_`; for a page of its own, which `listing: unlisted` keeps out of the \
+             lists, take the `_` off its name",
+            "`listing` is reserved for pages, and `_old-notes.md` is a fragment because its name \
+             starts with `_`; for a page of its own, which `listing: unlisted` keeps out of the \
+             lists, take the `_` off its name",
+        ]
+    );
+    assert_eq!(
+        messages("_kept/notes.md", "frontmatter-reserved-in-fragment")[0],
+        "`type` is reserved for pages, and `_kept/notes.md` is a fragment because it's in \
+         `_kept`, whose name starts with `_`; for a page of its own, move it out of `_kept`"
+    );
+    assert_eq!(
+        messages("archive/notes.md", "frontmatter-reserved-in-fragment")[0],
+        "`type` is reserved for pages, and `archive/notes.md` is a fragment because the \
+         `[fragments]` pattern `archive/**` matches it; for a page of its own, change the pattern"
+    );
+    assert_eq!(
+        messages("index.md", "link-to-fragment"),
+        [
+            "`_old-notes.md` is a fragment because its name starts with `_`, so it isn't \
+             published on its own; link to a page that includes it, or, for a page of its own, \
+             which `listing: unlisted` keeps out of the lists, take the `_` off its name",
+            "`_kept/notes.md` is a fragment because it's in `_kept`, whose name starts with `_`, \
+             so it isn't published on its own; link to a page that includes it, or, for a page \
+             of its own, move it out of `_kept`",
+            "`archive/notes.md` is a fragment because the `[fragments]` pattern `archive/**` \
+             matches it, so it isn't published on its own; link to a page that includes it, or, \
+             for a page of its own, change the pattern",
+        ]
+    );
+}
+
+/// `available` on a fragment keeps its own words: `@available` inside it.
+#[test]
+fn available_on_a_fragment_keeps_its_own_words() {
+    let p = project(&[("_f.md", "---\navailable: cloud\n---\n\nText.\n")]);
+    let d = one(&p);
+    assert!(
+        d.message.contains("write `@available` inside"),
+        "{}",
+        d.message
     );
 }
 

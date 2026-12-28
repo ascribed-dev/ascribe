@@ -1056,6 +1056,18 @@ pub struct Fragments {
     pub frontmatter: FrontmatterSchema,
 }
 
+/// Why a file is a fragment (SPEC §2.2): what [`ContentModel::fragment_cause`]
+/// returns, so that a message about it can say what to change.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FragmentCause<'a> {
+    /// The file's own name begins with `_`.
+    Name,
+    /// A folder on its path, this one, has a name beginning with `_`.
+    Folder(&'a str),
+    /// The `[fragments] patterns` entry, as written, that matches it.
+    Pattern(&'a str),
+}
+
 /// The name of the implicit dimension `[releases.<target>]` declares its
 /// targets in, when no declared dimension has them.
 pub const RELEASE_DIMENSION: &str = "release";
@@ -1986,8 +1998,29 @@ impl ContentModel {
     /// fragment: any segment begins with `_`, or a fragment pattern matches
     /// (SPEC §2.2).
     pub fn is_fragment(&self, path: &str) -> bool {
-        path.split('/').any(|s| s.starts_with('_'))
-            || self.fragments.patterns.iter().any(|p| p.matches(path))
+        self.fragment_cause(path).is_some()
+    }
+
+    /// Why a file (path relative to the content root, `/`-separated) is a
+    /// fragment, or `None` when it's a page: its own name begins with `_`,
+    /// a folder's does, or a fragment pattern matches (SPEC §2.2). A file a
+    /// name makes a fragment is one whatever the patterns say, so the name
+    /// is given first.
+    pub fn fragment_cause<'a>(&'a self, path: &'a str) -> Option<FragmentCause<'a>> {
+        let mut segments = path.rsplit('/');
+        if segments.next().is_some_and(|name| name.starts_with('_')) {
+            return Some(FragmentCause::Name);
+        }
+        let mut folders: Vec<&str> = segments.collect();
+        folders.reverse();
+        if let Some(folder) = folders.into_iter().find(|s| s.starts_with('_')) {
+            return Some(FragmentCause::Folder(folder));
+        }
+        self.fragments
+            .patterns
+            .iter()
+            .find(|p| p.matches(path))
+            .map(|p| FragmentCause::Pattern(p.as_str()))
     }
 
     /// Whether `[project] exclude` leaves a file (path relative to the

@@ -1,0 +1,15 @@
+description: >-
+  A file a writer meant as a page, unlisted, is a fragment because its name
+  starts with `_` or a pattern matches it: its page keys and the link to it
+  are errors, each worded by why the file is a fragment (SPEC §2.2). A page
+  with `listing: unlisted` is what was meant.
+spec: ["2.1", "2.2", "5.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: frontmatter-reserved-in-fragment, file: _old-notes.md, line: 2}
+  - {slug: frontmatter-reserved-in-fragment, file: _old-notes.md, line: 3}
+  - {slug: frontmatter-reserved-in-fragment, file: includes/archive.md, line: 2}
+  - {slug: frontmatter-reserved-in-fragment, file: includes/archive.md, line: 3}
+  - {slug: link-to-fragment, file: index.md, line: 5}
+  - {slug: link-to-fragment, file: index.md, line: 5}
