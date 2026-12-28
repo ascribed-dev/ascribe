@@ -2163,7 +2163,7 @@ fn search_lists_a_type_that_comes_after_under_its_line() {
     );
     write(
         &site.join("docs/study.md"),
-        "---\ntype: record\ntitle: Budget study\n---\n\n## Budget\n\nThe budget, the budget, and the budget again.\n",
+        "---\ntype: record\ntitle: Budget study\n---\n\n## Budget history\n\nThe budget, the budget, and the budget again.\n",
     );
     let text = stdout(&run(site, &["search", "budget"], 0));
     assert!(
@@ -2171,7 +2171,7 @@ fn search_lists_a_type_that_comes_after_under_its_line() {
             "docs/decisions.md:6: Decisions › Spending #spending
     docs/decisions.md:8: The budget is set each spring.
 From pages of type `record`:
-docs/study.md:6: Budget study › Budget #budget
+docs/study.md:6: Budget study › Budget history #budget-history
     docs/study.md:8: The budget, the budget, and the budget again.
 "
         ),
@@ -2218,6 +2218,123 @@ From pages of type `record`:
     }
     let listed = stdout(&run(site, &["search", "budget"], 0));
     assert!(!listed.contains("which come"), "{listed}");
+}
+
+/// A section of a type that comes after the others, with more of the
+/// query's words than the rest, is listed first with no line naming its
+/// type; one listed below another type's section has the line (#1632).
+#[test]
+fn search_lists_a_better_match_of_a_type_that_comes_after_first() {
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    let site = dir.path();
+    write(
+        &site.join("ascribe.toml"),
+        "spec = \"0.1\"\n\n[types.live]\n\n[types.record]\nsearch = \"after\"\n",
+    );
+    write(
+        &site.join("docs/setup.md"),
+        "---\ntype: live\ntitle: Setup\n---\n\nTurn on offline mode if you travel.\n",
+    );
+    write(
+        &site.join("docs/accounts.md"),
+        "---\ntype: live\ntitle: Accounts\n---\n\nAn account can sync its settings.\n",
+    );
+    write(
+        &site.join("docs/retired.md"),
+        "---\ntype: record\ntitle: Old features\n---\n\n## Offline sync\n\nWe retired offline sync.\n\n## Themes\n\nThe dark theme was offline for a week.\n",
+    );
+    let text = stdout(&run(site, &["search", "offline sync retired"], 0));
+    assert!(
+        text.starts_with("docs/retired.md:6: Old features › Offline sync #offline-sync\n"),
+        "{text}"
+    );
+    // The record's other section, with one word, comes after the guides,
+    // under the line.
+    let line = text
+        .find("From pages of type `record`:\n")
+        .expect("the line");
+    let themes = text
+        .find("docs/retired.md:10:")
+        .expect("the themes section");
+    assert!(line < themes, "{text}");
+    for guide in ["docs/setup.md:", "docs/accounts.md:"] {
+        let at = text.find(guide).expect("a guide");
+        assert!(at < line, "{text}");
+    }
+    assert_eq!(text.matches("From pages").count(), 1, "{text}");
+    // When the record's sections are all above the guides, there's no line.
+    let first = stdout(&run(
+        site,
+        &["search", "offline sync retired", "--limit", "1"],
+        0,
+    ));
+    assert!(!first.contains("From pages"), "{first}");
+}
+
+/// A section of a type that comes after the others that its words leave
+/// between other types' sections, where its score puts it, has no line:
+/// the line marks only the run of them that ends the list, so no other
+/// type's section is listed under it (#1632).
+#[test]
+fn search_marks_only_the_run_of_a_type_that_comes_after_at_the_end() {
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    let site = dir.path();
+    write(
+        &site.join("ascribe.toml"),
+        "spec = \"0.1\"\n\n[types.live]\n\n[types.record]\nsearch = \"after\"\n",
+    );
+    for (name, title, text) in [
+        (
+            "offline",
+            "Offline mode",
+            "Offline mode works without sync.",
+        ),
+        ("setup", "Setup", "Turn on offline mode if you travel."),
+        ("accounts", "Accounts", "An account can sync its settings."),
+        ("export", "Export", "The old export was retired."),
+    ] {
+        write(
+            &site.join(format!("docs/{name}.md")),
+            &format!("---\ntype: live\ntitle: {title}\n---\n\n{text}\n"),
+        );
+    }
+    // All three words, in a section long enough to score low.
+    let filler = "Assorted remarks on hedges and weather kept for later. ".repeat(150);
+    write(
+        &site.join("docs/long.md"),
+        &format!(
+            "---\ntype: record\ntitle: Old notes\n---\n\n## Notes from 2023\n\nWe retired offline sync. {filler}\n"
+        ),
+    );
+    write(
+        &site.join("docs/hooks.md"),
+        "---\ntype: record\ntitle: Webhooks history\n---\n\n## Webhooks\n\nWebhooks were offline once.\n",
+    );
+    let text = stdout(&run(site, &["search", "offline sync retired"], 0));
+    let lines: Vec<&str> = text.lines().filter(|l| !l.starts_with(' ')).collect();
+    assert_eq!(
+        &lines[..7],
+        [
+            "docs/offline.md:3: Offline mode",
+            "docs/long.md:6: Old notes › Notes from 2023 #notes-from-2023",
+            "docs/export.md:3: Export",
+            "docs/accounts.md:3: Accounts",
+            "docs/setup.md:3: Setup",
+            "From pages of type `record`:",
+            "docs/hooks.md:6: Webhooks history › Webhooks #webhooks",
+        ],
+        "{text}"
+    );
+    let summary = stdout(&run(
+        site,
+        &["search", "offline sync retired", "--summary"],
+        0,
+    ));
+    assert!(
+        summary.contains("  1  docs/setup.md\nFrom pages of type `record`:\n  1  docs/hooks.md\n"),
+        "{summary}"
+    );
+    assert_eq!(summary.matches("From pages").count(), 1, "{summary}");
 }
 
 /// A section that lacks a word the query needs says which, under its line;

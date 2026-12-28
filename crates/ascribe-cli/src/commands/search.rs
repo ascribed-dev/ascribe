@@ -370,11 +370,10 @@ pub fn write_summary(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
     } else {
         writeln!(out, "By page:")?;
     }
-    let mut after = false;
-    for page in pages {
-        if page.after && !after {
-            after = true;
-            let types = pages
+    let line_at = after_start(pages.iter().map(|p| p.after));
+    for (at, page) in pages.iter().enumerate() {
+        if line_at == Some(at) {
+            let types = pages[at..]
                 .iter()
                 .filter(|p| p.after)
                 .map(|p| p.page_type.as_deref());
@@ -397,12 +396,10 @@ pub fn write_summary(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
 /// have a word, at most three, each with where a reader meets it.
 fn write_sections(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
     let mut described: Vec<&str> = Vec::new();
-    let mut after = false;
-    for section in &s.sections {
-        if section.after && !after {
-            after = true;
-            let types = s
-                .sections
+    let line_at = after_start(s.sections.iter().map(|s| s.after));
+    for (at, section) in s.sections.iter().enumerate() {
+        if line_at == Some(at) {
+            let types = s.sections[at..]
                 .iter()
                 .filter(|s| s.after)
                 .map(|s| s.page_type.as_deref());
@@ -455,9 +452,23 @@ fn write_sections(out: &mut dyn Write, s: &Searched) -> io::Result<()> {
     Ok(())
 }
 
+/// Where the line naming the types that come after the others goes: before
+/// the run of sections, or with `--summary` pages, of such a type that ends
+/// the list, when one of another type comes before that run. `None` when
+/// the list doesn't end with one, or has no other type before it, so that
+/// nothing of another type is ever listed under the line; a section of
+/// such a type that its words or its heading keep among the others has no
+/// line (decisions #1568, #1632).
+fn after_start(after: impl DoubleEndedIterator<Item = bool> + ExactSizeIterator) -> Option<usize> {
+    let len = after.len();
+    let run = after.rev().take_while(|after| *after).count();
+    (run > 0 && run < len).then(|| len - run)
+}
+
 /// `From pages of type `record`:`, before the first section, or with
-/// `--summary` page, of a type that comes after the others, naming the
-/// types of those listed, in the order they first come (decision #1568).
+/// `--summary` page, of the run of a type that comes after the others that
+/// ends the list, naming the types of that run, in the order they first
+/// come (decisions #1568, #1632).
 fn after_line<'a>(types: impl Iterator<Item = Option<&'a str>>) -> String {
     format!("From pages of {}:", type_names(types.flatten()))
 }

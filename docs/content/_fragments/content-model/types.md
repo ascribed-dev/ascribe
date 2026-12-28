@@ -78,14 +78,14 @@ purpose = "One task, done step by step, for someone who knows why they're doing 
 
 The rules for agents say it at the end of the type's line. A type `ascribe templates eject` added and that has no `purpose` says their index's summary instead, from the `templates.lock` beside its template. When the rules don't fit in their 4,000 characters, a type's line keeps its name and what it's for after the rest of it is cut, and the page types are [the last thing cut](../../agents/instructions.md#when-the-rules-are-long), with `ascribe model --section types` named for the rest.
 
-**Where its pages come in search.** `search = "after"` puts a type's pages after every other page in [`ascribe search`](../../command/search.md#sections-best-first), and in the agents' tool that shares it, for pages that should still be found, but not first:
+**Where its pages come in search.** `search = "after"` puts a type's pages after the other pages that match as well in [`ascribe search`](../../command/search.md#sections-best-first), and in the agents' tool that shares it, for pages that should still be found, but not first:
 
 ```toml
 [types.record]
 search = "after"
 ```
 
-The sections of its pages come after every matching section of the types that don't set it, best first among themselves, and the text marks where they start. `"normal"`, the default, ranks the type's pages with every other. Any other value is an error at the value (`model-invalid-value`). `--order path` is the same either way.
+A section of its pages comes after every matching section of the types that don't set it that has at least as many of the query's words, best first among themselves, and the text marks where they start. A section whose heading or title is the whole query isn't moved. `"normal"`, the default, ranks the type's pages with every other. Any other value is an error at the value (`model-invalid-value`). `--order path` is the same either way.
 
 **A page that still has its template's text.** On a page of a type with a template, `ascribe check` reports each of the template's placeholders the page still has word for word, and a frontmatter field with the template's value. In a draft, that's advice (`template-placeholder-left`); in a page that publishes, an error (`template-placeholder-published`). The [guide to page templates](../../templates/index.md#whats-left-to-fill-in) says what it finds and what it can't.
 

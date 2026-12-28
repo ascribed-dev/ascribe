@@ -1117,9 +1117,10 @@ fn ranked(
 /// sections with more of the query's words as written, where ranking's
 /// reading of them drops something, before those with fewer (decision
 /// #1619); among those, the sections whose heading or title is the whole
-/// query before the rest (decision #1608); and the sections of the types
-/// that come after the others after every other, in the same order among
-/// themselves (decision #1568).
+/// query before the rest (decision #1608); and, among the rest, each
+/// section of a type that comes after the others below every section of
+/// the other types with at least as many of the query's words, in the same
+/// order among themselves (decisions #1568, #1632).
 fn ordered(
     sections: &[Section<'_>],
     ranking: &rank::Index<'_>,
@@ -1139,17 +1140,73 @@ fn ordered(
     }
     let whole = whole_query(sections, &scored, parsed, case);
     let written = as_written(ranking, &scored, parsed, case, word);
-    // A stable sort keeps each group's order.
-    scored.sort_by_key(|s| {
-        let after = sections.get(s.section).is_some_and(|s| s.after);
+    let tier = |s: &rank::Scored| {
         let written = written.get(&s.section).copied().unwrap_or(0);
-        (
-            after,
-            std::cmp::Reverse(written),
-            !whole.contains(&s.section),
-        )
-    });
-    scored
+        (std::cmp::Reverse(written), !whole.contains(&s.section))
+    };
+    // A stable sort keeps each tier's order.
+    scored.sort_by_key(tier);
+    let mut listed = Vec::with_capacity(scored.len());
+    let mut rest = scored.into_iter().peekable();
+    while let Some(first) = rest.next() {
+        let key = tier(&first);
+        let mut run = vec![first];
+        while let Some(next) = rest.next_if(|s| tier(s) == key) {
+            run.push(next);
+        }
+        // A section whose heading or title is the whole query isn't moved.
+        let (_, moved) = key;
+        if moved {
+            run = after_below(run, sections, terms);
+        }
+        listed.append(&mut run);
+    }
+    listed
+}
+
+/// The sections of `run`, best first, with each on a page of a type that
+/// comes after the others moved below every section of the other types that
+/// has at least as many of the query's needed words, and no further; the
+/// others keep their order among themselves (decisions #1568, #1632).
+fn after_below(
+    run: Vec<rank::Scored>,
+    sections: &[Section<'_>],
+    terms: &[Term],
+) -> Vec<rank::Scored> {
+    let words = |s: &rank::Scored| {
+        terms
+            .iter()
+            .zip(&s.has)
+            .filter(|(t, has)| t.needed && **has)
+            .count()
+    };
+    let after = |s: &rank::Scored| sections.get(s.section).is_some_and(|s| s.after);
+    // Each section's place to sort by: an "after" section's is just past
+    // the last of the others with as many words, when that's below it.
+    let places: Vec<(usize, bool, usize)> = run
+        .iter()
+        .enumerate()
+        .map(|(at, s)| {
+            if !after(s) {
+                return (at, false, at);
+            }
+            let needs = words(s);
+            let below = run
+                .iter()
+                .enumerate()
+                .rev()
+                .find(|(_, other)| !after(other) && words(other) >= needs)
+                .map(|(i, _)| i);
+            match below {
+                Some(i) if i > at => (i, true, at),
+                _ => (at, false, at),
+            }
+        })
+        .collect();
+    let mut placed: Vec<((usize, bool, usize), rank::Scored)> =
+        places.into_iter().zip(run).collect();
+    placed.sort_by_key(|(place, _)| *place);
+    placed.into_iter().map(|(_, s)| s).collect()
 }
 
 /// For each of the `scored` sections, by its place, how many of the
@@ -2661,18 +2718,23 @@ mod after {
     /// (decision #1568): an old study that speaks of budgets at length, and
     /// a live page that names them once.
     fn project() -> Project {
-        let model_text = "spec = \"0.1\"\n\n[types.live]\n\n[types.record]\nsearch = \"after\"\n";
-        let model = ascribe_model::load_str(model_text, FileId::new(0)).expect("a model");
-        let pages = [
+        project_of(&[
             (
                 "decisions.md",
                 "---\ntype: live\ntitle: Decisions\n---\n\n## Spending\n\nThe budget is set each spring.\n",
             ),
             (
                 "study.md",
-                "---\ntype: record\ntitle: Budget study\n---\n\n## Budget\n\nThe budget, the budget, and the budget again.\n\n## Budget review\n\nA budget reviewed.\n\n## Archive\n\nOld archive notes.\n",
+                "---\ntype: record\ntitle: Budget study\n---\n\n## Budget history\n\nThe budget, the budget, and the budget again.\n\n## Budget review\n\nA budget reviewed.\n\n## Archive\n\nOld archive notes.\n",
             ),
-        ];
+        ])
+    }
+
+    /// A project of `pages`, each a path and its text, whose `record`
+    /// pages come after the others in search.
+    fn project_of(pages: &[(&str, &str)]) -> Project {
+        let model_text = "spec = \"0.1\"\n\n[types.live]\n\n[types.record]\nsearch = \"after\"\n";
+        let model = ascribe_model::load_str(model_text, FileId::new(0)).expect("a model");
         let root = std::env::temp_dir().join("ascribe-search-after-unwritten");
         Project::new(
             ascribe_check::in_memory(
@@ -2680,11 +2742,38 @@ mod after {
                 RelPath::root(),
                 model,
                 model_text.to_owned(),
-                pages.map(|(path, text)| (RelPath::parse(path).unwrap(), text.to_owned())),
+                pages
+                    .iter()
+                    .map(|(path, text)| (RelPath::parse(path).unwrap(), (*text).to_owned())),
             )
             .snapshot(),
         )
     }
+
+    fn addresses(found: &Searched) -> Vec<&str> {
+        found.sections.iter().map(|s| s.address.as_str()).collect()
+    }
+
+    /// Three guides that each say one of the query's words in passing, and
+    /// a record whose section has all three (#1632).
+    const RETIRED: [(&str, &str); 4] = [
+        (
+            "guides/setup.md",
+            "---\ntype: live\ntitle: Setup\n---\n\nInstall the app, then turn on offline mode if you travel.\n",
+        ),
+        (
+            "guides/accounts.md",
+            "---\ntype: live\ntitle: Accounts\n---\n\nAn account can sync its settings between devices.\n",
+        ),
+        (
+            "guides/export.md",
+            "---\ntype: live\ntitle: Export\n---\n\nThe old CSV export was retired last year.\n",
+        ),
+        (
+            "records/retired.md",
+            "---\ntype: record\ntitle: What we retired\n---\n\n## Offline sync\n\nWe retired offline sync: few used it, and it kept data stale.\n",
+        ),
+    ];
 
     fn found(project: &Project, query: &str, order: Order) -> Searched {
         search(
@@ -2738,7 +2827,7 @@ mod after {
             listed,
             [
                 ("decisions.md#spending", Some("live"), false),
-                ("study.md#budget", Some("record"), true),
+                ("study.md#budget-history", Some("record"), true),
                 ("study.md#budget-review", Some("record"), true),
                 ("study.md#archive", Some("record"), true),
             ],
@@ -2777,6 +2866,71 @@ mod after {
             .map(|p| p.page.as_str())
             .collect();
         assert_eq!(pages, ["decisions.md", "study.md"]);
+    }
+
+    #[test]
+    fn a_section_with_more_of_the_words_is_not_moved_below_fewer() {
+        let project = project_of(&RETIRED);
+        let ranked = found(&project, "offline sync retired", Order::Relevance);
+        let listed = addresses(&ranked);
+        assert_eq!(listed[0], "records/retired.md#offline-sync", "{listed:?}");
+        assert_eq!(listed.len(), 4, "{listed:?}");
+        assert!(ranked.sections[0].after);
+        assert!(ranked.sections[0].lacks.is_empty());
+    }
+
+    #[test]
+    fn a_section_moves_below_those_with_as_many_of_the_words() {
+        // A guide with all three words too keeps the record below it, and
+        // the guides with one word stay below the record.
+        let mut pages = RETIRED.to_vec();
+        pages.push((
+            "guides/changes.md",
+            "---\ntype: live\ntitle: Changes\n---\n\nWhat changed when offline sync was retired.\n",
+        ));
+        let project = project_of(&pages);
+        let ranked = found(&project, "offline sync retired", Order::Relevance);
+        let listed = addresses(&ranked);
+        assert_eq!(
+            &listed[..2],
+            ["guides/changes.md", "records/retired.md#offline-sync"],
+            "{listed:?}"
+        );
+        assert!(
+            ranked.sections[2..]
+                .iter()
+                .all(|s| !s.after && !s.lacks.is_empty())
+        );
+    }
+
+    #[test]
+    fn a_heading_that_is_the_whole_query_is_not_moved() {
+        let project = project_of(&[
+            (
+                "guides/setup.md",
+                "---\ntype: live\ntitle: Setup\n---\n\nSetup can send webhooks, and webhooks retry.\n",
+            ),
+            (
+                "guides/alerts.md",
+                "---\ntype: live\ntitle: Alerts\n---\n\nAlerts may go out as webhooks too.\n",
+            ),
+            (
+                "records/old-api.md",
+                "---\ntype: record\ntitle: Old API\n---\n\n## Webhooks\n\nThe old API sent webhooks once.\n\n## Polling\n\nClients polled where webhooks failed.\n",
+            ),
+        ]);
+        let ranked = found(&project, "webhooks", Order::Relevance);
+        assert_eq!(
+            addresses(&ranked),
+            [
+                "records/old-api.md#webhooks",
+                "guides/setup.md",
+                "guides/alerts.md",
+                "records/old-api.md#polling",
+            ],
+            "{:?}",
+            ranked.sections
+        );
     }
 
     #[test]

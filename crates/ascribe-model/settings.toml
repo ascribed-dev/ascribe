@@ -162,7 +162,7 @@ kind = "choice"
 type = "string"
 choices = ["normal", "after"]
 default = "normal"
-description = '''Where `ascribe search` lists the type's pages: `"normal"`, ranked with every other page, or `"after"`, after every other page's matching sections, in their own order, for pages that should still be found but not first, such as old studies kept beside the live pages (below).'''
+description = '''Where `ascribe search` lists the type's pages: `"normal"`, ranked with every other page, or `"after"`, after every other page's sections that have at least as many of the query's words, in their own order, for pages that should still be found but not first, such as old studies kept beside the live pages (below).'''
 
 [[setting]]
 table = "types.<name>"
