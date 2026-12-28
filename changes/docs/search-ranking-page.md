@@ -1,0 +1,1 @@
+- **`ascribe search`'s page is split in two.** How it ranks sections has a page of its own, and the command's page has a heading for each part: scope, what's searched, `--summary`, no matches, exit codes, and JSON. See [How `ascribe search` ranks sections](docs/content/command/search-ranking.md).

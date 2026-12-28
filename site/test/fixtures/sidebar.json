@@ -545,6 +545,10 @@
             "label": "ascribe search"
           },
           {
+            "href": "/docs/command/search-ranking/",
+            "label": "How ascribe search ranks sections"
+          },
+          {
             "href": "/docs/command/references/",
             "label": "ascribe link, refs, and rename"
           },
