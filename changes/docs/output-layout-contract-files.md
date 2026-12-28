@@ -1,0 +1,1 @@
+- **The output-layout contract lists every file a build writes.** It now names `redirects.json`, `host/`, and `_ascribe/gone/`, how a folder's `index.md` is written for agents, and that an output no longer declared is left in place. See [the output-layout contract](docs/content/contracts/output-layout.md).

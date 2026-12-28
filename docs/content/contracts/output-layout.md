@@ -25,6 +25,22 @@ This contract says where `ascribe build` writes each build's output, how it reco
 - `<emitter>` is `site`, `plain`, or `json`.
 - Each emitter root is complete on its own: its pages, and a copy of every asset they use ([asset contract](assets.md)). Nothing is shared between emitter roots or builds, with one exception: `_ascribe/versions.json` (§1.5), which says what each line of a versioned build knows about the others.
 
+Besides pages and assets, Ascribe writes these files. Each is `generated` in its folder's manifest (§3), and each path is in the emitter root but the last two, which are in `<output-dir>`:
+
+| File | Section | Written |
+|---|---|---|
+| `_ascribe/schema.ts` | SPEC §9.6 | In the site output, for every build |
+| `_ascribe/permalinks.json` | §1.2 | In the site output, for every build |
+| `_ascribe/pages.json` | §1.3 | In the site output, for every build |
+| `_ascribe/headers.json` | §1.4 | In the site output, for every build |
+| `_ascribe/nav.json` | §1.6 | In the site and JSON outputs, for every build |
+| `_ascribe/help.json` | §1.7 | In the site output, for every build |
+| `_ascribe/redirects.json` | §1.8 | In the site output, for every build |
+| `_ascribe/host/_redirects`, `_ascribe/host/_headers` | §1.9 | In the site output, with `[consumer] host` |
+| `llms.txt`, `<folder>/llms.txt` | §1.1 | In the plain output, with `[consumer] agents = true` |
+| `_ascribe/versions.json` | §1.5 | In `<output-dir>`, for a project with `[releases]` |
+| `_ascribe/manifest.json` | §1.5, §3 | In `<output-dir>`, beside `versions.json` |
+
 ### 1.1 Inside an emitter root
 
 Pages mirror their source paths relative to the content root:
@@ -41,7 +57,9 @@ Only pages the build publishes are written (SPEC §9.3); fragments never are.
 
 | Emitter | Page `Guides/My Setup.md` is written to |
 |---|---|
-| `plain` | `guides/my-setup.md`: the page's Astro entry id with `.md` (the root `index.md` stays `index.md`) |
+| `plain` | `guides/my-setup.md`: the page's Astro entry id with `.md` |
+
+A folder's `index.md`, whose entry id is the folder's, is written as the folder's name with `.md` (`tips/index.md` is `tips.md`), and the root `index.md` stays `index.md`.
 
 Each of these pages opens with a blockquote pointing at `llms.txt`. After the page's title, and its availability line when it has one, comes a blockquote saying what the page is for: its page type with its first letter capitalized, then ` · ` and its description, the field its type marks `role = "description"`, as plain text on one line, as `llms.txt` shows it: `> Reference · Every option of ascribe.toml.` A page of the implicit `page` type, in a project that declares no types, has the description alone, a page without a description the type alone, and a page with neither no blockquote (decision #1028).
 
@@ -53,11 +71,12 @@ Beside the pages it holds `llms.txt`, and one `<folder>/llms.txt` per section wh
 
 Assets go where the [asset contract §3](assets.md#3-where-copies-go) puts them: at their mirrored path, or, for links in the site output, under `_ascribe/files/`.
 
-**`_ascribe/` is reserved** in every emitter root for files Ascribe places other than pages and assets inside the content root: assets from outside the content root (`_ascribe/up/`), the site output's published files (`_ascribe/files/`), and generated files an emitter adds, such as the site emitter's Zod schema (`_ascribe/schema.ts`), its list of permalinks (`_ascribe/permalinks.json`, §1.2), its page records (`_ascribe/pages.json`, §1.3), the headers its files need (`_ascribe/headers.json`, §1.4), its navigation (`_ascribe/nav.json`, §1.6), and each permalink's section for a product to show (`_ascribe/help.json`, §1.7).
+**`_ascribe/` is reserved** in every emitter root for files Ascribe places other than pages and assets inside the content root: assets from outside the content root (`_ascribe/up/`), the published files of the site output and of the plain output with agents (`_ascribe/files/`), the host's files (`_ascribe/host/`, §1.9), and the generated files the table above lists. In the site output, `_ascribe/gone/` is reserved too: no file is written there, but that's where a site serves the page saying an address was retired (§1.8, `gone[].page`).
 
-### 1.2 The permalinks list
+### 1.2 The permalinks file (`_ascribe/permalinks.json`)
+@id: 12-the-permalinks-list
 
-The site output holds `_ascribe/permalinks.json`: every permalink the build publishes (SPEC §2.1, §4.1), for the site to give each one an address that forwards to its page or heading. It's `generated` in the manifest, and written for every build, with an empty table when the build has none, so a consumer can tell "no permalinks" from an Ascribe that doesn't write the list.
+The site output holds `_ascribe/permalinks.json`: every permalink the build publishes (SPEC §2.1, §4.1), for the site to give each one an address that forwards to its page or heading. It's `generated` in the manifest, and written for every build, with an empty table when the build has none, so a consumer can tell "no permalinks" from an Ascribe that doesn't write the file.
 
 ```json
 {
@@ -284,7 +303,7 @@ The site output holds `_ascribe/help.json`: each permalink's section of the docs
 
 An entry's `text` and each of its `choices` are rendered from the page's resolved blocks by the plain Markdown output's own renderer, so each reads as the section does in the page's plain Markdown output, with that value selected for a choice. A later version adds keys and changes none of these: a formatted title, as `pages.json` has, would be a key beside `title`.
 
-A site serves each entry at an address of its own, for a product to fetch its line's: `<path><name>.json`, where `path` is the permalinks list's (§1.2), for the current line and a build that isn't versioned, and `<base>go/<name>.json`, where `base` is the line's (§1.5), for an older line. The answer is this file with `help` holding that one entry: `{"version": 1, "build": "site", "line": "3.4", "help": {"connect": {…}}}`.
+A site serves each entry at an address of its own, for a product to fetch its line's: `<path><name>.json`, where `path` is the permalinks file's (§1.2), for the current line and a build that isn't versioned, and `<base>go/<name>.json`, where `base` is the line's (§1.5), for an older line. The answer is this file with `help` holding that one entry: `{"version": 1, "build": "site", "line": "3.4", "help": {"connect": {…}}}`.
 
 Beside it, at the same address with `.md` for `.json`, a site serves the entry's section as Markdown, for an agent to read the section a permalink names in one fetch: `# `, `title`, a blank line, and `text`, or the heading alone when `text` is empty. A site that answers a page's address asked for with `Accept: text/markdown` with the page's Markdown version answers a permalink's address the same way, since `<path><name>.md` is where it looks. A permalink's forwarding page names both as its alternates, `<link rel="alternate" type="text/markdown">` and `type="application/json"`, and the headers list (§1.4) gives each address `Access-Control-Allow-Origin: *`, and the JSON a `Link` to the Markdown.
 
@@ -329,7 +348,7 @@ With `[consumer] host` ([content-model.md §15](content-model/output.md#15-consu
 
 With `host = "netlify"`:
 
-- `_ascribe/host/_redirects` has a line for each pair of §1.8, in its order: `from`, `to`, and `status`, separated by a space. Then a line for each `gone` address, in its order: `path`, `page`, and `404`, which serves the page at the address with that status. Then, for a build that isn't an older line, the rules for each name in the permalinks list (§1.2), sorted by name, at its address: for each of `dimensions`, in the content model's order, the address, `<dimension>=:<dimension>`, the address again, and `200!`, which serves the forwarding page for an address with that parameter, so its script takes the reader's choice; then the address, `route` with `#` and `fragment` when there is one, and `301!`. A name in `removed` has one line instead: the address, the address again, and `410!`, which serves its page, saying why, with that status. `!` forces each past the forwarding page at the address. An address a pair of §1.8 already has gets none. Netlify uses the first rule that matches, and matches a rule with or without a final `/`.
+- `_ascribe/host/_redirects` has a line for each pair of §1.8, in its order: `from`, `to`, and `status`, separated by a space. Then a line for each `gone` address, in its order: `path`, `page`, and `404`, which serves the page at the address with that status. Then, for a build that isn't an older line, the rules for each name in the permalinks file (§1.2), sorted by name, at its address: for each of `dimensions`, in the content model's order, the address, `<dimension>=:<dimension>`, the address again, and `200!`, which serves the forwarding page for an address with that parameter, so its script takes the reader's choice; then the address, `route` with `#` and `fragment` when there is one, and `301!`. A name in `removed` has one line instead: the address, the address again, and `410!`, which serves its page, saying why, with that status. `!` forces each past the forwarding page at the address. An address a pair of §1.8 already has gets none. Netlify uses the first rule that matches, and matches a rule with or without a final `/`.
 - `_ascribe/host/_headers` has each rule of §1.4, in its order: the path on a line of its own, then each header indented by two spaces, as `Name: value`.
 
 ```text
@@ -387,13 +406,13 @@ Each emitter root has a manifest beside it, `<output-dir>/<build>/<emitter>.mani
 |---|---|
 | `format` | Always `"ascribe-manifest"`. A file at a manifest's path without it isn't a manifest, and isn't Ascribe's (§4). |
 | `version` | The manifest format's version: `1`. A reader rejects versions it doesn't know. |
-| `build`, `emitter` | Which output this is. |
+| `build`, `emitter` | Which output this is: the `<build>` and `<emitter>` of the emitter root. The shared folder's manifest (§1.5) has `"_ascribe"` for both. |
 | `anchors` | `true` when the site output has source anchors (`ascribe build --anchors`; [site-render contract §7](site-render.md#7-source-anchors)). Absent otherwise. |
 | `files` | Every file in the emitter root that Ascribe wrote, sorted by `path`. |
 | `files[].path` | The file's path relative to the emitter root, `/`-separated. A manifest is read as input, not trusted as Ascribe's own: a path that's absolute, has a `.` or `..` segment, or that the operating system reads as on a drive (`C:/x`, `C:x` on Windows) isn't a manifest's, and fails the build. |
 | `files[].kind` | `"page"`, `"asset"`, or `"generated"` (anything else Ascribe writes, such as a schema). |
 | `files[].source` | For a page or asset, its source path relative to the content root, starting with `..` for a file outside it. Absent for generated files. |
-| `files[].url` | For an asset under `_ascribe/files/` (the site output's, or the plain Markdown output's with `agents = true`), the root-relative URL pages use for it, which the consumer must serve it at ([asset contract §3.2](assets.md#32-placement-in-each-output)). Absent otherwise. |
+| `files[].url` | For an asset under `_ascribe/files/` (the site output's, or the plain Markdown output's with `agents = true`), its root-relative URL, which the consumer must serve it at ([asset contract §3.2](assets.md#32-placement-in-each-output)). Absent otherwise. |
 
 The manifest lists files only. Directories are implied by their paths.
 
@@ -417,3 +436,5 @@ A build writes to a staging directory and replaces the previous output only when
 **The invariant:** at every moment, every file Ascribe has written into an emitter root is listed in the manifest on disk. So if a build is interrupted, the root holds either the previous output or a mix of old and new files that are all listed, and the next build removes what it no longer produces. A user's file is never at risk, because Ascribe only deletes files a manifest lists.
 
 A file listed in a manifest that the user has since edited is still Ascribe's: the next build overwrites or removes it. The output directory is generated; edit the source instead.
+
+**An output no longer declared is left in place.** A build replaces only the outputs it writes, so a `<build>/` folder that `ascribe.toml` no longer declares, such as that of a build removed or renamed, or `site@3.4/` once 3.4 isn't a live line, stays as the last build that wrote it left it, with its manifests. Whatever deploys the output removes it, or deploys only the folders the current builds write.
