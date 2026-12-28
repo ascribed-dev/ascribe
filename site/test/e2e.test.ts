@@ -915,13 +915,14 @@ test("at phone width, the sidebar opens from the menu and nothing scrolls sidewa
 test("at phone width, the menu moves focus into the sidebar on a page with no current page", async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
   await page.goto(`${server.url}/no/such/page/`);
-  // Every group is closed here, so focus goes to the first group's summary.
+  // Every group is closed here, so focus goes to the first thing in the
+  // drawer, the first part's link.
   expect(await page.locator("#sidebar details.group[open]").count()).toBe(0);
   await page.getByRole("button", { name: "Menu" }).click();
   expect(
     await page.evaluate(() => document.getElementById("sidebar")?.contains(document.activeElement)),
   ).toBe(true);
-  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("SUMMARY");
+  expect(await page.evaluate(() => document.activeElement?.textContent?.trim())).toBe("Write");
   await page.close();
 });
 
@@ -965,9 +966,12 @@ test("at phone width, the open menu dims the page, and the backdrop or Escape cl
 
 test("each docs page ends with links to the pages before and after it in the sidebar", async () => {
   const page = await open("/docs/getting-started/");
-  const order = await page
-    .locator("#sidebar a")
-    .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  // The pages of the part's groups, without the parts' row above them.
+  const pages = (on: Page) =>
+    on
+      .locator("#sidebar .group a")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  const order = await pages(page);
   const at = order.indexOf("/docs/getting-started/");
   expect(at).toBeGreaterThan(0);
   const neighbors = page.getByRole("navigation", { name: "Previous and next" });
@@ -988,11 +992,19 @@ test("each docs page ends with links to the pages before and after it in the sid
     order[at + 1],
   );
 
-  // The first page has no previous, and the last no next.
+  // The first page has no previous; the last page of a part leads to the
+  // next part's first; and the last part's last page has no next.
   await page.goto(`${server.url}${order[0]}`);
   expect(await page.locator('.neighbors a[rel="prev"]').count()).toBe(0);
   expect(await page.locator('.neighbors a[rel="next"]').getAttribute("href")).toBe(order[1]);
+  const parts = await page
+    .locator("#sidebar .parts a")
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
   await page.goto(`${server.url}${order.at(-1)}`);
+  expect(await page.locator('.neighbors a[rel="next"]').getAttribute("href")).toBe(parts[1]);
+  await page.goto(`${server.url}${parts.at(-1)}`);
+  const last = await pages(page);
+  await page.goto(`${server.url}${last.at(-1)}`);
   expect(await page.locator('.neighbors a[rel="next"]').count()).toBe(0);
   await page.close();
 });
