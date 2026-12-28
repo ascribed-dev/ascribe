@@ -100,7 +100,7 @@ A project's schema, `ascribe.toml`: its page types, dimensions, phrases, and bui
 ## Content root
 @term {aliases="content roots"}
 
-The folder that holds a project's pages and fragments, `[project] content-root` in `ascribe.toml`: every Markdown file under it is a source file, and a link's path that starts with `/` starts from it.
+The folder that holds a project's pages and fragments, `[project] content-root` in `ascribe.toml`: every Markdown file under it is a source file, apart from the folders and patterns [Leaving files out](content-model/index.md#leaving-files-out) lists, and a link's path that starts with `/` starts from it.
 
 See [`[project]`](content-model/index.md#3-project).
 

@@ -1,0 +1,3 @@
+docs/api.md:1: [ASC048] the required field `team` is missing; the content type `reference` needs it
+docs/install.md:1: [ASC048] the required field `team` is missing; the content type `how-to` needs it
+checked 2 files for every build, 2 with problems: 2 errors, 0 warnings, 0 advice

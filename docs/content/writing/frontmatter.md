@@ -18,7 +18,7 @@ available: cloud, self-managed preview 3.3
 
 ([SPEC §2]({repo}/blob/main/SPEC.md#2-documents))
 
-A project's source files are the `.md` files under its **content root** (`docs/` unless `ascribe.toml` says otherwise). Files and folders whose names start with `.` are skipped, and so is a folder below the content root that holds an `ascribe.toml`, with everything in it, unless it's the project's own folder: that is another project, with sources of its own. Each file is a page or a fragment:
+A project's source files are the `.md` files under its **content root** (`docs/` unless `ascribe.toml` says otherwise). Some files and folders under it aren't source files, such as a folder whose name starts with `.` and what `[project] exclude` names: [Leaving files out](../content-model/index.md#leaving-files-out) has the whole list. Each file is a page or a fragment:
 
 - A **page** is published on its own.
 - A **fragment** exists only to be included in other files. A file is a fragment when any part of its path starts with `_` (`_warning.md`, `_snippets/setup.md`), or when it matches one of the `[fragments] patterns` in `ascribe.toml`.
