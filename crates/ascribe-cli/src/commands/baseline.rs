@@ -308,21 +308,24 @@ impl Skips {
     /// holds advice only".
     fn advice(&self) -> String {
         let mut said = String::new();
-        let lower = |whose: &str| {
+        let lower = |whose: &str, files: &str| {
             format!(
-                "lower {whose} to \"advice\" in [checks] in ascribe.toml, then run `ascribe baseline write` again"
+                "lower {whose} to \"advice\" in [checks] in ascribe.toml, then run `ascribe baseline write` again, or name {files} in the check's `skip` there"
             )
         };
         match (self.settable, self.fixed_only) {
             (0, _) => {}
-            (_, 0) => said.push_str(&format!("; to put one off, {}", lower("its check"))),
+            (_, 0) => said.push_str(&format!(
+                "; to put one off, {}",
+                lower("its check", "its file")
+            )),
             (1, _) => said.push_str(&format!(
                 "; to put off the 1 whose check can be set, {}",
-                lower("it")
+                lower("it", "its file")
             )),
             (n, _) => said.push_str(&format!(
                 "; to put off the {n} whose checks can be set, {}",
-                lower("them")
+                lower("them", "their files")
             )),
         }
         match (self.fixed_only, self.settable) {

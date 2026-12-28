@@ -224,6 +224,28 @@ impl Checks {
             .find(|s| s.slug == slug)
             .and_then(|s| s.limit)
     }
+
+    /// Whether the project's `skip` for a check matches the file at `path`,
+    /// relative to the content root, so the check isn't reported there.
+    pub fn skips(&self, slug: DiagnosticSlug, path: &str) -> bool {
+        self.settings
+            .iter()
+            .filter(|s| s.slug == slug)
+            .flat_map(|s| &s.skip)
+            .any(|p| p.pattern.matches(path))
+    }
+
+    /// Whether any check has a `skip`.
+    pub fn any_skip(&self) -> bool {
+        self.settings.iter().any(|s| !s.skip.is_empty())
+    }
+
+    /// Whether the project gives a check a `skip`.
+    pub fn has_skip(&self, slug: DiagnosticSlug) -> bool {
+        self.settings
+            .iter()
+            .any(|s| s.slug == slug && !s.skip.is_empty())
+    }
 }
 
 /// One acknowledgement in `[[intended]]` (SPEC §4.9): a review check's
@@ -618,6 +640,9 @@ pub struct CheckSetting {
     /// `limit`, for a check that takes one: characters for `page-size`,
     /// bytes for `image-large`.
     pub limit: Option<u64>,
+    /// `skip`: the files where the check isn't reported, as patterns from
+    /// the content root written as `[project] exclude`'s are.
+    pub skip: Vec<PathPattern>,
 }
 
 /// The level a project sets a check to.

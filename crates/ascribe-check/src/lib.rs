@@ -72,7 +72,7 @@ pub use checks::{check_file, unread_config_issue, with_phrases};
 pub use diagnostic::{Diagnostic, EVIDENCE, Evidence, RelatedInfo, Severity};
 pub use evidence::GATHERED as GATHERED_EVIDENCE;
 pub use intended::{Acknowledged, Acknowledgement, Acknowledgements, Applied};
-pub use levels::{apply_levels, default_limit};
+pub use levels::{apply_checks, apply_levels, default_limit, skip_files};
 pub use page::{PageChecker, check_all_builds, check_builds, check_pages, check_project};
 pub use project::{
     ADDRESSES_FILE_ID, FileEntry, IMAGE_FILE_IDS, LOADER, LOCK_FILE_ID, MEMO_FILE_IDS, MODEL_FILE,

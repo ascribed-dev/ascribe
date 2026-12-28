@@ -740,6 +740,7 @@ mod tests {
             slug: diagnostics::BINDING_BLANK_LINE,
             level: Some(CheckLevel::Off),
             limit: None,
+            skip: Vec::new(),
         });
         let applied = read(&project).apply(&model, Vec::new(), true);
         assert_eq!(applied.diagnostics.len(), 1);

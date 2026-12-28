@@ -87,6 +87,7 @@ const FILE_LEVEL: &[DiagnosticSlug] = &[
     diagnostics::API_OPERATION_UNREFERENCED,
     diagnostics::BUILD_FILTER_LINE_UNDECLARED,
     diagnostics::PROJECT_EXCLUDE_UNMATCHED,
+    diagnostics::CHECK_SKIP_UNMATCHED,
     diagnostics::TYPE_PATHS_UNMATCHED,
     diagnostics::TYPE_PATHS_OVERLAP,
 ];
@@ -249,6 +250,10 @@ pub(crate) fn for_every_build(
 
     if on(diagnostics::PROJECT_EXCLUDE_UNMATCHED) {
         unmatched_excludes(project, index, &mut issues);
+    }
+
+    if on(diagnostics::CHECK_SKIP_UNMATCHED) {
+        unmatched_skips(project, index, &mut issues);
     }
 
     // An error, so it runs when only errors count too.
@@ -754,6 +759,63 @@ fn unmatched_excludes(
         } else {
             issue
         });
+    }
+}
+
+/// `check-skip-unmatched`: a pattern in a check's `skip` that matches no
+/// file a check reports at, a source file or an image file under the content
+/// root, reported at the pattern. The image files are listed only for a
+/// pattern that matches no source file.
+fn unmatched_skips(project: &Project, index: &ascribe_resolve::Project, issues: &mut Vec<Issue>) {
+    let checks = &project.model().checks;
+    if !checks.any_skip() {
+        return;
+    }
+    let nested = index.nested_projects();
+    let found = project.file_system().sources();
+    let sources: Vec<&RelPath> = found
+        .paths
+        .iter()
+        .filter(|path| !ascribe_resolve::in_nested_project(path, nested))
+        .collect();
+    let mut images: Option<Vec<RelPath>> = None;
+    for setting in &checks.settings {
+        for skip in &setting.skip {
+            let matches = |path: &RelPath| skip.pattern.matches(path.as_str());
+            if sources.iter().any(|path| matches(path)) {
+                continue;
+            }
+            let images = images.get_or_insert_with(|| {
+                let root = &project.layout().content_root;
+                project
+                    .file_system()
+                    .files_in(root)
+                    .into_iter()
+                    .filter_map(|path| {
+                        let content = path.relative_to(root)?;
+                        listed_image(project, index, &path, &content).then_some(content)
+                    })
+                    .collect()
+            });
+            if images.iter().any(matches) {
+                continue;
+            }
+            let written = &skip.written;
+            let issue = Issue::new(
+                diagnostics::CHECK_SKIP_UNMATCHED,
+                Location::new(FileId::new(0), skip.span),
+            )
+            .with_arg("pattern", written.clone())
+            .with_arg("check", setting.slug.as_str());
+            // A bare folder name matches only a file of that name: say how to
+            // name what's in it.
+            let folder = !written.contains(['*', '?', '{', '[', '/', '.']);
+            issues.push(if folder {
+                issue.with_variant("folder")
+            } else {
+                issue
+            });
+        }
     }
 }
 

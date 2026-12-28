@@ -394,3 +394,17 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 **Fix:** Add `part` to the table, naming the part the section belongs in, so that moving a table doesn't move the section to another part. The fix adds the part it's in now, so nothing moves.
 
 **Read more:** [Parts](../navigation/index.md#parts) in the navigation reference.
+
+### ASC328 `check-skip-unmatched`
+@id {permalink=true}: ASC328
+@summary: A pattern in a check's `skip` in `[checks]` matches no file under the content root, so it puts the check off nowhere.
+
+[Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · Ascribe's own, not in SPEC
+
+**When:** A pattern in a check's `skip` in `[checks]` matches no file under the content root, so it puts the check off nowhere.
+
+**Message:** `{pattern}` in the `skip` of `{check}` matches no file under the content root, so it puts the check off nowhere
+
+**Fix:** Fix the pattern so it matches the files to skip, written from the content root: `guides/old-setup.md` for one page, and `archive/` or `archive/**` for everything in the folder `archive`. A name with no `/` or wildcard, such as `archive`, matches only a file of that name. Remove the pattern once nothing it named is left in the content root.
+
+**Read more:** [Skipping files](../content-model/checks.md#skipping-files) in the `ascribe.toml` reference.

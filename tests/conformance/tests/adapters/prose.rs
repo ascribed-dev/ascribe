@@ -48,7 +48,7 @@ impl ConformanceAdapter for ProseAdapter {
             Duration::from_secs(5),
         ));
         let found = prose::said(project.model(), false, found);
-        let leveled = ascribe_check::apply_levels(&project.model().checks, found);
+        let leveled = ascribe_check::apply_checks(&project, found);
         super::to_conformance(&project, leveled).map(Some)
     }
 }

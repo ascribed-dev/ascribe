@@ -1,0 +1,18 @@
+spec = "0.1"
+
+[project]
+content-root = "files"
+
+[types.page.frontmatter]
+title = "string"
+
+# The check stays a warning everywhere but the page about to go. The second
+# pattern is misspelled, and the third names a folder without its `/`.
+[checks.paragraph-long]
+level = "warning"
+limit = 5
+skip = [
+  "guides/old-setup.md",
+  "gudes/",
+  "guides",
+]

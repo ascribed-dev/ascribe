@@ -309,3 +309,4 @@
 | [ASC325](../checks/diagnostics/sources.md#ASC325) | `nav-part-duplicate` | Error | File | fix |
 | [ASC326](../checks/diagnostics/project-checks.md#ASC326) | `nav-part-empty` | Advice | File | write |
 | [ASC327](../checks/diagnostics/project-checks.md#ASC327) | `nav-part-missing` | Advice | File | fix |
+| [ASC328](../checks/diagnostics/project-checks.md#ASC328) | `check-skip-unmatched` | Advice | File | write |

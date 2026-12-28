@@ -377,6 +377,63 @@ fn images_no_file_shows_and_images_over_the_limit_are_reported() {
 }
 
 #[test]
+fn a_check_is_not_reported_in_the_files_its_skip_matches() {
+    let long = "---\ntitle: Long\n---\n\nOne two three four five six.\n";
+    let files = [
+        (
+            "index.md",
+            "---\ntitle: Home\n---\n\n![Map](img/map.png) ![Plan](img/plan.png) [Old](guides/old.md) and more words.\n",
+        ),
+        ("guides/old.md", long),
+    ];
+    let images = [("docs/img/map.png", 2_000), ("docs/img/plan.png", 2_000)];
+    let model = format!(
+        "{MODEL}\n[checks.paragraph-long]\nlevel = \"warning\"\nlimit = 3\nskip = [\"guides/old.md\", \"gone/\", \"guides\"]\n\n\
+         [checks.image-large]\nlimit = 1000\nskip = [\"img/map.png\"]\n"
+    );
+    let p = project_with(&model, &files, &images);
+    let report = diagnose(&p, &[]).expect("every build");
+    let at = |slug: &str| -> Vec<String> {
+        report
+            .diagnostics
+            .iter()
+            .filter(|d| d.slug.as_str() == slug)
+            .filter_map(|d| p.display_path(d.location.file))
+            .collect()
+    };
+    // The skipped page and image aren't reported; the others still are.
+    assert_eq!(at("paragraph-long"), ["docs/index.md"]);
+    assert_eq!(at("image-large"), ["docs/img/plan.png"]);
+    // Nothing skipped counts as acknowledged.
+    assert!(report.acknowledged.is_empty(), "{:?}", report.acknowledged);
+    // A pattern that matches no file is advice at itself, naming the check;
+    // a bare folder name is told to end in `/`.
+    let unmatched: Vec<&Diagnostic> = report
+        .diagnostics
+        .iter()
+        .filter(|d| d.slug.as_str() == "check-skip-unmatched")
+        .collect();
+    assert_eq!(
+        found(&p, &report.diagnostics, "check-skip-unmatched"),
+        [
+            ("ascribe.toml: \"gone/\"".to_owned(), vec![]),
+            ("ascribe.toml: \"guides\"".to_owned(), vec![]),
+        ]
+    );
+    assert!(unmatched.iter().all(|d| d.severity == Severity::Advice));
+    assert!(
+        unmatched[0]
+            .message
+            .contains("the `skip` of `paragraph-long`")
+    );
+    assert!(
+        unmatched[1].message.ends_with("write `guides/`"),
+        "{}",
+        unmatched[1].message
+    );
+}
+
+#[test]
 fn excluded_files_are_not_checked_and_a_pattern_matching_none_is_advice() {
     let model = MODEL.replace(
         "content-root = \"docs\"",

@@ -78,6 +78,7 @@ impl Loader<'_> {
                 slug,
                 level: None,
                 limit: None,
+                skip: Vec::new(),
             };
             match value.get_ref() {
                 DeValue::String(_) => setting.level = self.level(&path, value),
@@ -90,6 +91,9 @@ impl Loader<'_> {
                     setting.level = table
                         .get("level")
                         .and_then(|l| self.level(&join(&path, "level"), l));
+                    if let Some(list) = table.get("skip") {
+                        setting.skip = self.path_patterns(&join(&path, "skip"), list);
+                    }
                     if own.contains(&"limit") {
                         let at = join(&path, "limit");
                         setting.limit = table.get("limit").and_then(|l| {
