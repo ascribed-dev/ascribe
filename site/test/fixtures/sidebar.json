@@ -285,7 +285,11 @@
           },
           {
             "href": "/docs/review/diff/",
-            "label": "ascribe diff and drift"
+            "label": "ascribe diff"
+          },
+          {
+            "href": "/docs/review/diff-json/",
+            "label": "The diff JSON"
           },
           {
             "href": "/docs/review/troubleshooting/",
@@ -311,6 +315,10 @@
           {
             "href": "/docs/examples/drift/",
             "label": "Report the pages whose examples changed"
+          },
+          {
+            "href": "/docs/examples/drift-command/",
+            "label": "ascribe drift"
           },
           {
             "href": "/docs/examples/tested/",

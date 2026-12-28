@@ -97,6 +97,8 @@ version = 1
 "publishing/redirects.md#cli-addresses-list" = "publishing/addresses.md#cli-addresses-list"
 "publishing/redirects.md#cli-addresses-move" = "publishing/addresses.md#cli-addresses-move"
 "publishing/redirects.md#cli-addresses-retire" = "publishing/addresses.md#cli-addresses-retire"
+"review/diff.md#cli-drift" = "examples/drift-command.md#cli-drift"
+"review/diff.md#drift-exit-codes" = "examples/drift-command.md#drift-exit-codes"
 "templates/index.md#cli-new" = "templates/command.md#cli-new"
 "versions/release.md#cli-versions-archive" = "versions/release.md#cli-versions-export"
 
