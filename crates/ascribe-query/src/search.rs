@@ -960,7 +960,8 @@ fn ranked(
     let (sections, mut ranking) = sections(index, read, asked, case);
     rank::synonyms(&mut terms, &index.model().search.synonyms, case);
     ranking.correct(&mut terms, case);
-    let scored = ordered(&sections, ranking.score(&terms), &terms, parsed, case);
+    let scored = ranking.score(&terms);
+    let scored = ordered(&sections, &ranking, scored, &terms, parsed, asked.word);
     if scored.is_empty() {
         return None;
     }
@@ -1113,17 +1114,21 @@ fn ranked(
 /// The sections in the order they're listed: those `scored`, best first,
 /// then those path order's matching finds that the scorer doesn't, as where
 /// `rule` is only inside "rules", in path order with a score of 0; the
-/// sections whose heading or title is the whole query before all of those
-/// (decision #1608); and the sections of the types that come after the
-/// others after every other, in the same order among themselves (decision
-/// #1568).
+/// sections with more of the query's words as written, where ranking's
+/// reading of them drops something, before those with fewer (decision
+/// #1619); among those, the sections whose heading or title is the whole
+/// query before the rest (decision #1608); and the sections of the types
+/// that come after the others after every other, in the same order among
+/// themselves (decision #1568).
 fn ordered(
     sections: &[Section<'_>],
+    ranking: &rank::Index<'_>,
     mut scored: Vec<rank::Scored>,
     terms: &[Term],
     parsed: &Query,
-    case: bool,
+    word: bool,
 ) -> Vec<rank::Scored> {
+    let case = parsed.case();
     let ranked: HashSet<usize> = scored.iter().map(|s| s.section).collect();
     for i in path_order_only(sections, &ranked, parsed) {
         scored.push(rank::Scored {
@@ -1133,12 +1138,58 @@ fn ordered(
         });
     }
     let whole = whole_query(sections, &scored, parsed, case);
+    let written = as_written(ranking, &scored, parsed, case, word);
     // A stable sort keeps each group's order.
     scored.sort_by_key(|s| {
         let after = sections.get(s.section).is_some_and(|s| s.after);
-        (after, !whole.contains(&s.section))
+        let written = written.get(&s.section).copied().unwrap_or(0);
+        (
+            after,
+            std::cmp::Reverse(written),
+            !whole.contains(&s.section),
+        )
     });
     scored
+}
+
+/// For each of the `scored` sections, by its place, how many of the
+/// query's words it has as written ([`rank::written`]), matched as a phrase
+/// in quotes is: inside longer words too, unless `word`, case folded unless
+/// `case`. A section with none isn't listed (decision #1619).
+fn as_written(
+    ranking: &rank::Index<'_>,
+    scored: &[rank::Scored],
+    parsed: &Query,
+    case: bool,
+    word: bool,
+) -> HashMap<usize, usize> {
+    let mut sought: Vec<String> = Vec::new();
+    for word in parsed.words() {
+        if let Some(written) = rank::written(&word)
+            && !sought.contains(&written)
+        {
+            sought.push(written);
+        }
+    }
+    let phrases: Vec<Query> = sought
+        .iter()
+        .filter_map(|w| Query::parse(&format!("\"{w}\"")).ok())
+        .map(|q| q.matching_case(case).whole_words(word))
+        .collect();
+    let mut counts = HashMap::new();
+    if phrases.is_empty() {
+        return counts;
+    }
+    for s in scored {
+        let n = phrases
+            .iter()
+            .filter(|p| ranking.has_phrase(s.section, p))
+            .count();
+        if n > 0 {
+            counts.insert(s.section, n);
+        }
+    }
+    counts
 }
 
 /// Those of the `scored` sections, by their place in `sections`, whose own
@@ -3010,5 +3061,194 @@ mod whole_query {
         );
         assert_eq!(rank::whole_words("How to", false), ["how", "to"]);
         assert!(rank::whole_words("", false).is_empty());
+    }
+}
+
+#[cfg(test)]
+mod as_written {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use ascribe_core::FileId;
+
+    use super::*;
+
+    /// A project of the pages `pages`, each a path and its text.
+    fn project(pages: &[(String, String)]) -> Project {
+        let model_text = "spec = \"0.1\"\n";
+        let model = ascribe_model::load_str(model_text, FileId::new(0)).expect("a model");
+        let root = std::env::temp_dir().join("ascribe-search-as-written");
+        Project::new(
+            ascribe_check::in_memory(
+                root,
+                RelPath::root(),
+                model,
+                model_text.to_owned(),
+                pages
+                    .iter()
+                    .map(|(path, text)| (RelPath::parse(path).unwrap(), text.clone())),
+            )
+            .snapshot(),
+        )
+    }
+
+    fn found(project: &Project, query: &str) -> Vec<SearchSection> {
+        found_with(project, query, false)
+    }
+
+    fn found_with(project: &Project, query: &str, word: bool) -> Vec<SearchSection> {
+        search(
+            project,
+            project.index(),
+            &Readings::default(),
+            &Search {
+                query,
+                builds: &[],
+                scope: None,
+                page_type: None,
+                case: false,
+                word,
+                summary: false,
+                limit: 50,
+                order: Order::Relevance,
+                fold: false,
+            },
+        )
+        .unwrap()
+        .sections
+    }
+
+    /// The shape of the report on #1619: one page whose one paragraph of
+    /// about 760 words names `depth=` once among 56 options, and 15 pages of
+    /// about 125 words that each say "the depth" once.
+    fn options() -> Project {
+        let mut options = String::new();
+        for n in 0..56 {
+            let name = if n == 30 {
+                "depth".to_owned()
+            } else {
+                format!("option{n}")
+            };
+            options.push_str(&format!(
+                "`{name}=` sets how the render tool lays out its output, and its default is the value the tool was built with. "
+            ));
+        }
+        let mut pages = vec![(
+            "render-tools.md".to_owned(),
+            format!("---\ntitle: Render tools\n---\n\n{options}\n"),
+        )];
+        for n in 0..15 {
+            let filler = "A page about something else entirely, written so that it runs on for a while with ordinary words in it. ".repeat(6);
+            pages.push((
+                format!("other-{n}.md"),
+                format!("---\ntitle: Other page {n}\n---\n\n{filler}It mentions the depth once.\n"),
+            ));
+        }
+        project(&pages)
+    }
+
+    #[test]
+    fn a_word_written_with_punctuation_finds_it_as_written_first() {
+        let project = options();
+        let plain = found(&project, "depth");
+        assert_eq!(plain.len(), 16);
+        assert_ne!(
+            plain[0].page, "render-tools.md",
+            "the shape the report gives: the long section scores lowest"
+        );
+        for query in ["depth=", "`depth=`", "depth= option", "depth=.", "DEPTH="] {
+            let sections = found(&project, query);
+            assert_eq!(sections[0].page, "render-tools.md", "{query}");
+            assert_eq!(sections.len(), 16, "{query}: the rest still match");
+        }
+        // A plain word, or one that ends a sentence, orders as before, and
+        // so does a word in backticks every section has as written.
+        for query in ["depth?", "depth.", "depth,", "`depth`"] {
+            let sections = found(&project, query);
+            let pages: Vec<_> = sections.iter().map(|s| &s.page).collect();
+            let plain: Vec<_> = plain.iter().map(|s| &s.page).collect();
+            assert_eq!(pages, plain, "{query}");
+        }
+    }
+
+    #[test]
+    fn among_sections_with_it_as_written_the_scores_order_them() {
+        let project = project(&[
+            (
+                "a.md".to_owned(),
+                "---\ntitle: A\n---\n\nSet `depth=` here, then depth again: depth.\n".to_owned(),
+            ),
+            (
+                "b.md".to_owned(),
+                "---\ntitle: B\n---\n\nA long paragraph that sets `depth=` once among many other words that say nothing much at all about it.\n".to_owned(),
+            ),
+            (
+                "c.md".to_owned(),
+                "---\ntitle: C\n---\n\nDepth, depth, depth.\n".to_owned(),
+            ),
+        ]);
+        let sections = found(&project, "depth=");
+        let pages: Vec<_> = sections.iter().map(|s| s.page.as_str()).collect();
+        assert_eq!(pages, ["a.md", "b.md", "c.md"]);
+    }
+
+    #[test]
+    fn with_whole_words_it_is_found_as_written_only_as_a_whole_word() {
+        let project = project(&[
+            (
+                "a.md".to_owned(),
+                "---\ntitle: A\n---\n\nSet `maxdepth=` here. The depth is one of many settings this long paragraph names, with other words that say nothing much about it.\n".to_owned(),
+            ),
+            (
+                "b.md".to_owned(),
+                "---\ntitle: B\n---\n\nThe depth.\n".to_owned(),
+            ),
+        ]);
+        let pages = |sections: Vec<SearchSection>| -> Vec<String> {
+            sections.into_iter().map(|s| s.page).collect()
+        };
+        // Inside a longer word, `maxdepth=` has `depth=` as written.
+        assert_eq!(
+            pages(found_with(&project, "depth=", false)),
+            ["a.md", "b.md"]
+        );
+        // With `--word`, it doesn't, and the scores order them.
+        assert_eq!(
+            pages(found_with(&project, "depth=", true)),
+            ["b.md", "a.md"]
+        );
+    }
+
+    #[test]
+    fn written_is_the_word_as_typed_when_ranking_drops_something() {
+        let word = |text: &str| reading::Word {
+            text: text.to_owned(),
+            phrase: false,
+            needed: true,
+        };
+        let written = |text: &str| rank::written(&word(text));
+        assert_eq!(written("depth=").as_deref(), Some("depth="));
+        assert_eq!(written("--depth").as_deref(), Some("--depth"));
+        assert_eq!(written("depth()").as_deref(), Some("depth()"));
+        assert_eq!(written("llms.txt").as_deref(), Some("llms.txt"));
+        assert_eq!(written("llms.txt?").as_deref(), Some("llms.txt"));
+        assert_eq!(written("`depth`").as_deref(), Some("depth"));
+        assert_eq!(written("`depth.`").as_deref(), Some("depth."));
+        for plain in [
+            "depth",
+            "depth?",
+            "depth.",
+            "what's",
+            "it\u{2019}s",
+            "--",
+            "``",
+        ] {
+            assert_eq!(written(plain), None, "{plain}");
+        }
+        let phrase = reading::Word {
+            text: "depth=".to_owned(),
+            phrase: true,
+            needed: true,
+        };
+        assert_eq!(rank::written(&phrase), None);
     }
 }

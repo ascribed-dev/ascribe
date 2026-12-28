@@ -604,6 +604,35 @@ A section whose own heading is the whole query, or a page's first section when i
 | `in the editor, in review, and in the tools` | 2 | 1 |
 | `25. validation` | not in the 10 | 1 |
 
+### A word as written, #1619, 2026-12-28
+
+A query word written with a character ranking drops, joined to it, as `depth=` or `llms.txt`, or in backticks, is also looked for as written, and a section that has it that way comes before every section that has only its words (decision [#1619](decisions/1619-search-as-written-first.md)). Measured with the debug binary of the branch against `main` at 011e075's, every set `measure.ts` runs: none, `--long`, `--held-out`, `--long --held-out`, `--shown`, `--synonyms`, and `--typos`.
+
+| Set | `main`: first | Branch: first | `main`: in the first three or five | Branch | `main`: in the first 10 | Branch |
+|---|---|---|---|---|---|---|
+| 33 questions, the docs as they are | 22 | 22 | 27 | 27 | | |
+| 63 held out, the docs as they are | 35 | 35 | 47 | 47 | | |
+| 33 questions, on long pages | 15 | 15 | 21 | 21 | 28 | 28 |
+| 63 held out, on long pages | 24 | 24 | 31 | 31 | 47 | 47 |
+| 35 on the repository's long files | 27 | 27 | 33 | 33 | 34 | 34 |
+| 33 questions, the first 10 shown | 22 | 22 | 27 | 27 | | |
+| 63 held out, the first 10 shown | 35 | 35 | 47 | 47 | | |
+| 33 questions, with synonyms | 25 | 25 | 30 | 30 | | |
+| 63 held out, with synonyms | 39 | **40** | 57 | 57 | | |
+| 33 questions, with a typo | 23 | 23 | 27 | 27 | | |
+| 63 held out, with a typo | 34 | 34 | 47 | 47 | | |
+
+**No set gets worse.** Four questions of the 129 write a word with punctuation: `llms.txt`, `generate llms.txt`, `AGENTS.md file`, and `docs under /docs path of marketing site`. The rest have the same place on both, row for row. Those that moved:
+
+| Set | Question | `main` | Branch |
+|---|---|---|---|
+| Long pages, and `--long --held-out` | `llms.txt` | 6 | 4 |
+| Long pages, and `--long --held-out` | `generate llms.txt` | 6 | 4 |
+| With synonyms | `llms.txt` | 2 | 1 |
+| With synonyms | `generate llms.txt` | 3 | 2 |
+
+With the first 10 shown, no place moves, and the sections shown name more pages: 7 for `docs under /docs path of marketing site`, from 4, and 4 for `AGENTS.md file`, from 5; 385 pages in all, from 383. The shape the issue reports, one 760-word section naming `depth=` once beside 15 short sections that say "the depth", is held by `as_written` in `crates/ascribe-query/src/search.rs`: the long section is listed last for `depth` and first for `depth=` and `` `depth=` ``.
+
 ## Search: time and memory on a large project
 
 How long `ascribe search` takes, and its peak memory, on a project of about 5,000 pages: Ascribe's docs, with their content copied 15 times into folders beside it (5,024 pages), run by `node scripts/search-quality/speed.ts` ([tests/search-quality/README.md](../tests/search-quality/README.md#how-fast-it-is)). Each query is a plain one, `sidebar configuration`, and the same misspelt, `configuraiton of the sidebar`, which reads the vocabulary for the nearest words (#1479).
