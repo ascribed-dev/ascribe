@@ -1022,7 +1022,7 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `editor/language-server.md` | The language server | reference |
 | `editor/preview.md` | The preview and builds | reference |
 | `editor/problems.md` | Problems and fixes | reference |
-| `editor/review.md` | Review in the preview | reference |
+| `editor/review.md` | Review in the page preview | reference |
 | `editor/settings.md` | Editor workspaces, settings, tasks, and commands | reference |
 | `editor/sidebar.md` | The sidebar and the status bar | reference |
 | `editor/writing.md` | Writing in the editor | reference |
