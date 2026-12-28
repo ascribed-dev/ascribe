@@ -1,0 +1,1 @@
+- **A page type with `search = "after"` now comes after only the matches as good as its own.** A section with more of the query's words, or headed with the whole query, is no longer listed last. See [`ascribe search`](docs/content/command/search.md#sections-best-first).
