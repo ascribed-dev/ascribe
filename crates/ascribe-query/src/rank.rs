@@ -170,6 +170,41 @@ pub fn whole_words(text: &str, case: bool) -> Vec<String> {
     if kept.is_empty() { all } else { kept }
 }
 
+/// The characters that end a sentence or a clause, which a query word
+/// written last in one has and the name it is doesn't: [`written`] takes
+/// them off the end first.
+const SENTENCE_ENDS: &[char] = &['.', ',', ';', ':', '!', '?'];
+
+/// A word of the query as written, when ranking's reading of it drops
+/// something the reader typed: a character joined to its letters and
+/// digits, as in `depth=`, `--depth`, `depth()`, or `llms.txt`, or the
+/// backticks around it, as in `` `depth` ``. `None` for a phrase in quotes,
+/// for a word of only letters, digits, and apostrophes, as `what's`, and
+/// for a word with none of them. A sentence's ending is taken off first,
+/// unless the word is in backticks, so `depth?` is the word `depth`.
+/// Search lists a section that has it as written, matched as a phrase in
+/// quotes is, before every section that has only its words (decision
+/// #1619).
+pub fn written(word: &Word) -> Option<String> {
+    if word.phrase {
+        return None;
+    }
+    let unquoted = word.text.trim_matches('`');
+    let quoted = unquoted.len() != word.text.len();
+    let text = if quoted {
+        unquoted
+    } else {
+        unquoted.trim_end_matches(SENTENCE_ENDS)
+    };
+    if !text.chars().any(char::is_alphanumeric) {
+        return None;
+    }
+    let plain = text
+        .chars()
+        .all(|c| c.is_alphanumeric() || matches!(c, '\'' | '\u{2019}'));
+    (quoted || !plain).then(|| text.to_owned())
+}
+
 /// `word` with a simple English ending taken off: `-ing`, `-ed`, `-es`, or
 /// `-s`, when at least three characters are left. After `-ing` or `-ed`, a
 /// doubled consonant other than `l`, `s`, or `z` loses its last letter when
@@ -451,6 +486,19 @@ impl<'t> Index<'t> {
         self.sections.push(fields);
         self.texts.push(texts);
         self.sections.len() - 1
+    }
+
+    /// Whether the section `section`, by its place, has `phrase` in its
+    /// title, its description, its heading, or its text, matched as a
+    /// phrase in quotes is: its own fields, not those a long page gives it
+    /// from the headings it's under (decision #1619).
+    pub fn has_phrase(&self, section: usize, phrase: &Query) -> bool {
+        self.texts.get(section).is_some_and(|texts| {
+            texts[..LONG_FIELDS]
+                .iter()
+                .flatten()
+                .any(|text| phrase.find_in(text).is_some())
+        })
     }
 
     /// Reads each word of `terms` that no section has, of four or more
