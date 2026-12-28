@@ -1,0 +1,8 @@
+description: >-
+  A merge conflict left in a table is reported once, at its `<<<<<<<` line,
+  naming the lines of its `=======` and `>>>>>>>`.
+spec: ["2.1"]
+tags: [check]
+
+diagnostics:
+  - {slug: merge-conflict-markers, line: 10, column: 1, severity: error}

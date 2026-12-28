@@ -39,7 +39,7 @@
 
 **Message:** `{path}` is a fragment, which isn't published on its own; link to a page that includes it
 
-**Fix:** Link to a page that includes the fragment.
+**Fix:** Link to a page that includes the fragment. If the file was meant to be a page of its own, make it one: a file is a fragment because its name, or a folder's, starts with `_`, or because a `[fragments]` pattern matches it, and the message says which. A page with `listing: unlisted` is kept out of the sidebar and the lists, if that's why it was made a fragment.
 
 **Read more:** [Links](../writing/inline.md#links) in the phrases and links reference.
 
@@ -383,7 +383,7 @@
 
 **Message:** `{key}` is reserved for pages, and fragments can't use it
 
-**Fix:** Remove the key from the fragment's frontmatter. Use `@available` or `@variant` in the fragment's content, or set the key on the pages that include it.
+**Fix:** Remove the key from the fragment's frontmatter. Use `@available` or `@variant` in the fragment's content, or set the key on the pages that include it. If the file was meant to be a page of its own, make it one: a file is a fragment because its name, or a folder's, starts with `_`, or because a `[fragments]` pattern matches it, and the message says which. A page with `listing: unlisted` is kept out of the sidebar and the lists, if that's why it was made a fragment.
 
 **Read more:** [Fragments](../content-model/index.md#43-fragments) in the `ascribe.toml` reference.
 

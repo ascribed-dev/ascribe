@@ -67,8 +67,9 @@ pub struct NavSection {
 }
 
 impl NavFile {
-    /// Reads the file's text. Issues are `nav-invalid`, located in `file`;
-    /// with any, the file isn't used.
+    /// Reads the file's text. Issues are `nav-invalid`, or
+    /// `merge-conflict-markers` for a file still in conflict, located in
+    /// `file`; with any, the file isn't used.
     ///
     /// # Errors
     ///
@@ -122,6 +123,12 @@ impl Reader {
         let parsed = match DeTable::parse(text) {
             Ok(parsed) => parsed,
             Err(e) => {
+                // A merge conflict's markers are what's wrong, said plainly.
+                let conflicts = ascribe_core::conflict::issues(text, self.file);
+                if !conflicts.is_empty() {
+                    self.issues.extend(conflicts);
+                    return nav;
+                }
                 let span = e
                     .span()
                     .map_or(Span::empty(0), |r| Span::new(r.start, r.end));

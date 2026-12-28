@@ -1059,6 +1059,7 @@ reference = "writing/inline.md#links"
 row = "Links | Target id doesn't exist in the target file (page level)"
 message = "`{path}` has no heading with the id `{id}`"
 messages.closest = "`{path}` has no heading with the id `{id}`; did you mean `{closest}`?"
+messages.renamed = "`{path}` has no heading with the id `{id}`; the heading \"{heading}\" has the id `{renamed}` now, so link to `{closest}`"
 fix = "Fix the `#id`, or give the heading you mean that id with `@id`."
 example.wrong = '''
 ---
@@ -1095,7 +1096,10 @@ spec = "4.2"
 reference = "writing/inline.md#links"
 row = "Links | Target is a fragment"
 message = "`{path}` is a fragment, which isn't published on its own; link to a page that includes it"
-fix = "Link to a page that includes the fragment."
+messages.name = "`{path}` is a fragment because its name starts with `_`, so it isn't published on its own; link to a page that includes it, or, for a page of its own, which `listing: unlisted` keeps out of the lists, take the `_` off its name"
+messages.folder = "`{path}` is a fragment because it's in `{folder}`, whose name starts with `_`, so it isn't published on its own; link to a page that includes it, or, for a page of its own, move it out of `{folder}`"
+messages.pattern = "`{path}` is a fragment because the `[fragments]` pattern `{pattern}` matches it, so it isn't published on its own; link to a page that includes it, or, for a page of its own, change the pattern"
+fix = "Link to a page that includes the fragment. If the file was meant to be a page of its own, make it one: a file is a fragment because its name, or a folder's, starts with `_`, or because a `[fragments]` pattern matches it, and the message says which. A page with `listing: unlisted` is kept out of the sidebar and the lists, if that's why it was made a fragment."
 example.wrong = '''
 ---
 title: Install Quill
@@ -1413,7 +1417,10 @@ reference = "content-model/index.md#43-fragments"
 row = "Frontmatter | Reserved key (`available`, `variant`, `permalink`, `listing`, `replaces`, `type`, `nav-label`) on a fragment"
 message = "`{key}` is reserved for pages, and fragments can't use it"
 messages.available = "`available` is reserved for pages, and fragments can't use it; write `@available` inside the fragment instead"
-fix = "Remove the key from the fragment's frontmatter. Use `@available` or `@variant` in the fragment's content, or set the key on the pages that include it."
+messages.name = "`{key}` is reserved for pages, and `{path}` is a fragment because its name starts with `_`; for a page of its own, which `listing: unlisted` keeps out of the lists, take the `_` off its name"
+messages.folder = "`{key}` is reserved for pages, and `{path}` is a fragment because it's in `{folder}`, whose name starts with `_`; for a page of its own, move it out of `{folder}`"
+messages.pattern = "`{key}` is reserved for pages, and `{path}` is a fragment because the `[fragments]` pattern `{pattern}` matches it; for a page of its own, change the pattern"
+fix = "Remove the key from the fragment's frontmatter. Use `@available` or `@variant` in the fragment's content, or set the key on the pages that include it. If the file was meant to be a page of its own, make it one: a file is a fragment because its name, or a folder's, starts with `_`, or because a `[fragments]` pattern matches it, and the message says which. A page with `listing: unlisted` is kept out of the sidebar and the lists, if that's why it was made a fragment."
 
 [[diagnostic]]
 code = "ASC052"
@@ -5702,7 +5709,7 @@ reference = "content-model/checks.md#22-checks"
 configurable = true
 place = "block"
 area = "pages"
-when = "A code span is the path of a Markdown file under the content root, and no file is there. A path counts as one when it ends in `.md` and starts with a folder of the content root, with the content root's own path from the project root, or with `./` or `../` from the page; a file's name alone isn't looked at. A code span wrapped over two lines is joined first"
+when = "A code span is the path of a Markdown file under the content root, and no file is there. A path counts as one when it ends in `.md` and starts with a folder of the content root, with the content root's own path from the project root, or with `./` or `../` from the page, even with spaces in its names; a file's name alone isn't looked at. A code span wrapped over two lines is read with one space at the break and with none, and reported when neither names a file"
 summary = "A code span is the path of a Markdown file under the content root, and no file is there"
 message = "`{path}` names a page that isn't there; if it moved, write where it is now, or link to it, so a check sees the next move"
 messages.moved = "`{path}` names a page that isn't there, but `{suggestion}` has its name; if it moved there, link to it, so a check sees the next move"
@@ -5816,6 +5823,44 @@ reference = "content-model/index.md#a-pages-type-by-path"
 row = "Frontmatter | Page that names no content type, matched by the paths of two content types"
 message = "`{page}` matches the `paths` of both `{first}` and `{second}`, so it has no type"
 fix = "Narrow the patterns so each page matches the `paths` of one type, or give the page `type:` in its frontmatter, which a type's `paths` never replace. Until then the page has no type, and its fields aren't checked."
+
+[[diagnostic]]
+code = "ASC322"
+slug = "merge-conflict-markers"
+severity = "error"
+level = "file"
+next = "write"
+evidence = []
+configurable = true
+area = "pages"
+spec = "2.1"
+reference = "writing/frontmatter.md#files"
+when = "A page, a fragment, `ascribe.toml`, or `ascribe.nav` still has a merge conflict's markers: a line that starts with seven `<` or seven `>`, then a space or the line's end, outside a code block. One problem for each conflict, at its `<<<<<<<` line, and the page's other checks wait until it's resolved"
+summary = "A page, a fragment, `ascribe.toml`, or `ascribe.nav` still has a merge conflict's markers, outside a code block"
+message = "a merge conflict is still in this file: `<<<<<<<` here, `=======` on line {middle}, and `>>>>>>>` on line {end}; keep the side you want and delete the three marker lines"
+messages.no-end = "a merge conflict is still in this file: `<<<<<<<` here and `=======` on line {middle}, with no `>>>>>>>` after them; keep the side you want and delete the marker lines"
+messages.no-middle = "a merge conflict is still in this file: `<<<<<<<` here and `>>>>>>>` on line {end}; keep the text you want and delete the marker lines"
+messages.open = "a merge conflict's `<<<<<<<` marker is still in this file, with no `=======` or `>>>>>>>` after it; keep the text you want and delete the marker line"
+messages.lone-end = "a merge conflict's `>>>>>>>` marker is still in this file, with no `<<<<<<<` before it; delete the marker line, and check the text above it was merged as you meant"
+fix = "A merge that `git` couldn't finish left both sides of a change in the file, between a line starting `<<<<<<<` (your side), a line of `=======`, and a line starting `>>>>>>>` (the side merged in). Keep the text you want from either side, or combine them, and delete the three marker lines; the message names the lines of the other two. Until then, `ascribe check` fails, the build would publish the markers, and the page's other checks aren't run, since a line of `=======` makes the line above it a heading. Markers shown on purpose go in a code block, where they aren't reported."
+example.wrong = '''
+---
+title: Install Quill
+---
+
+<<<<<<< HEAD
+Run the installer as an administrator.
+=======
+Run the installer from a terminal.
+>>>>>>> origin/main
+'''
+example.right = '''
+---
+title: Install Quill
+---
+
+Run the installer from a terminal, as an administrator.
+'''
 
 [[diagnostic]]
 code = "ASC323"

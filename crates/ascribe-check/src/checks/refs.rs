@@ -23,8 +23,8 @@ use ascribe_resolve::{
 };
 use ascribe_syntax::{DirectiveLine, Image, Inline, InlineKind, Link, LinkForm, Phrase};
 
-use super::Ctx;
 use super::attrs::{Owner, required_missing};
+use super::{Ctx, with_fragment_cause};
 use crate::Project;
 
 impl Ctx<'_> {
@@ -309,6 +309,14 @@ impl Ctx<'_> {
                     self.id,
                     destination_at,
                 );
+            }
+            // A link to a fragment says why the file is one, since a writer
+            // who links it often meant a page (SPEC §2.2).
+            if issue.slug == diagnostics::LINK_TO_FRAGMENT
+                && let Resolution::Source { target, .. } = &resolution
+                && let Some(cause) = self.model.fragment_cause(target.as_str())
+            {
+                issue = with_fragment_cause(issue, cause);
             }
             self.report(issue);
         }

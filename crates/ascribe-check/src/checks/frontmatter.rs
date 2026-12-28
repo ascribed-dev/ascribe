@@ -20,8 +20,8 @@ use ascribe_resolve::{
 };
 use ascribe_syntax::{Block, BlockKind, Frontmatter, Inline, InlineKind, ParseOptions};
 
-use super::Ctx;
 use super::text::{quoted_and, suggest};
+use super::{Ctx, with_fragment_cause};
 use crate::roles;
 use crate::yaml::{Node, YamlIndex};
 
@@ -88,6 +88,7 @@ impl Ctx<'_> {
         let at = Location::new(self.id, first_line);
         for issue in validate_frontmatter(schema, &value, at) {
             let issue = self.relocate(issue, &index);
+            let issue = self.fragment_reserved(issue, &path);
             self.report(issue);
         }
         if !fragment {
@@ -449,6 +450,22 @@ impl Ctx<'_> {
             return Span::new(0, width);
         }
         Span::new(0, end)
+    }
+
+    /// Words a page's key on a fragment by why the file is one: a writer who
+    /// gives a file `type` or `listing` meant a page, and the message says
+    /// what makes it one (SPEC §2.2). `available` and `variant` have their
+    /// own words for a fragment, `@available` and `@variant` inside it.
+    fn fragment_reserved(&self, issue: Issue, path: &str) -> Issue {
+        if issue.slug != diagnostics::FRONTMATTER_RESERVED_IN_FRAGMENT
+            || matches!(issue.arg("key"), Some("available" | "variant"))
+        {
+            return issue;
+        }
+        match self.model.fragment_cause(path) {
+            Some(cause) => with_fragment_cause(issue.with_arg("path", path), cause),
+            None => issue,
+        }
     }
 
     /// Moves an issue from the file's first line to the key or value it's

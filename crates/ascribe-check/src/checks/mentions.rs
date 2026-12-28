@@ -21,13 +21,15 @@ impl Ctx<'_> {
         if self.in_link || self.model.checks.is_off(diagnostics::CODE_PATH_MISSING) {
             return;
         }
-        let Some(written) = code_text(self.source().get(span.range()).unwrap_or_default()) else {
-            return;
-        };
-        if !looks_like_page_path(&written) {
-            return;
-        }
-        let Some(content) = self.page_path(&written) else {
+        let source = self.source().get(span.range()).unwrap_or_default();
+        // A code span wrapped over two lines is read both ways, and each
+        // reading that's a page's path is looked for.
+        let paths: Vec<(String, RelPath)> = code_texts(source)
+            .into_iter()
+            .filter(|written| looks_like_page_path(written))
+            .filter_map(|written| self.page_path(&written).map(|content| (written, content)))
+            .collect();
+        let Some((written, content)) = paths.first().cloned() else {
             return;
         };
         let fs = self.project.file_system();
@@ -39,13 +41,12 @@ impl Ctx<'_> {
                 && (index.file(path).is_some()
                     || !matches!(fs.probe(&layout.project_path(path)), Probe::Missing))
         };
-        if there(&content) {
-            return;
-        }
         // A path from the page's own folder, as a link's would be, is there
         // too.
         let folder = self.file.path.parent().unwrap_or_default();
-        if folder.join(&written).is_ok_and(|p| there(&p)) {
+        if paths.iter().any(|(written, content)| {
+            there(content) || folder.join(written).is_ok_and(|p| there(&p))
+        }) {
             return;
         }
         let mut issue = Issue::new(diagnostics::CODE_PATH_MISSING, self.location(span))
@@ -197,39 +198,65 @@ impl Ctx<'_> {
     }
 }
 
-/// A code span's text, from its source with the backticks: its lines joined
-/// with nothing between them, since a path has no spaces and one wrapped
-/// over two lines was broken where the line was full. `None` when it isn't
-/// a code span.
-fn code_text(source: &str) -> Option<String> {
+/// A code span's text, from its source with the backticks, read each way
+/// its line breaks may be meant; empty when it isn't a code span.
+///
+/// On one line, that's its text. Wrapped over two lines or more, it's read
+/// with one space at each break, as CommonMark reads it and as prose is
+/// wrapped where a space was, and with nothing, as a path with no spaces
+/// is broken where the line was full. The reading named first is the one
+/// a report names: with nothing when a line ends in `-`, `_`, `/`, or `.`,
+/// which a path is broken after, and with spaces otherwise.
+fn code_texts(source: &str) -> Vec<String> {
     let ticks = source.bytes().take_while(|b| *b == b'`').count();
     if ticks == 0 || source.len() < ticks * 2 {
-        return None;
+        return Vec::new();
     }
     let inner = &source[ticks..source.len() - ticks];
-    let mut joined = String::new();
-    for (i, line) in inner.split('\n').enumerate() {
-        let line = line.trim_end_matches(['\r', ' ', '\t']);
-        // A continuation line's indent, and a block quote's markers.
-        let line = if i == 0 {
-            line
-        } else {
-            line.trim_start_matches([' ', '\t', '>'])
-        };
-        joined.push_str(line);
+    let lines: Vec<&str> = inner
+        .split('\n')
+        .enumerate()
+        .map(|(i, line)| {
+            let line = line.trim_end_matches(['\r', ' ', '\t']);
+            // A continuation line's indent, and a block quote's markers.
+            if i == 0 {
+                line
+            } else {
+                line.trim_start_matches([' ', '\t', '>'])
+            }
+        })
+        .collect();
+    let spaced = lines.join(" ").trim().to_owned();
+    let joined = lines.concat().trim().to_owned();
+    if spaced == joined {
+        return vec![joined];
     }
-    Some(joined.trim().to_owned())
+    let broken_in_a_path = lines[..lines.len() - 1]
+        .iter()
+        .any(|line| line.ends_with(['-', '_', '/', '.']));
+    if broken_in_a_path {
+        vec![joined, spaced]
+    } else {
+        vec![spaced, joined]
+    }
 }
 
 /// Whether a code span's text could be a Markdown file's path: it ends in
-/// `.md`, and has no space, scheme, placeholder (`<name>`, `{name}`,
-/// `[slug]`, `%name%`, `$NAME`), or anchor.
+/// `.md`, and has no scheme, placeholder (`<name>`, `{name}`, `[slug]`,
+/// `%name%`, `$NAME`), or anchor. A name may have single spaces in it, as
+/// old docs' pages do, but not at a name's start or end or after `.md`, as
+/// prose in code marks has: where the path starts is what tells the two
+/// apart (`page_path`).
 fn looks_like_page_path(text: &str) -> bool {
     text.len() > ".md".len()
         && text.ends_with(".md")
         && !text.starts_with(['/', '~', '@', '-'])
-        && !text.contains(|c: char| c.is_whitespace() || NOT_IN_PATH.contains(c))
+        && !text.contains(|c: char| (c.is_whitespace() && c != ' ') || NOT_IN_PATH.contains(c))
         && !text.contains("//")
+        && !text.contains(".md ")
+        && text
+            .split('/')
+            .all(|name| name.trim() == name && !name.contains("  "))
 }
 
 /// The characters a page's path doesn't have: a scheme's or a line's `:`,
@@ -330,12 +357,23 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_wrapped_code_span_is_joined() {
+    fn a_wrapped_code_span_is_read_both_ways() {
         assert_eq!(
-            code_text("`docs/old/quarterly-\n  report.md`").as_deref(),
-            Some("docs/old/quarterly-report.md")
+            code_texts("`docs/old/quarterly-\n  report.md`"),
+            [
+                "docs/old/quarterly-report.md",
+                "docs/old/quarterly- report.md"
+            ]
         );
-        assert_eq!(code_text("`` a.md ``").as_deref(), Some("a.md"));
+        assert_eq!(
+            code_texts("`docs/notes/Team meeting\n> minutes.md`"),
+            [
+                "docs/notes/Team meeting minutes.md",
+                "docs/notes/Team meetingminutes.md"
+            ]
+        );
+        assert_eq!(code_texts("`` a.md ``"), ["a.md"]);
+        assert!(code_texts("a.md").is_empty());
     }
 
     #[test]
@@ -349,6 +387,11 @@ mod tests {
         assert!(!looks_like_page_path("docs/a.mdx"));
         assert!(!looks_like_page_path("source:notes/guide.md"));
         assert!(!looks_like_page_path("/guides/a.md"));
+        assert!(looks_like_page_path("notes/Team meeting minutes.md"));
+        assert!(!looks_like_page_path("guides/a.md or guides/b.md"));
+        assert!(!looks_like_page_path("guides /a.md"));
+        assert!(!looks_like_page_path("guides/a  b.md"));
+        assert!(!looks_like_page_path("guides/a\tb.md"));
     }
 
     #[test]

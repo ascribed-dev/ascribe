@@ -53,6 +53,12 @@ fn model() -> ascribe_model::ContentModel {
 
 /// A project of in-memory pages under `docs/`, whose root is `root`.
 fn project_in(root: PathBuf, files: &[(&str, &str)]) -> Project {
+    project_with(root, MODEL, files)
+}
+
+/// A project of in-memory pages under `docs/`, whose root is `root`, with
+/// the model `text`.
+fn project_with(root: PathBuf, text: &str, files: &[(&str, &str)]) -> Project {
     let sources =
         Vec::<(ascribe_core::RelPath, String)>::from_iter(files.iter().map(|(path, text)| {
             (
@@ -64,8 +70,8 @@ fn project_in(root: PathBuf, files: &[(&str, &str)]) -> Project {
         ascribe_check::in_memory(
             root,
             RelPath::parse("docs").expect("a relative path"),
-            model(),
-            MODEL.to_owned(),
+            ascribe_model::load_str(text, FileId::new(0)).expect("the model loads"),
+            text.to_owned(),
             sources,
         )
         .snapshot(),
@@ -443,6 +449,89 @@ Text.",
             page("@available: self-managed 3.2\nText."),
             page("@available: self-managed 3.4\nText.")
         ]
+    );
+}
+
+/// A file meant as a page, with a page's keys and a link to it, is told why
+/// it's a fragment and what makes it a page: the `_` off its name, out of
+/// the `_` folder, or out of the pattern.
+#[test]
+fn a_fragment_with_page_keys_is_told_why_it_is_one() {
+    let keys = "---\ntype: page\nlisting: unlisted\n---\n\nNotes.\n";
+    let text = format!("{MODEL}\n[fragments]\npatterns = [\"archive/**\"]\n");
+    let p = project_with(
+        PathBuf::from("/nonexistent-ascribe-project"),
+        &text,
+        &[
+            (
+                "index.md",
+                &page("[a](_old-notes.md), [b](_kept/notes.md), [c](archive/notes.md)"),
+            ),
+            ("_old-notes.md", keys),
+            ("_kept/notes.md", keys),
+            ("archive/notes.md", keys),
+        ],
+    );
+    let messages = |file: &str, slug: &str| -> Vec<String> {
+        check_files(&p)
+            .into_iter()
+            .filter(|d| {
+                d.slug.to_string() == slug
+                    && p.file(d.location.file)
+                        .expect("a known file")
+                        .content_path
+                        .map(RelPath::as_str)
+                        == Some(file)
+            })
+            .map(|d| d.message)
+            .collect()
+    };
+    assert_eq!(
+        messages("_old-notes.md", "frontmatter-reserved-in-fragment"),
+        [
+            "`type` is reserved for pages, and `_old-notes.md` is a fragment because its name \
+             starts with `_`; for a page of its own, which `listing: unlisted` keeps out of the \
+             lists, take the `_` off its name",
+            "`listing` is reserved for pages, and `_old-notes.md` is a fragment because its name \
+             starts with `_`; for a page of its own, which `listing: unlisted` keeps out of the \
+             lists, take the `_` off its name",
+        ]
+    );
+    assert_eq!(
+        messages("_kept/notes.md", "frontmatter-reserved-in-fragment")[0],
+        "`type` is reserved for pages, and `_kept/notes.md` is a fragment because it's in \
+         `_kept`, whose name starts with `_`; for a page of its own, move it out of `_kept`"
+    );
+    assert_eq!(
+        messages("archive/notes.md", "frontmatter-reserved-in-fragment")[0],
+        "`type` is reserved for pages, and `archive/notes.md` is a fragment because the \
+         `[fragments]` pattern `archive/**` matches it; for a page of its own, change the pattern"
+    );
+    assert_eq!(
+        messages("index.md", "link-to-fragment"),
+        [
+            "`_old-notes.md` is a fragment because its name starts with `_`, so it isn't \
+             published on its own; link to a page that includes it, or, for a page of its own, \
+             which `listing: unlisted` keeps out of the lists, take the `_` off its name",
+            "`_kept/notes.md` is a fragment because it's in `_kept`, whose name starts with `_`, \
+             so it isn't published on its own; link to a page that includes it, or, for a page \
+             of its own, move it out of `_kept`",
+            "`archive/notes.md` is a fragment because the `[fragments]` pattern `archive/**` \
+             matches it, so it isn't published on its own; link to a page that includes it, or, \
+             for a page of its own, change the pattern",
+        ]
+    );
+}
+
+/// `available` on a fragment keeps its own words: `@available` inside it.
+#[test]
+fn available_on_a_fragment_keeps_its_own_words() {
+    let p = project(&[("_f.md", "---\navailable: cloud\n---\n\nText.\n")]);
+    let d = one(&p);
+    assert!(
+        d.message.contains("write `@available` inside"),
+        "{}",
+        d.message
     );
 }
 
@@ -1804,6 +1893,27 @@ fn a_page_path_in_code_marks_with_no_page_is_advice() {
     );
 }
 
+/// A path wrapped where a space was is read with the space, and the page
+/// with its name, spaces and all, is named.
+#[test]
+fn a_page_path_wrapped_at_a_space_names_the_page_with_its_name() {
+    let p = project(&[
+        ("guides/Install on Windows.md", &page("Run the installer.")),
+        (
+            "index.md",
+            &page("It was in `guides/old/Install on\nWindows.md`."),
+        ),
+    ]);
+    let d = one(&p);
+    assert_eq!(d.slug.as_str(), "code-path-missing");
+    assert!(
+        d.message
+            .contains("`guides/old/Install on Windows.md` names a page that isn't there, but `guides/Install on Windows.md` has its name"),
+        "{}",
+        d.message
+    );
+}
+
 /// A quoted phrase beside a link that's close to one heading is offered a
 /// fix that links to the heading and writes its text.
 #[test]
@@ -1835,4 +1945,24 @@ fn a_quoted_section_beside_a_link_is_offered_the_close_heading() {
         now,
         page("See [API keys](keys.md#rotate-keys), \"Rotate keys\".")
     );
+}
+
+/// A merge conflict's markers: one error at each conflict's `<<<<<<<` line,
+/// whose message names the lines of the markers it has, and nothing else
+/// about the file, whose `=======` line makes a heading of the line above.
+#[test]
+fn a_merge_conflict_names_its_other_markers_and_stands_in_for_the_rest() {
+    let body =
+        "<<<<<<< HEAD\n# One\n=======\n# Two\n>>>>>>> dev\n\n>>>>>>> left\n\n<<<<<<< HEAD\nA\n";
+    let all = check_files(&project(&[("docs/index.md", &page(body))]));
+    let messages: Vec<&str> = all.iter().map(|d| d.message.as_str()).collect();
+    assert_eq!(
+        messages,
+        [
+            "a merge conflict is still in this file: `<<<<<<<` here, `=======` on line 7, and `>>>>>>>` on line 9; keep the side you want and delete the three marker lines",
+            "a merge conflict's `>>>>>>>` marker is still in this file, with no `<<<<<<<` before it; delete the marker line, and check the text above it was merged as you meant",
+            "a merge conflict's `<<<<<<<` marker is still in this file, with no `=======` or `>>>>>>>` after it; keep the text you want and delete the marker line",
+        ]
+    );
+    assert!(all.iter().all(|d| d.severity == Severity::Error));
 }

@@ -934,6 +934,25 @@ fn an_unreadable_file_is_reported_not_a_panic() {
     assert_eq!(issues[0].slug.as_str(), "model-toml-syntax");
 }
 
+/// A merge conflict left in `ascribe.toml` or `ascribe.nav` is reported as
+/// one, at its `<<<<<<<` line, in place of the TOML error it causes.
+#[test]
+fn a_merge_conflict_is_reported_in_place_of_the_toml_error() {
+    let text = "spec = \"0.1\"\n<<<<<<< HEAD\n[project]\n=======\n[project]\n>>>>>>> dev\n";
+    let issues = load_str(text, FileId::new(0)).unwrap_err();
+    assert_eq!(issues.len(), 1, "{issues:?}");
+    assert_eq!(issues[0].slug.as_str(), "merge-conflict-markers");
+    assert_eq!(issues[0].location.span.start(), 13);
+    assert_eq!(issues[0].arg("middle"), Some("4"));
+    assert_eq!(issues[0].arg("end"), Some("6"));
+
+    let nav = "version = 1\n<<<<<<< HEAD\n[[sections]]\n=======\n>>>>>>> dev\n";
+    let issues = ascribe_model::nav::NavFile::parse(nav, FileId::new(1)).unwrap_err();
+    assert_eq!(issues.len(), 1, "{issues:?}");
+    assert_eq!(issues[0].slug.as_str(), "merge-conflict-markers");
+    assert_eq!(issues[0].location.span.start(), 12);
+}
+
 #[test]
 fn full_marks_its_description_and_recheck_date() {
     use ascribe_model::{CheckLevel, FieldRole};

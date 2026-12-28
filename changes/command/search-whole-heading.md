@@ -1,0 +1,1 @@
+- **`ascribe search` lists first a section whose heading is the whole query.** Searching for a heading's words finds its section first, before sections that only say the words more often; a page's title counts the same. See [`ascribe search`](docs/content/command/search.md#sections-best-first).

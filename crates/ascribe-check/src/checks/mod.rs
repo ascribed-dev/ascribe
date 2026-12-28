@@ -14,6 +14,7 @@
 //! | `alert` | GitHub's alert syntax, which `@note` replaces |
 //! | `content` | A page's description and recheck date, code blocks' languages |
 //! | `comment` | HTML comments, which a memo would keep out of the published page |
+//! | `conflict` | A merge conflict's markers, which stand in for the file's other checks |
 //! | `memo` | Container memos that say nothing |
 //! | `mentions` | A page's path in code marks, and a section named in quotes beside a link |
 //! | `opening` | A page that doesn't open with a paragraph |
@@ -28,6 +29,7 @@ mod alert;
 mod attrs;
 mod avail;
 mod comment;
+pub(crate) mod conflict;
 mod content;
 mod frontmatter;
 mod memo;
@@ -45,7 +47,7 @@ use ascribe_core::info_string::InfoString;
 use ascribe_core::{
     Applicability, DirectiveSchema, FileId, Fix, Issue, Location, Span, TextEdit, diagnostics,
 };
-use ascribe_model::{ContentModel, ContentType};
+use ascribe_model::{ContentModel, ContentType, FragmentCause};
 use ascribe_syntax::{
     Block, BlockKind, DirectiveLine, Heading, Inline, InlineKind, ParseOptions, PrimaryValue, parse,
 };
@@ -135,6 +137,19 @@ pub fn check_file(project: &Project, file: &SourceFile) -> Vec<Diagnostic> {
         .with_file(file.id)
         .with_note_types(model.notes.iter().map(|n| n.name.clone()).collect());
     let doc = parse(&file.text, &options);
+    // A file still in conflict is two versions at once: its markers are its
+    // one problem until the conflict is resolved.
+    if !model.checks.is_off(diagnostics::MERGE_CONFLICT_MARKERS) {
+        let conflicts = conflict::in_document(&file.text, &doc.blocks);
+        if !conflicts.is_empty() {
+            return conflicts
+                .iter()
+                .map(|c| {
+                    Diagnostic::from_issue(&ascribe_core::conflict::issue(c, &file.text, file.id))
+                })
+                .collect();
+        }
+    }
     let mut cx = Ctx {
         project,
         model,
@@ -553,4 +568,18 @@ fn heading_marks(siblings: &[Block], index: usize) -> Vec<&str> {
             _ => None,
         })
         .collect()
+}
+
+/// Words a fragment's `frontmatter-reserved-in-fragment` or
+/// `link-to-fragment` by why the file is one, `cause`, so that its message
+/// says what to change for a page instead: the `_` off its name, the file
+/// out of the folder, or the pattern.
+fn with_fragment_cause(issue: Issue, cause: FragmentCause<'_>) -> Issue {
+    match cause {
+        FragmentCause::Name => issue.with_variant("name"),
+        FragmentCause::Folder(folder) => issue.with_variant("folder").with_arg("folder", folder),
+        FragmentCause::Pattern(pattern) => {
+            issue.with_variant("pattern").with_arg("pattern", pattern)
+        }
+    }
 }

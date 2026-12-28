@@ -1,0 +1,4 @@
+spec = "0.1"
+
+[checks]
+merge-conflict-markers = "off"

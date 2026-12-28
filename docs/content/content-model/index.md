@@ -188,7 +188,7 @@ A project can set `listing` for the whole site, a folder, or a page type, in [`[
 
 @include: ../_fragments/content-model/types-frontmatter-and-fragments.md
 
-**Reserved keys on fragments.** `type`, `available`, `variant`, `permalink`, `listing`, `replaces`, `nav-label`, and `draft` are a page's, so a fragment that has one in its frontmatter gets an error, and `[fragments.frontmatter]` can't declare them (`model-field-reserved`). To mark what a fragment contributes, put `@available` inside it. A fragment can use `intended`, which `[fragments.frontmatter]` can't declare either.
+**Reserved keys on fragments.** `type`, `available`, `variant`, `permalink`, `listing`, `replaces`, `nav-label`, and `draft` are a page's, so a fragment that has one in its frontmatter gets an error, and `[fragments.frontmatter]` can't declare them (`model-field-reserved`). To mark what a fragment contributes, put `@available` inside it. A fragment can use `intended`, which `[fragments.frontmatter]` can't declare either. The error says why the file is a fragment: its name, or a folder's, starts with `_`, or a `[fragments]` pattern matches it. A file meant as a page left out of the sidebar is a page with `listing: unlisted`, not a fragment.
 
 ---
 

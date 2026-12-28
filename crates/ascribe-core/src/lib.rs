@@ -35,6 +35,7 @@ pub mod attribute_block;
 pub mod attributes;
 pub mod availability;
 pub mod boundary;
+pub mod conflict;
 pub mod consumer;
 pub mod date;
 pub mod diagnostics;

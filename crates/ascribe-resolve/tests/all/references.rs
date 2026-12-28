@@ -712,3 +712,28 @@ fn an_asset_that_is_a_link_into_git_is_not_an_asset() {
     assert!(problems.iter().all(|i| i.variant == Some("git")));
     assert!(asset_paths(&p, "index.md").is_empty());
 }
+
+/// A heading given an `@id` loses the id its text slugs to. A link written
+/// to that old id ranks the heading first, before any heading whose id is
+/// more like it, whether or not the `@id` is a permalink; the slug is
+/// compared without the number a repeat would get.
+#[test]
+fn a_missing_id_that_a_headings_text_slugs_to_ranks_that_heading_first() {
+    let p = project(&[(
+        "docs/deploy.md",
+        &format!(
+            "{PAGE}## Rollout\n\n## The status board\n@id: board\n\n## A failed rollout\n@id {{permalink=true}}: rollout-failed\n\n## Rollout limits\n\n## Rollout\n@id: second-rollout\n"
+        ),
+    )]);
+    let page = path("deploy.md");
+    let first = |id: &str| ascribe_resolve::closest_heading_ids(&p, &page, id).remove(0);
+    assert_eq!(first("a-failed-rollout"), "rollout-failed");
+    assert_eq!(first("the-status-board"), "board");
+    assert_eq!(
+        ascribe_resolve::clear_heading_id(&p, &page, "a-failed-rollout").as_deref(),
+        Some("rollout-failed")
+    );
+    // The second "Rollout"'s text slugs to `rollout` alone, so a link to
+    // `rollout-1` doesn't name it as renamed: the first "Rollout" is nearer.
+    assert_eq!(first("rollout-1"), "rollout");
+}
