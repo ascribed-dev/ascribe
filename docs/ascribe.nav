@@ -113,6 +113,7 @@ pages = [
 [[sections]]
 folder = "publishing/"
 part = "Publish"
+label = "Publishing"
 pages = ["site.md", "redirects.md", "addresses.md"]
 
 [[sections]]
