@@ -68,7 +68,7 @@ level = "warning"
 skip = ["guides/old-setup.md"]
 ```
 
-The check isn't reported in a file a pattern matches, by `ascribe check`, `ascribe build`, `ascribe report`, the editor, or the agents' tools, and nothing there counts as acknowledged or baselined. The file is still checked by every other check, and is still built. Any check `[checks]` can set takes `skip`, whatever its level, and a reviewer sees each file put off in `ascribe.toml`. A pattern that matches no file under the content root is advice, `check-skip-unmatched`, at the pattern, so a file renamed or removed doesn't leave a pattern behind.
+The check isn't reported in a file a pattern matches, by `ascribe check`, `ascribe build`, `ascribe report`, the editor, or the agents' tools, and nothing there counts as acknowledged or baselined: an `@intended` for a problem `skip` now covers is reported as unused (`intended-unused`), and a baseline entry for one as matching nothing (`baseline-entry-unmatched`), and each one's fix removes it. The file is still checked by every other check, and is still built. Any check `[checks]` can set takes `skip`, whatever its level, and a reviewer sees each file put off in `ascribe.toml`. It reaches only files under the content root, pages and images: a problem in a file outside it, such as `ascribe.toml`, `ascribe.nav`, or a memo file, is never skipped. A pattern that matches no file under the content root is advice, `check-skip-unmatched`, at the pattern, so a file renamed or removed doesn't leave a pattern behind.
 
 ### `[[intended]]`: acknowledgements
 @id {permalink=true}: intended-acknowledgements
