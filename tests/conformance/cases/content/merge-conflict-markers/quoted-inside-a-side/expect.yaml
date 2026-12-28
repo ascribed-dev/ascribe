@@ -1,0 +1,9 @@
+description: >-
+  One side of a conflict quotes conflict markers in a code block. The
+  conflict already has its own `=======` and `>>>>>>>`, so the quoted ones
+  aren't taken: one error at the `<<<<<<<`, and none for the quoted lines.
+spec: ["2.1"]
+tags: [check]
+
+diagnostics:
+  - {slug: merge-conflict-markers, line: 5}

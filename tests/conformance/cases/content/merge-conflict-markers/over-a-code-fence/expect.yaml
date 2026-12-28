@@ -1,0 +1,9 @@
+description: >-
+  The two sides of a conflict disagree about a code fence, so the parse puts
+  the `=======` and the `>>>>>>>` in a code block. The conflict still takes
+  them: one error at the `<<<<<<<`, which names both lines.
+spec: ["2.1"]
+tags: [check]
+
+diagnostics:
+  - {slug: merge-conflict-markers, line: 7}

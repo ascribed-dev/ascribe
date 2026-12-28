@@ -1966,3 +1966,31 @@ fn a_merge_conflict_names_its_other_markers_and_stands_in_for_the_rest() {
     );
     assert!(all.iter().all(|d| d.severity == Severity::Error));
 }
+
+/// A conflict whose sides disagree about a code fence: the parse puts its
+/// `=======` and `>>>>>>>` in a code block, and the message still names
+/// them. A conflict with its own markers doesn't take the ones a side quotes
+/// in a code block.
+#[test]
+fn a_conflict_over_a_code_fence_names_its_other_markers() {
+    let messages = |body: &str| -> Vec<String> {
+        check_files(&project(&[("docs/index.md", &page(body))]))
+            .into_iter()
+            .map(|d| d.message)
+            .collect()
+    };
+    assert_eq!(
+        messages("<<<<<<< HEAD\n```sh\nrun a\n=======\n```text\nrun b\n>>>>>>> dev\n```\n"),
+        [
+            "a merge conflict is still in this file: `<<<<<<<` here, `=======` on line 8, and `>>>>>>>` on line 11; keep the side you want and delete the three marker lines",
+        ]
+    );
+    assert_eq!(
+        messages(
+            "<<<<<<< HEAD\nA quoted conflict:\n\n```text\n=======\n>>>>>>> theirs\n```\n=======\nB\n>>>>>>> dev\n"
+        ),
+        [
+            "a merge conflict is still in this file: `<<<<<<<` here, `=======` on line 12, and `>>>>>>>` on line 14; keep the side you want and delete the three marker lines",
+        ]
+    );
+}
