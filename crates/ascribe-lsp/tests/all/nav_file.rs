@@ -186,13 +186,13 @@ fn the_parts_problems_have_quick_fixes_that_clear_them() {
         ["nav-part-duplicate", "nav-part-missing", "nav-part-nested"]
     );
     let mut text = typed.to_owned();
-    let mut version = 3;
-    for slug_of in ["nav-part-nested", "nav-part-missing", "nav-part-duplicate"] {
+    for (version, slug_of) in
+        (3..).zip(["nav-part-nested", "nav-part-missing", "nav-part-duplicate"])
+    {
         let offered = actions(&mut client, &nav, slug_of);
         assert_eq!(offered[0]["isPreferred"], true, "{slug_of}'s fix is safe");
         text = applied(&offered[0], &nav, &text);
         client.replace(&nav, version, &text);
-        version += 1;
         client.settle();
         assert!(
             !client.codes(&nav).contains(&slug_of.to_owned()),
