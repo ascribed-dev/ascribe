@@ -52,6 +52,7 @@ Here the sidebar shows Guides, then Start, then the other top sections. Reading 
 
 ## Parts
 @id: parts
+@available: ascribe planned
 
 A large doc set can sort its top sections one level higher, into **parts**: by product, by workflow, or by role. A site shows the parts above the sidebar's groups, as Ascribe's own docs show Write, Publish, and Reference, and each part's groups under it. List the parts in `[[parts]]` tables, each with a `label`, in the order they come, and give each top section's table, and the root's, the part it's in:
 

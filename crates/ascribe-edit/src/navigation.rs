@@ -625,7 +625,13 @@ mod tests {
         // The Pages view doesn't show parts yet: what it rewrites keeps every
         // `part` key where it was, so a section stays in its part.
         let text = "version = 1\n\n[[parts]]\nlabel = \"Write\"\n\n[[parts]]\nlabel = \"Publish\"\n\n[[sections]]\nfolder = \"\"\npart = \"Write\"\n\n[[sections]]\nfolder = \"guides/\"\npart = \"Write\"\n\n[[sections]]\nfolder = \"ref/\"\npart = \"Write\"\n\n[[sections]]\nfolder = \"astro/\"\npart = \"Publish\"\n";
-        let pages = ["index.md", "guides/a.md", "guides/b.md", "ref/api.md", "astro/deploy.md"];
+        let pages = [
+            "index.md",
+            "guides/a.md",
+            "guides/b.md",
+            "ref/api.md",
+            "astro/deploy.md",
+        ];
         let before = navigation(&pages, text);
         let asked = NavChange::MoveSection {
             folder: "ref/".to_owned(),
@@ -646,15 +652,16 @@ mod tests {
         };
         let paged = change(Some(&moved), &made, &asked).expect("the page moves");
         assert!(
-            paged.contains("folder = \"guides/\"\npages = [\"b.md\", \"a.md\"]\npart = \"Write\"\n"),
+            paged
+                .contains("folder = \"guides/\"\npages = [\"b.md\", \"a.md\"]\npart = \"Write\"\n"),
             "{paged}"
         );
         let asked = NavChange::SetLabel {
             folder: "astro/".to_owned(),
             label: Some("Astro".to_owned()),
         };
-        let labeled = change(Some(&paged), &navigation(&pages, &paged), &asked)
-            .expect("the label is set");
+        let labeled =
+            change(Some(&paged), &navigation(&pages, &paged), &asked).expect("the label is set");
         assert!(
             labeled.contains("folder = \"astro/\"\n") && labeled.contains("part = \"Publish\"\n"),
             "{labeled}"

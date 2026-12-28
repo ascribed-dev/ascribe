@@ -768,7 +768,10 @@ part = "Write"
     );
     // The root's group is in Write, and `guides/` was listed after it.
     assert_eq!((root.part, root.after), (0, 0));
-    assert_eq!(root.sections[0].sections[0].part, 0, "a nested section is in its top section's part");
+    assert_eq!(
+        root.sections[0].sections[0].part, 0,
+        "a nested section is in its top section's part"
+    );
     let own: Vec<&str> = root
         .reading_order()
         .into_iter()
@@ -865,7 +868,10 @@ fn without_parts_nothing_changes_and_a_part_with_no_group_is_left_out() {
         ("index.md", page("guide", "Home")),
         ("a/one.md", page("guide", "One")),
     ];
-    let p = project(&files, Some("version = 1\n[[sections]]\nfolder = \"a/\"\npart = \"X\"\n"));
+    let p = project(
+        &files,
+        Some("version = 1\n[[sections]]\nfolder = \"a/\"\npart = \"X\"\n"),
+    );
     let navigation = p.navigation();
     assert!(navigation.parts.is_empty());
     let build = p.model().build("site").expect("a build");

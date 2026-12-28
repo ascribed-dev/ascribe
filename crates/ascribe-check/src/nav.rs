@@ -265,7 +265,8 @@ impl Checker<'_> {
                 .iter()
                 .any(|p| !root.sections.iter().any(|s| s.page.as_ref() == Some(p)));
         for (at, label) in self.navigation.parts.iter().enumerate() {
-            let held = root.sections.iter().any(|s| s.part == at) || (root_group && root.part == at);
+            let held =
+                root.sections.iter().any(|s| s.part == at) || (root_group && root.part == at);
             if held {
                 continue;
             }

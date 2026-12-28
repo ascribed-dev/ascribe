@@ -210,6 +210,7 @@ A page's label is its [`nav-label`](../navigation/index.md#a-page-s-label) when 
 
 ### Parts
 @id: sidebar-parts
+@available: ascribe planned
 
 `sidebarParts(entries, options)`, from `@ascribed/astro/content`, gives the same groups sorted into the project's [parts](../navigation/index.md#parts), for a sidebar that shows the parts above the groups, as a row of links or a menu, and only the current part's groups. It takes the options `sidebar()` takes, and `entry` says which part is current. It returns the parts in order:
 

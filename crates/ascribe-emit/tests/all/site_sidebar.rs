@@ -147,8 +147,8 @@ fn the_docs_sidebar_is_the_fixture_the_site_is_held_to() {
     let navigation = project.navigation();
     let share = navigation.share(&project, &resolved);
 
-    let mut text = serde_json::to_string_pretty(&sidebar(&router, &share))
-        .expect("JSON values serialize");
+    let mut text =
+        serde_json::to_string_pretty(&sidebar(&router, &share)).expect("JSON values serialize");
     text.push('\n');
     let path = repository().join(FIXTURE);
     if std::env::var_os("ASCRIBE_BLESS").is_some() {

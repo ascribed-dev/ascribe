@@ -238,7 +238,12 @@ fn part_problems(project: &Project) -> Vec<(Diagnostic, u32)> {
         .collect()
 }
 
-const PART_PAGES: [&str; 4] = ["index.md", "guides/one.md", "guides/deep/two.md", "ref/api.md"];
+const PART_PAGES: [&str; 4] = [
+    "index.md",
+    "guides/one.md",
+    "guides/deep/two.md",
+    "ref/api.md",
+];
 
 #[test]
 fn a_part_naming_no_part_is_an_error_with_the_closest_label() {
@@ -332,21 +337,40 @@ fn a_part_with_no_section_and_a_table_with_no_part_are_advice() {
     assert_eq!(
         summary,
         [
-            ("nav-part-empty", 7, "no section is in the part `Publish`, so no sidebar shows it"),
-            ("nav-part-missing", 13, "the root section has no `part`, so its group is in `Write`, the first part"),
-            ("nav-part-missing", 20, "`guides/` has no `part`, so it's in `Reference`, the part of the section before it"),
+            (
+                "nav-part-empty",
+                7,
+                "no section is in the part `Publish`, so no sidebar shows it"
+            ),
+            (
+                "nav-part-missing",
+                13,
+                "the root section has no `part`, so its group is in `Write`, the first part"
+            ),
+            (
+                "nav-part-missing",
+                20,
+                "`guides/` has no `part`, so it's in `Reference`, the part of the section before it"
+            ),
         ]
     );
     // Applying both fixes moves nothing, and leaves only the empty part.
     let mut text = nav.to_owned();
-    for (d, _) in found.iter().rev().filter(|(d, _)| d.slug.as_str() == "nav-part-missing") {
+    for (d, _) in found
+        .iter()
+        .rev()
+        .filter(|(d, _)| d.slug.as_str() == "nav-part-missing")
+    {
         let [fix] = d.fixes.as_slice() else {
             panic!("one fix: {:?}", d.fixes);
         };
         text = apply_edits(&text, &fix.edits).expect("the edits apply");
     }
     assert!(text.contains("folder = \"\"\npart = \"Write\"\n"), "{text}");
-    assert!(text.contains("folder = \"guides/\"\npart = \"Reference\"\n"), "{text}");
+    assert!(
+        text.contains("folder = \"guides/\"\npart = \"Reference\"\n"),
+        "{text}"
+    );
     let left: Vec<String> = part_problems(&project(&PART_PAGES, &text))
         .into_iter()
         .map(|(d, _)| d.slug.as_str().to_owned())

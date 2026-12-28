@@ -384,7 +384,10 @@ describe("navigationParts", () => {
   it("leaves out a part with no page", () => {
     const empty: Navigation = {
       version: 1,
-      root: { ...navigation.root, parts: [...(navigation.root.parts ?? []), { label: "Gone", groups: 0 }] },
+      root: {
+        ...navigation.root,
+        parts: [...(navigation.root.parts ?? []), { label: "Gone", groups: 0 }],
+      },
     };
     expect(navigationParts(empty, groups, () => false).map((part) => part.label)).toEqual([
       "Write",
