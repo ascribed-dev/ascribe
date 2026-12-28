@@ -10,6 +10,7 @@ use ascribe_model::{ApiReference, edit_distance, edit_distance_within};
 use crate::index::{FileKind, Target};
 use crate::links::{encode_destination, link_path};
 use crate::project::{Missing, Project, Resolution};
+use crate::slug::{default_slugger, slugger_by_name};
 
 /// How many targets are suggested for one link.
 const CLOSEST: usize = 5;
@@ -33,8 +34,9 @@ pub struct Closest {
 ///   with a heading of the link's `#id`, wherever they are and whatever
 ///   they're called (a page that was renamed or moved keeps its headings),
 ///   then pages within a few edits of the path or of its file name.
-/// - A heading the page lacks: the page's headings, those the id was cut
-///   down from first, then those cut down to it, then the rest, each
+/// - A heading the page lacks: the page's headings, one whose text slugs to
+///   the id but that was given another with `@id` first, then those the id
+///   was cut down from, then those cut down to it, then the rest, each
 ///   closest id first (see [`closest_headings`]).
 /// - A fragment: the pages that include it.
 /// - A file that isn't a page, named with the wrong case: the file.
@@ -56,6 +58,10 @@ pub fn closest_targets(
 struct Ranked {
     targets: Vec<Closest>,
     clear: bool,
+    /// The text of the heading the first target is, when it clearly wins
+    /// because its text slugs to the id written and an `@id` gave it
+    /// another: the link was written to the id it used to have.
+    renamed: Option<String>,
 }
 
 impl Ranked {
@@ -63,6 +69,7 @@ impl Ranked {
         Ranked {
             targets: Vec::new(),
             clear: false,
+            renamed: None,
         }
     }
 
@@ -71,6 +78,7 @@ impl Ranked {
         Ranked {
             clear: targets.len() == 1,
             targets,
+            renamed: None,
         }
     }
 }
@@ -124,6 +132,7 @@ fn ranked(project: &Project, from: &RelPath, target: &Target, resolution: &Resol
                     })
                     .collect(),
                 clear: false,
+                renamed: None,
             }
         }
         Resolution::AssetMissing(Missing::Case(actual)) => Ranked::alone(vec![Closest {
@@ -159,8 +168,9 @@ pub fn closest_fixes(
 /// Offers a broken link's [`closest_fixes`] on `issue`, and, when one target
 /// clearly wins, names it in the message of a `link-id-missing` or a
 /// `link-target-missing` that has no other variant: "did you mean
-/// `keys.md#rotate-keys`?". The concise output and the edit hook show only
-/// the message, so the guess is there without asking for the fixes.
+/// `keys.md#rotate-keys`?", or, for a heading whose old id the link was
+/// written to, says its id now. The concise output and the edit hook show
+/// only the message, so the guess is there without asking for the fixes.
 pub fn offer_closest(
     issue: &mut Issue,
     project: &Project,
@@ -180,7 +190,20 @@ pub fn offer_closest(
         && named.contains(&issue.slug)
         && let Some(first) = ranked.targets.first()
     {
-        issue.variant = Some("closest");
+        match (&ranked.renamed, &first.id) {
+            (Some(heading), Some(id)) if issue.slug == diagnostics::LINK_ID_MISSING => {
+                issue.variant = Some("renamed");
+                issue.args.push(Arg {
+                    name: "heading",
+                    value: heading.clone(),
+                });
+                issue.args.push(Arg {
+                    name: "renamed",
+                    value: id.clone(),
+                });
+            }
+            _ => issue.variant = Some("closest"),
+        }
         issue.args.push(Arg {
             name: "closest",
             value: first.href.clone(),
@@ -232,52 +255,73 @@ fn closest(from: &RelPath, path: &RelPath, id: Option<&str>) -> Closest {
 /// The headings of the page at `path` whose ids are closest to `id`: the
 /// page exists, so its headings are the likely targets, however far.
 ///
-/// An id is often a guess from a heading's first words, so the headings
-/// come in three kinds, each closest id first:
+/// An id is often a guess from a heading's first words, or the id a heading
+/// had before it was given another, so the headings come in four kinds,
+/// each closest id first:
 ///
-/// 1. those `id` was cut down from: each of its words starts one of theirs,
+/// 1. those whose text slugs to `id`, with the project's slugger and
+///    without the number a repeat would get, but that have another id from
+///    `@id`: the link was written before the `@id` was;
+/// 2. those `id` was cut down from: each of its words starts one of theirs,
 ///    in order (`ask-instead` for `ask-instead-of-guessing`);
-/// 2. those cut down to `id` (`sign-webhook-events` for `sign-webhooks`);
-/// 3. the rest.
+/// 3. those cut down to `id` (`sign-webhook-events` for `sign-webhooks`);
+/// 4. the rest.
 ///
 /// The first clearly wins when it's the only one of the first kind there
-/// is, or, with none of the first two, the only one within a few edits and
+/// is, or, with none of the first three, the only one within a few edits and
 /// [`near_enough`] to be the one meant.
 fn closest_headings(project: &Project, from: &RelPath, path: &RelPath, id: &str) -> Ranked {
     let Some(file) = project.file(path) else {
         return Ranked::none();
     };
-    let mut scored: Vec<(u8, usize, String)> = project
+    let slugger =
+        slugger_by_name(&project.model().consumer.slugger).unwrap_or_else(default_slugger);
+    let mut scored: Vec<(u8, usize, String, &str)> = project
         .link_headings(file)
         .into_iter()
         .map(|(_, h)| {
             let candidate = &h.source_id;
-            let kind = if shares_words(id, candidate) {
+            // A fresh scope never numbers, so this is the slug the text
+            // alone gives.
+            let renamed = h.explicit_id.is_some() && slugger.new_scope().slug(&h.text) == id;
+            let kind = if renamed {
                 0
-            } else if shares_words(candidate, id) {
+            } else if shares_words(id, candidate) {
                 1
-            } else {
+            } else if shares_words(candidate, id) {
                 2
+            } else {
+                3
             };
-            (kind, edit_distance(id, candidate), candidate.clone())
+            (
+                kind,
+                edit_distance(id, candidate),
+                candidate.clone(),
+                h.text.as_str(),
+            )
         })
         .collect();
     scored.sort();
     let clear = match scored.as_slice() {
         [] => false,
-        [(kind @ (0 | 1), ..), rest @ ..] => rest.first().is_none_or(|(k, ..)| k != kind),
-        [(_, distance, _), rest @ ..] => {
+        [(kind @ (0..=2), ..), rest @ ..] => rest.first().is_none_or(|(k, ..)| k != kind),
+        [(_, distance, ..), rest @ ..] => {
             let limit = (id.chars().count() / 3).max(3);
-            near_enough(*distance, id) && rest.first().is_none_or(|(_, d, _)| *d > limit)
+            near_enough(*distance, id) && rest.first().is_none_or(|(_, d, ..)| *d > limit)
         }
+    };
+    let renamed = match scored.first() {
+        Some((0, _, _, text)) if clear => Some((*text).to_owned()),
+        _ => None,
     };
     Ranked {
         targets: scored
             .into_iter()
             .take(CLOSEST)
-            .map(|(_, _, id)| closest(from, path, Some(&id)))
+            .map(|(_, _, id, _)| closest(from, path, Some(&id)))
             .collect(),
         clear,
+        renamed,
     }
 }
 
@@ -403,7 +447,11 @@ fn closest_pages(
         .take(CLOSEST)
         .map(|path| closest(from, path, id.filter(|_| has_heading(path))))
         .collect();
-    Ranked { targets, clear }
+    Ranked {
+        targets,
+        clear,
+        renamed: None,
+    }
 }
 
 /// The pages with a heading whose id is `id`, their own or from a fragment

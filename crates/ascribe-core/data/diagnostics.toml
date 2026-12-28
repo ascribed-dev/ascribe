@@ -1059,6 +1059,7 @@ reference = "writing/inline.md#links"
 row = "Links | Target id doesn't exist in the target file (page level)"
 message = "`{path}` has no heading with the id `{id}`"
 messages.closest = "`{path}` has no heading with the id `{id}`; did you mean `{closest}`?"
+messages.renamed = "`{path}` has no heading with the id `{id}`; the heading \"{heading}\" has the id `{renamed}` now, so link to `{closest}`"
 fix = "Fix the `#id`, or give the heading you mean that id with `@id`."
 example.wrong = '''
 ---
