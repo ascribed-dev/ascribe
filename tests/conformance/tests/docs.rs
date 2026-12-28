@@ -223,7 +223,9 @@ fn the_validation_rules_are_current() {
     );
     for (group, _) in RULE_GROUPS {
         assert!(
-            VALIDATION_TABLES.iter().any(|(_, groups)| groups.contains(group)),
+            VALIDATION_TABLES
+                .iter()
+                .any(|(_, groups)| groups.contains(group)),
             "the group {group} is in no table of VALIDATION_TABLES"
         );
     }
