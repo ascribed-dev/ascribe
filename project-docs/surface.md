@@ -1048,6 +1048,7 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `openapi/index.md` | Link to your API reference | how-to |
 | `openapi/no-id.md` | Link to an operation with no id | how-to |
 | `openapi/operation.md` | Show an operation in a page | how-to |
+| `openapi/spec-changes.md` | When the OpenAPI spec changes | concept |
 | `permalinks/command.md` | `ascribe permalinks` | reference |
 | `permalinks/in-your-product.md` | Show the docs in your product | how-to |
 | `permalinks/index.md` | Link to the docs from your product | how-to |
