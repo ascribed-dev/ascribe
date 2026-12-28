@@ -371,7 +371,15 @@
           },
           {
             "href": "/docs/agents/commands/",
-            "label": "ascribe agents and mcp"
+            "label": "ascribe agents"
+          },
+          {
+            "href": "/docs/agents/prompt-and-hook/",
+            "label": "ascribe agents prompt and hook"
+          },
+          {
+            "href": "/docs/agents/mcp-command/",
+            "label": "ascribe mcp"
           }
         ]
       }
