@@ -703,3 +703,34 @@ fn the_differential_check_notices_an_update_that_under_reports() {
         "the stale page result is detected"
     );
 }
+
+/// A page made unreadable, then its folder made a nested project and the
+/// project's own again, is read once it's written: it isn't left out
+/// because it was unreadable before the project was loaded again (#1625).
+#[test]
+fn a_page_unreadable_across_a_nested_project_is_read_when_written() {
+    let models = &LOADED;
+    let mut run = Run::new(true);
+    let asset = Op::Asset {
+        file: 8,
+        content_form: false,
+    };
+    let write = Op::Write {
+        file: 8,
+        front: 0,
+        body: Vec::new(),
+        create: false,
+    };
+    assert_eq!(FILES[8], "docs/nested/ascribe.toml");
+    assert_eq!(SOURCES[8], "nested/page.md");
+    for op in [
+        asset.clone(),
+        Op::Unreadable { file: 8 },
+        asset.clone(),
+        write.clone(),
+        asset,
+        write,
+    ] {
+        run.step(&[op], models);
+    }
+}

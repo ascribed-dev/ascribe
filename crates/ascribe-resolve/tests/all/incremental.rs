@@ -311,6 +311,34 @@ fn a_file_that_becomes_unreadable_is_listed_until_a_change_to_its_path() {
 }
 
 #[test]
+fn a_file_the_index_holds_is_not_removed_when_it_leaves_the_unreadable_list() {
+    // A file system that lists a source as both read and unreadable at
+    // load leaves the project holding it and listing it. An edit that
+    // doesn't change its text takes it off the list, and it stays: it isn't
+    // reported removed (#1625).
+    let spec = ModelSpec::base();
+    let model = spec.model();
+    let layout = Layout::from_model(&model);
+    let mut world = incremental_support::World::default();
+    world
+        .sources
+        .insert(path("guide.md"), "---\ntitle: Guide\n---\n".to_owned());
+    world
+        .unreadable
+        .insert(path("guide.md"), "permission denied".to_owned());
+    let mut inc = IncrementalProject::load(model, layout.clone(), world.disk(&layout));
+    assert!(inc.snapshot().file(&path("guide.md")).is_some());
+    assert_eq!(inc.snapshot().unreadable().len(), 1);
+
+    let affected = inc
+        .apply([edited("guide.md", "---\ntitle: Guide\n---\n")])
+        .unwrap();
+    assert!(affected.removed.is_empty(), "{affected:?}");
+    assert!(inc.snapshot().file(&path("guide.md")).is_some());
+    assert!(inc.snapshot().unreadable().is_empty());
+}
+
+#[test]
 fn renaming_a_heading_updates_the_links_that_show_it() {
     let (mut inc, _) = load(
         &ModelSpec::base(),

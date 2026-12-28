@@ -496,17 +496,18 @@ impl World {
     pub fn apply(&mut self, layout: &Layout, change: &Change) {
         match change {
             Change::Created { path, text } | Change::Edited { path, text } => {
+                // A file written can be read, in a nested project's folder
+                // too: once the folder is the project's own again, the walk
+                // reads it.
+                self.unreadable.remove(path);
                 if self.is_source(layout, path) {
-                    self.unreadable.remove(path);
                     self.put_source(layout, path, text.clone());
                 } else {
                     self.put_file(layout, path);
                 }
             }
             Change::Deleted { path } => {
-                if self.is_source(layout, path) {
-                    self.unreadable.remove(path);
-                }
+                self.unreadable.remove(path);
                 self.remove(layout, path);
             }
             Change::Renamed { from, to } => {
@@ -521,9 +522,7 @@ impl World {
                 } else {
                     None
                 };
-                if self.is_source(layout, from) {
-                    self.unreadable.remove(from);
-                }
+                self.unreadable.remove(from);
                 self.remove(layout, from);
                 if self.is_source(layout, to) {
                     if let Some(text) = text {
@@ -531,6 +530,7 @@ impl World {
                         self.put_source(layout, to, text);
                     }
                 } else {
+                    self.unreadable.remove(to);
                     self.put_file(layout, to);
                 }
             }
