@@ -8,17 +8,23 @@ A guide shows the JSON a request sends and the JSON a response returns, and when
 
 ## Mark an example
 
-Add `request="<link>"` or `response="<link> <status>"` to a `json` block's info string, where `<link>` is a link to the operation, as you'd write it in the page:
+@steps
+1. Declare the spec in `[apis]`, as [Declare the spec](index.md#declare-the-spec) shows.
+2. Add `request="<link>"` or `response="<link> <status>"` to a `json` block's info string, where `<link>` is a link to the operation, as you'd write it in the page:
 
-````markdown
-```json request="../api/openapi.yaml#createUser"
-{ "name": "Ada", "email": "ada@example.com" }
-```
+   ````markdown
+   ```json request="../api/openapi.yaml#createUser"
+   { "name": "Ada", "email": "ada@example.com" }
+   ```
 
-```json response="../api/openapi.yaml#createUser 201"
-{ "id": "u_1", "name": "Ada", "email": "ada@example.com" }
-```
-````
+   ```json response="../api/openapi.yaml#createUser 201"
+   { "id": "u_1", "name": "Ada", "email": "ada@example.com" }
+   ```
+   ````
+
+3. Run `ascribe check`, and fix each disagreement it reports at its place in the block: see [What's checked](#whats-checked).
+
+The marker's parts:
 
 - **The link** is a link to an operation, by its `operationId` or [by its method and path](no-id.md), and it's checked as one: an operation the spec doesn't have is `link-operation-missing`, with the closest operations as its fixes.
 - **A response's status** is written as the spec's key is: `201`, `2XX`, or `default`.

@@ -4,17 +4,23 @@ title: Show an operation in a page
 description: "Put an OpenAPI operation's method, path, and summary in a guide with `@operation`, linked to the operation in your API reference and checked against the spec."
 ---
 
-A guide often names the call it's about before it explains it. `@operation` puts that call in the page, its method, path, and summary as the spec has them, linked to the operation in your published reference, so the line can't drift from the spec:
+A guide often names the call it's about before it explains it. `@operation` puts that call in the page, its method, path, and summary as the spec has them, linked to the operation in your published reference, so the line can't drift from the spec.
 
-```markdown
-## Fetch a user
+@steps
+1. Declare the spec in `[apis]`, as [Declare the spec](index.md#declare-the-spec) shows.
+2. Write `@operation:` and a link to the operation, on a line of its own where the call belongs:
 
-@operation: ../api/openapi.yaml#getUser
+   ```markdown
+   ## Fetch a user
 
-Pass the user's id in the path.
-```
+   @operation: ../api/openapi.yaml#getUser
 
-The site shows `GET /users/{id}: Get a user`, linked to `getUser` in the reference. It needs the spec declared in `[apis]`: see [Link to your API reference](index.md).
+   Pass the user's id in the path.
+   ```
+
+3. Run `ascribe check`, which checks the operation as it checks a link: see [Name the operation](#name-the-operation).
+
+The site shows `GET /users/{id}: Get a user`, linked to `getUser` in the reference.
 
 ## Name the operation
 

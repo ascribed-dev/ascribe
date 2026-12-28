@@ -9,6 +9,13 @@ A product that links to the docs by [permalink](index.md) can show the section t
 
 Every build writes the sections to `_ascribe/help.json` in its site output, beside the list of permalinks. A product copies the file into its own build, looks a permalink up by name, and shows its title, summary, text, or address. A product online can fetch its line's entry from the docs site instead, so a fix to the docs reaches it without a release, and fall back to its bundled copy.
 
+@steps
+1. Give each section the product shows a summary: see [Write the summaries](#writing-summaries).
+2. Set `[consumer] site` in the docs' `ascribe.toml`, and copy `help.json` from the build of the product's docs line into the product's build: see [Bundle your own line's file](#bundling-the-file).
+3. Look a permalink up by name in the product, and show its title, summary, text, or address: see [Read it in the product](#reading-the-file).
+4. For a product online, fetch its line's entry from the docs site first, and fall back to the bundled copy: see [Fetch your line's entry](#fetching-the-entry).
+5. Check the product's names in its CI: see [Check the names in the product's CI](#checking-the-names).
+
 ## What the file holds
 @id: what-the-file-holds
 
