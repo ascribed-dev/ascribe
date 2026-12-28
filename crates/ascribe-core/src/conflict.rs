@@ -30,6 +30,11 @@ pub struct Conflict {
 /// The conflicts in `text`, in order, leaving out the lines for which
 /// `skip` is true: `skip` is given each marker line's start, so a caller
 /// can pass over the lines of code blocks.
+///
+/// `skip` decides only whether a line starts a conflict: a `<<<<<<<`, or a
+/// `>>>>>>>` with no conflict open. Once one is open, its `=======` and
+/// `>>>>>>>` are taken wherever they are, since the two sides can disagree
+/// about a code fence and leave the later markers inside a code block.
 pub fn find(text: &str, skip: impl Fn(usize) -> bool) -> Vec<Conflict> {
     let mut out = Vec::new();
     let mut open: Option<Conflict> = None;
@@ -41,7 +46,8 @@ pub fn find(text: &str, skip: impl Fn(usize) -> bool) -> Vec<Conflict> {
         let Some(marker) = Marker::of(line) else {
             continue;
         };
-        if skip(at) {
+        let starts = marker == Marker::Open || open.is_none();
+        if starts && skip(at) {
             continue;
         }
         let span = Span::new(at, at + line.len());
@@ -185,6 +191,18 @@ mod tests {
     fn skipped_lines_are_passed_over() {
         let text = "<<<<<<< HEAD\n=======\n>>>>>>> dev\n";
         assert!(find(text, |_| true).is_empty());
+    }
+
+    #[test]
+    fn an_open_conflict_takes_its_skipped_markers() {
+        // The two sides disagree about a fence, so the parse puts the
+        // `=======` and the `>>>>>>>` in a code block.
+        let text = "<<<<<<< HEAD\n```sh\na\n=======\n```text\nb\n>>>>>>> dev\n```\n";
+        let found: Vec<_> = find(text, |at| at > 0)
+            .into_iter()
+            .map(|c| (c.start.start(), c.middle, c.end))
+            .collect();
+        assert_eq!(found, vec![(0, Some(21), Some(39))]);
     }
 
     #[test]
