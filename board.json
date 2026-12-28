@@ -12093,16 +12093,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "code-path-missing: notice a page's path with spaces in its name, and one wrapped at a space",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1606",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1606"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVpblw",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1616"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "code-path-missing: notice a page's path with spaces in its name, and one wrapped at a space"
     },
     {
@@ -12112,16 +12110,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ASC037: when a missing id is a heading's slug before its @id, name that heading",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1607",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1607"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVpbmk",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1617"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "ASC037: when a missing id is a heading's slug before its @id, name that heading"
     },
     {
@@ -12136,8 +12132,11 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVpbnA",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1620"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "In review",
       "title": "ascribe search: a heading that is the whole query, word for word, comes first"
     },
     {
@@ -12147,16 +12146,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "ascribe check: report a merge conflict's markers left in a page",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1609",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1609"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVpbng",
       "linked pull requests": [
         "https://github.com/ascribed-dev/ascribe/pull/1618"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "ascribe check: report a merge conflict's markers left in a page"
     },
     {
@@ -12171,8 +12168,11 @@
         "approved": true
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVpboA",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1621"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In review",
       "title": "Say to take the `_` off when a fragment is given a page's frontmatter or linked"
     },
     {
@@ -12182,9 +12182,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Make the docs sidebar's groups collapsible",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1611",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1611"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVphiQ",
       "labels": [
@@ -12194,7 +12192,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1615"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "Make the docs sidebar's groups collapsible"
     },
     {
@@ -12204,9 +12202,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Shorten docs sidebar labels that repeat their group",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1612",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1612"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhVphj4",
       "labels": [
@@ -12216,7 +12212,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1614"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "Shorten docs sidebar labels that repeat their group"
     },
     {
@@ -12234,8 +12230,11 @@
       "labels": [
         "enhancement"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1622"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Add parts to ascribe.nav: a layer above sections"
     },
     {
@@ -12253,6 +12252,22 @@
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "Ready",
       "title": "ascribe search: rank a section that has the query as written above one that only has its word"
+    },
+    {
+      "content": {
+        "body": "From review on PR 1618 (#1609, which adds `merge-conflict-markers`, ASC322). Kyle approved filing it on 28 December 2026.\n\n**What happened, and what you expected:**\n\nThe two sides of a conflict can disagree about a code fence. When they do, the parse puts the later markers inside a code block, and the message names them wrongly. On `main`, take a page where both sides change a fence's language:\n\n````\n<<<<<<< HEAD\n```sh\nrun a\n=======\n```text\nrun b\n>>>>>>> dev\n```\n````\n\nThis reports ASC322's `open` variant, \"with no `=======` or `>>>>>>>` after it\", though both markers are there. It's still one error on the right line, so the page fails as it should. Only the message is wrong.\n\nExpected: the ordinary variant, naming the `=======` and `>>>>>>>` lines.\n\n**Done looks like:**\n\n- `crates/ascribe-check/src/checks/conflict.rs` skips code-block lines only when it decides whether a `<<<<<<<`, or a lone `>>>>>>>`, starts a conflict. Once a conflict is open, it takes the conflict's `=======` and `>>>>>>>` wherever they are, inside a code block or not.\n- Markers that sit wholly inside a fenced or indented code block are still not reported.\n- A conformance case in ASC322's folder in `tests/conformance/cases/` with the example above, where the message names both lines. The existing code-block case still passes.\n- A changelog entry, if `changes/README.md` asks for one for a message fix.\n\n**Touches:** `crates/ascribe-check/src/checks/conflict.rs`, ASC322's folder in `tests/conformance/cases/`.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1623,
+        "repository": "ascribed-dev/ascribe",
+        "title": "ASC322: name a conflict's other markers when its sides disagree about a code fence",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1623",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhVqdsk",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Ready",
+      "title": "ASC322: name a conflict's other markers when its sides disagree about a code fence"
     }
   ]
 }
