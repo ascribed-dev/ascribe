@@ -113,7 +113,7 @@ Set [`[consumer] site`](../content-model/output.md#consumer) in the docs' `ascri
 ## Fetch your line's entry
 @id: fetching-the-entry
 
-A site built with [`@ascribed/astro`](../astro/reference.md#help-entries) serves each entry at an address of its own, as JSON:
+A site built with [`@ascribed/astro`](../astro/one-site.md#help-entries) serves each entry at an address of its own, as JSON:
 
 - **The current line's** beside the permalink's address: `https://docs.quill.dev/go/connect.json`.
 - **An older line's** under the line's number: `https://docs.quill.dev/3.4/go/connect.json`. A permalink's own address always leads to the current line, whose text may describe what a product on 3.4 doesn't do, so a product fetches from its own line's folder.

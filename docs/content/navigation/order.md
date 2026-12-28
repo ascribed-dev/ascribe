@@ -54,5 +54,5 @@ A page that's [`listing: unlisted`](../content-model/index.md#listing-a-page) is
 
 - [Navigation](index.md), the file's keys, the default order, and its problems
 - [Move a site's own list to the navigation](site-list.md), for a site an earlier `init` started with a list of its own
-- [The sidebar](../astro/reference.md#sidebar), `sidebar()` and `neighbors()` in `@ascribed/astro`
+- [The sidebar](../astro/layout.md#sidebar), `sidebar()` and `neighbors()` in `@ascribed/astro`
 - [The navigation contract](../contracts/navigation.md), `_ascribe/nav.json` in the site output

@@ -953,8 +953,10 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `astro/deploy.md` | Deploy the site | how-to |
 | `astro/elements.md` | Element library reference | reference |
 | `astro/index.md` | Publish a site with Astro | how-to |
+| `astro/layout.md` | The layout's components and functions | reference |
 | `astro/more-than-docs.md` | Put the docs in a site with more than the docs | how-to |
-| `astro/reference.md` | `@ascribed/astro` reference | reference |
+| `astro/one-site.md` | Several projects, versions, and permalinks in one site | reference |
+| `astro/reference.md` | The `@ascribed/astro` integration | reference |
 | `astro/serve-markdown.md` | Serve the Markdown versions | how-to |
 | `checks/baseline.md` | The baseline | reference |
 | `checks/check.md` | `ascribe check`, `build`, `preview`, `export`, and `fmt` | reference |

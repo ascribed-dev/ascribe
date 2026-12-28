@@ -21,5 +21,5 @@ A site that an earlier [`npx @ascribed/astro init`](../astro/index.md#set-up-a-s
 
 ## See also
 
-- [The sidebar](../astro/reference.md#sidebar), `sidebar()` and its `nav` option in `@ascribed/astro`
+- [The sidebar](../astro/layout.md#sidebar), `sidebar()` and its `nav` option in `@ascribed/astro`
 - [Navigation](index.md), the file's keys and the default order
