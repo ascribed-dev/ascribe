@@ -54,8 +54,8 @@ ASCRIBE_TODAY=2026-12-31 ascribe check --code recheck-overdue --format concise
 
 In VS Code, the sidebar shows the same thing in two places:
 
-- **This page**'s Health section has a **Review** row: when the page is next due, in the warning color once it's overdue ([This page's rows](../editor/sidebar.md#this-pages-rows)).
-- **The Project view**'s Health section counts **Rechecks overdue** across the project, after **Check Every Build**, and opens the first of them ([The Project view](../editor/sidebar.md#the-project-view)).
+- **This page**'s Health section has a **Review** row: when the page is next due, in the warning color once it's overdue ([This page's rows](../editor/this-page.md#what-healths-rows-measure)).
+- **The Project view**'s Health section counts **Rechecks overdue** across the project, after **Check Every Build**, and opens the first of them ([The Project view](../editor/project-view.md)).
 
 ## Recheck a page
 

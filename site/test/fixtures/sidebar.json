@@ -161,6 +161,22 @@
             "label": "The sidebar and the status bar"
           },
           {
+            "href": "/docs/editor/project-view/",
+            "label": "The Project view"
+          },
+          {
+            "href": "/docs/editor/this-page/",
+            "label": "The This page view"
+          },
+          {
+            "href": "/docs/editor/pages-and-model/",
+            "label": "The Pages and Content model views"
+          },
+          {
+            "href": "/docs/editor/status-bar/",
+            "label": "The status bar and Switch Project"
+          },
+          {
             "href": "/docs/editor/review/",
             "label": "Review in the page preview"
           },

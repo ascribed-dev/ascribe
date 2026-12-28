@@ -51,7 +51,7 @@ Each server uses about 6 MB of memory, plus about 70 KB per page of its project.
 
 ### Commands and output
 
-Commands act on the project that owns the active file: the preview, its **Build** picker, **Switch Build**, review, and **Show Server Output**. The [status bar](sidebar.md#the-status-bar) names that project. The sidebar shows it too, and [Switch Project](sidebar.md#switch-project) lists them all and shows another in the sidebar until a file of another project is active. **Restart Language Server** restarts every project's server that has started. [Commands](settings.md#commands) has the details.
+Commands act on the project that owns the active file: the preview, its **Build** picker, **Switch Build**, review, and **Show Server Output**. The [status bar](status-bar.md) names that project. The sidebar shows it too, and [Switch Project](status-bar.md#switch-project) lists them all and shows another in the sidebar until a file of another project is active. **Restart Language Server** restarts every project's server that has started. [Commands](settings.md#commands) has the details.
 
 Each project's server logs to its own output channel, `Ascribe (<project>)`. The project's name is its folder relative to the workspace folder, such as `Ascribe (handbook/internal)`, or the workspace folder's name for a project at its root. In a workspace with one project, the channel is `Ascribe`.
 
@@ -63,7 +63,7 @@ A server's first line names its version and the `ascribe.toml` it uses, as [the 
 
 **Ascribe: Open Project Settings** opens a tab of the project's own settings: those in its `ascribe.toml`, which everyone working on the project shares, and which the file holds for them all to read, review, and commit. Your editor's settings, the `ascribe.*` ones below, are VS Code's, and the tab links to them.
 
-The tab opens from the Command Palette, from the gear in the [Project view](sidebar.md#the-project-view)'s head, and from the gear in `ascribe.toml`'s title bar. The button is there only on the `ascribe.toml` of a project the extension found: not on one that `ascribe.projects.exclude` leaves out, such as a test fixture's (see [Workspaces with several projects](#workspaces-with-several-projects)). Each project has one tab, titled with the project's name: opening it again shows the tab already open. Closing and reopening `ascribe.toml` changes nothing, since the tab reads the file from the disk while it isn't open. When `ascribe.toml` is deleted or renamed, the project is gone, so the tab says so, and closes when you click it.
+The tab opens from the Command Palette, from the gear in the [Project view](project-view.md)'s head, and from the gear in `ascribe.toml`'s title bar. The button is there only on the `ascribe.toml` of a project the extension found: not on one that `ascribe.projects.exclude` leaves out, such as a test fixture's (see [Workspaces with several projects](#workspaces-with-several-projects)). Each project has one tab, titled with the project's name: opening it again shows the tab already open. Closing and reopening `ascribe.toml` changes nothing, since the tab reads the file from the disk while it isn't open. When `ascribe.toml` is deleted or renamed, the project is gone, so the tab says so, and closes when you click it.
 
 ### Finding a setting
 
@@ -85,7 +85,7 @@ A setting the file leaves out is shown with its default, and changing it adds it
 
 ### Content types, builds, and the rest
 
-A page type, a dimension, a release target, a build, and a source are tables of their own, which the file holds as text for a reviewer to read. Each is a card under its section, **Content types**, **Dimensions**, **Releases**, **Builds**, or **Sources**, with its name, its table (`[types.guide]`), the keys the file sets in it, and its line. **Edit in ascribe.toml** opens the file at its table. `[frontmatter]`, the fields every page type shares, is a card of its own, first under **Content types**, with the fields it declares. Phrases, features, and glossary terms are added, renamed, and found in the [Content model view](sidebar.md#content-model), which **Open Content model** shows.
+A page type, a dimension, a release target, a build, and a source are tables of their own, which the file holds as text for a reviewer to read. Each is a card under its section, **Content types**, **Dimensions**, **Releases**, **Builds**, or **Sources**, with its name, its table (`[types.guide]`), the keys the file sets in it, and its line. **Edit in ascribe.toml** opens the file at its table. `[frontmatter]`, the fields every page type shares, is a card of its own, first under **Content types**, with the fields it declares. Phrases, features, and glossary terms are added, renamed, and found in the [Content model view](pages-and-model.md#content-model), which **Open Content model** shows.
 
 ### Checks
 
@@ -93,7 +93,7 @@ Under **Checks**, the tab lists every check whose level `[checks]` can set ([Set
 
 ## Tasks
 
-The extension adds a task type, `ascribe`, for the jobs that write files: **Build** runs `ascribe build`, **Sync Agent Files** runs `ascribe agents sync`, and **Observe Examples** runs [`ascribe observe`](../examples/tested.md#2-run-the-test-and-commit-what-it-records). Each runs in the terminal, with its output in view as it would be in CI, and with no problem matcher: the Problems panel stays the editor's and [Check Every Build](problems.md#the-problems-panel)'s. The [Project view](sidebar.md#the-project-view)'s Actions run them, and so does **Tasks: Run Task**, where each project has its own, named after the project when the workspace has more than one.
+The extension adds a task type, `ascribe`, for the jobs that write files: **Build** runs `ascribe build`, **Sync Agent Files** runs `ascribe agents sync`, and **Observe Examples** runs [`ascribe observe`](../examples/tested.md#2-run-the-test-and-commit-what-it-records). Each runs in the terminal, with its output in view as it would be in CI, and with no problem matcher: the Problems panel stays the editor's and [Check Every Build](problems.md#the-problems-panel)'s. The [Project view](project-view.md)'s Actions run them, and so does **Tasks: Run Task**, where each project has its own, named after the project when the workspace has more than one.
 
 Each runs the `ascribe` binary the project's language server runs: the `ascribe.path` setting, the project's own `node_modules/.bin/ascribe`, or the one bundled with the extension. Build and Sync Agent Files run in the project's folder, with `--config` naming its `ascribe.toml` when the project isn't the workspace folder. None is offered in Restricted Mode, where the extension runs nothing until you trust the folder.
 

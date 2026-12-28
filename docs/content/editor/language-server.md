@@ -96,10 +96,10 @@ Beside the standard requests, the server answers requests of its own, which the 
 | `ascribe/context` | What's at a position or a selection of a page, so a client knows which actions apply there | `lsp-context.schema.json` |
 | `ascribe/targets` | What an action can point at or use in the project: its pages, headings, fragments, images, snippets, phrases, and the rest | `lsp-targets.schema.json` |
 | `ascribe/edit` | The edit one [action](actions.md) makes to a page | `lsp-edit.schema.json` |
-| `ascribe/inventory` | What the project has and how much each part is used: the [Pages](sidebar.md#pages) and [Content model](sidebar.md#content-model) views | `lsp-inventory.schema.json` |
+| `ascribe/inventory` | What the project has and how much each part is used: the [Pages](pages-and-model.md#pages) and [Content model](pages-and-model.md#content-model) views | `lsp-inventory.schema.json` |
 | `ascribe/settings` | Every setting of `ascribe.toml` with its value, its default, and its line: [Project Settings](settings.md#project-settings) | `lsp-settings.schema.json` |
-| `ascribe/page` | What's known about a page, and what links to and includes the heading at a position: the [This page](sidebar.md#this-page) view | `lsp-page.schema.json` |
-| `ascribe/projectEdit` | One edit to every page of the project, its safe fixes or its formatting: [Edits to the whole project](sidebar.md#edits-to-the-whole-project) | `lsp-project-edit.schema.json` |
+| `ascribe/page` | What's known about a page, and what links to and includes the heading at a position: the [This page](this-page.md) view | `lsp-page.schema.json` |
+| `ascribe/projectEdit` | One edit to every page of the project, its safe fixes or its formatting: [Edits to the whole project](project-view.md#edits-to-the-whole-project) | `lsp-project-edit.schema.json` |
 | `ascribe/buildView` | What a build leaves out of a page: the [build lens](preview.md#the-build-lens) | `lsp-build-view.schema.json` |
 | `ascribe/search` | Where the pages say something, as readers read them: [Search](writing.md#search) | `lsp-search.schema.json` |
 | `ascribe/agentPrompt` | A prompt for an agent about one problem, a file's, or the project's: [Prompt your agent](../agents/prompts.md) | `lsp-agent-prompt.schema.json` |

@@ -109,7 +109,7 @@ A problem with a code file's tags, a `-start` tag never closed, an `-end` with n
 
 ## Formatting
 
-**Format Document** rewrites Ascribe constructs into canonical form, as `ascribe fmt` does. Turn on `ascribe.formatOnSave` to do it on every save. It changes only Ascribe constructs, never how a page renders. [Format Every Page](sidebar.md#edits-to-the-whole-project) formats every page of the project in one edit, left unsaved.
+**Format Document** rewrites Ascribe constructs into canonical form, as `ascribe fmt` does. Turn on `ascribe.formatOnSave` to do it on every save. It changes only Ascribe constructs, never how a page renders. [Format Every Page](project-view.md#edits-to-the-whole-project) formats every page of the project in one edit, left unsaved.
 
 ### Other formatters
 

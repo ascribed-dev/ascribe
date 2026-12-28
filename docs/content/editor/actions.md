@@ -13,7 +13,7 @@ Every action is in four places:
 - The editor's context menu, under **Ascribe**, which lists the actions that apply where the cursor is.
 - The light bulb (`Ctrl+.` / `Cmd+.`), for the actions that rewrite what's at the cursor, beside the quick fixes.
 
-**Insert a phrase** and **Insert a widget** also run from a phrase's or a widget's menu in the [Content model view](sidebar.md#content-model).
+**Insert a phrase** and **Insert a widget** also run from a phrase's or a widget's menu in the [Content model view](pages-and-model.md#content-model).
 
 @include: ../_generated/editor-actions.md
 
@@ -55,4 +55,4 @@ A [memo file](../writing/memo-files.md) says why a section or a block is written
 - **Ascribe: Add a personal memo** does the same in `.ascribe/memos/`, which stays on your machine: see [Personal memos](../writing/memo-files.md#personal-memos).
 - In a memo file, `about:` completes the project's pages, headings, and entries: see [Completion](writing.md#completion).
 
-**This page**'s **Memos** section lists the memos about the heading at the cursor, or the page: see [This page](sidebar.md#this-page).
+**This page**'s **Memos** section lists the memos about the heading at the cursor, or the page: see [This page](this-page.md).

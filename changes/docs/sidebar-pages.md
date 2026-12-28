@@ -1,0 +1,1 @@
+- **The sidebar's views each have a page, with their rules beside them.** The Project view, This page, Pages and Content model, and the status bar with Switch Project each say what they show and when it updates in one place. See [The sidebar and the status bar](docs/content/editor/sidebar.md).
