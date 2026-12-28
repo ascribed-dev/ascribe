@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/permalinks-retire.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/permalinks-retire.schema.json`]({repo}/blob/v{version}/schemas/permalinks-retire.schema.json):
 
-**`PermalinksRetireReport`**: What `ascribe permalinks retire` did.
+### The document
+@id: permalinks-retire-document
+
+What `ascribe permalinks retire` did.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |

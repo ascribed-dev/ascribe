@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/versions-export.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/versions-export.schema.json`]({repo}/blob/v{version}/schemas/versions-export.schema.json):
 
-**`VersionsExportReport`**: What `ascribe versions export --format json` writes: the line, the folder, and what's in it.
+### The document
+@id: versions-export-document
+
+What `ascribe versions export --format json` writes: the line, the folder, and what's in it.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -19,6 +22,14 @@ The fields of [`schemas/versions-export.schema.json`]({repo}/blob/v{version}/sch
 | `search_index_bytes` | `integer` | yes | no | The size of the search index, `search-index.js`, in bytes. |
 | `search_index_large` | `boolean` | yes | no | Whether the search index is large enough that a reader's first search waits for it to load. |
 | `unlinked` | `object[]` | yes | no | Each link written as its text: a link out of the line, or to an address no page of the line has. |
+
+### `unlinked[]`
+@id: versions-export-document-unlinked
+
+Each link written as its text: a link out of the line, or to an address no page of the line has.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `unlinked[].file` | `string` | yes | no | The page it's on, from the project root. |
 | `unlinked[].text` | `string` | yes | no | Its text. |
 | `unlinked[].href` | `string` | yes | no | Where it led. |

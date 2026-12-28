@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/versions-changes.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/versions-changes.schema.json`]({repo}/blob/v{version}/schemas/versions-changes.schema.json):
 
-**`VersionsChangesReport`**: What differs between two lines of one target.
+### The document
+@id: versions-changes-document
+
+What differs between two lines of one target.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -14,7 +17,10 @@ The fields of [`schemas/versions-changes.schema.json`]({repo}/blob/v{version}/sc
 | `removed` | `LineChange[]` | yes | no | What `from` has and `to` doesn't. |
 | `changed` | `LineChange[]` | yes | no | What both have, in a different state. |
 
-**`LineChange`**: Content one line has and another doesn't, or has in another state.
+### `LineChange`
+@id: versions-changes-line-change
+
+Content one line has and another doesn't, or has in another state.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -26,7 +32,15 @@ The fields of [`schemas/versions-changes.schema.json`]({repo}/blob/v{version}/sc
 | `from_state` | `string` | no | no | The state in `from`, for a change of state: a lifecycle state, such as `preview`, or `ga`. |
 | `heading` | `string` | no | no | The heading it's under, or the section's own heading; absent at the top of the page, and for a page. |
 | `in_place_of` | `object` | no | no | For a page added, the page `from` has in its place and `to` doesn't, when `replaces` links the two, either way: the pair is one change, so that page isn't listed as removed. |
+| `to_state` | `string` | no | no | The state in `to`, for a change of state. |
+
+### `LineChange.in_place_of`
+@id: versions-changes-line-change-in-place-of
+
+For a page added, the page `from` has in its place and `to` doesn't, when `replaces` links the two, either way: the pair is one change, so that page isn't listed as removed.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `in_place_of.file` | `string` | yes | no | Its file, from the project root. |
 | `in_place_of.line` | `integer` | yes | no | Its mark's line, from 1. |
 | `in_place_of.page` | `string` | yes | no | Its title, or the file's path when it has none. |
-| `to_state` | `string` | no | no | The state in `to`, for a change of state. |

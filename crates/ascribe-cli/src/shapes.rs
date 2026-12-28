@@ -714,7 +714,7 @@ fn the_docs_show_the_published_schemas() {
              The fields of [`schemas/{file}.schema.json`]({{repo}}/blob/v{{version}}/schemas/{file}.schema.json):\n\n\
              {tables}",
             file = shape.file,
-            tables = fields::tables(shape.title, &schema),
+            tables = fields::tables(shape.file, &schema),
         );
         check(
             &format!("docs/content/_generated/json-{}.md", shape.file),
