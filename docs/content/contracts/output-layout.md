@@ -25,7 +25,7 @@ This contract says where `ascribe build` writes each build's output, how it reco
 - `<emitter>` is `site`, `plain`, or `json`.
 - Each emitter root is complete on its own: its pages, and a copy of every asset they use ([asset contract](assets.md)). Nothing is shared between emitter roots or builds, with one exception: `_ascribe/versions.json` (§1.5), which says what each line of a versioned build knows about the others.
 
-Besides pages and assets, Ascribe writes these files. Each is `generated` in its folder's manifest (§3), and each path is in the emitter root but the last two, which are in `<output-dir>`:
+Besides pages and assets, Ascribe writes these files. Each but the shared manifest itself is `generated` in its folder's manifest (§3), and each path is in the emitter root but the last two, which are in `<output-dir>`:
 
 | File | Section | Written |
 |---|---|---|
@@ -437,4 +437,4 @@ A build writes to a staging directory and replaces the previous output only when
 
 A file listed in a manifest that the user has since edited is still Ascribe's: the next build overwrites or removes it. The output directory is generated; edit the source instead.
 
-**An output no longer declared is left in place.** A build replaces only the outputs it writes, so a `<build>/` folder that `ascribe.toml` no longer declares, such as that of a build removed or renamed, or `site@3.4/` once 3.4 isn't a live line, stays as the last build that wrote it left it, with its manifests. Whatever deploys the output removes it, or deploys only the folders the current builds write.
+**An output no longer declared is left in place, except an archived line's.** A line moved to `[releases.<target>] archived` has its output removed by the next build, through its manifests, so `site@3.4/` goes once 3.4 is archived. Otherwise a build replaces only the outputs it writes, so a `<build>/` folder that `ascribe.toml` no longer declares, such as that of a build removed or renamed, or of a line taken out of `[releases]` altogether, stays as the last build that wrote it left it, with its manifests. Whatever deploys the output removes it, or deploys only the folders the current builds write.
