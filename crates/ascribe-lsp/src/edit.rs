@@ -525,8 +525,8 @@ pub(crate) fn new_problem(
             .map(|f| f.display_path.to_owned())
             .unwrap_or_default()
     };
-    let before = ascribe_check::apply_levels(&before_project.model().checks, before.to_vec());
-    let after = ascribe_check::apply_levels(&after_project.model().checks, after.to_vec());
+    let before = ascribe_check::apply_checks(before_project, before.to_vec());
+    let after = ascribe_check::apply_checks(after_project, after.to_vec());
     let mut counts: BTreeMap<(String, String), usize> = BTreeMap::new();
     for d in &before {
         let key = (file_of(before_project, d), d.code.to_owned());
@@ -878,6 +878,7 @@ mod tests {
                 slug,
                 level: Some(level),
                 limit: None,
+                skip: Vec::new(),
             })
             .collect();
         let sources =

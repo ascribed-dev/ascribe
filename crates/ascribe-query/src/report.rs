@@ -28,7 +28,7 @@ use std::time::Duration;
 use ascribe_check::identity::{self, Identity};
 use ascribe_check::{
     Acknowledged, Acknowledgements, DiagnoseError, Diagnostic, Found, Project, Request,
-    apply_levels, select_builds,
+    apply_checks, select_builds,
 };
 use ascribe_core::{DiagnosticSlug, FileId, Location, RelPath, diagnostics};
 use ascribe_emit::labels::removal_detail;
@@ -1011,7 +1011,7 @@ fn links(project: &Project, options: &Options<'_>) -> Ran<Links> {
         Err(e) => return Ran::NotRun(not_run(&e, LYCHEE_HOW)),
     };
     let model = project.model();
-    let leveled = apply_levels(&model.checks, std::mem::take(&mut found.diagnostics));
+    let leveled = apply_checks(project, std::mem::take(&mut found.diagnostics));
     let observed = found.observed.take();
     let applied = Acknowledgements::of(project).apply_ran(
         model,
@@ -1086,7 +1086,7 @@ fn delivery(project: &Project, site: Option<&str>, tools: &Tools<'_>) -> Ran<Del
         Ok(found) => Ran::Done(Delivery {
             site: site.to_owned(),
             results: found.results,
-            diagnostics: apply_levels(&project.model().checks, found.diagnostics),
+            diagnostics: apply_checks(project, found.diagnostics),
             ..Delivery::default()
         }),
         Err(e) => {

@@ -1,10 +1,12 @@
 //! The levels a project sets in `[checks]`: how loudly each configurable
 //! check speaks.
 
-use ascribe_core::{DiagnosticSlug, diagnostics};
+use std::collections::HashMap;
+
+use ascribe_core::{DiagnosticSlug, FileId, diagnostics};
 use ascribe_model::{CheckLevel, Checks};
 
-use crate::{Diagnostic, Severity};
+use crate::{Diagnostic, Project, Severity};
 
 /// The `limit` a check takes when `[checks]` sets none, for each check that
 /// has one (`ascribe_model::checks::SETTINGS`): characters for `page-size`,
@@ -46,6 +48,45 @@ pub fn apply_levels(checks: &Checks, diagnostics: Vec<Diagnostic>) -> Vec<Diagno
         .collect()
 }
 
+/// The diagnostics of `project` as [`apply_levels`] gives them, without the
+/// ones in a file a check's `skip` matches ([`skip_files`]): what every tool
+/// that reports a project's problems calls.
+pub fn apply_checks(project: &Project, diagnostics: Vec<Diagnostic>) -> Vec<Diagnostic> {
+    let checks = &project.model().checks;
+    let leveled = apply_levels(checks, diagnostics);
+    skip_files(checks, leveled, |file| {
+        project
+            .file(file)
+            .and_then(|f| f.content_path.map(|p| p.as_str().to_owned()))
+    })
+}
+
+/// `diagnostics` without the ones in a file a check's `skip` matches
+/// ([`Checks::skips`]). `path` gives a file's path relative to the content
+/// root, or `None` for a file outside it, such as `ascribe.toml`, which no
+/// `skip` covers.
+pub fn skip_files(
+    checks: &Checks,
+    diagnostics: Vec<Diagnostic>,
+    path: impl Fn(FileId) -> Option<String>,
+) -> Vec<Diagnostic> {
+    if !checks.any_skip() {
+        return diagnostics;
+    }
+    let mut paths: HashMap<FileId, Option<String>> = HashMap::new();
+    diagnostics
+        .into_iter()
+        .filter(|d| {
+            if !checks.has_skip(d.slug) {
+                return true;
+            }
+            let file = d.location.file;
+            let at = paths.entry(file).or_insert_with(|| path(file));
+            !at.as_deref().is_some_and(|at| checks.skips(d.slug, at))
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -70,6 +111,7 @@ mod tests {
                     slug,
                     level,
                     limit: None,
+                    skip: Vec::new(),
                 })
                 .collect(),
             ..Checks::default()

@@ -53,9 +53,22 @@ A check the diagnostics reference marks off by default, such as `summary-missing
 
 In VS Code, the sidebar's [This page](../editor/sidebar.md#this-page) shows a page's size against `page-size`'s limit, measured the same way, whether or not the page is over it.
 
-**Rules.** A key that isn't a check is an unknown key, with the closest check suggested (`model-unknown-key`), and so is a setting the check doesn't have. A check that isn't configurable can't be named (`model-check-not-configurable`). A level is one of the four (`model-invalid-value`). `page-size`'s, `memo-long`'s, `summary-long`'s, `paragraph-long`'s, and `image-stale`'s `limit` is a whole number above 0, and `image-large`'s a size (`model-wrong-type`).
+**Rules.** A key that isn't a check is an unknown key, with the closest check suggested (`model-unknown-key`), and so is a setting the check doesn't have. A check that isn't configurable can't be named (`model-check-not-configurable`). A level is one of the four (`model-invalid-value`). `page-size`'s, `memo-long`'s, `summary-long`'s, `paragraph-long`'s, and `image-stale`'s `limit` is a whole number above 0, and `image-large`'s a size (`model-wrong-type`). `skip` is a list of patterns, each a valid pattern from the content root (`model-wrong-type`, `model-pattern-syntax`).
 
 A mistake in `[checks]`, `[checks.vale]`, or `[checks.links]` doesn't stop the project loading: the entry it's in is ignored, and the rest are in force. `ascribe check`, `ascribe build`, and the editor report it as an error, so the check still fails; `ascribe search`, `outline`, `refs`, `model`, the MCP server's tools, and the other commands that don't check print a warning naming it, and answer. `ascribe agents sync`, run above several projects, warns of each project's mistakes, naming its `ascribe.toml` by its folder, such as `docs/ascribe.toml`.
+
+### Skipping files
+@available: ascribe planned
+
+`skip` puts a check off in a few files and keeps it everywhere else. Its patterns are written from the content root, as [`[project] exclude`](index.md#leaving-files-out)'s are: `"guides/old-setup.md"` for one file, and `"archive/"` for everything in a folder. For example, a project that runs `paragraph-long` as a warning, with a page it means to remove soon:
+
+```toml
+[checks.paragraph-long]
+level = "warning"
+skip = ["guides/old-setup.md"]
+```
+
+The check isn't reported in a file a pattern matches, by `ascribe check`, `ascribe build`, `ascribe report`, the editor, or the agents' tools, and nothing there counts as acknowledged or baselined. The file is still checked by every other check, and is still built. Any check `[checks]` can set takes `skip`, whatever its level, and a reviewer sees each file put off in `ascribe.toml`. A pattern that matches no file under the content root is advice, `check-skip-unmatched`, at the pattern, so a file renamed or removed doesn't leave a pattern behind.
 
 ### `[[intended]]`: acknowledgements
 @id {permalink=true}: intended-acknowledgements

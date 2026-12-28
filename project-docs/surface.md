@@ -120,7 +120,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 
 For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 
-308 in all. By severity: 74 advice, 201 error, 33 warning. By level: 277 file, 31 page. By kind of next step: 64 choose, 26 fix, 15 outside, 14 review, 189 write.
+309 in all. By severity: 75 advice, 201 error, 33 warning. By level: 278 file, 31 page. By kind of next step: 64 choose, 26 fix, 15 outside, 14 review, 190 write.
 
 | Code | Name | Severity | Next step | Message |
 |---|---|---|---|---|
@@ -432,6 +432,7 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC325` | `nav-part-duplicate` | error | fix | the part `{part}` is in ascribe.nav already, earlier in the file; its first table is the one that counts |
 | `ASC326` | `nav-part-empty` | advice | write | no section is in the part `{part}`, so no sidebar shows it |
 | `ASC327` | `nav-part-missing` | advice | fix | `{folder}` has no `part`, so it's in `{part}`, the part of the section before it |
+| `ASC328` | `check-skip-unmatched` | advice | write | `{pattern}` in the `skip` of `{check}` matches no file under the content root, so it puts the check off nowhere |
 
 ## The VS Code extension
 

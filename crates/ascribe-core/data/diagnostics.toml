@@ -5935,3 +5935,19 @@ summary = "`ascribe.nav` has `[[parts]]`, and a top section's table has no `part
 message = "`{folder}` has no `part`, so it's in `{part}`, the part of the section before it"
 messages.root = "the root section has no `part`, so its group is in `{part}`, the first part"
 fix = "Add `part` to the table, naming the part the section belongs in, so that moving a table doesn't move the section to another part. The fix adds the part it's in now, so nothing moves."
+
+[[diagnostic]]
+code = "ASC328"
+slug = "check-skip-unmatched"
+severity = "advice"
+level = "file"
+next = "write"
+evidence = []
+configurable = true
+area = "project"
+spec = "none"
+reference = "content-model/checks.md#skipping-files"
+when = "A pattern in a check's `skip` in `[checks]` matches no file under the content root, so it puts the check off nowhere"
+message = "`{pattern}` in the `skip` of `{check}` matches no file under the content root, so it puts the check off nowhere"
+messages.folder = "`{pattern}` in the `skip` of `{check}` matches no file under the content root, so it puts the check off nowhere; to skip everything in the folder `{pattern}`, write `{pattern}/`"
+fix = "Fix the pattern so it matches the files to skip, written from the content root: `guides/old-setup.md` for one page, and `archive/` or `archive/**` for everything in the folder `archive`. A name with no `/` or wildcard, such as `archive`, matches only a file of that name. Remove the pattern once nothing it named is left in the content root."

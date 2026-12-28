@@ -12,7 +12,7 @@ use crate::baseline::Held;
 use crate::identity::{Identity, identities, identities_in};
 use crate::{
     Acknowledged, Acknowledgements, Baseline, BaselineError, Diagnostic, PageChecker, Project,
-    Reported, Scope, apply_levels, check_all_builds, check_builds, check_file, check_files_with,
+    Reported, Scope, apply_checks, check_all_builds, check_builds, check_file, check_files_with,
 };
 
 /// A build name that isn't a build of the content model.
@@ -249,7 +249,7 @@ impl Request<'_> {
             mut acknowledged,
             builds,
         } = found;
-        let diagnostics = apply_levels(&project.model().checks, diagnostics);
+        let diagnostics = apply_checks(project, diagnostics);
         let (diagnostics, mut baselined) = match baseline {
             Some(baseline) => {
                 let held = self.hold(project, baseline, diagnostics);
@@ -357,7 +357,7 @@ pub fn diagnose<'p>(project: &'p Project, names: &[String]) -> Result<Diagnosed<
     } else {
         check_builds(project, &builds)
     };
-    let diagnostics = apply_levels(&project.model().checks, diagnostics);
+    let diagnostics = apply_checks(project, diagnostics);
     let diagnostics = crate::generated::mark(project, diagnostics);
     let applied =
         Acknowledgements::of(project).apply(project.model(), diagnostics, names.is_empty());
@@ -391,7 +391,7 @@ pub fn count_errors(project: &Project, names: &[String]) -> Result<usize, Unknow
     } else {
         checker.check_builds(&builds)
     });
-    let diagnostics = apply_levels(&project.model().checks, diagnostics);
+    let diagnostics = apply_checks(project, diagnostics);
     let applied =
         Acknowledgements::of(project).apply(project.model(), diagnostics, names.is_empty());
     Ok(applied
@@ -410,7 +410,7 @@ pub fn count_errors_in(project: &Project, build: &Build) -> usize {
     let checker = PageChecker::new(project).errors_only();
     let mut diagnostics = check_files_with(project, Some(&checker));
     diagnostics.extend(checker.check_builds(&[build]));
-    let diagnostics = apply_levels(&project.model().checks, diagnostics);
+    let diagnostics = apply_checks(project, diagnostics);
     Acknowledgements::of(project)
         .apply(project.model(), diagnostics, false)
         .diagnostics
@@ -443,8 +443,7 @@ pub fn diagnose_every_build_in(project: &Project, files: &[RelPath]) -> Vec<Diag
                 || d.related.iter().any(|r| ids.contains(&r.location.file))
         })
         .collect();
-    let diagnostics =
-        crate::generated::mark(project, apply_levels(&project.model().checks, diagnostics));
+    let diagnostics = crate::generated::mark(project, apply_checks(project, diagnostics));
     Acknowledgements::of(project)
         .apply(project.model(), diagnostics, false)
         .diagnostics
@@ -489,8 +488,7 @@ pub fn diagnose_editor_build<'p>(project: &'p Project, files: Option<&[RelPath]>
     };
     // One build: whether an acknowledgement covers nothing in the others
     // can't be told.
-    let diagnostics =
-        crate::generated::mark(project, apply_levels(&project.model().checks, diagnostics));
+    let diagnostics = crate::generated::mark(project, apply_checks(project, diagnostics));
     let applied = Acknowledgements::of(project).apply(project.model(), diagnostics, false);
     Diagnosed {
         diagnostics: applied.diagnostics,

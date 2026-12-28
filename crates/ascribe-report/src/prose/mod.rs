@@ -18,11 +18,11 @@ mod vale;
 use std::path::Path;
 use std::time::Duration;
 
-use ascribe_core::{Applicability, FileId, Fix, Issue, Location, TextEdit, diagnostics};
+use ascribe_core::{Applicability, FileId, Fix, Issue, Location, RelPath, TextEdit, diagnostics};
 use ascribe_model::{CheckLevel, ContentModel, ValeSettings};
 use ascribe_syntax::{ParseOptions, parse};
 
-use ascribe_check::{Diagnostic, Next, Project, Severity, apply_levels};
+use ascribe_check::{Diagnostic, Next, Project, Severity, apply_levels, skip_files};
 
 pub use eject::{EJECTED_CONFIG, EJECTED_STYLES, EjectError, Ejected, eject, ejected_files};
 pub use extract::{Located, Prose};
@@ -124,7 +124,23 @@ pub fn lint_pages(
         Ok(found) => found,
         Err(e) => vec![not_checked(settings, &e)],
     };
-    apply_levels(&model.checks, found)
+    // A page's path from the content root, which `[checks.prose] skip` is
+    // written from.
+    let content_root = RelPath::parse(&model.project.content_root).ok();
+    let content_path = |file: FileId| {
+        let page = pages.iter().find(|p| p.id == file)?;
+        let path = RelPath::parse(page.path).ok()?;
+        let at = match &content_root {
+            Some(root) => path.relative_to(root)?,
+            None => path,
+        };
+        Some(at.as_str().to_owned())
+    };
+    skip_files(
+        &model.checks,
+        apply_levels(&model.checks, found),
+        content_path,
+    )
 }
 
 fn run(

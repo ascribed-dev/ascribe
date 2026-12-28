@@ -18,7 +18,7 @@ Commit `ascribe.baseline` with the docs: a reviewer sees in its diff what a chan
 
 ## What a baseline holds
 
-- **Advice only.** An error makes a page wrong, and a warning is something the project has decided matters, so neither is ever baselined: `ascribe baseline write` leaves them out and says how many. To baseline a check's warnings, lower the check to `"advice"` in [`[checks]`](../content-model/checks.md#22-checks), then run `ascribe baseline write` again. That's a change to `ascribe.toml` a reviewer sees.
+- **Advice only.** An error makes a page wrong, and a warning is something the project has decided matters, so neither is ever baselined: `ascribe baseline write` leaves them out and says how many. To baseline a check's warnings, lower the check to `"advice"` in [`[checks]`](../content-model/checks.md#22-checks), then run `ascribe baseline write` again; to put them off in a few files only, name the files in the check's [`skip`](../content-model/checks.md#skipping-files). Either is a change to `ascribe.toml` a reviewer sees.
 - **By the problem, not its line.** An entry names the problem's check, its file, the text it's reported at, and its order among problems alike in all three, as [the project report](report.md#whats-new-since-the-last-report) tells one problem from another. A problem stays baselined when lines are added above it, and is new, and reported, when the text it's about is edited, which is usually what someone should look at.
 - **Until the check is raised.** An entry whose check the project has since raised to a warning or an error doesn't hide it: the problem is reported at its level, and the entry stays, matched.
 - **Not what `@intended` does.** An [acknowledgement](../writing/directives.md#intended) is one problem, kept for good, with a reason, beside its block. A baseline is many, kept for now, with none. A problem the team means to keep is acknowledged, and pruned from the baseline. [Quieting a problem](check.md#quieting-a-problem) compares the four ways to set one aside.
@@ -54,14 +54,14 @@ Keeps the project's baseline, `ascribe.baseline` beside `ascribe.toml`. The JSON
 @id {permalink=true}: cli-baseline-write
 @summary: Adds every advice-level problem `ascribe check` reports to `ascribe.baseline`, and makes the file when there's none, so a problem stays baselined until it's fixed and pruned. Warnings and errors are never added.
 
-Adds every advice-level problem `ascribe check` reports to `ascribe.baseline`, and makes the file when there's none. The entries it had stay, so a problem stays baselined until it's fixed and pruned. Warnings and errors are never added: it says how many it skipped, and how to baseline one, lowering its check to advice in `[checks]`. A check `[checks]` can't set can't be put off, so of those it says they need fixing, and that `ascribe check --fix` fixes the ones with a safe fix. It writes the whole file in its own form, sorted, so running it twice gives the same file, byte for byte, and two people adding to it rarely change the same line.
+Adds every advice-level problem `ascribe check` reports to `ascribe.baseline`, and makes the file when there's none. The entries it had stay, so a problem stays baselined until it's fixed and pruned. Warnings and errors are never added: it says how many it skipped, and how to put one off: lowering its check to advice in `[checks]`, or naming its file in the check's `skip`. A check `[checks]` can't set can't be put off, so of those it says they need fixing, and that `ascribe check --fix` fixes the ones with a safe fix. It writes the whole file in its own form, sorted, so running it twice gives the same file, byte for byte, and two people adding to it rarely change the same line.
 
 @include: ../_generated/cli-baseline-write-options.md
 
 ```text
 $ ascribe baseline write
 wrote ascribe.baseline: 3 problems in 2 files, 1 added; commit it with the docs
-skipped 1 warning, since a baseline holds advice only; to put one off, lower its check to "advice" in [checks] in ascribe.toml, then run `ascribe baseline write` again
+skipped 1 warning, since a baseline holds advice only; to put one off, lower its check to "advice" in [checks] in ascribe.toml, then run `ascribe baseline write` again, or name its file in the check's `skip` there
 ```
 
 | Code | Meaning |

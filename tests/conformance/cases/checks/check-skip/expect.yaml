@@ -1,0 +1,13 @@
+description: >-
+  A check isn't reported in a file a pattern of its `skip` matches, and is
+  still reported, at its level, everywhere else. A pattern that matches no
+  file under the content root is advice, at the pattern in ascribe.toml: a
+  misspelled folder, and a folder's name written without its `/`, which
+  matches only a file of that name.
+spec: ["7.2"]
+tags: [check]
+
+diagnostics:
+  - {slug: check-skip-unmatched, file: ascribe.toml, line: 16, severity: advice}
+  - {slug: check-skip-unmatched, file: ascribe.toml, line: 17, severity: advice}
+  - {slug: paragraph-long, file: index.md, line: 6, severity: warning}

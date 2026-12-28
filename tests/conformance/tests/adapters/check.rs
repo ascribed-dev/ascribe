@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use ascribe_check::{Acknowledgements, Project, apply_levels, check_files};
+use ascribe_check::{Acknowledgements, Project, apply_checks, check_files};
 use ascribe_conformance::{
     AdapterError, AdapterResult, Case, CaseKind, ConformanceAdapter, Diagnostic, RelatedPlace,
 };
@@ -119,8 +119,7 @@ fn reported(
     diagnostics: Vec<ascribe_check::Diagnostic>,
     unused: bool,
 ) -> Vec<ascribe_check::Diagnostic> {
-    let leveled =
-        ascribe_check::generated::mark(project, apply_levels(&project.model().checks, diagnostics));
+    let leveled = ascribe_check::generated::mark(project, apply_checks(project, diagnostics));
     Acknowledgements::of(project)
         .apply(project.model(), leveled, unused)
         .diagnostics

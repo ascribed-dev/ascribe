@@ -166,7 +166,7 @@ fn write_keeps_what_it_had_adds_only_advice_and_says_what_it_skipped() {
     let out = ascribe(dir.path(), &["baseline", "write", "--force"]);
     assert!(
         stdout(&out).contains(
-            "skipped 1 warning, since a baseline holds advice only; to put one off, lower its check to \"advice\" in [checks] in ascribe.toml, then run `ascribe baseline write` again"
+            "skipped 1 warning, since a baseline holds advice only; to put one off, lower its check to \"advice\" in [checks] in ascribe.toml, then run `ascribe baseline write` again, or name its file in the check's `skip` there"
         ),
         "{}",
         stdout(&out)
@@ -208,7 +208,7 @@ fn write_says_a_check_that_cant_be_set_needs_fixing() {
     assert_eq!(code_of(&out), 0, "{}", stderr(&out));
     assert!(
         stdout(&out).contains(
-            "skipped 2 warnings, since a baseline holds advice only; to put off the 1 whose check can be set, lower it to \"advice\" in [checks] in ascribe.toml, then run `ascribe baseline write` again; the other 1 needs fixing, since its check can't be set in [checks]: `ascribe check --fix` fixes it\n"
+            "skipped 2 warnings, since a baseline holds advice only; to put off the 1 whose check can be set, lower it to \"advice\" in [checks] in ascribe.toml, then run `ascribe baseline write` again, or name its file in the check's `skip` there; the other 1 needs fixing, since its check can't be set in [checks]: `ascribe check --fix` fixes it\n"
         ),
         "{}",
         stdout(&out)

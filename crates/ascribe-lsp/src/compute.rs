@@ -28,8 +28,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 use ascribe_check::identity::Identity;
 use ascribe_check::side_files::SIDE_FILES;
 use ascribe_check::{
-    Acknowledgements, Diagnostic, PageChecker, Project, Registry, Severity, apply_levels,
-    check_file,
+    Acknowledgements, Diagnostic, PageChecker, Project, Registry, Severity, apply_checks,
+    apply_levels, check_file,
 };
 use ascribe_core::path::normalize;
 use ascribe_core::{FileId, LineIndex, RelPath};
@@ -494,10 +494,7 @@ pub(crate) fn compute(job: &Job, still_wanted: &dyn Fn() -> bool) -> Outcome {
                 &job.model,
                 ascribe_check::generated::mark(
                     &project,
-                    apply_levels(
-                        &job.model.checks,
-                        by_file.remove(&file.id).unwrap_or_default(),
-                    ),
+                    apply_checks(&project, by_file.remove(&file.id).unwrap_or_default()),
                 ),
                 false,
             )
@@ -723,10 +720,7 @@ fn run_across(
             acknowledgements
                 .apply(
                     &job.model,
-                    ascribe_check::generated::mark(
-                        project,
-                        apply_levels(&job.model.checks, diagnostics),
-                    ),
+                    ascribe_check::generated::mark(project, apply_checks(project, diagnostics)),
                     false,
                 )
                 .diagnostics,

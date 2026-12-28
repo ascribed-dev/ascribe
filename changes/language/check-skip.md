@@ -1,0 +1,1 @@
+- **`[checks.<check>] skip` puts a check off in the files it names.** The check stays at its level everywhere else, and a pattern that matches no file is advice. See [Skipping files](docs/content/content-model/checks.md#skipping-files).
