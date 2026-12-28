@@ -1096,7 +1096,10 @@ spec = "4.2"
 reference = "writing/inline.md#links"
 row = "Links | Target is a fragment"
 message = "`{path}` is a fragment, which isn't published on its own; link to a page that includes it"
-fix = "Link to a page that includes the fragment."
+messages.name = "`{path}` is a fragment because its name starts with `_`, so it isn't published on its own; link to a page that includes it, or, for a page of its own, which `listing: unlisted` keeps out of the lists, take the `_` off its name"
+messages.folder = "`{path}` is a fragment because it's in `{folder}`, whose name starts with `_`, so it isn't published on its own; link to a page that includes it, or, for a page of its own, move it out of `{folder}`"
+messages.pattern = "`{path}` is a fragment because the `[fragments]` pattern `{pattern}` matches it, so it isn't published on its own; link to a page that includes it, or, for a page of its own, change the pattern"
+fix = "Link to a page that includes the fragment. If the file was meant to be a page of its own, make it one: a file is a fragment because its name, or a folder's, starts with `_`, or because a `[fragments]` pattern matches it, and the message says which. A page with `listing: unlisted` is kept out of the sidebar and the lists, if that's why it was made a fragment."
 example.wrong = '''
 ---
 title: Install Quill
@@ -1414,7 +1417,10 @@ reference = "content-model/index.md#43-fragments"
 row = "Frontmatter | Reserved key (`available`, `variant`, `permalink`, `listing`, `replaces`, `type`, `nav-label`) on a fragment"
 message = "`{key}` is reserved for pages, and fragments can't use it"
 messages.available = "`available` is reserved for pages, and fragments can't use it; write `@available` inside the fragment instead"
-fix = "Remove the key from the fragment's frontmatter. Use `@available` or `@variant` in the fragment's content, or set the key on the pages that include it."
+messages.name = "`{key}` is reserved for pages, and `{path}` is a fragment because its name starts with `_`; for a page of its own, which `listing: unlisted` keeps out of the lists, take the `_` off its name"
+messages.folder = "`{key}` is reserved for pages, and `{path}` is a fragment because it's in `{folder}`, whose name starts with `_`; for a page of its own, move it out of `{folder}`"
+messages.pattern = "`{key}` is reserved for pages, and `{path}` is a fragment because the `[fragments]` pattern `{pattern}` matches it; for a page of its own, change the pattern"
+fix = "Remove the key from the fragment's frontmatter. Use `@available` or `@variant` in the fragment's content, or set the key on the pages that include it. If the file was meant to be a page of its own, make it one: a file is a fragment because its name, or a folder's, starts with `_`, or because a `[fragments]` pattern matches it, and the message says which. A page with `listing: unlisted` is kept out of the sidebar and the lists, if that's why it was made a fragment."
 
 [[diagnostic]]
 code = "ASC052"
