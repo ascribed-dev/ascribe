@@ -979,6 +979,7 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `command/project-files.md` | Files Ascribe writes | reference |
 | `command/questions.md` | `ascribe explain`, `model`, `outline`, and `resolve` | reference |
 | `command/references.md` | `ascribe link`, `refs`, and `rename` | reference |
+| `command/search-ranking.md` | How `ascribe search` ranks sections | reference |
 | `command/search.md` | `ascribe search` | reference |
 | `command/site-output.md` | A page in the site output | reference |
 | `content-model/checks.md` | `ascribe.toml`: checks and the editor | reference |
