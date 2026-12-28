@@ -14,6 +14,7 @@
 //! | `alert` | GitHub's alert syntax, which `@note` replaces |
 //! | `content` | A page's description and recheck date, code blocks' languages |
 //! | `comment` | HTML comments, which a memo would keep out of the published page |
+//! | `conflict` | A merge conflict's markers, which stand in for the file's other checks |
 //! | `memo` | Container memos that say nothing |
 //! | `mentions` | A page's path in code marks, and a section named in quotes beside a link |
 //! | `opening` | A page that doesn't open with a paragraph |
@@ -28,6 +29,7 @@ mod alert;
 mod attrs;
 mod avail;
 mod comment;
+pub(crate) mod conflict;
 mod content;
 mod frontmatter;
 mod memo;
@@ -135,6 +137,19 @@ pub fn check_file(project: &Project, file: &SourceFile) -> Vec<Diagnostic> {
         .with_file(file.id)
         .with_note_types(model.notes.iter().map(|n| n.name.clone()).collect());
     let doc = parse(&file.text, &options);
+    // A file still in conflict is two versions at once: its markers are its
+    // one problem until the conflict is resolved.
+    if !model.checks.is_off(diagnostics::MERGE_CONFLICT_MARKERS) {
+        let conflicts = conflict::in_document(&file.text, &doc.blocks);
+        if !conflicts.is_empty() {
+            return conflicts
+                .iter()
+                .map(|c| {
+                    Diagnostic::from_issue(&ascribe_core::conflict::issue(c, &file.text, file.id))
+                })
+                .collect();
+        }
+    }
     let mut cx = Ctx {
         project,
         model,

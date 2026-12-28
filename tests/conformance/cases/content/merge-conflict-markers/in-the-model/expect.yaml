@@ -1,0 +1,8 @@
+description: >-
+  A merge conflict left in `ascribe.toml` is reported at its `<<<<<<<` line,
+  in place of the TOML error it causes.
+spec: ["2.1", "7.1"]
+tags: [model]
+
+diagnostics:
+  - {slug: merge-conflict-markers, file: ascribe.toml, line: 3}

@@ -1,0 +1,7 @@
+description: >-
+  With the check off, a file's markers are text again, and its other checks
+  run: the `=======` line is a heading's underline.
+spec: ["2.1", "7.2"]
+tags: [check]
+
+diagnostics: []

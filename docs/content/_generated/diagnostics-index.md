@@ -303,3 +303,4 @@
 | [ASC319](../checks/diagnostics/project-checks.md#ASC319) | `nav-section-empty` | Advice | File | write |
 | [ASC320](../checks/diagnostics/project-checks.md#ASC320) | `type-paths-unmatched` | Advice | File | write |
 | [ASC321](../checks/diagnostics/pages.md#ASC321) | `type-paths-overlap` | Error | File | choose |
+| [ASC322](../checks/diagnostics/content-checks.md#ASC322) | `merge-conflict-markers` | Error | File | write |

@@ -120,7 +120,7 @@ For authors. Read from `docs/content/content-model/`, `docs/content/_fragments/c
 
 For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 
-302 in all. By severity: 72 advice, 197 error, 33 warning. By level: 271 file, 31 page. By kind of next step: 63 choose, 23 fix, 15 outside, 14 review, 187 write.
+303 in all. By severity: 72 advice, 198 error, 33 warning. By level: 272 file, 31 page. By kind of next step: 63 choose, 23 fix, 15 outside, 14 review, 188 write.
 
 | Code | Name | Severity | Next step | Message |
 |---|---|---|---|---|
@@ -426,6 +426,7 @@ For people and agents. Read from `crates/ascribe-core/data/diagnostics.toml`.
 | `ASC319` | `nav-section-empty` | advice | write | `{folder}` has no pages in it or under it, so the sidebar leaves it out until it has one |
 | `ASC320` | `type-paths-unmatched` | advice | write | `{pattern}` in the `paths` of `{type}` matches no page under the content root, so it gives no page the type |
 | `ASC321` | `type-paths-overlap` | error | choose | `{page}` matches the `paths` of both `{first}` and `{second}`, so it has no type |
+| `ASC322` | `merge-conflict-markers` | error | write | a merge conflict is still in this file: `<<<<<<<` here, `=======` on line {middle}, and `>>>>>>>` on line {end}; keep the side you want and delete the three marker lines |
 
 ## The VS Code extension
 

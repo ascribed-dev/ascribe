@@ -400,6 +400,12 @@ impl<'s> Loader<'s> {
         let parsed = match DeTable::parse(self.src) {
             Ok(t) => t,
             Err(e) => {
+                // A merge conflict's markers are what's wrong, said plainly.
+                let conflicts = ascribe_core::conflict::issues(self.src, self.file);
+                if !conflicts.is_empty() {
+                    self.issues.extend(conflicts);
+                    return None;
+                }
                 let span = e
                     .span()
                     .map_or(Span::empty(0), |r| Span::new(r.start, r.end));
