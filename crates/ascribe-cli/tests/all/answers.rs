@@ -2250,8 +2250,12 @@ fn search_lists_a_better_match_of_a_type_that_comes_after_first() {
     );
     // The record's other section, with one word, comes after the guides,
     // under the line.
-    let line = text.find("From pages of type `record`:\n").expect("the line");
-    let themes = text.find("docs/retired.md:10:").expect("the themes section");
+    let line = text
+        .find("From pages of type `record`:\n")
+        .expect("the line");
+    let themes = text
+        .find("docs/retired.md:10:")
+        .expect("the themes section");
     assert!(line < themes, "{text}");
     for guide in ["docs/setup.md:", "docs/accounts.md:"] {
         let at = text.find(guide).expect("a guide");
@@ -2259,7 +2263,11 @@ fn search_lists_a_better_match_of_a_type_that_comes_after_first() {
     }
     assert_eq!(text.matches("From pages").count(), 1, "{text}");
     // When the record's sections are all above the guides, there's no line.
-    let first = stdout(&run(site, &["search", "offline sync retired", "--limit", "1"], 0));
+    let first = stdout(&run(
+        site,
+        &["search", "offline sync retired", "--limit", "1"],
+        0,
+    ));
     assert!(!first.contains("From pages"), "{first}");
 }
 

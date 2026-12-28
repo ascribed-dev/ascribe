@@ -2896,7 +2896,11 @@ mod after {
             ["guides/changes.md", "records/retired.md#offline-sync"],
             "{listed:?}"
         );
-        assert!(ranked.sections[2..].iter().all(|s| !s.after && !s.lacks.is_empty()));
+        assert!(
+            ranked.sections[2..]
+                .iter()
+                .all(|s| !s.after && !s.lacks.is_empty())
+        );
     }
 
     #[test]
