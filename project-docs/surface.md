@@ -6,17 +6,17 @@ Everything a person or an agent touches, read from where the code declares it. I
 
 ## The command line
 
-For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `docs/content/_generated/cli-global-options.md`, `docs/content/command/index.md`, `docs/content/agents/commands.md`, `docs/content/checks/baseline.md`, `docs/content/checks/check.md`, `docs/content/checks/report-command.md`, `docs/content/checks/vale-command.md`, `docs/content/command/init.md`, `docs/content/command/questions.md`, `docs/content/command/references.md`, `docs/content/command/search.md`, `docs/content/editor/language-server.md`, `docs/content/examples/sources.md`, `docs/content/permalinks/command.md`, `docs/content/publishing/addresses.md`, `docs/content/review/diff.md`, `docs/content/templates/command.md`, `docs/content/versions/release.md`.
+For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `docs/content/_generated/cli-global-options.md`, `docs/content/command/index.md`, `docs/content/agents/commands.md`, `docs/content/checks/baseline.md`, `docs/content/checks/check.md`, `docs/content/checks/report-command.md`, `docs/content/checks/vale-command.md`, `docs/content/command/build.md`, `docs/content/command/fmt.md`, `docs/content/command/init.md`, `docs/content/command/preview.md`, `docs/content/command/questions.md`, `docs/content/command/references.md`, `docs/content/command/search.md`, `docs/content/editor/language-server.md`, `docs/content/examples/sources.md`, `docs/content/permalinks/command.md`, `docs/content/publishing/addresses.md`, `docs/content/review/diff.md`, `docs/content/templates/command.md`, `docs/content/versions/release.md`.
 
 | Command | What it's for | Arguments and options | `--format` |
 |---|---|---|---|
 | `ascribe init` | Starts a project: writes its first `ascribe.toml` and `ascribe.addresses`, and makes the folder its pages go in, `docs/`. | `[DIR] [--templates] [--content-root <DIR>] [--local] [--dry-run] [--force]` | `text`, `json` |
 | `ascribe new` | Starts a page of a type from the type's template, with its `type` and `title` set, as a draft, as **New Page** does, and writes it where `PATH` says. | `TYPE PATH [--title <TITLE>] [--dry-run] [--force]` | `text`, `json` |
 | `ascribe check` | Checks every source file for problems, without building anything: every file-level problem, then the page-level ones for **every build** in `ascribe.toml`. | `[PATHS]... [--stdin] [--path <PATH>] [--build <NAME>]... [--editor-build] [--code <CODE>]... [--summary] [--limit <N>] [--exit-code[=error\|warning]] [--deny-warnings] [--base <REV>] [--base-exact] [--fix] [--type <NAME>] [--dry-run] [--force] [--vale] [--no-baseline]` | `text`, `concise`, `json`, `github`, `prompt` |
-| `ascribe fmt` |  | `[--check] [--dry-run] [--force] [PATHS]...` | `text`, `json`, `github` |
-| `ascribe build` |  | `[--build <NAME>]... [--emit site,plain,json] [--anchors] [--no-baseline]` | `text`, `json` |
-| `ascribe preview` |  | `[--build <NAME>] [--port <PORT>] [--open]` |  |
-| `ascribe export` |  | `[--build <NAME>] --to <DIR>` | `text`, `json` |
+| `ascribe fmt` | Rewrites Ascribe constructs into canonical form: the spacing of directive lines and attribute blocks, attribute order, quoting, and blank lines between directives and their blocks. | `[--check] [--dry-run] [--force] [PATHS]...` | `text`, `json`, `github` |
+| `ascribe build` | Checks the project, then writes each build's outputs. | `[--build <NAME>]... [--emit site,plain,json] [--anchors] [--no-baseline]` | `text`, `json` |
+| `ascribe preview` | Shows a build's pages as readers see them, with nothing but the `ascribe` command: no Node, no editor, and no Astro. | `[--build <NAME>] [--port <PORT>] [--open]` |  |
+| `ascribe export` | Renders a build once into a folder of HTML that needs nothing else, for documentation that's read from a disk or a file share and never published. | `[--build <NAME>] --to <DIR>` | `text`, `json` |
 | `ascribe diff` | Shows what changed between a git revision and the working tree, as readers will see it: which pages of each build changed, and which blocks on them were added, removed, changed, or moved. | `[PAGE] [--base <REV>] [--base-exact] [--build <NAME>]... [--exit-code] [--pages-only]` | `text`, `json`, `html`, `prompt` |
 | `ascribe drift` | Lists the pages whose code examples changed between a git revision and the working tree, and whether the words around them changed too, and the pages whose examples no longer resolve. | `[--base <REV>] [--build <NAME>]... [--exit-code]` | `text`, `json`, `markdown` |
 | `ascribe report` | Reports what state a project is in, section by section: what's too slow, needs the network, or is too broad for `ascribe check`. | `[SECTION]... [--build <NAME>]... [--not-listed] [--site <URL>] [--limit <N>] [--recheck] [--no-history] [--no-baseline] [--exit-code[=advice\|warning\|error]]` | `text`, `markdown`, `json`, `prompt` |
@@ -972,10 +972,14 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `checks/external-links.md` | Check external links | how-to |
 | `checks/report-command.md` | `ascribe report` | reference |
 | `checks/report.md` | Act on the project report | how-to |
+| `checks/set-aside.md` | Set a problem aside | reference |
 | `checks/vale-command.md` | `ascribe vale` | reference |
 | `checks/vale.md` | Check prose with Vale | how-to |
+| `command/build.md` | `ascribe build` | reference |
+| `command/fmt.md` | `ascribe fmt` | reference |
 | `command/index.md` | Command reference | reference |
 | `command/init.md` | `ascribe init` | reference |
+| `command/preview.md` | `ascribe preview` and `export` | reference |
 | `command/project-files.md` | Files Ascribe writes | reference |
 | `command/questions.md` | `ascribe explain`, `model`, `outline`, and `resolve` | reference |
 | `command/references.md` | `ascribe link`, `refs`, and `rename` | reference |
