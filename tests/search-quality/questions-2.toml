@@ -150,7 +150,7 @@ query = "vscode plugin"
 pages = ["editor/index.md"]
 [[question]]
 query = "neovim"
-pages = ["editor/language-server.md"]
+pages = ["editor/other-editors.md"]
 [[question]]
 query = "autocomplete"
 pages = ["editor/writing.md"]

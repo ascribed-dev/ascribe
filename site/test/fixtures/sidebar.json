@@ -173,8 +173,12 @@
             "label": "Workspaces, settings, tasks, and commands"
           },
           {
-            "href": "/docs/editor/language-server/",
-            "label": "The language server"
+            "href": "/docs/editor/other-editors/",
+            "label": "Set up another editor"
+          },
+          {
+            "href": "/docs/editor/lsp-protocol/",
+            "label": "The language server's protocol"
           }
         ]
       },
