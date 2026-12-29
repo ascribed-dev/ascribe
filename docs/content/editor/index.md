@@ -42,6 +42,10 @@ Each of the extension's features is on the page for what you're doing with it:
 - [Actions, new pages, and memos](actions.md): the actions that write Ascribe for you, starting a page from its template, and memo files.
 - [The preview and builds](preview.md): the page preview, the site preview, the build you're looking at, and the build lens.
 - [The sidebar and the status bar](sidebar.md): the Project, This page, Pages, and Content model views, the status bar item, and switching the project they show.
+  - [The Project view](project-view.md): the project's build, actions, and Health's counts, and edits to the whole project.
+  - [The This page view](this-page.md): what's known about the active page, its connections, and its memos.
+  - [The Pages and Content model views](pages-and-model.md): the navigation and fragments, and what `ascribe.toml` declares.
+  - [The status bar and Switch Project](status-bar.md): the status bar item, choosing the project, and what shows while a server isn't running.
 - [Review in the page preview](review.md): what changed against a base, the Review view, and a pull request's comments.
 - [Agents in the editor](agents.md): prompting your agent to fix a problem, and the tools and skill an agent in VS Code gets.
 - [Workspaces, settings, tasks, and commands](settings.md): several projects in one workspace, Project Settings, the tasks, and every setting and command.

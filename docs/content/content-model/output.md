@@ -72,7 +72,7 @@ A versioned build's outputs, their names and addresses, and what each line keeps
 
 What each value tells search engines and agents is in [Search engines and crawlers](../publishing/index.md#how-a-page-is-listed).
 
-In VS Code, the sidebar's [This page](../editor/sidebar.md#this-page) says whether a page is listed, and which rule says so; choosing the row opens the rule.
+In VS Code, the sidebar's [This page](../editor/this-page.md) says whether a page is listed, and which rule says so; choosing the row opens the rule.
 
 In the editor, `listing:` in a page's frontmatter completes its three values, and hovering it says which rule the page is under. A page looser than its rule has a quick fix that removes its `listing`.
 

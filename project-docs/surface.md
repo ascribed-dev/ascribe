@@ -1030,11 +1030,15 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `editor/index.md` | Editing | reference |
 | `editor/lsp-protocol.md` | The language server's protocol | reference |
 | `editor/other-editors.md` | Set up another editor | how-to |
+| `editor/pages-and-model.md` | The Pages and Content model views | reference |
 | `editor/preview.md` | The preview and builds | reference |
 | `editor/problems.md` | Problems and fixes | reference |
+| `editor/project-view.md` | The Project view | reference |
 | `editor/review.md` | Review in the page preview | reference |
 | `editor/settings.md` | Editor workspaces, settings, tasks, and commands | reference |
 | `editor/sidebar.md` | The sidebar and the status bar | reference |
+| `editor/status-bar.md` | The status bar and Switch Project | reference |
+| `editor/this-page.md` | The This page view | reference |
 | `editor/writing.md` | Writing in the editor | reference |
 | `examples/docs-repository.md` | Keep the docs in another repository | how-to |
 | `examples/drift-command.md` | `ascribe drift` | reference |

@@ -21,11 +21,11 @@ While `ascribe.toml` doesn't load, its problems are the only ones shown: every o
 
 The Problems panel lists problems only for the projects whose language server is running. A project whose server hasn't started shows nothing there, even if it has problems: see [When servers start](settings.md#when-servers-start) for what starts one. Open one of its files, or set `ascribe.startServers` to `"all"`, to see them.
 
-A problem only another build has, such as a link to a page that build leaves out, isn't in the Problems panel until you check every build. While a project has several builds and the panel holds the editor build's problems alone, the [status bar](sidebar.md#the-status-bar) says so: **docs · site · problems: this build only**.
+A problem only another build has, such as a link to a page that build leaves out, isn't in the Problems panel until you check every build. While a project has several builds and the panel holds the editor build's problems alone, the [status bar](status-bar.md) says so: **docs · site · problems: this build only**.
 
 **Ascribe: Check Every Build** (also **Check every build** in the status bar's menu) runs `ascribe check` over every build of the active file's project, as it reads the files on disk. It adds the problems the server doesn't show to the Problems panel: those of other builds, each naming the builds it's in (`only in build cloud`), and those of the checks the editor doesn't run, such as `image-unused`. It says how many problems it found in all, and how many it added.
 
-When a file changes, the problems it added to that file go, since they may have moved, and the status bar says the panel covers the editor's build alone again, until you run it again. A change to any file of the project counts, not only its pages: `ascribe.nav`, `ascribe.permalinks`, and its memos and templates too. The [Project view](sidebar.md#the-project-view) counts the problems it found, and says when the count is out of date. In a workspace with several projects and no file of one active, it asks which project to check.
+When a file changes, the problems it added to that file go, since they may have moved, and the status bar says the panel covers the editor's build alone again, until you run it again. A change to any file of the project counts, not only its pages: `ascribe.nav`, `ascribe.permalinks`, and its memos and templates too. The [Project view](project-view.md) counts the problems it found, and says when the count is out of date. In a workspace with several projects and no file of one active, it asks which project to check.
 
 An agent that reads the Problems panel sees the same: before calling a project clean, check every build, or run `ascribe check`, which checks every build.
 
@@ -59,7 +59,7 @@ Many problems offer a fix (the light bulb, or `Ctrl+.` / `Cmd+.`):
 
 **Source Action… → Apply the safe fixes in this page** applies, in one edit, every fix marked safe for the problems the editor shows in a page or a fragment, and leaves the rest. A safe fix is one such as linking to a page's file instead of its route, or removing an empty memo. It takes them as [`ascribe check --fix`](../checks/check.md#applying-the-safe-fixes) does: when two fixes would edit the same text, it applies the first and leaves the other's problem for the next run.
 
-The actions bar lists it first among its fixes when the page has two or more. A problem that takes every build to tell, such as an acknowledgement that covers nothing, isn't one the editor shows, so `ascribe check --fix` is where its fix is applied. To apply the safe fixes in every page of the project at once, use [Apply Every Safe Fix](sidebar.md#edits-to-the-whole-project).
+The actions bar lists it first among its fixes when the page has two or more. A problem that takes every build to tell, such as an acknowledgement that covers nothing, isn't one the editor shows, so `ascribe check --fix` is where its fix is applied. To apply the safe fixes in every page of the project at once, use [Apply Every Safe Fix](project-view.md#edits-to-the-whole-project).
 
 To apply them each time you save a page, set `editor.codeActionsOnSave` for Markdown in your settings. Nothing sets it for you:
 
