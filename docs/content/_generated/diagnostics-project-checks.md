@@ -7,7 +7,7 @@
 [Advice](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) in the page's `intended` frontmatter · [SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)
 
 @summary
-**When:** No other page the build publishes links to the page or includes it. Index pages (`index.md`), and a build's only page, aren't reported. The message says what reaches the page: only the sidebar, or, for a page that's `unlisted`, nothing but its address.
+No other page the build publishes links to the page or includes it. Index pages (`index.md`), and a build's only page, aren't reported. The message says what reaches the page: only the sidebar, or, for a page that's `unlisted`, nothing but its address.
 
 **Message:** no other page links to this page or includes it, so readers reach it only through the sidebar
 
@@ -21,7 +21,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) in the page's `intended` frontmatter · [SPEC §4.2]({repo}/blob/main/SPEC.md#42-include)
 
 @summary
-**When:** No file includes the fragment.
+No file includes the fragment.
 
 **Message:** no file includes this fragment, so nothing publishes it
 
@@ -35,7 +35,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) in `[[intended]]` · [SPEC §5.1]({repo}/blob/main/SPEC.md#51-phrases)
 
 @summary
-**When:** No file writes the phrase, in its text or in a frontmatter field that takes phrases.
+No file writes the phrase, in its text or in a frontmatter field that takes phrases.
 
 **Message:** no file uses the phrase `{key}`
 
@@ -49,7 +49,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) in `[[intended]]` · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
 @summary
-**When:** No availability spec names the feature: no `@available`, table row's `available`, or page's `available`.
+No availability spec names the feature: no `@available`, table row's `available`, or page's `available`.
 
 **Message:** no file uses the feature `{key}`
 
@@ -63,7 +63,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) with `@intended` above the block, or under the heading for a heading · [SPEC §5.4]({repo}/blob/main/SPEC.md#54-glossary-terms)
 
 @summary
-**When:** The term, and each of its aliases, appears in no other page's prose, and no link names its heading.
+The term, and each of its aliases, appears in no other page's prose, and no link names its heading.
 
 **Message:** the glossary term `{term}` appears in no other file's prose, and no link names its heading, so it's never linked
 
@@ -91,7 +91,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) in `[[intended]]` · [SPEC §5.3]({repo}/blob/main/SPEC.md#53-images)
 
 @summary
-**When:** An image file under the content root is larger than the limit: 500 KB, or `[checks.image-large] limit`.
+An image file under the content root is larger than the limit: 500 KB, or `[checks.image-large] limit`.
 
 **Message:** `{path}` is \{size}, over the \{limit} limit for an image
 
@@ -105,7 +105,7 @@
 [Advice](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §2.2]({repo}/blob/main/SPEC.md#22-pages-and-fragments)
 
 @summary
-**When:** Two pages the build publishes have the same title, ignoring case.
+Two pages the build publishes have the same title, ignoring case.
 
 **Message:** `{title}` is also the title of \{others}, so readers can't tell the pages apart in search results or a list of pages
 
@@ -119,7 +119,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) in `[[intended]]` · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
 @summary
-**When:** A feature's availability names a version for every target, each target lists its lines in `[releases]`, and no version is later than its target's current line.
+A feature's availability names a version for every target, each target lists its lines in `[releases]`, and no version is later than its target's current line.
 
 **Message:** feature `{key}` names releases up to \{version}, and the current line of `{target}` is \{current}, so what it marks has shipped
 
@@ -133,7 +133,7 @@
 [Advice](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §9.4]({repo}/blob/main/SPEC.md#94-outputs)
 
 @summary
-**When:** Two pages the build publishes have the same description, ignoring case.
+Two pages the build publishes have the same description, ignoring case.
 
 **Message:** this is also the description of \{others}, so a search result, a link preview, and `llms.txt` say the same of each page, and a reader can't tell which one they want
 
@@ -147,7 +147,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
 @summary
-**When:** A version is in a line between two of its target's declared lines, and that line isn't declared.
+A version is in a line between two of its target's declared lines, and that line isn't declared.
 
 **Message:** `{version}` is in the line `{line}`, which `[releases.{target}]` doesn't declare; declare it, or correct the number to `{older}` or `{newer}`
 
@@ -175,7 +175,7 @@
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
 @summary
-**When:** Every build that publishes a mark's content is versioned by its target, or filtered for it at a version in the window or after it, and the content is in no live or planned line of the target.
+Every build that publishes a mark's content is versioned by its target, or filtered for it at a version in the window or after it, and the content is in no live or planned line of the target.
 
 **Message:** `{entry}` leaves the content out of every live and planned line of `{target}`, the oldest being `{oldest}`, so no output has it
 
@@ -189,7 +189,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A live line's date in `[releases.<target>.ends]` is before the day the check runs as: today in UTC, or `ASCRIBE_TODAY`.
+A live line's date in `[releases.<target>.ends]` is before the day the check runs as: today in UTC, or `ASCRIBE_TODAY`.
 
 **Message:** support for `{target}` \{line} ended on \{date}, and the line is still live
 
@@ -203,7 +203,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.7]({repo}/blob/main/SPEC.md#77-memo-files)
 
 @summary
-**When:** No block of what a memo file's `about` names holds its `quote`.
+No block of what a memo file's `about` names holds its `quote`.
 
 **Message:** no block of `{about}` has the words this memo quotes, so it's on the \{place} and no block
 
@@ -217,7 +217,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.7]({repo}/blob/main/SPEC.md#77-memo-files)
 
 @summary
-**When:** A memo file's body is longer than the limit: 2,000 characters, or `[checks.memo-long] limit`.
+A memo file's body is longer than the limit: 2,000 characters, or `[checks.memo-long] limit`.
 
 **Message:** this memo is \{length} characters, over the \{limit} limit
 
@@ -259,7 +259,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [outside](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · Ascribe's own, not in SPEC
 
 @summary
-**When:** `ascribe.baseline` has an entry that no problem of the project matches any more: the problem was fixed, or the text it was about changed. Reported at the entry's line, when `ascribe check` reads the baseline and checks the whole project for every build.
+`ascribe.baseline` has an entry that no problem of the project matches any more: the problem was fixed, or the text it was about changed. Reported at the entry's line, when `ascribe check` reads the baseline and checks the whole project for every build.
 
 **Message:** ascribe.baseline holds back `{check}` in `{file}`, and nothing there matches it any more; run `ascribe baseline prune`
 
@@ -273,7 +273,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A type's own `frontmatter` declares a field exactly as `[frontmatter]` does, key for key, so the type's copy changes nothing. Reported at the type's field.
+A type's own `frontmatter` declares a field exactly as `[frontmatter]` does, key for key, so the type's copy changes nothing. Reported at the type's field.
 
 **Message:** the type `{type}` declares `{field}` exactly as `[frontmatter]` does, so this copy changes nothing; delete it, and the type has `[frontmatter]`'s
 
@@ -301,7 +301,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.11]({repo}/blob/main/SPEC.md#711-apis)
 
 @summary
-**When:** An operation of a declared spec, not marked `deprecated`, that no link names, by its id or by its method and path.
+An operation of a declared spec, not marked `deprecated`, that no link names, by its id or by its method and path.
 
 **Message:** no page links to `{operation}` (\{method} \{route}) in \{path}
 
@@ -315,7 +315,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §9.3]({repo}/blob/main/SPEC.md#93-build-modes)
 
 @summary
-**When:** A build's filter names a version of a target `[releases]` declares lines for, and the version is older than every line declared, so it's in no live, planned, or archived line.
+A build's filter names a version of a target `[releases]` declares lines for, and the version is older than every line declared, so it's in no live, planned, or archived line.
 
 **Message:** build `{build}` filters for `{target} {version}`, which is older than every line `[releases.{target}]` declares, so `ascribe versions` doesn't list it; declare its line in `archived`, or make the build one output for each live line with `versions = "{target}"`
 
@@ -329,7 +329,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)
 
 @summary
-**When:** A pattern in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out.
+A pattern in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out.
 
 **Message:** `{pattern}` in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out
 
@@ -357,7 +357,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A pattern in a type's `paths` matches no page under the content root, so it gives no page the type.
+A pattern in a type's `paths` matches no page under the content root, so it gives no page the type.
 
 **Message:** `{pattern}` in the `paths` of `{type}` matches no page under the content root, so it gives no page the type
 
@@ -399,7 +399,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · Ascribe's own, not in SPEC
 
 @summary
-**When:** A pattern in a check's `skip` in `[checks]` matches no file under the content root, so it puts the check off nowhere.
+A pattern in a check's `skip` in `[checks]` matches no file under the content root, so it puts the check off nowhere.
 
 **Message:** `{pattern}` in the `skip` of `{check}` matches no file under the content root, so it puts the check off nowhere
 

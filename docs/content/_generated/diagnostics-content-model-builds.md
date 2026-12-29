@@ -7,7 +7,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A `[releases]` table names a target that's versionless, a dimension, or a name `[dimensions.release]` takes, or labels a target its dimension labels.
+A `[releases]` table names a target that's versionless, a dimension, or a name `[dimensions.release]` takes, or labels a target its dimension labels.
 
 **Message:** `[releases.{target}]`: `{target}` is in no declared dimension, so it would be a value of the implicit dimension `release`, but `[dimensions.release]` takes that name; add `{target}` to a dimension's `values`, or rename `[dimensions.release]`
 
@@ -21,7 +21,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A target's lines in `[releases]` aren't valid versions, are listed twice, or have different numbers of parts.
+A target's lines in `[releases]` aren't valid versions, are listed twice, or have different numbers of parts.
 
 **Message:** `[releases.{target}]` mixes lines of different lengths, `{a}` and `{b}`; write every line of a target with the same number of parts
 
@@ -35,7 +35,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A target's planned line isn't newer than every live line, an archived line isn't older than every live one, or a line is in two lists.
+A target's planned line isn't newer than every live line, an archived line isn't older than every live one, or a line is in two lists.
 
 **Message:** `[releases.{target}]`: the planned line `{line}` isn't newer than every live line, and the newest is `{live}`
 
@@ -49,7 +49,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** `[releases.<target>.ends]` gives an end date to a line that isn't live.
+`[releases.<target>.ends]` gives an end date to a line that isn't live.
 
 **Message:** `[releases.{target}.ends]`: `{line}` isn't a live line; the live lines are \{live}
 
@@ -63,7 +63,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** `ascribe.toml` has `[versions] current`, which is no longer a key.
+`ascribe.toml` has `[versions] current`, which is no longer a key.
 
 **Message:** `[versions] current` is no longer a key; a target's current release is the newest line in `[releases.<target>] live`
 
@@ -79,7 +79,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.1]({repo}/blob/main/SPEC.md#51-phrases)
 
 @summary
-**When:** A phrase's value isn't a string, or a table naming a target's line.
+A phrase's value isn't a string, or a table naming a target's line.
 
 **Message:** phrase `{key}` must be a quoted string, but it's \{found}; write \{key} = "\{value}"
 
@@ -93,7 +93,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.1]({repo}/blob/main/SPEC.md#51-phrases)
 
 @summary
-**When:** A phrase is the line of a target that has no live line.
+A phrase is the line of a target that has no live line.
 
 **Message:** phrase `{key}` is the line of `{target}`, which has no live line in `[releases]`
 
@@ -107,7 +107,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A path in `[glossary] pages` doesn't exist, or is a fragment.
+A path in `[glossary] pages` doesn't exist, or is a fragment.
 
 **Message:** `{path}` in `[glossary] pages` doesn't exist
 
@@ -123,7 +123,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §6]({repo}/blob/main/SPEC.md#6-project-widgets)
 
 @summary
-**When:** A widget's name is reserved by Ascribe's element library or by HTML.
+A widget's name is reserved by Ascribe's element library or by HTML.
 
 **Message:** widget name `{name}` is reserved: names starting with ascribe- belong to Ascribe's element library
 
@@ -137,7 +137,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §6]({repo}/blob/main/SPEC.md#6-project-widgets)
 
 @summary
-**When:** A widget's `forms` isn't one of the lists it allows.
+A widget's `forms` isn't one of the lists it allows.
 
 **Message:** forms must be ["line"], ["container"], or ["line", "container"]
 
@@ -151,7 +151,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §6]({repo}/blob/main/SPEC.md#6-project-widgets)
 
 @summary
-**When:** A widget with a line form has no `binding`, or a container-only widget has one.
+A widget with a line form has no `binding`, or a container-only widget has one.
 
 **Message:** widget `{name}` has a line form, so it needs a binding: "self", "heading", "block", or "heading-or-block"
 
@@ -165,7 +165,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §6]({repo}/blob/main/SPEC.md#6-project-widgets)
 
 @summary
-**When:** A widget with a container form requires a primary, or a container-only widget takes one.
+A widget with a container form requires a primary, or a container-only widget takes one.
 
 **Message:** widget `{name}` has a container form, whose opener has no primary, so its primary can't be required; use "\{kind}?"
 
@@ -179,7 +179,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §6]({repo}/blob/main/SPEC.md#6-project-widgets)
 
 @summary
-**When:** A groupable widget has a line form.
+A groupable widget has a line form.
 
 **Message:** widget `{name}` is groupable, so it must be container-only: forms = ["container"]
 
@@ -193,7 +193,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §6]({repo}/blob/main/SPEC.md#6-project-widgets)
 
 @summary
-**When:** A widget that doesn't wrap content sets `plain-content`.
+A widget that doesn't wrap content sets `plain-content`.
 
 **Message:** widget `{name}` doesn't wrap content, so plain-content has no effect; remove it
 
@@ -209,7 +209,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.5]({repo}/blob/main/SPEC.md#95-consumer-profile)
 
 @summary
-**When:** A `[consumer]` key has a value its `profile` doesn't support.
+A `[consumer]` key has a value its `profile` doesn't support.
 
 **Message:** the \{profile} profile doesn't support \{key} = \{value}; use \{values}
 
@@ -223,7 +223,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.5]({repo}/blob/main/SPEC.md#95-consumer-profile)
 
 @summary
-**When:** `[consumer] site` isn't an origin alone, such as `https://docs.example.com`.
+`[consumer] site` isn't an origin alone, such as `https://docs.example.com`.
 
 **Message:** site must be an origin such as "https://docs.example.com"; put any path in base-path
 
@@ -237,7 +237,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.5]({repo}/blob/main/SPEC.md#95-consumer-profile)
 
 @summary
-**When:** `[consumer] base-path` doesn't start with `/`.
+`[consumer] base-path` doesn't start with `/`.
 
 **Message:** base-path must start with "/", such as "/docs/"
 
@@ -251,7 +251,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.3]({repo}/blob/main/SPEC.md#93-build-modes)
 
 @summary
-**When:** Two builds' names differ only in case.
+Two builds' names differ only in case.
 
 **Message:** builds `{a}` and `{b}` differ only in case, so they'd share an output directory on some file systems
 
@@ -265,7 +265,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.3]({repo}/blob/main/SPEC.md#93-build-modes)
 
 @summary
-**When:** A build's `variants` isn't `"switch"` or a selection that names a dimension.
+A build's `variants` isn't `"switch"` or a selection that names a dimension.
 
 **Message:** variants must be "switch" or a selection such as \{ deployment = "cloud" }
 
@@ -279,7 +279,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.3]({repo}/blob/main/SPEC.md#93-build-modes)
 
 @summary
-**When:** A build's selection names a dimension the content model doesn't declare.
+A build's selection names a dimension the content model doesn't declare.
 
 **Message:** build `{build}` selects dimension `{dimension}`, which isn't declared
 
@@ -293,7 +293,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.3]({repo}/blob/main/SPEC.md#93-build-modes)
 
 @summary
-**When:** A build's selection names a value its dimension doesn't have.
+A build's selection names a value its dimension doesn't have.
 
 **Message:** build `{build}`: `{value}` isn't a value of `{dimension}`; values: \{values}
 
@@ -307,7 +307,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.3]({repo}/blob/main/SPEC.md#93-build-modes)
 
 @summary
-**When:** A build's `availability` isn't `"badge"` or a filter.
+A build's `availability` isn't `"badge"` or a filter.
 
 **Message:** availability must be "badge" or \{ filter = "\<target> \<version>" }
 
@@ -321,7 +321,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.3]({repo}/blob/main/SPEC.md#93-build-modes)
 
 @summary
-**When:** A build's filter names something other than a declared dimension value.
+A build's filter names something other than a declared dimension value.
 
 **Message:** build `{build}` filters for `{target}`, which isn't a declared dimension value
 
@@ -335,7 +335,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.3]({repo}/blob/main/SPEC.md#93-build-modes)
 
 @summary
-**When:** A build's filter gives a versioned target no version, a versionless one a version, or a version that isn't valid.
+A build's filter gives a versioned target no version, a versionless one a version, or a version that isn't valid.
 
 **Message:** build `{build}` filters for `{target}`, which is versioned, so it needs a version, such as "\{target} 3.3"
 
@@ -349,7 +349,7 @@
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.3]({repo}/blob/main/SPEC.md#93-build-modes)
 
 @summary
-**When:** A build filters for a target its own selection of variants leaves out.
+A build filters for a target its own selection of variants leaves out.
 
 **Message:** build `{build}` filters for `{target}`, but its selection keeps only \{dimension} = \{values}, so pages marked for `{target}` are dropped
 
@@ -363,7 +363,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §10]({repo}/blob/main/SPEC.md#10-authoring-environment)
 
 @summary
-**When:** `[editor] build` names a build the content model doesn't declare.
+`[editor] build` names a build the content model doesn't declare.
 
 **Message:** editor.build is `{build}`, which isn't a declared build; builds: \{builds}
 
@@ -377,7 +377,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §10]({repo}/blob/main/SPEC.md#10-authoring-environment)
 
 @summary
-**When:** The content model declares several builds, none named `site`, and `[editor] build` doesn't name one.
+The content model declares several builds, none named `site`, and `[editor] build` doesn't name one.
 
 **Message:** there are several builds and none is named site; set [editor] build to the one the editor should check
 
@@ -391,7 +391,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.5]({repo}/blob/main/SPEC.md#95-consumer-profile)
 
 @summary
-**When:** `[consumer] agents = true` without `[consumer] site`.
+`[consumer] agents = true` without `[consumer] site`.
 
 **Message:** agents = true needs `site`: every link in llms.txt and the Markdown pages is an absolute URL
 
@@ -405,7 +405,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.5]({repo}/blob/main/SPEC.md#95-consumer-profile)
 
 @summary
-**When:** `[consumer] permalink-path` doesn't start with `/`.
+`[consumer] permalink-path` doesn't start with `/`.
 
 **Message:** permalink-path must start with "/", such as "/go/"
 
@@ -419,7 +419,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.3]({repo}/blob/main/SPEC.md#93-build-modes)
 
 @summary
-**When:** A versioned build's target has no live line, or the build is filtered too.
+A versioned build's target has no live line, or the build is filtered too.
 
 **Message:** build `{build}` is versioned by `{target}`, which has no live line; list its lines in `[releases.{target}]`, such as `live = ["3.4"]`
 
@@ -435,7 +435,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A string in `[crawlers] lines` has a line break.
+A string in `[crawlers] lines` has a line break.
 
 **Message:** `{key}` has a line break; each string in `lines` is one line of robots.txt
 
@@ -449,7 +449,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** `[crawlers]` names one crawler in two groups.
+`[crawlers]` names one crawler in two groups.
 
 **Message:** `{key}` names `{token}`, which a group on line \{line} names already; a crawler obeys only one group, so write everything for it in one
 
@@ -465,7 +465,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A key of `[search] synonyms` isn't one word, lists no words, or lists itself.
+A key of `[search] synonyms` isn't one word, lists no words, or lists itself.
 
 **Message:** `{key}` is `{word}`, the key itself; every word searches for itself already
 
@@ -481,7 +481,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A folder in `[listing.folders]` doesn't exist, isn't a folder, or isn't written as a folder's path.
+A folder in `[listing.folders]` doesn't exist, isn't a folder, or isn't written as a folder's path.
 
 **Message:** `{folder}` in `[listing.folders]` doesn't exist under the content root
 
@@ -495,7 +495,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** `[listing.types]` names something that isn't a page type.
+`[listing.types]` names something that isn't a page type.
 
 **Message:** `{type}` in `[listing.types]` isn't a content type; use one of: \{values}
 
@@ -509,7 +509,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A rule of `[listing]` is looser than a wider rule it's under.
+A rule of `[listing]` is looser than a wider rule it's under.
 
 **Message:** `{rule}` is looser than `{wider}` on line \{line}, which it's under; a narrower rule can only restrict
 
@@ -525,7 +525,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.11]({repo}/blob/main/SPEC.md#711-apis)
 
 @summary
-**When:** An API's spec is outside the project's repository, or, with no repository, outside the folder that was opened.
+An API's spec is outside the project's repository, or, with no repository, outside the folder that was opened.
 
 **Message:** the spec of API `{api}`, `{path}`, is outside the git repository the project is in
 
@@ -539,7 +539,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.11]({repo}/blob/main/SPEC.md#711-apis)
 
 @summary
-**When:** An API's `reference` is an address pattern with a placeholder other than `{operationId}` and `{tag}`, or with no `{operationId}`.
+An API's `reference` is an address pattern with a placeholder other than `{operationId}` and `{tag}`, or with no `{operationId}`.
 
 **Message:** the reference of API `{api}` has no `{operationId}`, so every operation's address would be the same
 
@@ -555,7 +555,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §8.2]({repo}/blob/main/SPEC.md#82-diagnostics)
 
 @summary
-**When:** `[checks]` sets the level of a check about whether the project is valid.
+`[checks]` sets the level of a check about whether the project is valid.
 
 **Message:** `{check}` can't be set in [checks]: it reports whether the project is valid, which a project can't lower or turn off
 
@@ -569,7 +569,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.9]({repo}/blob/main/SPEC.md#49-intended)
 
 @summary
-**When:** An acknowledgement in `[[intended]]` names something that isn't a check, a check that isn't a review check, or one whose problems are acknowledged in the pages.
+An acknowledgement in `[[intended]]` names something that isn't a check, a check that isn't a review check, or one whose problems are acknowledged in the pages.
 
 **Message:** `{check}` isn't a check
 
@@ -583,7 +583,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.9]({repo}/blob/main/SPEC.md#49-intended)
 
 @summary
-**When:** An acknowledgement in `[[intended]]` doesn't name exactly one thing the content model declares, or its reason is still a placeholder.
+An acknowledgement in `[[intended]]` doesn't name exactly one thing the content model declares, or its reason is still a placeholder.
 
 **Message:** an acknowledgement in [[intended]] names what it's about with one of `phrase`, `feature`, or `image`
 
@@ -597,7 +597,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §8.2]({repo}/blob/main/SPEC.md#82-diagnostics)
 
 @summary
-**When:** `[checks.vale]` has both `preset` and `config`, or neither, or turns off a rule with `config` or one its preset doesn't have.
+`[checks.vale]` has both `preset` and `config`, or neither, or turns off a rule with `config` or one its preset doesn't have.
 
 **Message:** `[checks.vale]` has both `preset` and `config`; pick one: Ascribe's preset, or the project's own `.vale.ini`
 

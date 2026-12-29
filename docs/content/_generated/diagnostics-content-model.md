@@ -7,7 +7,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.1]({repo}/blob/main/SPEC.md#71-role)
 
 @summary
-**When:** `ascribe.toml` isn't valid TOML.
+`ascribe.toml` isn't valid TOML.
 
 **Message:** ascribe.toml isn't valid TOML: \{detail}
 
@@ -21,7 +21,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.1]({repo}/blob/main/SPEC.md#71-role)
 
 @summary
-**When:** A table of `ascribe.toml` has a key this version of Ascribe doesn't know.
+A table of `ascribe.toml` has a key this version of Ascribe doesn't know.
 
 **Message:** unknown key `{key}` in `[{table}]`; this is ascribe \{version}, and the project may need a newer one
 
@@ -35,7 +35,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.1]({repo}/blob/main/SPEC.md#71-role)
 
 @summary
-**When:** A table of `ascribe.toml` is missing a key it requires.
+A table of `ascribe.toml` is missing a key it requires.
 
 **Message:** `[{table}]` is missing the required key `{key}`
 
@@ -49,7 +49,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.1]({repo}/blob/main/SPEC.md#71-role)
 
 @summary
-**When:** A key's value is of the wrong type, such as a number where a string is required.
+A key's value is of the wrong type, such as a number where a string is required.
 
 **Message:** `{key}` must be \{expected}, but it's \{found}
 
@@ -63,7 +63,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.1]({repo}/blob/main/SPEC.md#71-role)
 
 @summary
-**When:** A key's value isn't one of the values the key allows.
+A key's value isn't one of the values the key allows.
 
 **Message:** `{key}` can't be "\{value}"; use one of: \{values}
 
@@ -77,7 +77,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §11]({repo}/blob/main/SPEC.md#11-versioning)
 
 @summary
-**When:** `spec` names a specification version this version of Ascribe doesn't implement.
+`spec` names a specification version this version of Ascribe doesn't implement.
 
 **Message:** ascribe.toml targets spec version "\{spec}", but this processor implements \{supported}
 
@@ -91,7 +91,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A name the content model declares, such as a dimension, a value, or a page type, breaks the rules for that kind of name.
+A name the content model declares, such as a dimension, a value, or a page type, breaks the rules for that kind of name.
 
 **Message:** `{name}` isn't a valid \{role} name: \{rule}
 
@@ -105,7 +105,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A key that holds text is empty.
+A key that holds text is empty.
 
 **Message:** `{key}` can't be empty
 
@@ -119,7 +119,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.9]({repo}/blob/main/SPEC.md#79-taking-from-another-project)
 
 @summary
-**When:** The file `[from]` takes from doesn't exist, can't be read, or is outside the project's repository or the folder that was opened.
+The file `[from]` takes from doesn't exist, can't be read, or is outside the project's repository or the folder that was opened.
 
 **Message:** `{path}`, the file `[from]` takes from, doesn't exist
 
@@ -133,7 +133,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.9]({repo}/blob/main/SPEC.md#79-taking-from-another-project)
 
 @summary
-**When:** `take` names a key the other file doesn't have, one of this project's own, one taken twice, or something that isn't a dotted path of keys.
+`take` names a key the other file doesn't have, one of this project's own, one taken twice, or something that isn't a dotted path of keys.
 
 **Message:** `{file}` has no `{key}` to take
 
@@ -147,7 +147,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.9]({repo}/blob/main/SPEC.md#79-taking-from-another-project)
 
 @summary
-**When:** A key is taken with `[from]` and written in `ascribe.toml` too.
+A key is taken with `[from]` and written in `ascribe.toml` too.
 
 **Message:** `{key}` is taken from `{file}` and written here too; a key has one home
 
@@ -163,7 +163,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §2.2]({repo}/blob/main/SPEC.md#22-pages-and-fragments)
 
 @summary
-**When:** A path in `ascribe.toml` is absolute, where it must be relative to `ascribe.toml`.
+A path in `ascribe.toml` is absolute, where it must be relative to `ascribe.toml`.
 
 **Message:** `{key}` must be a path relative to ascribe.toml, not an absolute path
 
@@ -177,7 +177,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §2.2]({repo}/blob/main/SPEC.md#22-pages-and-fragments)
 
 @summary
-**When:** The content root doesn't exist, or isn't a folder.
+The content root doesn't exist, or isn't a folder.
 
 **Message:** content root `{path}` doesn't exist
 
@@ -191,7 +191,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)
 
 @summary
-**When:** The output folder and the content root are the same, or one is inside the other where a build would read it.
+The output folder and the content root are the same, or one is inside the other where a build would read it.
 
 **Message:** output directory `{output}` is inside content root `{content}`; move it outside, or builds will read their own output as source
 
@@ -207,7 +207,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.3]({repo}/blob/main/SPEC.md#73-sources)
 
 @summary
-**When:** A source's `path` doesn't exist, or isn't a folder.
+A source's `path` doesn't exist, or isn't a folder.
 
 **Message:** the folder of source `{source}`, `{path}`, doesn't exist
 
@@ -221,7 +221,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.3]({repo}/blob/main/SPEC.md#73-sources)
 
 @summary
-**When:** A source's folder is outside the project's repository, or, with no repository, outside the folder that was opened.
+A source's folder is outside the project's repository, or, with no repository, outside the folder that was opened.
 
 **Message:** the folder of source `{source}`, `{path}`, is outside the git repository the project is in
 
@@ -235,7 +235,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.4]({repo}/blob/main/SPEC.md#74-sources-in-another-repository)
 
 @summary
-**When:** A source has both `path` and `git`, or neither, a `branch` without `git`, a URL or a branch `git` can't take, or copies that would go inside the content root.
+A source has both `path` and `git`, or neither, a `branch` without `git`, a URL or a branch `git` can't take, or copies that would go inside the content root.
 
 **Message:** source `{source}` has both `path` and `git`: a source is a folder in this repository or another repository, not both
 
@@ -249,7 +249,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.3]({repo}/blob/main/SPEC.md#73-sources)
 
 @summary
-**When:** A source's name is a URL scheme links use, such as `https` or `mailto`.
+A source's name is a URL scheme links use, such as `https` or `mailto`.
 
 **Message:** source `{source}` is named like the URL scheme `{source}:`, so a link to `{source}:…` would read both as a URL and as a file through the source; give the source another name
 
@@ -265,7 +265,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)
 
 @summary
-**When:** A page type, or the fragments' frontmatter, declares a field the specification or an output reserves.
+A page type, or the fragments' frontmatter, declares a field the specification or an output reserves.
 
 **Message:** `{field}` is reserved by the Ascribe spec and every page accepts it; remove it from `[{table}]`
 
@@ -279,7 +279,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A field's or an attribute's type isn't one Ascribe knows, or isn't written correctly.
+A field's or an attribute's type isn't one Ascribe knows, or isn't written correctly.
 
 **Message:** "\{type}" isn't a valid \{kind} type: \{detail}
 
@@ -293,7 +293,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** An `object` field has no `fields`, or a field that isn't an object has them.
+An `object` field has no `fields`, or a field that isn't an object has them.
 
 **Message:** field `{field}` is an object, so it needs `fields`
 
@@ -307,7 +307,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** An enumeration is empty, lists a value twice, gives its values in both places, or gives none.
+An enumeration is empty, lists a value twice, gives its values in both places, or gives none.
 
 **Message:** `{field}` has an empty enumeration
 
@@ -321,7 +321,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.3]({repo}/blob/main/SPEC.md#33-attributes)
 
 @summary
-**When:** A value of a set-valued attribute has a space or a reserved character.
+A value of a set-valued attribute has a space or a reserved character.
 
 **Message:** "\{value}" can't be in a value set: members can't contain spaces or any of , | \{ } = "
 
@@ -335,7 +335,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A field's default isn't of the field's type, or isn't one of its values.
+A field's default isn't of the field's type, or isn't one of its values.
 
 **Message:** default for `{field}` must be \{type}, but it's \{found}
 
@@ -349,7 +349,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.1]({repo}/blob/main/SPEC.md#51-phrases)
 
 @summary
-**When:** `phrases = true` is on a field that isn't a `string` or a `list(string)`.
+`phrases = true` is on a field that isn't a `string` or a `list(string)`.
 
 **Message:** phrases = true only works on string and list(string) fields, and `{field}` is "\{type}"
 
@@ -363,7 +363,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §2.2]({repo}/blob/main/SPEC.md#22-pages-and-fragments)
 
 @summary
-**When:** A pattern isn't valid, starts with `/`, or has a `..` segment.
+A pattern isn't valid, starts with `/`, or has a `..` segment.
 
 **Message:** "\{pattern}" isn't a valid pattern: \{detail}
 
@@ -377,7 +377,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** An image's or a widget's attribute has a name that HTML or the site output already uses on its element.
+An image's or a widget's attribute has a name that HTML or the site output already uses on its element.
 
 **Message:** `{key}` can't be an image attribute: HTML already uses it on the \<img> element
 
@@ -391,7 +391,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** `inline` is on a field that isn't a page type's top-level string field, or isn't `"code"`.
+`inline` is on a field that isn't a page type's top-level string field, or isn't `"code"`.
 
 **Message:** inline = "code" only works on string fields, and `{field}` is "\{type}"
 
@@ -405,7 +405,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A field's `role` isn't one Ascribe knows, is on a field of the wrong type or below a page type's top level, or is on two fields of one type.
+A field's `role` isn't one Ascribe knows, is on a field of the wrong type or below a page type's top level, or is on two fields of one type.
 
 **Message:** role = "\{role}" only works on a \{expected} field, and `{field}` is "\{type}"
 
@@ -419,11 +419,11 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A page type's `template` or `guide`, or `[project] guide`, doesn't exist, or is in the output folder, or outside the project's folder; or a template is inside the content root, where it would be read as a page; or a guide is a fragment in the content root.
+A page type's `template` or `guide`, or `[project] guide`, doesn't exist, or is in the output folder, or outside the project's folder; or a template is inside the content root, where it would be read as a page; or a guide is a fragment in the content root.
 
 **Message:** `{path}`, the \{key} of content type `{type}`, doesn't exist
 
-**Fix:** Name a file that exists, by its path from the folder ascribe.toml is in, with its name's case as on disk, outside the output folder: `template = "templates/how-to.md"`. A template goes outside the content root too, where it would be read as a page and its placeholders would fail the check; in the root, a folder whose name starts with `.`, such as `docs/.templates/`, or one `[project] exclude` leaves out, isn't read as pages. A guide may be a page in the content root, but not a fragment, since a guide is read whole.
+**Fix:** Name a file that exists, by its path from the folder ascribe.toml is in, with its name's case as on disk, outside the output folder: `template = "templates/how-to.md"`. A template goes outside the content root too, where it would be read as a page and its placeholders would fail the check; in the root, a folder whose name starts with `.`, such as `docs/.templates/`, or one `[project] exclude` leaves out, isn't read as a page, so a type can name it. A guide may be a page in the content root, but not a fragment, since a guide is read whole.
 
 **Read more:** [Page types](../content-model/index.md#41-page-types) in the `ascribe.toml` reference.
 
@@ -433,7 +433,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · Ascribe's own, not in SPEC
 
 @summary
-**When:** A page type's template can't be read, or isn't a page Ascribe can read.
+A page type's template can't be read, or isn't a page Ascribe can read.
 
 **Message:** can't read `{path}`, the template of content type `{type}`: \{reason}
 
@@ -449,7 +449,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A name used in more than one role (dimension name, dimension value, lifecycle state, or feature key), or a dimension value in more than one dimension.
+A name used in more than one role (dimension name, dimension value, lifecycle state, or feature key), or a dimension value in more than one dimension.
 
 **Message:** `{name}` is used as both \{role-a} and \{role-b}; a name can have only one role, so availability specs stay unambiguous
 
@@ -463,7 +463,7 @@
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** Two names the content model declares differ only in case.
+Two names the content model declares differ only in case.
 
 **Message:** `{a}` and `{b}` differ only in case; names are case-sensitive, so they're easy to confuse
 
@@ -477,7 +477,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A dimension has no values.
+A dimension has no values.
 
 **Message:** dimension `{dimension}` has no values
 
@@ -491,7 +491,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A dimension lists a value twice.
+A dimension lists a value twice.
 
 **Message:** `{value}` appears twice in dimensions.\{dimension}.values
 
@@ -505,7 +505,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A value is in more than one dimension.
+A value is in more than one dimension.
 
 **Message:** `{value}` is a value of both `{a}` and `{b}`; a value can belong to only one dimension
 
@@ -519,7 +519,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A dimension's `labels` gives a label for a value the dimension doesn't have.
+A dimension's `labels` gives a label for a value the dimension doesn't have.
 
 **Message:** dimensions.\{dimension}.labels has a label for `{value}`, which isn't one of its values: \{values}
 
@@ -533,7 +533,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A dimension's `versionless` lists a value the dimension doesn't have.
+A dimension's `versionless` lists a value the dimension doesn't have.
 
 **Message:** dimensions.\{dimension}.versionless lists `{value}`, which isn't one of its values: \{values}
 
@@ -547,7 +547,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A lifecycle state the project adds doesn't say whether it counts as available.
+A lifecycle state the project adds doesn't say whether it counts as available.
 
 **Message:** new lifecycle state `{state}` must set available = true or available = false
 
@@ -561,7 +561,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** `[lifecycle.ga]` doesn't count as available.
+`[lifecycle.ga]` doesn't count as available.
 
 **Message:** `ga` must count as available: content with no lifecycle state is ga
 
@@ -575,7 +575,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.5]({repo}/blob/main/SPEC.md#45-note)
 
 @summary
-**When:** A note type the project adds has no `label`.
+A note type the project adds has no `label`.
 
 **Message:** new note type `{type}` needs a label, such as label = "\{Type}"
 
@@ -589,7 +589,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
 @summary
-**When:** A feature's `available` isn't a valid availability spec.
+A feature's `available` isn't a valid availability spec.
 
 **Message:** feature `{key}`: "\{spec}" isn't a valid availability spec: \{detail}
 
@@ -603,7 +603,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
 @summary
-**When:** A feature's `available` names a target or a state the content model doesn't declare.
+A feature's `available` names a target or a state the content model doesn't declare.
 
 **Message:** feature `{key}`: `{name}` isn't a declared dimension value or dimension name
 
@@ -617,7 +617,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
 @summary
-**When:** A feature's `available` gives a version to a versionless target or a dimension name.
+A feature's `available` gives a version to a versionless target or a dimension name.
 
 **Message:** feature `{key}`: `{target}` is versionless, so it takes a state but no version
 
@@ -631,7 +631,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
 @summary
-**When:** A feature's history for a target isn't in chronological order.
+A feature's history for a target isn't in chronological order.
 
 **Message:** feature `{key}`: the history for `{target}` must be in chronological order, but \{later} comes before \{earlier}
 
@@ -645,7 +645,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
 @summary
-**When:** A feature's `available` names another feature.
+A feature's `available` names another feature.
 
 **Message:** feature `{key}`: available must be an availability spec, not another feature (`{other}`)
 

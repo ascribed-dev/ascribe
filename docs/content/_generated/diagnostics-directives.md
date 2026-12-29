@@ -7,7 +7,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.3]({repo}/blob/main/SPEC.md#33-attributes)
 
 @summary
-**When:** Unknown key for the directive, image, or table row.
+Unknown key for the directive, image, or table row.
 
 **Message:** `@{name}` has no attribute `{key}`; its attributes are: \{keys}
 
@@ -21,7 +21,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.3]({repo}/blob/main/SPEC.md#33-attributes)
 
 @summary
-**When:** Value doesn't match the key's declared type.
+Value doesn't match the key's declared type.
 
 **Message:** `{key}` must be \{expected}, but it's "\{value}"
 
@@ -35,7 +35,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.3]({repo}/blob/main/SPEC.md#33-attributes)
 
 @summary
-**When:** Bare key without a value.
+Bare key without a value.
 
 **Message:** `{key}` needs a value, such as `{key}=<value>`; booleans are written out too: `{key}=true`
 
@@ -49,7 +49,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.3]({repo}/blob/main/SPEC.md#33-attributes)
 
 @summary
-**When:** Unquoted value containing a reserved character.
+Unquoted value containing a reserved character.
 
 **Message:** the value of `{key}` contains `{character}`, so it must be quoted: `{key}="{value}"`
 
@@ -63,7 +63,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.3]({repo}/blob/main/SPEC.md#33-attributes)
 
 @summary
-**When:** Attribute block that doesn't parse (such as an unclosed quote or brace, or `=` with no value).
+Attribute block that doesn't parse (such as an unclosed quote or brace, or `=` with no value).
 
 **Message:** this attribute block isn't valid: \{detail}
 
@@ -77,7 +77,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.3]({repo}/blob/main/SPEC.md#33-attributes)
 
 @summary
-**When:** The same key given more than once.
+The same key given more than once.
 
 **Message:** `{key}` is given more than once; give each attribute once
 
@@ -91,7 +91,7 @@
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · SPEC §3.3.1
 
 @summary
-**When:** A word after a fenced code block's language that starts like a pair a processor reads (its key in any case, then optional spaces and `=`) but isn't one.
+A word after a fenced code block's language that starts like a pair a processor reads (its key in any case, then optional spaces and `=`) but isn't one.
 
 **Message:** `{written}` starts like the pair `{key}` but isn't one, so it isn't read; write `{key}=` with nothing around `=`, then the value, in double quotes if it has a space or a quote
 
@@ -107,7 +107,7 @@
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.2]({repo}/blob/main/SPEC.md#32-recognition)
 
 @summary
-**When:** Directive-shaped line (`@word` followed by `{`, `:`, or end of line) with an unknown name.
+Directive-shaped line (`@word` followed by `{`, `:`, or end of line) with an unknown name.
 
 **Message:** `@{name}` isn't a known directive, so this line is text; write `\@{name}` if that's what you mean
 
@@ -121,7 +121,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.4]({repo}/blob/main/SPEC.md#34-the-primary)
 
 @summary
-**When:** Primary given to a directive that takes none, or a required primary missing.
+Primary given to a directive that takes none, or a required primary missing.
 
 **Message:** `@{name}` doesn't take a primary; remove the text after its colon
 
@@ -135,7 +135,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.1]({repo}/blob/main/SPEC.md#31-syntax)
 
 @summary
-**When:** Text on a directive line that fits no part of it: after the name or attributes, after `@end`, or after an identifier primary.
+Text on a directive line that fits no part of it: after the name or attributes, after `@end`, or after an identifier primary.
 
 **Message:** `@{name}`'s primary is a single word, so `{extra}` isn't part of it; remove it
 
@@ -151,7 +151,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.5]({repo}/blob/main/SPEC.md#35-forms)
 
 @summary
-**When:** Container not closed before its enclosing block ends.
+Container not closed before its enclosing block ends.
 
 **Message:** the `@{name}` container opened here isn't closed before \{end}; add `@end` where it should end
 
@@ -165,7 +165,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.5]({repo}/blob/main/SPEC.md#35-forms)
 
 @summary
-**When:** Trailing `:` on a directive with no container form.
+Trailing `:` on a directive with no container form.
 
 **Message:** `@{name}` has no container form, so its line can't end in a colon; remove the trailing `:`
 
@@ -179,7 +179,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.5]({repo}/blob/main/SPEC.md#35-forms)
 
 @summary
-**When:** Container-only directive without a trailing `:`.
+Container-only directive without a trailing `:`.
 
 **Message:** `@{name}` is always a container; end its line with a colon to open it
 
@@ -193,7 +193,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.6]({repo}/blob/main/SPEC.md#36-groups)
 
 @summary
-**When:** Container still open when the next arm of its group begins (reported at that arm's opener).
+Container still open when the next arm of its group begins (reported at that arm's opener).
 
 **Message:** the `@{name}` container opened on line \{line} is still open where this `@{group}` arm begins; close it with `@end` first
 
@@ -207,7 +207,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.5]({repo}/blob/main/SPEC.md#35-forms)
 
 @summary
-**When:** End line with no open container.
+End line with no open container.
 
 **Message:** this `@end` has no open container to close; if a directive above should be a container, end its line with a colon
 
@@ -221,7 +221,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.9]({repo}/blob/main/SPEC.md#39-directives-inside-lists-and-blockquotes)
 
 @summary
-**When:** End line indented differently from its opener.
+End line indented differently from its opener.
 
 **Message:** this `@end` is indented differently from the `@{name}` it would close; indent them the same
 
@@ -235,7 +235,7 @@
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.10]({repo}/blob/main/SPEC.md#310-nesting)
 
 @summary
-**When:** Nesting deeper than two levels.
+Nesting deeper than two levels.
 
 **Message:** containers are nested \{depth} levels deep here; more than two is hard to follow, so flatten them, for example with a following-block form
 
@@ -251,7 +251,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.8]({repo}/blob/main/SPEC.md#38-binding)
 
 @summary
-**When:** Following-block directive with no following block in its container.
+Following-block directive with no following block in its container.
 
 **Message:** `@{name}` applies to the block after it, but nothing follows it in this \{container}
 
@@ -265,7 +265,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.8]({repo}/blob/main/SPEC.md#38-binding)
 
 @summary
-**When:** Following-block directive bound to a heading.
+Following-block directive bound to a heading.
 
 **Message:** `@{name}` applies to the next block, and the next block here is a heading; a directive can't be bound to a heading
 
@@ -279,7 +279,7 @@
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.8]({repo}/blob/main/SPEC.md#38-binding)
 
 @summary
-**When:** Blank line between a following-block directive and its block.
+Blank line between a following-block directive and its block.
 
 **Message:** a blank line separates `@{name}` from the block it applies to; remove it so the directive touches its block
 
@@ -293,7 +293,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.8]({repo}/blob/main/SPEC.md#38-binding)
 
 @summary
-**When:** Heading-bound directive that isn't at the top of its section.
+Heading-bound directive that isn't at the top of its section.
 
 **Message:** `@{name}` applies to its heading's section, so it must come directly under the heading, before any other content
 
@@ -309,7 +309,7 @@
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.7]({repo}/blob/main/SPEC.md#37-titles)
 
 @summary
-**When:** Title given to a directive that doesn't accept one.
+Title given to a directive that doesn't accept one.
 
 **Message:** this line looks like a title, but `@{name}` below it doesn't take one, so it's text; if that's intended, start it with `\.` to silence this
 
@@ -323,7 +323,7 @@
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.7]({repo}/blob/main/SPEC.md#37-titles)
 
 @summary
-**When:** A `. ` line (dot and space) directly above a directive that accepts a title.
+A `. ` line (dot and space) directly above a directive that accepts a title.
 
 **Message:** a title line has no space after its dot; write `.{title}` to make this the title of the `@{name}` below
 
@@ -339,7 +339,7 @@
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.1]({repo}/blob/main/SPEC.md#41-id)
 
 @summary
-**When:** Duplicate id on a page, including ids from included content.
+Duplicate id on a page, including ids from included content.
 
 **Message:** the id `{id}` is used more than once on this page; every id on a page must be unique
 
@@ -353,7 +353,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.1]({repo}/blob/main/SPEC.md#41-id)
 
 @summary
-**When:** Id, or a page's `permalink`, containing characters other than letters, digits, hyphens, underscores, and periods.
+Id, or a page's `permalink`, containing characters other than letters, digits, hyphens, underscores, and periods.
 
 **Message:** `{id}` isn't a valid id: use only letters, digits, hyphens, underscores, and periods
 
@@ -367,7 +367,7 @@
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.1]({repo}/blob/main/SPEC.md#41-id)
 
 @summary
-**When:** Permalink published by one build in more than one place, names compared ignoring case: on two pages, or as a page's own and a heading's.
+Permalink published by one build in more than one place, names compared ignoring case: on two pages, or as a page's own and a heading's.
 
 **Message:** the permalink `{name}` is also on `{page}`; a build can publish each permalink in one place only
 
@@ -383,7 +383,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.2]({repo}/blob/main/SPEC.md#42-include)
 
 @summary
-**When:** Target file doesn't exist.
+Target file doesn't exist.
 
 **Message:** the included file `{path}` doesn't exist
 
@@ -397,7 +397,7 @@
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.2]({repo}/blob/main/SPEC.md#42-include)
 
 @summary
-**When:** Target id doesn't exist in the target file.
+Target id doesn't exist in the target file.
 
 **Message:** `{path}` has no heading with the id `{id}`
 
@@ -411,7 +411,7 @@
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.2]({repo}/blob/main/SPEC.md#42-include)
 
 @summary
-**When:** Include cycle.
+Include cycle.
 
 **Message:** including `{path}` here creates a cycle: \{cycle}
 
@@ -425,7 +425,7 @@
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.2]({repo}/blob/main/SPEC.md#42-include)
 
 @summary
-**When:** `{heading=false}` without an `#id`, which has no effect.
+`{heading=false}` without an `#id`, which has no effect.
 
 **Message:** `heading=false` only applies to an include of a section (`file.md#id`), so it does nothing here; remove it, or name the section
 
@@ -439,7 +439,7 @@
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.2]({repo}/blob/main/SPEC.md#42-include)
 
 @summary
-**When:** A page's includes expand it past the processor's limit.
+A page's includes expand it past the processor's limit.
 
 **Message:** including `{path}` here takes this page past \{limit}, the most a page's includes may expand it to; it isn't expanded, and no include after it is
 
@@ -455,7 +455,7 @@
 [Warning](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.3]({repo}/blob/main/SPEC.md#93-build-modes)
 
 @summary
-**When:** No arm of a group survives a build's selection.
+No arm of a group survives a build's selection.
 
 **Message:** build `{build}` removes every arm of this `@variant` group, so none of its content is published in that build
 
@@ -469,7 +469,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.3]({repo}/blob/main/SPEC.md#43-variant)
 
 @summary
-**When:** Unknown dimension or value.
+Unknown dimension or value.
 
 **Message:** `{dimension}` isn't a declared dimension; the dimensions are: \{dimensions}
 
@@ -483,7 +483,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.3]({repo}/blob/main/SPEC.md#43-variant)
 
 @summary
-**When:** Group mixes labeled and dimensional arms.
+Group mixes labeled and dimensional arms.
 
 **Message:** this group mixes labeled and dimensional arms; give every arm attributes, or every arm a title
 
@@ -497,7 +497,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.3]({repo}/blob/main/SPEC.md#43-variant)
 
 @summary
-**When:** Arm has both a title and attributes, or neither.
+Arm has both a title and attributes, or neither.
 
 **Message:** this `@variant` arm has both a title and attributes; use one or the other
 
@@ -511,7 +511,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.3]({repo}/blob/main/SPEC.md#43-variant)
 
 @summary
-**When:** Dimensional arms share no dimension key.
+Dimensional arms share no dimension key.
 
 **Message:** the arms of this group have no dimension in common; every arm must name at least one of the same dimensions
 
@@ -527,7 +527,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
 @summary
-**When:** Unknown target or state.
+Unknown target or state.
 
 **Message:** `{name}` isn't a declared dimension value, dimension, or feature key
 
@@ -541,7 +541,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
 @summary
-**When:** History out of chronological order.
+History out of chronological order.
 
 **Message:** the history for `{target}` must be in chronological order, but \{later} comes before \{earlier}
 
@@ -555,7 +555,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
 @summary
-**When:** Versions given for a versionless target.
+Versions given for a versionless target.
 
 **Message:** `{target}` is versionless, so it takes a state but no version
 
@@ -569,7 +569,7 @@
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
 @summary
-**When:** Spec exceeds its enclosing scope.
+Spec exceeds its enclosing scope.
 
 **Message:** this availability includes `{target}`, which the enclosing \{scope} doesn't
 
@@ -583,7 +583,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
 @summary
-**When:** Spec that doesn't parse, in a directive or in `available` frontmatter.
+Spec that doesn't parse, in a directive or in `available` frontmatter.
 
 **Message:** "\{spec}" isn't a valid availability spec: \{detail}
 
@@ -597,7 +597,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
 @summary
-**When:** Version newer than every release line its target declares.
+Version newer than every release line its target declares.
 
 **Message:** `{version}` is newer than every line `[releases.{target}]` declares, and the newest is `{newest}`
 
@@ -611,7 +611,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
 @summary
-**When:** `planned` for a target with no planned line, or more than one.
+`planned` for a target with no planned line, or more than one.
 
 **Message:** `{target}` has no planned line, so `planned` names no version; declare one in `[releases.{target}] planned`, or write the version
 
@@ -627,7 +627,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.6]({repo}/blob/main/SPEC.md#46-steps)
 
 @summary
-**When:** Bound block isn't an ordered list.
+Bound block isn't an ordered list.
 
 **Message:** `@steps` must be followed by an ordered list (`1.`, `2.`, …), but the next block is \{found}
 
@@ -643,7 +643,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.7]({repo}/blob/main/SPEC.md#47-details)
 
 @summary
-**When:** Missing title.
+Missing title.
 
 **Message:** `@details` needs a title line directly above it: the text readers see while the content is collapsed
 
@@ -659,7 +659,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §6]({repo}/blob/main/SPEC.md#6-project-widgets)
 
 @summary
-**When:** Violates its declared schema.
+Violates its declared schema.
 
 **Message:** `@{name}` doesn't match its declaration in ascribe.toml: \{detail}
 

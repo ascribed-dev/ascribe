@@ -7,7 +7,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)
 
 @summary
-**When:** Source file that can't be read, or isn't valid UTF-8.
+Source file that can't be read, or isn't valid UTF-8.
 
 **Message:** this file can't be read: \{reason}
 
@@ -23,7 +23,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.8]({repo}/blob/main/SPEC.md#48-snippet)
 
 @summary
-**When:** Address that isn't `<source>:<path>`, optionally with `#<region>`.
+Address that isn't `<source>:<path>`, optionally with `#<region>`.
 
 **Message:** `{address}` isn't a snippet address: \{detail}; write `<source>:<path>`, optionally with `#<region>`
 
@@ -37,7 +37,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.8]({repo}/blob/main/SPEC.md#48-snippet)
 
 @summary
-**When:** Source the content model doesn't declare.
+Source the content model doesn't declare.
 
 **Message:** there's no source named `{source}`; the declared sources are: \{sources}
 
@@ -51,7 +51,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.8]({repo}/blob/main/SPEC.md#48-snippet)
 
 @summary
-**When:** File doesn't exist, or its source doesn't include it.
+File doesn't exist, or its source doesn't include it.
 
 **Message:** `{path}` doesn't exist in source `{source}`
 
@@ -65,7 +65,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.8]({repo}/blob/main/SPEC.md#48-snippet)
 
 @summary
-**When:** File isn't text.
+File isn't text.
 
 **Message:** `{path}` isn't text (\{reason}), so it can't be a snippet
 
@@ -79,7 +79,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.8]({repo}/blob/main/SPEC.md#48-snippet)
 
 @summary
-**When:** Region doesn't exist in the file.
+Region doesn't exist in the file.
 
 **Message:** `{path}` has no region `{region}`; its regions are: \{regions}
 
@@ -93,7 +93,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.8]({repo}/blob/main/SPEC.md#48-snippet)
 
 @summary
-**When:** The file's tags are unbalanced, name a region twice, or use a reserved tag.
+The file's tags are unbalanced, name a region twice, or use a reserved tag.
 
 **Message:** `{path}` can't be used: `{tag}` on line \{line} is never closed
 
@@ -109,7 +109,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.4]({repo}/blob/main/SPEC.md#74-sources-in-another-repository)
 
 @summary
-**When:** `ascribe.lock` isn't valid TOML, or doesn't have the shape §7.4 gives it.
+`ascribe.lock` isn't valid TOML, or doesn't have the shape §7.4 gives it.
 
 **Message:** ascribe.lock can't be read: \{detail}
 
@@ -123,7 +123,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.4]({repo}/blob/main/SPEC.md#74-sources-in-another-repository)
 
 @summary
-**When:** `ascribe.lock` pins a source the content model doesn't declare with `git`, or pins it with another `git`.
+`ascribe.lock` pins a source the content model doesn't declare with `git`, or pins it with another `git`.
 
 **Message:** ascribe.lock pins source `{source}`, which ascribe.toml doesn't declare; run `ascribe sources fetch` to remove it
 
@@ -137,7 +137,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.4]({repo}/blob/main/SPEC.md#74-sources-in-another-repository)
 
 @summary
-**When:** A file `ascribe.lock` lists is missing from the source's folder, or its hash differs.
+A file `ascribe.lock` lists is missing from the source's folder, or its hash differs.
 
 **Message:** `{path}` isn't the file ascribe.lock pins: it was changed here. Change the code in source `{source}`'s repository and run `ascribe sources update {source}`, or run `ascribe sources fetch` to undo the change
 
@@ -151,7 +151,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.4]({repo}/blob/main/SPEC.md#74-sources-in-another-repository)
 
 @summary
-**When:** A file in a source's copies folder that `ascribe.lock` doesn't list.
+A file in a source's copies folder that `ascribe.lock` doesn't list.
 
 **Message:** `{path}` is in source `{source}`'s copies, but ascribe.lock doesn't list it, so there's no telling which commit it's from; run `ascribe sources fetch`
 
@@ -165,7 +165,7 @@
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.4]({repo}/blob/main/SPEC.md#74-sources-in-another-repository)
 
 @summary
-**When:** A copy that no snippet uses.
+A copy that no snippet uses.
 
 **Message:** no snippet uses `{path}` any more; `ascribe sources fetch` removes it
 
@@ -181,7 +181,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.9]({repo}/blob/main/SPEC.md#49-intended)
 
 @summary
-**When:** Names no check, a check that doesn't exist, a check that isn't a review check, or a check reported somewhere else.
+Names no check, a check that doesn't exist, a check that isn't a review check, or a check reported somewhere else.
 
 **Message:** `{check}` isn't a check
 
@@ -195,7 +195,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.9]({repo}/blob/main/SPEC.md#49-intended)
 
 @summary
-**When:** An `intended` frontmatter entry that isn't a mapping with a `check` and a reason, or an acknowledgement whose reason is still a processor's placeholder.
+An `intended` frontmatter entry that isn't a mapping with a `check` and a reason, or an acknowledgement whose reason is still a processor's placeholder.
 
 **Message:** `intended` is a list of acknowledgements, each with a `check` and a `reason`
 
@@ -217,7 +217,7 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 [Advice](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.9]({repo}/blob/main/SPEC.md#49-intended)
 
 @summary
-**When:** An acknowledgement that matches no problem in any build.
+An acknowledgement that matches no problem in any build.
 
 **Message:** nothing here needs acknowledging any more: `{check}` reports no problem here in any build
 
@@ -233,7 +233,7 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.5]({repo}/blob/main/SPEC.md#75-the-permalinks-list)
 
 @summary
-**When:** `ascribe.permalinks` isn't valid TOML, or doesn't have the shape §7.5 gives it.
+`ascribe.permalinks` isn't valid TOML, or doesn't have the shape §7.5 gives it.
 
 **Message:** ascribe.permalinks can't be read: \{detail}
 
@@ -247,7 +247,7 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.5]({repo}/blob/main/SPEC.md#75-the-permalinks-list)
 
 @summary
-**When:** A permalink the content declares, or a name `ascribe.addresses` moves or retires, that `ascribe.permalinks` doesn't list as it is.
+A permalink the content declares, or a name `ascribe.addresses` moves or retires, that `ascribe.permalinks` doesn't list as it is.
 
 **Message:** the permalink `{name}` isn't in ascribe.permalinks yet; run `ascribe permalinks sync`
 
@@ -261,11 +261,11 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.5]({repo}/blob/main/SPEC.md#75-the-permalinks-list)
 
 @summary
-**When:** A name `ascribe.permalinks` lists that the project no longer has: not declared, and not moved or retired in `ascribe.addresses`.
+A name `ascribe.permalinks` lists that the project no longer has: not declared, and not moved or retired in `ascribe.addresses`.
 
 **Message:** `{name}` was a permalink, in `{was}`, and nothing declares it now or says where it went. Links to it from outside these docs, such as from a product, aren't found by this check
 
-**Fix:** Put the name back, record where it moved, or retire it: something outside the docs may link to it. When it's still in the docs, write `@id {permalink=true}: <name>` under its heading now, or `permalink: <name>` in a page's frontmatter. When it moved, `ascribe permalinks retire <name> --to <page>` records it in `ascribe.addresses`' `[moved]`; it can lead to a heading, as `<page>#<id>`, or to another permalink, as `go:<name>`. When it's gone, `ascribe permalinks retire <name> --reason "…"` records it in `[retired]`, and its address shows the reason. The editor's quick fix writes the entry for you. `ascribe permalinks sync` doesn't quiet this.
+**Fix:** Put the name back, record where it moved, or retire it: something outside the docs may link to it. When it's still in the docs, write `@id {permalink=true}: <name>` under its heading now, or `permalink: <name>` in a page's frontmatter. When it moved, `ascribe permalinks retire <name> --to <page>` records it in `ascribe.addresses`' `[moved]`; it can lead to a heading, as `<page>#<id>`, or to another permalink, as `go:<name>`. When it's gone, `ascribe permalinks retire <name> --reason "…"` records it in `[retired]`, and its address shows the reason. The editor's quick fix writes the entry for you. `ascribe permalinks sync` doesn't quiet this: it keeps every name that's gone.
 
 **Read more:** [Permalinks](../writing/directives.md#permalinks) in the directive reference.
 
@@ -291,7 +291,7 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.7]({repo}/blob/main/SPEC.md#77-memo-files)
 
 @summary
-**When:** A memo file's `about` that names nothing in the project.
+A memo file's `about` that names nothing in the project.
 
 **Message:** `{about}` isn't a page or fragment of the project, so this memo is about nothing
 
@@ -307,7 +307,7 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.8]({repo}/blob/main/SPEC.md#78-navigation)
 
 @summary
-**When:** `ascribe.nav` isn't valid TOML, or doesn't have the shape §7.8 gives it.
+`ascribe.nav` isn't valid TOML, or doesn't have the shape §7.8 gives it.
 
 **Message:** ascribe.nav can't be read: \{detail}
 
@@ -321,7 +321,7 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.8]({repo}/blob/main/SPEC.md#78-navigation)
 
 @summary
-**When:** A `pages` entry in `ascribe.nav` that isn't a page in its section's folder, or that names the section's own `index.md`.
+A `pages` entry in `ascribe.nav` that isn't a page in its section's folder, or that names the section's own `index.md`.
 
 **Message:** `{name}` isn't a page in `{folder}`; its pages are: \{values}
 
@@ -335,7 +335,7 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.8]({repo}/blob/main/SPEC.md#78-navigation)
 
 @summary
-**When:** A `folder` in `ascribe.nav` that isn't a section, when a section's folder is close enough to it to be a misspelling, or when it holds fragments: its name or a folder's above it begins with `_`, or a fragment pattern makes a page in it one.
+A `folder` in `ascribe.nav` that isn't a section, when a section's folder is close enough to it to be a misspelling, or when it holds fragments: its name or a folder's above it begins with `_`, or a fragment pattern makes a page in it one.
 
 **Message:** `{folder}` holds fragments, which are no section's pages, so it isn't a section
 
@@ -349,7 +349,7 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.8]({repo}/blob/main/SPEC.md#78-navigation)
 
 @summary
-**When:** A folder `ascribe.nav` lists twice, or a page a section's `pages` names twice.
+A folder `ascribe.nav` lists twice, or a page a section's `pages` names twice.
 
 **Message:** the section `{folder}` is listed already, earlier in the file; its first table is the one that counts
 
@@ -363,7 +363,7 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.8]({repo}/blob/main/SPEC.md#78-navigation)
 
 @summary
-**When:** A folder with an `index.md` and a page beside it with the folder's name.
+A folder with an `index.md` and a page beside it with the folder's name.
 
 **Message:** `{folder}` has this `index.md` and `{page}` beside it, and a section has one own page; keep one of them
 
@@ -377,7 +377,7 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.8]({repo}/blob/main/SPEC.md#78-navigation)
 
 @summary
-**When:** A `part` in `ascribe.nav` that names no `[[parts]]` table's `label`.
+A `part` in `ascribe.nav` that names no `[[parts]]` table's `label`.
 
 **Message:** `{part}` isn't a part in ascribe.nav; its parts are: \{values}
 
@@ -391,7 +391,7 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.8]({repo}/blob/main/SPEC.md#78-navigation)
 
 @summary
-**When:** A `part` on a nested section's table in `ascribe.nav`.
+A `part` on a nested section's table in `ascribe.nav`.
 
 **Message:** `{folder}` is a nested section, in the part of its top section, `{top}`; only a top section's table, or the root's, takes `part`
 
@@ -405,7 +405,7 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.8]({repo}/blob/main/SPEC.md#78-navigation)
 
 @summary
-**When:** Two `[[parts]]` tables in `ascribe.nav` with one `label`.
+Two `[[parts]]` tables in `ascribe.nav` with one `label`.
 
 **Message:** the part `{part}` is in ascribe.nav already, earlier in the file; its first table is the one that counts
 
@@ -421,7 +421,7 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.4]({repo}/blob/main/SPEC.md#54-glossary-terms)
 
 @summary
-**When:** Two terms, or a term and an alias, with the same text, or two terms with the same id.
+Two terms, or a term and an alias, with the same text, or two terms with the same id.
 
 **Message:** "\{text}" is already the glossary term `{first}`, on \{page}
 
@@ -435,7 +435,7 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.4]({repo}/blob/main/SPEC.md#54-glossary-terms)
 
 @summary
-**When:** A term whose section doesn't start with a paragraph.
+A term whose section doesn't start with a paragraph.
 
 **Message:** the term "\{term}" has no definition: its section doesn't start with a paragraph
 
@@ -449,7 +449,7 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.11]({repo}/blob/main/SPEC.md#411-term)
 
 @summary
-**When:** `@term` on a heading that no page the glossary lists shows.
+`@term` on a heading that no page the glossary lists shows.
 
 **Message:** `@term` is on `{path}`, which isn't a page `[glossary] pages` lists, so this heading isn't a term
 
@@ -465,7 +465,7 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.12]({repo}/blob/main/SPEC.md#412-summary)
 
 @summary
-**When:** Following form whose block isn't a paragraph.
+Following form whose block isn't a paragraph.
 
 **Message:** `@summary` with no text must be followed by a paragraph, but the next block is \{found}
 
@@ -479,7 +479,7 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.12]({repo}/blob/main/SPEC.md#412-summary)
 
 @summary
-**When:** A second summary in one section, including summaries from included content.
+A second summary in one section, including summaries from included content.
 
 **Message:** the section `{heading}` already has a summary; a section has one
 
@@ -493,7 +493,7 @@ The editor's quick fix writes a placeholder reason for you to replace: until you
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.12]({repo}/blob/main/SPEC.md#412-summary)
 
 @summary
-**When:** Summary inside a `@variant` arm, including one an include brings into an arm.
+Summary inside a `@variant` arm, including one an include brings into an arm.
 
 **Message:** `@summary` is inside a `@variant` arm, and a summary can't differ by arm
 

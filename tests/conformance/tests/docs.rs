@@ -1549,9 +1549,10 @@ fn write_entry(out: &mut String, entry: &Entry, condition: Option<&str>, pages: 
         .and_then(place_words)
         .map(|words| format!(" · [acknowledged](../glossary.md#acknowledgement) {words}"))
         .unwrap_or_default();
-    // An entry whose summary is its `when` marks the **When** paragraph
-    // with a bare `@summary`, so the sentence is written once; one with a
-    // `summary` of its own gives it at the top of the section.
+    // An entry whose summary is its `when` writes the sentence once, as a
+    // paragraph a bare `@summary` marks, with no label, which would be part
+    // of the summary a product shows; one with a `summary` of its own gives
+    // it at the top of the section, and its `when` as **When**.
     let own = entry.summary.as_deref();
     let _ = write!(
         out,
@@ -1567,8 +1568,12 @@ fn write_entry(out: &mut String, entry: &Entry, condition: Option<&str>, pages: 
     if let Some(condition) = condition {
         let _ = write!(
             out,
-            "{}**When:** {}.\n\n",
-            if own.is_none() { "@summary\n" } else { "" },
+            "{}{}.\n\n",
+            if own.is_none() {
+                "@summary\n"
+            } else {
+                "**When:** "
+            },
             escape_braces(&sentence(condition))
         );
     }
@@ -1599,7 +1604,7 @@ fn write_entry(out: &mut String, entry: &Entry, condition: Option<&str>, pages: 
 
 /// The `@summary` line at the top of an entry: the entry's `summary`, for
 /// one whose `when` is too long for a summary (SPEC §4.12). Nothing for any
-/// other entry, whose **When** paragraph is marked as its summary instead.
+/// other entry, whose `when` paragraph is marked as its summary instead.
 fn summary(own: Option<&str>) -> String {
     match own {
         Some(own) => format!("@summary: {}.\n", escape_braces(&sentence(own))),

@@ -7,7 +7,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
 @summary
-**When:** `ascribe.addresses` isn't valid TOML, or doesn't have the shape §7.10 gives it.
+`ascribe.addresses` isn't valid TOML, or doesn't have the shape §7.10 gives it.
 
 **Message:** ascribe.addresses can't be read: \{detail}
 
@@ -21,7 +21,7 @@
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
 @summary
-**When:** A page's address, or its Markdown version's, that the base published and nothing accounts for.
+A page's address, or its Markdown version's, that the base published and nothing accounts for.
 
 **Message:** \{source} was published at \{addresses}, and nothing publishes them now\{builds}
 
@@ -35,7 +35,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
 @summary
-**When:** A heading's explicit id that the base published on a page still published, and nothing accounts for.
+A heading's explicit id that the base published on a page still published, and nothing accounts for.
 
 **Message:** the id `{id}` in \{path} was published at \{addresses}, and the page doesn't have it now\{builds}
 
@@ -49,7 +49,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [outside](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
 @summary
-**When:** A build the base has and the working tree doesn't, other than a line archived now.
+A build the base has and the working tree doesn't, other than a line archived now.
 
 **Message:** the base has the build `{build}`, and ascribe.toml doesn't now, so its \{count} addresses aren't compared
 
@@ -63,7 +63,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
 @summary
-**When:** A `[moved]` value that isn't a page, or a heading on one, in every build that published its key, or, for a permalink, a permalink the content declares.
+A `[moved]` value that isn't a page, or a heading on one, in every build that published its key, or, for a permalink, a permalink the content declares.
 
 **Message:** `{key}` is forwarded to `{value}`, which isn't a page of the project, so no build writes its redirect
 
@@ -77,7 +77,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
 @summary
-**When:** A key of `[moved]` or `[retired]` whose source is back: a page, a heading's `@id`, or a permalink the content declares.
+A key of `[moved]` or `[retired]` whose source is back: a page, a heading's `@id`, or a permalink the content declares.
 
 **Message:** `{key}` is a source of the project again, so its entry in [\{table}] does nothing; remove it
 
@@ -91,7 +91,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
 @summary
-**When:** A key of `[moved]` or `[retired]` whose address another source publishes now.
+A key of `[moved]` or `[retired]` whose address another source publishes now.
 
 **Message:** \{address}, an address of `{key}`, is published by \{source} now, so a reader who follows an old link to `{key}` lands on another page
 
@@ -105,7 +105,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
 @summary
-**When:** An entry the base's `ascribe.addresses` doesn't have, whose key the base never published.
+An entry the base's `ascribe.addresses` doesn't have, whose key the base never published.
 
 **Message:** the base never published `{key}`, so its entry in [\{table}] keeps no address; remove it
 
@@ -119,7 +119,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
 @summary
-**When:** A key written twice in a table, in both `[moved]` and `[retired]`, or in a build's table and either.
+A key written twice in a table, in both `[moved]` and `[retired]`, or in a build's table and either.
 
 **Message:** `{key}` is in ascribe.addresses twice: \{first}, and \{second}
 
@@ -133,7 +133,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
 @summary
-**When:** A `[moved]` value that's another entry's key.
+A `[moved]` value that's another entry's key.
 
 **Message:** `{key}` is forwarded to `{value}`, which is forwarded to `{next}`
 
@@ -147,7 +147,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
 @summary
-**When:** An `#id` entry from a page that's gone whose id is live on the page its page's addresses lead to.
+An `#id` entry from a page that's gone whose id is live on the page its page's addresses lead to.
 
 **Message:** `{key}` is forwarded to `{value}`, and a link to `#{id}` follows its page's redirect to \{page}, which has its own heading with the id `{id}`, so the link lands there
 
@@ -161,7 +161,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
 @summary
-**When:** `ascribe.addresses` deleted while the base has it.
+`ascribe.addresses` deleted while the base has it.
 
 **Message:** ascribe.addresses was deleted, and the base has it, with \{count}: the build no longer writes their redirects, and the check no longer compares the addresses
 
@@ -175,7 +175,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
 @summary
-**When:** Many addresses forwarded to one index page or the home page.
+Many addresses forwarded to one index page or the home page.
 
 **Message:** \{count} addresses are forwarded to \{value}, \{what}, so a reader who followed a link to one of them lands on a page without what they were looking for
 
@@ -189,7 +189,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
 @summary
-**When:** A build's table of `[moved]`, `[moved.<build>]`, naming a build `ascribe.toml` doesn't declare.
+A build's table of `[moved]`, `[moved.<build>]`, naming a build `ascribe.toml` doesn't declare.
 
 **Message:** `[moved.{build}]` names a build ascribe.toml doesn't declare, so no build writes its redirects; the builds are \{builds}
 
@@ -205,7 +205,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.11]({repo}/blob/main/SPEC.md#711-apis)
 
 @summary
-**When:** A declared spec that doesn't exist, can't be read, or isn't YAML or JSON.
+A declared spec that doesn't exist, can't be read, or isn't YAML or JSON.
 
 **Message:** the spec of API `{api}`, `{path}`, can't be read: \{reason}
 
@@ -219,7 +219,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [outside](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.11]({repo}/blob/main/SPEC.md#711-apis)
 
 @summary
-**When:** A declared spec with no operations.
+A declared spec with no operations.
 
 **Message:** the spec of API `{api}`, `{path}`, has no operations, so no link can name one
 
@@ -235,7 +235,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.11]({repo}/blob/main/SPEC.md#711-apis)
 
 @summary
-**When:** A marked example that disagrees with its body's schema.
+A marked example that disagrees with its body's schema.
 
 **Message:** \{found}; \{body} says \{expected}
 
@@ -249,7 +249,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.11]({repo}/blob/main/SPEC.md#711-apis)
 
 @summary
-**When:** A marked example that isn't JSON, or isn't a `json` block.
+A marked example that isn't JSON, or isn't a `json` block.
 
 **Message:** the example of \{body} isn't JSON: \{reason}
 
@@ -263,7 +263,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.11]({repo}/blob/main/SPEC.md#711-apis)
 
 @summary
-**When:** A marked example whose operation has no body it names.
+A marked example whose operation has no body it names.
 
 **Message:** `{operation}` has no request body in `{path}`
 
@@ -277,7 +277,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [outside](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.11]({repo}/blob/main/SPEC.md#711-apis)
 
 @summary
-**When:** A marked example whose schema can't all be checked.
+A marked example whose schema can't all be checked.
 
 **Message:** the schema of \{body} has a pattern the validator can't read, `{pattern}`, so it's left out, and the rest of the schema is checked
 
@@ -293,7 +293,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
 
 @summary
-**When:** Address that isn't `<source>:<path>`, optionally with `#<pointer>`, or that names a source the content model doesn't declare.
+Address that isn't `<source>:<path>`, optionally with `#<pointer>`, or that names a source the content model doesn't declare.
 
 **Message:** `{address}` isn't a table's address: \{detail}; write `<source>:<path>`, optionally with `#` and a JSON Pointer, as `#/options`
 
@@ -307,7 +307,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
 
 @summary
-**When:** File doesn't exist, its source doesn't include it, or it isn't JSON.
+File doesn't exist, its source doesn't include it, or it isn't JSON.
 
 **Message:** `{path}` doesn't exist in source `{source}`
 
@@ -321,7 +321,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
 
 @summary
-**When:** Pointer that names nothing in the file.
+Pointer that names nothing in the file.
 
 **Message:** `{pointer}` names nothing in `{file}`: \{detail}
 
@@ -335,7 +335,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
 
 @summary
-**When:** What the address names isn't an array of objects.
+What the address names isn't an array of objects.
 
 **Message:** \{at} is \{found}, not an array of objects: a table has a row for each object
 
@@ -349,7 +349,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
 
 @summary
-**When:** Column that no row has.
+Column that no row has.
 
 **Message:** no row of \{at} has the key `{column}`; the keys its rows have are: \{keys}
 
@@ -363,7 +363,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
 
 @summary
-**When:** Cell whose value is an object, or a list holding an object or a list.
+Cell whose value is an object, or a list holding an object or a list.
 
 **Message:** the `{column}` of row \{row} in \{at} is an object, which a table can't show in a cell; show it in a table of its own, with `#{pointer}`
 
@@ -377,7 +377,7 @@
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
 
 @summary
-**When:** `columns` with an empty entry or a key named twice, or `markdown` or `code` naming a column `columns` doesn't list.
+`columns` with an empty entry or a key named twice, or `markdown` or `code` naming a column `columns` doesn't list.
 
 **Message:** `{attribute}` names `{column}`, which `columns` doesn't list; the columns are: \{columns}
 
@@ -391,7 +391,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
 
 @summary
-**When:** Pointer that steps into an array by position.
+Pointer that steps into an array by position.
 
 **Message:** `{pointer}` steps into an array by position, at `{step}`, so an item added before it changes which rows the table shows; key the data by name, and name it in the pointer
 
@@ -405,7 +405,7 @@
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [outside](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
 
 @summary
-**When:** Markdown cell of a data file from a source in another repository that holds raw HTML, or a link or an image with a scheme other than `http`, `https`, or `mailto` that isn't a link to a file through a source.
+Markdown cell of a data file from a source in another repository that holds raw HTML, or a link or an image with a scheme other than `http`, `https`, or `mailto` that isn't a link to a file through a source.
 
 **Message:** the `{column}` of row \{row} in `{file}` comes from another repository, so it shows \{shown} as text
 

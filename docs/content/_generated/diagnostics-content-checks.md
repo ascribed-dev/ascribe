@@ -7,7 +7,7 @@
 [Advice](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §9.4]({repo}/blob/main/SPEC.md#94-outputs)
 
 @summary
-**When:** A page's Markdown, as a build writes it for agents to read, is as long as the limit or longer: 50,000 characters, or `[checks.page-size] limit`. A page over the limit in several builds is one problem, with its size in the build where it's longest.
+A page's Markdown, as a build writes it for agents to read, is as long as the limit or longer: 50,000 characters, or `[checks.page-size] limit`. A page over the limit in several builds is one problem, with its size in the build where it's longest.
 
 **Message:** this page's Markdown is \{size} characters in build `{build}`, and an agent reads under \{limit} in one piece; split the page, or move long tables and code below the prose
 
@@ -21,7 +21,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A page's type marks a field `role = "description"`, and the page leaves the field out or empty. A required field, whose absence is `frontmatter-missing-field`, and a field with a default aren't looked at.
+A page's type marks a field `role = "description"`, and the page leaves the field out or empty. A required field, whose absence is `frontmatter-missing-field`, and a field with a default aren't looked at.
 
 **Message:** this page has no `{field}`; write a sentence saying what the page is for, which search results and agents show with its title
 
@@ -35,7 +35,7 @@
 [Advice](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §9.4]({repo}/blob/main/SPEC.md#94-outputs)
 
 @summary
-**When:** A heading is more than one level below the heading before it, or is at level 1, which the page's title is. Headings from includes count at the levels they're written with, and after a skip the next heading is compared with the one that skipped, so a skipped section is reported once.
+A heading is more than one level below the heading before it, or is at level 1, which the page's title is. Headings from includes count at the levels they're written with, and after a skip the next heading is compared with the one that skipped, so a skipped section is reported once.
 
 **Message:** this heading is level \{level}, after a level-\{previous} heading; make it level \{expected}, so the outline has no gap
 
@@ -49,7 +49,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · Ascribe's own, not in SPEC
 
 @summary
-**When:** A fenced code block has no language after its opening fence: nothing, or a pair of SPEC §3.3.1 first, such as `phrases=true` or `title="x.ts"`, which a renderer such as comrak or Astro takes as the language. An indented code block isn't looked at.
+A fenced code block has no language after its opening fence: nothing, or a pair of SPEC §3.3.1 first, such as `phrases=true` or `title="x.ts"`, which a renderer such as comrak or Astro takes as the language. An indented code block isn't looked at.
 
 **Message:** this code block has no language; write it after the opening fence, or `text` for output
 
@@ -63,7 +63,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) in the page's `intended` frontmatter · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
 @summary
-**When:** A page's type marks a field `role = "recheck-date"` (or `"review-date"`, its old name), and the date the page gives it is before the day the check runs as: today in UTC, or `ASCRIBE_TODAY`.
+A page's type marks a field `role = "recheck-date"` (or `"review-date"`, its old name), and the date the page gives it is before the day the check runs as: today in UTC, or `ASCRIBE_TODAY`.
 
 **Message:** this page was due for a recheck on \{date}; check it still holds, then move `{field}` to the next recheck
 
@@ -77,7 +77,7 @@
 [Advice](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) in the page's `intended` frontmatter · [SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)
 
 @summary
-**When:** A page writes its own level-1 heading, and neither it nor the page's title contains the other, ignoring case. A page without a level-1 heading, which most pages are, since the layout draws the title as one, isn't looked at.
+A page writes its own level-1 heading, and neither it nor the page's title contains the other, ignoring case. A page without a level-1 heading, which most pages are, since the layout draws the title as one, isn't looked at.
 
 **Message:** the title, `{title}`, says something the page's own top heading, `{heading}`, doesn't; a search engine may show either one as the page's name, so a reader can be promised one page and land on what reads like another
 
@@ -105,7 +105,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §9.4]({repo}/blob/main/SPEC.md#94-outputs)
 
 @summary
-**When:** A page's description, the field its type marks `role = "description"`, holds a Markdown link.
+A page's description, the field its type marks `role = "description"`, holds a Markdown link.
 
 **Message:** a description is plain text, so `{link}` isn't a link: a search result and a link preview show its brackets and destination, and `ascribe check` and `ascribe rename` don't see it
 
@@ -119,7 +119,7 @@
 [Advice](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §9.3]({repo}/blob/main/SPEC.md#93-build-modes)
 
 @summary
-**When:** A link in the current line of a versioned build names a page the current line doesn't publish, and nothing takes its place there, so it leads to the page in an older line.
+A link in the current line of a versioned build names a page the current line doesn't publish, and nothing takes its place there, so it leads to the page in an older line.
 
 **Message:** `{path}` isn't in the current line, so this link leads to it in \{line}; the current line usually needs a page in its place
 
@@ -133,7 +133,7 @@
 [Advice](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §9.3]({repo}/blob/main/SPEC.md#93-build-modes)
 
 @summary
-**When:** A link to a heading leads, in a line of a versioned build, to a page that takes its target's place or to its target in another line, and the page it lands on has no heading with that id.
+A link to a heading leads, in a line of a versioned build, to a page that takes its target's place or to its target in another line, and the page it lands on has no heading with that id.
 
 **Message:** in `{build}`, this link leads to `{page}`, which has no heading `{id}`, so it goes to the top of the page
 
@@ -147,7 +147,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) with `@intended` above the block, or under the heading for a heading · [SPEC §4.10]({repo}/blob/main/SPEC.md#410-memo)
 
 @summary
-**When:** A page or a fragment has an HTML comment, as a block or inside a paragraph. A comment in a code block or a memo isn't one, and Vale's own comments, such as `<!-- vale off -->`, aren't reported.
+A page or a fragment has an HTML comment, as a block or inside a paragraph. A comment in a code block or a memo isn't one, and Vale's own comments, such as `<!-- vale off -->`, aren't reported.
 
 **Message:** an HTML comment is in the published page's source; a memo isn't
 
@@ -161,7 +161,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §4.10]({repo}/blob/main/SPEC.md#410-memo)
 
 @summary
-**When:** A container memo has nothing between its opening line and its `@end`, or only blank lines.
+A container memo has nothing between its opening line and its `@end`, or only blank lines.
 
 **Message:** this memo is empty
 
@@ -189,7 +189,7 @@
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)
 
 @summary
-**When:** A page's `nav-label` is longer than its `title`, each counted in characters as a reader sees it.
+A page's `nav-label` is longer than its `title`, each counted in characters as a reader sees it.
 
 **Message:** this `nav-label` is \{length} characters, longer than the \{title}-character title it stands for in the sidebar
 
@@ -203,7 +203,7 @@
 [Advice](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §5.4]({repo}/blob/main/SPEC.md#54-glossary-terms)
 
 @summary
-**When:** A term's definition, as a build derives it, is longer than the limit `description-too-long` measures a description against.
+A term's definition, as a build derives it, is longer than the limit `description-too-long` measures a description against.
 
 **Message:** the definition of the term "\{term}" is over \{limit} characters in build `{build}`, too long for a link's title or a hover
 
@@ -217,7 +217,7 @@
 [Advice, off by default](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §4.12]({repo}/blob/main/SPEC.md#412-summary)
 
 @summary
-**When:** A heading's `@id` marks it a permalink, and its section has no `@summary`, once includes are expanded. A page's own permalink has its description, which `page-description-missing` reports; a permalink in a fragment is reported once, in the fragment.
+A heading's `@id` marks it a permalink, and its section has no `@summary`, once includes are expanded. A page's own permalink has its description, which `page-description-missing` reports; a permalink in a fragment is reported once, in the fragment.
 
 **Message:** the permalink `{name}` has no summary, so a product showing its help has none; add a `@summary` to its section
 
@@ -231,7 +231,7 @@
 [Advice, off by default](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §4.12]({repo}/blob/main/SPEC.md#412-summary)
 
 @summary
-**When:** A section's summary, as plain text on one line, is as long as the limit or longer: 300 characters, or `[checks.summary-long] limit`. A summary in a fragment is reported once, in the fragment.
+A section's summary, as plain text on one line, is as long as the limit or longer: 300 characters, or `[checks.summary-long] limit`. A summary in a fragment is reported once, in the fragment.
 
 **Message:** this summary is \{length} characters, and a product shows one under \{limit}; shorten it to a sentence or two
 
@@ -259,7 +259,7 @@
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §4.5]({repo}/blob/main/SPEC.md#45-note)
 
 @summary
-**When:** A block quote's first line is one of GitHub's alert markers, `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, or `[!CAUTION]`, in any case. A quote that mentions a marker later isn't looked at.
+A block quote's first line is one of GitHub's alert markers, `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, or `[!CAUTION]`, in any case. A quote that mentions a marker later isn't looked at.
 
 **Message:** `{marker}` is GitHub's alert syntax, which Ascribe shows as a plain block quote that starts with `{marker}`; write the quote as `{note}`
 
@@ -343,7 +343,7 @@
 [Advice, off by default](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)
 
 @summary
-**When:** A link to a page, with no `#id`, is followed in the same sentence by a quoted phrase after a comma, `in`, or `under`, as `[Setup](setup.md), "Installing on Linux"`, and the phrase is neither the page's title nor any of its headings, compared without case.
+A link to a page, with no `#id`, is followed in the same sentence by a quoted phrase after a comma, `in`, or `under`, as `[Setup](setup.md), "Installing on Linux"`, and the phrase is neither the page's title nor any of its headings, compared without case.
 
 **Message:** `{path}` has no heading "\{quoted}"; to name a section, link to it with its id, as `{path}#<id>`, so a check sees it
 
