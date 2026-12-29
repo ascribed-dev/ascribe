@@ -1,0 +1,1 @@
+- **Long reference sections have headings to scan by.** Thirteen pages' longest sections, such as `ascribe versions release` and `[consumer]`, are split under headings, and the navigation file's problems link to the diagnostics reference. See [Files Ascribe writes](docs/content/command/project-files.md).

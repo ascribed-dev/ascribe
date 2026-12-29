@@ -39,16 +39,16 @@ Two kinds of section come before the rest, whatever their scores. Among them, an
 ### Typos
 
 - **Typos.** A word of four or more letters that no section has is read as a typo: as the words the sections have that one edit makes it, an edit being a letter added, taken away, changed, or swapped with the next, or two edits from eight letters.
-- **How a typo scores.** It's read as at most three, those the most sections have first, and a section scores for one of them a little less than for the word itself.
+- **How a typo scores.** A typo is read as at most three words, those the most sections have first, and a section scores for one of them a little less than for the word itself.
 - **What a typo says.** `ascribe search webhoks --config examples/quill` finds "webhooks", and the text ends with `No section has webhoks: searched for webhook in its place.`, which JSON gives as `corrected`.
 - **What isn't read as a typo.** A word the sections have is never read as another, and neither is a word with a digit, such as `ASC999` or `2031`, since one digit off is another code or number.
 - **Only single words are typos.** Only single words are read as typos, not a word joined to another such as `llms.txt` or a phrase in quotes; with `--case`, a difference of case isn't an edit; and path order reads no typos.
 
 ### Synonyms
 
-- **Synonyms.** A project can list its readers' words for its own in [`[search] synonyms`](../content-model/output.md#181-search), such as `swagger = ["openapi"]`. A query word that's listed, read as ranking reads words, also finds the words listed for it, and it's never read as a typo.
+- **Synonyms.** A project can list its readers' words for its own in [`[search] synonyms`](../content-model/output.md#181-search), such as `swagger = ["openapi"]`. A query word that's listed, read as ranking reads words, also finds the words listed for it, and it's never read as a typo. A list helps with the words an author knows readers use, such as a product's old names; it isn't a fix for every word.
 - **How a synonym scores.** A section scores for one of the words listed for a query word a little less than for the word itself.
-- **Where synonyms aren't read.** A phrase in quotes reads no synonyms, and path order reads none. It helps with the words an author knows readers use, such as a product's old names; it isn't a fix for every word.
+- **Where synonyms aren't read.** A phrase in quotes reads no synonyms, and path order reads none.
 
 ### Common words, phrases, and case
 

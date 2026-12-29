@@ -137,23 +137,23 @@ The editor is the easy way to change it: drag sections and pages in its **Pages*
 ## Problems
 @id: problems
 
-Once the file reads, `ascribe check` and the editor hold it to the project. Each problem in the file is reported at the value it's about, and what it names wrongly is passed over until it's fixed:
+Once the file reads, `ascribe check` and the editor hold it to the project. Each problem in the file is reported at the value it's about, and what it names wrongly is passed over until it's fixed. Each entry in the diagnostics reference says what fixes it:
 
-| Problem | Reported | What fixes it |
+| Problem | Severity | When |
 |---|---|---|
-| `nav-page-unknown`, error | At a `pages` entry that isn't a page in the section's folder: a misspelling, another case, a path with `/`, or the section's own `index.md` | Write the file name as it is on disk. The fix offered changes it to the closest page's name, so check it's the one you meant. |
-| `nav-folder-unknown`, error | At a `folder` that isn't a section and is likely a mistake: its case or spelling is close to a section's folder, or it's a folder of fragments | Write a section's folder as it is on disk. The fix offered changes it to the closest section's. |
-| `nav-section-empty`, advice | At a `folder` with no pages in it or under it whose name isn't close to any section's, such as a section whose last page was deleted. Builds carry on and leave the section out. | Nothing, while it's empty on purpose: its table counts again once the folder has a page. Remove the table if the section is gone for good. |
-| `nav-duplicate`, error | At a folder listed a second time, or a page named a second time in one `pages` | Only the first counts. The fix removes the second table or entry, so keep what you need from it in the first. |
-| `nav-part-unknown`, error | At a `part` that names no part's `label`, such as one in another case | Write a part's label as it's written in its `[[parts]]` table. The fix offered changes it to the closest. Until then, the section is in the part of the section before it. |
-| `nav-part-nested`, error | At a `part` on a nested section's table | A nested section is in its top section's part. The fix removes the line. |
-| `nav-part-duplicate`, error | At a part's `label` that an earlier `[[parts]]` table has | Only the first counts. The fix removes the second table. |
-| `nav-part-empty`, advice | At the `label` of a part no section is in | Give a top section the part, or remove its table. Builds leave the part out. |
-| `nav-part-missing`, advice | At the `folder` of a top section's table, or the root's, with no `part`, in a file with parts | The fix adds the part it's in now, so nothing moves. |
-| `section-page-both`, error | On a folder's `index.md` when the page beside the folder has its name too, with or without the file | Keep one of them as the section's own page. Until then, the `index.md` is. |
-| `nav-page-unplaced`, advice | At a section's `pages`, once for the section, naming the pages it doesn't name, apart from `unlisted` ones, which no sidebar shows. It calls the section by its `label`, else its folder, and the root section without a label as the root section. A section without `pages` reports nothing. | The fix adds the section's unnamed pages to `pages`, in the order they come in now, so nothing moves. Then move them where you want them. |
-| `nav-section-unplaced`, advice | On the first page of a section the file doesn't list when it lists one of the section's siblings. A folder none of whose sections are listed reports nothing, nor does a section [its own page places](#a-nested-section-s-place), which a table wouldn't move. | The fix adds a `[[sections]]` table for each, in the order they come in now. A file that writes `sections = [...]` inline gets no fix: add the sections to its list. |
-| `nav-label-long`, advice | At a page's `nav-label` that's longer than its title, each counted as a reader sees it | Shorten it, or remove it so the title is the label. |
+| [`nav-page-unknown`](../checks/diagnostics/sources.md#ASC231) | error | A `pages` entry isn't a page in the section's folder. |
+| [`nav-folder-unknown`](../checks/diagnostics/sources.md#ASC232) | error | A `folder` is close to a section's folder, or is a folder of fragments. |
+| [`nav-section-empty`](../checks/diagnostics/project-checks.md#ASC319) | advice | A `folder` has no pages, so builds leave the section out. |
+| [`nav-duplicate`](../checks/diagnostics/sources.md#ASC233) | error | A folder is listed twice, or a page named twice in one `pages`; only the first counts. |
+| [`nav-part-unknown`](../checks/diagnostics/sources.md#ASC323) | error | A `part` names no part's `label`. |
+| [`nav-part-nested`](../checks/diagnostics/sources.md#ASC324) | error | A nested section's table has a `part`. |
+| [`nav-part-duplicate`](../checks/diagnostics/sources.md#ASC325) | error | Two `[[parts]]` tables have the same `label`; only the first counts. |
+| [`nav-part-empty`](../checks/diagnostics/project-checks.md#ASC326) | advice | No section is in a part, so builds leave it out. |
+| [`nav-part-missing`](../checks/diagnostics/project-checks.md#ASC327) | advice | A top section's table has no `part`, in a file with parts. |
+| [`section-page-both`](../checks/diagnostics/sources.md#ASC234) | error | A folder's `index.md` and the page beside the folder have the same name. |
+| [`nav-page-unplaced`](../checks/diagnostics/project-checks.md#ASC235) | advice | A section's `pages` leaves out some of its pages. |
+| [`nav-section-unplaced`](../checks/diagnostics/project-checks.md#ASC236) | advice | The file lists some of a folder's sections and not this one. |
+| [`nav-label-long`](../checks/diagnostics/content-checks.md#ASC237) | advice | A page's `nav-label` is longer than its title. |
 
 The fixes keep the file's comments and layout. `nav-page-unplaced` and `nav-section-unplaced` tell you, and an agent, that a page or a folder just added isn't where the file says the others go: the [agents' hook](../agents/hooks.md) passes on advice that has a safe fix, with what its fix changes. `ascribe check --fix` places every one of them at once, where the default already shows it, and the editor offers the same fix on the page. A project that wants every page placed can raise them to errors in [`[checks]`](../content-model/checks.md).
 

@@ -189,7 +189,7 @@ Every Ascribe release: the `ascribe` binary, the npm packages (`@ascribed/cli`, 
 - **Fixed:** An image's attribute block in a table cell ends at the cell's `|`. A `}` in the next cell no longer closes it.
 - **Fixed:** `ascribe check` gives an image check's problem the image's path in every format. It gave an internal file id, and the text output printed an error first.
 - **Fixed:** Short steps in a loose `@steps` list are no longer three lines apart. A list with a blank line between its steps now spaces them as one without, and a step's paragraphs and pictures keep their spacing. See [`@steps`](docs/content/writing/directives.md).
-- **Fixed:** A Markdown version an older line's folder moved is reported lost with its page. With `agents` turned off in the same change, it was neither reported nor forwarded. See [Redirects](docs/content/publishing/routing-settings.md).
+- **Fixed:** A Markdown version an older line's folder moved is reported lost with its page. With `agents` turned off in the same change, it was neither reported nor forwarded. See [Change a routing setting](docs/content/publishing/routing-settings.md).
 - **Fixed:** The MCP server's setup no longer runs `npx ascribe mcp`. That could install and run an unrelated npm package named `ascribe`. See [Set up the MCP server](docs/content/agents/mcp.md).
 - **Fixed:** A paragraph after a link reference definition no longer starts on a lazy line's spaces.
 - **Fixed:** A paragraph after link reference definitions no longer starts on an indented line's spaces.
@@ -305,10 +305,10 @@ Every Ascribe release: the `ascribe` binary, the npm packages (`@ascribed/cli`, 
 - **The MCP server reads only the files that changed since its last call.** Before, any change to a page loaded the whole project again, which takes seconds on a large one ([ascribe mcp](docs/content/agents/mcp-command.md#cli-mcp)).
 - **The MCP server's `ascribe_rename` gives what `ascribe rename` changes, for an agent with no shell.** It returns each changed file's text, the page that moves, and the entries recorded in `ascribe.addresses`, writing nothing; `ascribe rename --format json` writes the same ([ascribe rename](docs/content/command/references.md#cli-rename)).
 - **The MCP tools `ascribe_format` and `ascribe_changes` are now `ascribe_fmt` and `ascribe_diff`.** They're named for their commands; the old names still work for one more release ([ascribe mcp](docs/content/agents/mcp-command.md#cli-mcp)).
-- **The MCP tools give no output schema, and `tools/list` is a fifth of its size.** It's 17 KB, from 92 KB, and the JSON report contract still has each schema. See [the MCP tools](docs/content/agents/commands.md).
+- **The MCP tools give no output schema, and `tools/list` is a fifth of its size.** It's 17 KB, from 92 KB, and the JSON report contract still has each schema. See [the MCP tools](docs/content/agents/mcp-command.md).
 - **A permalink's address gives an agent its section in one fetch.** Its section is at `go/<name>.md`, and with `host = "netlify"` the address answers `301`. See [Permalinks](docs/content/permalinks/index.md).
 - **`ascribe agents sync` names the command the project runs Ascribe with.** `AGENTS.md`, the skill, and the hooks say `npx ascribe`, `pnpm exec ascribe`, or `yarn ascribe` when a `package.json` installs it, and `--command` names another. See [the command they name](docs/content/agents/instructions.md).
-- **`ascribe_resolve` says to leave out `project` when `page` is a path.** The page's project is found from it, and the error gives the call to make instead. See [the MCP tools](docs/content/agents/commands.md).
+- **`ascribe_resolve` says to leave out `project` when `page` is a path.** The page's project is found from it, and the error gives the call to make instead. See [the MCP tools](docs/content/agents/mcp-command.md).
 - **Long agent rules keep every page type, with what it's for.** Over 4,000 characters, each directive's syntax and the text the skill repeats go first, and the page types are cut last. See [Write the agent files](docs/content/agents/instructions.md).
 - **The rules give a dimension's values, and an `@available` example from the project's own targets.** The check line loses its "Programmatic check:" label, and `new-page` asks to fill in empty fields only when there are some. See [Write the agent files](docs/content/agents/instructions.md).
 - **The skill's commands work from the root when the only project is in a folder.** `ascribe agents sync` gives the commands that check or read the whole project `--config` with the project's folder. See [the skill](docs/content/agents/instructions.md#the-skill).
@@ -395,7 +395,7 @@ Every Ascribe release: the `ascribe` binary, the npm packages (`@ascribed/cli`, 
 
 - **`ascribe link` and the MCP tool `ascribe_link` answer a link to an OpenAPI operation with the operation.** Its `kind` is `operation`, with the operation's method, path, summary, and address. See [`ascribe link`](docs/content/command/questions.md).
 - **Agents are told how to move pages without losing their addresses.** `AGENTS.md` and the skill say to use `ascribe rename`, and the MCP server can record a move or a retirement. See [Agent instructions](docs/content/agents/instructions.md).
-- **`ascribe_resolve` takes `emit`, and the agents' rules say when to ask for the site form.** `emit: "site"` returns a page as a site gets it. See [`ascribe mcp`](docs/content/agents/commands.md).
+- **`ascribe_resolve` takes `emit`, and the agents' rules say when to ask for the site form.** `emit: "site"` returns a page as a site gets it. See [`ascribe mcp`](docs/content/agents/mcp-command.md).
 
 ### Fixes
 

@@ -15,6 +15,8 @@ These sections of `ascribe.toml` set which site generator publishes the site, th
 
 @include: ../_generated/content-model-consumer.md
 
+### 15.1 Profile
+
 **Heading ids, image attributes, and assets** ([SPEC §9.5]({repo}/blob/main/SPEC.md#95-consumer-profile)) are part of the profile, not keys. The `astro` profile has exactly one way to do each:
 
 - **Heading ids, image attributes, and glossary links:** the site output writes each as a `<ascribe-attributes>` marker that the site's Markdown plugin applies, so the site keeps its own heading, table-of-contents, and image processing, and a glossary link carries `data-ascribe-term`.
@@ -22,7 +24,11 @@ These sections of `ascribe.toml` set which site generator publishes the site, th
 
 A later profile that offers a choice will add a key for it.
 
-**How file paths become routes** (the `astro` profile). A page's route is made of:
+@include: ../_fragments/content-model/consumer-astro-settings.md
+
+### 15.2 Routes
+
+In the `astro` profile, a page's route is made of:
 
 1. `base-path`.
 2. The page's path relative to the content root, with the `.md` extension removed and each segment slugged the way Astro's content loader computes entry ids. A final `index` segment is dropped (`guides/index.md` → `/guides/`).
@@ -32,7 +38,9 @@ The root `index.md` (Astro's entry id `index`) is at `base-path`, which under `t
 
 The same router answers the reverse question, which page a route-like link names, for the `link-route` warning and its fix. Source files never contain routes ([SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)).
 
-**The outputs for agents** (`agents`, on by default when `site` is set) change what the plain Markdown output is, and add to the site output:
+### 15.3 Outputs for agents
+
+The outputs for agents (`agents`, on by default when `site` is set) change what the plain Markdown output is, and add to the site output:
 
 - **The plain Markdown output is laid out by URL,** so it can be copied as it is to `base-path` beside the site. It holds:
   - Each page, at its route with `.md` (`Guides/My Setup.md` → `guides/my-setup.md`, the root `index.md` → `index.md`). Each opens with a line pointing at `llms.txt`, and after its title says what the page is for, with its type and its description (`> Reference · Every option.`).
@@ -43,11 +51,11 @@ The same router answers the reverse question, which page a route-like link names
 - **`llms.txt`'s releases, size, and descriptions.** With `[releases]`, its summary, and each page's opening line, end with the releases the build describes ([output-layout contract](../contracts/output-layout.md)). That's a versioned build's line, the version a build filters for, or else each target's live lines, adding that what's marked planned is in none of them yet. An index over 50,000 characters is split into one `llms.txt` per top section, which the root file links to. A page's description is the field its type marks [`role = "description"`](types.md#54-field-roles), as plain text, or the field's `default` when the page leaves the field out or empty; a type without one lists its pages without descriptions.
 - **Each page of the site output** opens with a pointer to `llms.txt` and the page's Markdown, which the element library hides from sight ([element contract §8]({repo}/blob/v{version}/packages/elements/CONTRACT.md#8-ascribe-for-agents)).
 
-**The headers of a Markdown version.** Each build lists the response headers each Markdown version needs, `X-Robots-Tag` and a canonical `Link`, in `_ascribe/headers.json` in the site output ([output-layout contract](../contracts/output-layout/host.md#14-the-headers)). With `host = "netlify"`, the build writes them in Netlify's `_headers` too, which `@ascribed/astro` places at the site's root, beside the `_redirects` that [`ascribe.addresses`](../publishing/redirects.md) gives. Why a host sends them is in [Search engines and crawlers](../publishing/index.md#the-markdown-versions-headers).
-
 `@ascribed/astro` publishes the plain Markdown output with the site, and serves it in `astro dev`. With another generator, copy `<output-dir>/<build>/plain/` to the site's `base-path`. `ascribe check` then reports two advice checks: a description too long for its line in `llms.txt` (`description-too-long`), on the page that writes it, or once on a field's `default` in `ascribe.toml`, and an `llms.txt` still over the limit when it's split (`llms-section-large`).
 
-@include: ../_fragments/content-model/consumer-astro-settings.md
+### 15.4 Headers
+
+Each build lists the response headers each Markdown version needs, `X-Robots-Tag` and a canonical `Link`, in `_ascribe/headers.json` in the site output ([output-layout contract](../contracts/output-layout/host.md#14-the-headers)). With `host = "netlify"`, the build writes them in Netlify's `_headers` too, which `@ascribed/astro` places at the site's root, beside the `_redirects` that [`ascribe.addresses`](../publishing/redirects.md) gives. Why a host sends them is in [Search engines and crawlers](../publishing/index.md#the-markdown-versions-headers).
 
 ---
 

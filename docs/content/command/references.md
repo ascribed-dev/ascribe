@@ -31,7 +31,7 @@ When the target doesn't work, it says why and lists the closest targets that do:
 
 For a page or a heading, `Write:` gives the link with its title and with empty text, `[](../keys.md#rotate-keys)`, which shows the same title: either does, and the empty one is the smaller edit to a link that has no text.
 
-A URL with a scheme isn't checked: it exists as far as `link` knows. A file that isn't a page, such as an image, exists when the project has it. A link to an API's operation exists when the OpenAPI spec has it, and the answer says which: see [Link to operations in the editor](../openapi/editor.md#for-agents).
+A URL with a scheme isn't checked: it exists as far as `link` knows. A file that isn't a page, such as an image, exists when the project has it. A link to an API's operation exists when the OpenAPI spec has it, and the answer says which: see [OpenAPI operations in the editor](../openapi/editor.md#for-agents).
 
 | Code | Meaning |
 |---|---|
@@ -103,12 +103,26 @@ What it renames, written as `ascribe refs` writes a target:
 |---|---|
 | `phrase:cloud` (or `phrase:{cloud}`) | Its key under `[phrases]`, and each `{cloud}` that uses it. |
 | `value:self-managed` | A dimension's value: in `ascribe.toml` (its `values`, `labels`, and `versionless`, features' `available`, and builds' `variants` and `filter`), and in pages (`@variant` attributes, `variant` and `available` frontmatter, `@available` lines, and table rows' `available`). |
-| `keys.md#rotate-keys` | A heading's id, and each link and include that names it, each `[moved]` value in `ascribe.addresses` that names it, and each [memo file](../writing/memo-files.md)'s `about` that names it, in `memos/` and `.ascribe/memos/`. A heading with an `@id` has it changed. One whose id is made from its text gets an `@id` line under it, so its text stays, and links to the headings after it that were numbered after it follow. |
-| `keys.md` | The page or fragment moves to the new path, and each link and include to it, or in it, whose path changes is changed. So is what `ascribe.toml` names it by: its path in `[glossary] pages`, and a phrase that's a link to it; and each `[moved]` value in `ascribe.addresses` that leads to it, keeping its `#id`. So is each memo file's `about` that names it or a heading in it, keeping its `#id`, and its entry in its section's `pages` in [`ascribe.nav`](../navigation/index.md#the-file), which is taken out when it moves to another folder. A section written inline, as `sections = [{ … }]`, isn't followed: the file is left as it is, and `ascribe check` reports the name that's gone. The new path is read as the target was: from the current folder, or from the content root. A new path that changes only the file's case, such as `Keys.md`, renames it on a file system that matches names without case too, as macOS's and Windows' do. |
+| `keys.md#rotate-keys` | A heading's id, and each link, include, `[moved]` value, and memo's `about` that names it: see [Renaming a heading](#renaming-a-heading). |
+| `keys.md` | The page or fragment's path, and each link, include, and name in `ascribe.toml`, `ascribe.addresses`, `ascribe.nav`, and memo files that leads to it: see [Renaming a page](#renaming-a-page). |
+
+### Renaming a heading
+
+It changes a heading's id, and each link and include that names it, each `[moved]` value in `ascribe.addresses` that names it, and each [memo file](../writing/memo-files.md)'s `about` that names it, in `memos/` and `.ascribe/memos/`. A heading with an `@id` has it changed. One whose id is made from its text gets an `@id` line under it, so its text stays, and links to the headings after it that were numbered after it follow.
+
+### Renaming a page
+
+The page or fragment moves to the new path, and each link and include to it, or in it, whose path changes is changed. So is what `ascribe.toml` names it by: its path in `[glossary] pages`, and a phrase that's a link to it; and each `[moved]` value in `ascribe.addresses` that leads to it, keeping its `#id`. So is each memo file's `about` that names it or a heading in it, keeping its `#id`, and its entry in its section's `pages` in [`ascribe.nav`](../navigation/index.md#the-file), which is taken out when it moves to another folder.
+
+A section written inline, as `sections = [{ … }]`, isn't followed: the file is left as it is, and `ascribe check` reports the name that's gone. The new path is read as the target was: from the current folder, or from the content root. A new path that changes only the file's case, such as `Keys.md`, renames it on a file system that matches names without case too, as macOS's and Windows' do.
+
+### Where it looks and what it writes
 
 A path is from the current folder, or from the content root, and the project is found from it; for a phrase or a value, the project is found from the current folder. `--config` names the project for any target, so `ascribe rename keys.md guides/keys.md --config docs` works from the repository's root. A page that isn't found is named with both places it was looked for.
 
 It writes the files it changes, then moves the page, and prints each file it changed, from the current folder. It changes only files git could put back, as every [command that writes](index.md#commands-that-write) does: a file with changes not committed is refused, and named, unless you pass `--force`. With `--dry-run`, it says what it would change and move, and changes nothing.
+
+### What it leaves alone
 
 Some things aren't renamed or moved:
 
@@ -116,6 +130,8 @@ Some things aren't renamed or moved:
 - A page isn't moved through a folder that's a symbolic link.
 - A phrase used in the code of a source in another repository isn't renamed either, since that code is a copy.
 - A link in a [`@table`](../writing/directives/table.md)'s Markdown cell isn't changed, since it's written in the data file, and a source in another repository is a copy. After making its other changes, `ascribe rename` warns once for each data file with a link to what it renamed, naming the file, the page and line of each `@table` that reads it, and each link to change by hand. Its exit code doesn't change, and [`ascribe check`](../checks/check.md#cli-check) reports each link that no longer names anything.
+
+### Exit codes and JSON
 
 | Code | Meaning |
 |---|---|
