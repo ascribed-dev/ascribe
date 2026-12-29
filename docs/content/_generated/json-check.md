@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/check.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/check.schema.json`]({repo}/blob/v{version}/schemas/check.schema.json):
 
-**`CheckReport`**: What `ascribe check --format json` and `ascribe build --format json` write: one document, whatever the outcome. Fields can be added without a new `schema_version`, so a reader ignores fields it doesn't know.
+### The document
+@id: check-document
+
+What `ascribe check --format json` and `ascribe build --format json` write: one document, whatever the outcome. Fields can be added without a new `schema_version`, so a reader ignores fields it doesn't know.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -12,6 +15,21 @@ The fields of [`schemas/check.schema.json`]({repo}/blob/v{version}/schemas/check
 | `files_reported` | `integer` | yes | no | How many of them the report covers: the source files in the paths named, or every one when no path was. |
 | `builds_checked` | `string[]` | yes | no | The builds whose page-level checks ran, in `ascribe.toml`'s order: every build, the ones named with `--build`, or the editor's with `--editor-build`. Empty when the project couldn't be checked. |
 | `diagnostics` | `object[]` | yes | no | Every diagnostic, in file order, and in source order within a file; advice after the errors and warnings, in the same order. With paths, only those that count for them. With `--summary`, none: see `truncated`. |
+| `truncated` | `boolean` | yes | no | Whether `diagnostics` leaves some out. It does with `--summary`, which lists none. |
+| `shown` | `integer` | yes | no | How many diagnostics `diagnostics` lists. |
+| `total` | `integer` | yes | no | How many diagnostics there are. |
+| `next_command` | `string` | yes | yes | The command that lists the ones left out, when `truncated`; `null` otherwise. |
+| `summary` | `object` | yes | no | How many errors, warnings, and advice. |
+| `acknowledged` | `object[]` | no | no | The problems acknowledged as intended, which `diagnostics` leaves out and which don't fail the command, in file order. Left out when there are none, and with `--summary`. |
+| `fixed` | `object[]` | no | no | With `--fix`, the safe fixes it applied, in file order and, within a file, in the order of their diagnostics; the rest of the report is the check after them. With `--dry-run`, the fixes it would apply, none of which was, and the check is of the files as they are. Left out when there's none. |
+
+### `diagnostics[]`
+@id: check-document-diagnostics
+
+Every diagnostic, in file order, and in source order within a file; advice after the errors and warnings, in the same order. With paths, only those that count for them. With `--summary`, none: see `truncated`.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `diagnostics[].code` | `string` | yes | no | The code, such as `ASC036`. |
 | `diagnostics[].slug` | `string` | yes | no | The diagnostic's name, such as `link-target-missing`. |
 | `diagnostics[].severity` | `string` | yes | no | `error`, `warning`, or `advice`. Advice never fails the command. More severities may be added; a reader treats one it doesn't know as it treats advice. |
@@ -36,11 +54,14 @@ The fields of [`schemas/check.schema.json`]({repo}/blob/v{version}/schemas/check
 | `diagnostics[].docs` | `string` | yes | no | The address of its entry in the diagnostics reference: the docs' permalink for its code, such as `https://ascribed-dev.com/go/ASC036/`, which forwards to the entry wherever it is. |
 | `diagnostics[].repeats` | `integer` | yes | no | For a problem in included content reported because one of its related places is in a path named: at how many other includes it's reported too, collapsed into this one. `0` otherwise. |
 | `diagnostics[].rule` | `string` | no | no | The rule of the program that found it, such as `Ascribe.Repeated` from Vale, for a `prose` diagnostic. Absent for Ascribe's own. |
-| `truncated` | `boolean` | yes | no | Whether `diagnostics` leaves some out. It does with `--summary`, which lists none. |
-| `shown` | `integer` | yes | no | How many diagnostics `diagnostics` lists. |
-| `total` | `integer` | yes | no | How many diagnostics there are. |
-| `next_command` | `string` | yes | yes | The command that lists the ones left out, when `truncated`; `null` otherwise. |
-| `summary` | `object` | yes | no | How many errors, warnings, and advice. |
+
+### `summary`
+@id: check-document-summary
+
+How many errors, warnings, and advice.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `summary.errors` | `integer` | yes | no | How many errors. |
 | `summary.warnings` | `integer` | yes | no | How many warnings. |
 | `summary.advice` | `integer` | yes | no | How many advice. |
@@ -56,7 +77,14 @@ The fields of [`schemas/check.schema.json`]({repo}/blob/v{version}/schemas/check
 | `summary.by_file[].errors` | `integer` | yes | no | How many errors. |
 | `summary.by_file[].warnings` | `integer` | yes | no | How many warnings. |
 | `summary.by_file[].advice` | `integer` | yes | no | How many advice. |
-| `acknowledged` | `object[]` | no | no | The problems acknowledged as intended, which `diagnostics` leaves out and which don't fail the command, in file order. Left out when there are none, and with `--summary`. |
+
+### `acknowledged[]`
+@id: check-document-acknowledged
+
+The problems acknowledged as intended, which `diagnostics` leaves out and which don't fail the command, in file order. Left out when there are none, and with `--summary`.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `acknowledged[].code` | `string` | yes | no | The code of the check that found it, such as `ASC036`. |
 | `acknowledged[].slug` | `string` | yes | no | The check's name. |
 | `acknowledged[].message` | `string` | yes | no | What the check found. |
@@ -67,20 +95,33 @@ The fields of [`schemas/check.schema.json`]({repo}/blob/v{version}/schemas/check
 | `acknowledged[].at` | `object` | yes | no | Where the acknowledgement is written. |
 | `acknowledged[].at.file` | `string` | yes | no | The file, as a diagnostic's `file` is. |
 | `acknowledged[].at.range` | `Range` | yes | no | Where in the file. |
-| `fixed` | `object[]` | no | no | With `--fix`, the safe fixes it applied, in file order and, within a file, in the order of their diagnostics; the rest of the report is the check after them. With `--dry-run`, the fixes it would apply, none of which was, and the check is of the files as they are. Left out when there's none. |
+
+### `fixed[]`
+@id: check-document-fixed
+
+With `--fix`, the safe fixes it applied, in file order and, within a file, in the order of their diagnostics; the rest of the report is the check after them. With `--dry-run`, the fixes it would apply, none of which was, and the check is of the files as they are. Left out when there's none.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `fixed[].code` | `string` | yes | no | The code of the diagnostic it fixed, such as `ASC036`. |
 | `fixed[].slug` | `string` | yes | no | The diagnostic's name. |
 | `fixed[].title` | `string` | yes | no | What the fix did. |
 | `fixed[].file` | `string` | yes | no | The file it changed, as a diagnostic's `file` is. |
 
-**`Range`**: A span of a file. `end` is just past its last character; an empty range (an insertion) has equal positions.
+### `Range`
+@id: check-range
+
+A span of a file. `end` is just past its last character; an empty range (an insertion) has equal positions.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
 | `start` | `Pos` | yes | no | Its first character. |
 | `end` | `Pos` | yes | no | Just past its last character. |
 
-**`Pos`**: A position in a file.
+### `Pos`
+@id: check-pos
+
+A position in a file.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |

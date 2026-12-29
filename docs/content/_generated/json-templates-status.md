@@ -1,18 +1,38 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/templates-status.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/templates-status.schema.json`]({repo}/blob/v{version}/schemas/templates-status.schema.json):
 
-**`TemplatesStatusReport`**: What `ascribe templates status` found: for each template the project took, whether the set and the project have changed it since the copy, and each template of the set it doesn't have.
+### The document
+@id: templates-status-document
+
+What `ascribe templates status` found: for each template the project took, whether the set and the project have changed it since the copy, and each template of the set it doesn't have.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
 | `schema_version` | `integer` | yes | no | The version of this schema. It changes only when a field is removed or changes meaning. |
 | `ascribe_version` | `string` | yes | no | The release of Ascribe that wrote it, as `0.4.5`. |
 | `set` | `object` | yes | no | The set this `ascribe` carries, which the copies are compared with. |
+| `upstream_changed` | `boolean` | yes | no | Whether the set has changed a template the project took since the copy, as `templates.lock` remembers it, or no longer has one. What `--exit-code` exits with 1 for. |
+| `templates` | `object[]` | yes | no | Each template the project took, in the set's order, then any the set no longer has, by name. |
+| `not_taken` | `object[]` | yes | no | Each template of the set the project doesn't have, in the set's order. |
+
+### `set`
+@id: templates-status-document-set
+
+The set this `ascribe` carries, which the copies are compared with.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `set.repository` | `string` | yes | no | Their repository. |
 | `set.tag` | `string` | yes | no | Their release's tag. |
 | `set.commit` | `string` | yes | no | The tag's commit. |
-| `upstream_changed` | `boolean` | yes | no | Whether the set has changed a template the project took since the copy, as `templates.lock` remembers it, or no longer has one. What `--exit-code` exits with 1 for. |
-| `templates` | `object[]` | yes | no | Each template the project took, in the set's order, then any the set no longer has, by name. |
+
+### `templates[]`
+@id: templates-status-document-templates
+
+Each template the project took, in the set's order, then any the set no longer has, by name.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `templates[].name` | `string` | yes | no | Its name, which is its type's. |
 | `templates[].record` | `Record` | yes | no | What `templates.lock` remembers of it. |
 | `templates[].lock` | `string` | yes | no | The lock its entry is in, or the one looked in when there's no entry, from the folder `ascribe.toml` is in. |
@@ -29,11 +49,23 @@ The fields of [`schemas/templates-status.schema.json`]({repo}/blob/v{version}/sc
 | `templates[].files[].sections` | `object[]` | yes | yes | What's different in the set by section, when the set changed it and the project didn't, so the file is what was written; otherwise null. |
 | `templates[].files[].sections[].heading` | `string` | yes | yes | The section's heading, as written; null for what comes before the first heading, frontmatter included. |
 | `templates[].files[].sections[].change` | `SectionChangeKind` | yes | no | How it's different. |
-| `not_taken` | `object[]` | yes | no | Each template of the set the project doesn't have, in the set's order. |
+
+### `not_taken[]`
+@id: templates-status-document-not-taken
+
+Each template of the set the project doesn't have, in the set's order.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `not_taken[].name` | `string` | yes | no | Its name. |
 | `not_taken[].summary` | `string` | yes | no | Their index's summary of it. |
 
-**`Record`**: What `templates.lock` remembers of a template. One of:
+### `Record`
+@id: templates-status-record
+
+What `templates.lock` remembers of a template.
+
+One of:
 
 | Value | Description |
 | --- | --- |
@@ -42,7 +74,12 @@ The fields of [`schemas/templates-status.schema.json`]({repo}/blob/v{version}/sc
 | `"no_entry"` | The lock is there, and has no entry for it. |
 | `"invalid_lock"` | The lock is there, and isn't one eject wrote. |
 
-**`UpstreamChange`**: Whether the set has changed a template, or a file of one, since the copy. One of:
+### `UpstreamChange`
+@id: templates-status-upstream-change
+
+Whether the set has changed a template, or a file of one, since the copy.
+
+One of:
 
 | Value | Description |
 | --- | --- |
@@ -51,7 +88,12 @@ The fields of [`schemas/templates-status.schema.json`]({repo}/blob/v{version}/sc
 | `"unknown"` | Nothing is remembered of what was written, so it can't be told. |
 | `"removed"` | The set no longer has it. |
 
-**`Change`**: Whether the project has changed a template, or a file of one, since the copy. One of:
+### `Change`
+@id: templates-status-change
+
+Whether the project has changed a template, or a file of one, since the copy.
+
+One of:
 
 | Value | Description |
 | --- | --- |
@@ -60,7 +102,12 @@ The fields of [`schemas/templates-status.schema.json`]({repo}/blob/v{version}/sc
 | `"deleted"` | The file isn't there. |
 | `"unknown"` | Nothing is remembered of what was written, so it can't be told. |
 
-**`FileKind`**: Which of a template's files a file is. One of:
+### `FileKind`
+@id: templates-status-file-kind
+
+Which of a template's files a file is.
+
+One of:
 
 | Value | Description |
 | --- | --- |
@@ -68,7 +115,12 @@ The fields of [`schemas/templates-status.schema.json`]({repo}/blob/v{version}/sc
 | `"guide"` | Their guide. |
 | `"notes"` | Ascribe's notes on the type. |
 
-**`SectionChangeKind`**: How a section is different in the set. One of:
+### `SectionChangeKind`
+@id: templates-status-section-change-kind
+
+How a section is different in the set.
+
+One of:
 
 | Value | Description |
 | --- | --- |

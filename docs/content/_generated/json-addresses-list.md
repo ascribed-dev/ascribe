@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/addresses-list.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/addresses-list.schema.json`]({repo}/blob/v{version}/schemas/addresses-list.schema.json):
 
-**`AddressesListReport`**: What `ascribe addresses list --format json` writes.
+### The document
+@id: addresses-list-document
+
+What `ascribe addresses list --format json` writes.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -9,6 +12,14 @@ The fields of [`schemas/addresses-list.schema.json`]({repo}/blob/v{version}/sche
 | `ascribe_version` | `string` | yes | no | The release of Ascribe that wrote it, as `0.4.5`. |
 | `has_file` | `boolean` | yes | no | Whether the project has `ascribe.addresses`. Without it, every build's lists are empty. |
 | `builds` | `object[]` | yes | no | Each build's redirects and retired addresses, as its `_ascribe/redirects.json` has them, in the content model's order. |
+
+### `builds[]`
+@id: addresses-list-document-builds
+
+Each build's redirects and retired addresses, as its `_ascribe/redirects.json` has them, in the content model's order.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `builds[].version` | `integer` | yes | no | The format's version. |
 | `builds[].build` | `string` | yes | no | The build's name. |
 | `builds[].redirects` | `object[]` | yes | no | Each pair, sorted by `from`. |

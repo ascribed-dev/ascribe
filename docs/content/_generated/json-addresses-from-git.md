@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/addresses-from-git.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/addresses-from-git.schema.json`]({repo}/blob/v{version}/schemas/addresses-from-git.schema.json):
 
-**`AddressesFromGitReport`**: What `ascribe addresses move --from-git --format json` writes.
+### The document
+@id: addresses-from-git-document
+
+What `ascribe addresses move --from-git --format json` writes.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -10,17 +13,36 @@ The fields of [`schemas/addresses-from-git.schema.json`]({repo}/blob/v{version}/
 | `file` | `string` | yes | no | The file, from the project's folder: `ascribe.addresses`. |
 | `base` | `string` | yes | no | The base git's renames are seen from: the revision asked for, or the default branch, and its commit when that's something else. |
 | `moves` | `object[]` | yes | no | Each move recorded, in path order: the page's old path, from the content root, and its new one. |
-| `moves[].key` | `string` | yes | no | The entry's key: where the page was. |
-| `moves[].value` | `string` | yes | no | The entry's value: where it is now. |
 | `changed` | `boolean` | yes | no | Whether the file changed. |
 | `written` | `boolean` | yes | no | Whether the change was written: the MCP server's tools write nothing, and give the edits to apply. |
 | `edits` | `object[]` | yes | no | The edits that make the change, each replacing the text of its range in the file as it was; none when nothing changed. |
+
+### `moves[]`
+@id: addresses-from-git-document-moves
+
+Each move recorded, in path order: the page's old path, from the content root, and its new one.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
+| `moves[].key` | `string` | yes | no | The entry's key: where the page was. |
+| `moves[].value` | `string` | yes | no | The entry's value: where it is now. |
+
+### `edits[]`
+@id: addresses-from-git-document-edits
+
+The edits that make the change, each replacing the text of its range in the file as it was; none when nothing changed.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `edits[].range` | `object` | yes | no | The text it replaces. |
 | `edits[].range.start` | `Pos` | yes | no | Its first character. |
 | `edits[].range.end` | `Pos` | yes | no | Just past its last character. |
 | `edits[].new_text` | `string` | yes | no | The text that replaces it. |
 
-**`Pos`**: A position in a file.
+### `Pos`
+@id: addresses-from-git-pos
+
+A position in a file.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |

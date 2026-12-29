@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/baseline-write.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/baseline-write.schema.json`]({repo}/blob/v{version}/schemas/baseline-write.schema.json):
 
-**`BaselineWriteReport`**: What `ascribe baseline write --format json` writes.
+### The document
+@id: baseline-write-document
+
+What `ascribe baseline write --format json` writes.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -15,5 +18,13 @@ The fields of [`schemas/baseline-write.schema.json`]({repo}/blob/v{version}/sche
 | `files` | `integer` | yes | no | How many files they're in. |
 | `added` | `integer` | yes | no | How many of them this added. |
 | `skipped` | `object` | yes | no | How many errors and warnings it left out, which a baseline never holds. |
+
+### `skipped`
+@id: baseline-write-document-skipped
+
+How many errors and warnings it left out, which a baseline never holds.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `skipped.errors` | `integer` | yes | no | How many errors. |
 | `skipped.warnings` | `integer` | yes | no | How many warnings. |
