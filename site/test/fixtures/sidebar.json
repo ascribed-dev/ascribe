@@ -475,6 +475,14 @@
             "label": "Keep the addresses you've published"
           },
           {
+            "href": "/docs/publishing/routing-settings/",
+            "label": "Change a routing setting"
+          },
+          {
+            "href": "/docs/publishing/addresses-file/",
+            "label": "ascribe.addresses and the address check"
+          },
+          {
             "href": "/docs/publishing/addresses/",
             "label": "ascribe addresses"
           }

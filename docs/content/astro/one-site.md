@@ -39,7 +39,7 @@ Each build lists its [permalinks](../permalinks/index.md) in the site output, `_
 - links to the same place, for a browser that doesn't follow.
 - is marked `noindex`, with a canonical link to where it leads, so search engines list the page and not the address.
 
-So it works on any static host. With `[consumer] host = "netlify"`, the host [forwards each address with a `301`](../publishing/redirects.md#permalinks-on-netlify) instead, and serves the page only for an address with a dimension's parameter. The page names its section's [Markdown and JSON](#help-entries) as its alternates, `<link rel="alternate">`, for an agent that reads it. The addresses end the way the site's routes do (`trailing-slash`), and aren't pages of the collection, `llms.txt`, or the Markdown for agents. A retired permalink's page says what was there was removed from the docs, gives the reason, and links to the docs' home page, unless it was retired `--to` another page, where it forwards.
+So it works on any static host. With `[consumer] host = "netlify"`, the host [forwards each address with a `301`](../publishing/addresses-file.md#permalinks-on-netlify) instead, and serves the page only for an address with a dimension's parameter. The page names its section's [Markdown and JSON](#help-entries) as its alternates, `<link rel="alternate">`, for an agent that reads it. The addresses end the way the site's routes do (`trailing-slash`), and aren't pages of the collection, `llms.txt`, or the Markdown for agents. A retired permalink's page says what was there was removed from the docs, gives the reason, and links to the docs' home page, unless it was retired `--to` another page, where it forwards.
 
 ### The address's parameters
 

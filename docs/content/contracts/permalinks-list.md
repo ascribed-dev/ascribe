@@ -40,7 +40,7 @@ It's TOML, with these keys:
 
 An entry's value is where the name is **declared**: the path of the file it's written in, from the content root, and, for a heading, `#` and the heading's id. A page's own permalink, from its frontmatter, is the page's path alone. A heading in a fragment is declared in the fragment, whichever pages include it.
 
-- **`[aliases]`** has an entry for each name [`ascribe.addresses`](../publishing/redirects.md#ascribeaddresses) moves to another permalink, `"go:check" = "go:cli-check"`, keyed by its name, whose value is the permalink's name. Absent when there are none.
+- **`[aliases]`** has an entry for each name [`ascribe.addresses`](../publishing/addresses-file.md#ascribeaddresses) moves to another permalink, `"go:check" = "go:cli-check"`, keyed by its name, whose value is the permalink's name. Absent when there are none.
 - **`[moved]`** has an entry for each name `ascribe.addresses` moves to a page, keyed by its name, whose value is where, as the file writes it: a page's path from the content root, and `#` and a heading's id. Absent when there are none.
 - **`[retired]`** has an entry for each name `ascribe.addresses` retires, keyed by its name, whose value is why it was retired. Absent when there are none.
 

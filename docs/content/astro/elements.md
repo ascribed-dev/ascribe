@@ -25,8 +25,8 @@ The elements render into the page, with no shadow DOM, so the site's own styles 
 
 ## The elements
 
-![The elements with the library's default colors: the five note types, Note, Tip, Important, Warning, and Caution, each a box of its own color with its label; a procedure's numbered steps, joined by a line; a group of tabs, npm, pnpm, and yarn, with npm chosen; and an availability badge, Self-managed (preview, 3.4+), under a heading.](../images/elements-light.png){scheme=light}
-![The elements with the library's default colors: the five note types, Note, Tip, Important, Warning, and Caution, each a box of its own color with its label; a procedure's numbered steps, joined by a line; a group of tabs, npm, pnpm, and yarn, with npm chosen; and an availability badge, Self-managed (preview, 3.4+), under a heading.](../images/elements-dark.png){scheme=dark}
+![The elements in the library's default colors: the five note types, a procedure's numbered steps, a group of tabs, and an availability badge under a heading.](../images/elements-light.png){scheme=light}
+![The elements in the library's default colors: the five note types, a procedure's numbered steps, a group of tabs, and an availability badge under a heading.](../images/elements-dark.png){scheme=dark}
 
 | Element | What the site output writes it for | Contract |
 |---|---|---|
