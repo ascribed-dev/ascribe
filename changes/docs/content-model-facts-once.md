@@ -1,0 +1,1 @@
+- **The reserved frontmatter keys have one table.** The frontmatter page and the page types reference share it, and the platforms, `llms.txt`'s format, and a type's template from the lock are each written once, where others link. See [Frontmatter](docs/content/writing/frontmatter.md#reserved-keys).

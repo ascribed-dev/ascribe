@@ -64,7 +64,7 @@ Then it adds the type at the end of `ascribe.toml`, changing nothing above it, s
 description = "string"
 ```
 
-The type names no `template` or `guide`: a type that names neither takes them from `templates/templates.lock`, which records them under its name, the guide theirs and then Ascribe's notes, in the order to read them. The content model looks for the lock only in `templates/`, so with `--to` another folder, `eject` names them in the type's table, as paths from the folder `ascribe.toml` is in, whatever folder `--to` was given from:
+The type names no `template` or `guide`, so it [takes them from `templates/templates.lock`](../content-model/types.md#415-a-template-from-the-lock). The content model looks for the lock only in `templates/`, so with `--to` another folder, `eject` names them in the type's table, as paths from the folder `ascribe.toml` is in, whatever folder `--to` was given from:
 
 ```toml
 [types.how-to]

@@ -379,7 +379,7 @@ Value doesn't match the field's declared type.
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §2.2]({repo}/blob/main/SPEC.md#22-pages-and-fragments)
 
 @summary
-Reserved key (`available`, `variant`, `permalink`, `listing`, `replaces`, `type`, `nav-label`) on a fragment.
+A key reserved for pages (§2.2) on a fragment.
 
 **Message:** `{key}` is reserved for pages, and fragments can't use it
 

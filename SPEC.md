@@ -1470,7 +1470,7 @@ These are the specification's diagnostics, and their severities are fixed: a pro
 | Frontmatter | Key the file's content type or the fragment schema doesn't declare, other than a reserved key on a page or `intended` on a fragment | Error |
 | Frontmatter | Required field missing | Error |
 | Frontmatter | Value doesn't match the field's declared type | Error |
-| Frontmatter | Reserved key (`available`, `variant`, `permalink`, `listing`, `replaces`, `type`, `nav-label`) on a fragment | Error |
+| Frontmatter | A key reserved for pages (§2.2) on a fragment | Error |
 | Frontmatter | `listing` looser than a rule of the content model the page is under | Error |
 | Frontmatter | `replaces` that doesn't name a page | Error |
 | Frontmatter | A page that `replaces` itself, or a chain of `replaces` that comes back to where it started (page level) | Error |

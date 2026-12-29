@@ -25,7 +25,7 @@ An AI agent reading your docs does better with Markdown than with HTML, and with
 3. Run `ascribe check`. It advises on a page whose description is too long for its line in `llms.txt`, and on an `llms.txt` that's still too long when split.
 4. Build the site, with `npx astro dev` or `npx astro build`. Each build publishes:
 
-   - **`llms.txt`** at the base path: every page, in the sections and order of the project's [navigation](../navigation/index.md), as its title, a link to its Markdown, and its description. Past 50,000 characters it's split into one `llms.txt` per top section, which the root file links to.
+   - **`llms.txt`** at the base path: every page, in the sections and order of the project's [navigation](../navigation/index.md), as its title, a link to its Markdown, and its description. A long one is [split by top section](../contracts/output-layout.md#11-inside-an-emitter-root).
    - **Each page's Markdown** at its URL with `.md`: `/docs/guides/setup` is also `/docs/guides/setup.md`. It opens with a line pointing at `llms.txt`, and after the title says what the page is for, its type and its description, as `> How-to · Set up sync between two machines.`, so an agent that lands on the page from a search sees what the site shows under the title. Its links to other pages lead to their Markdown too, and a link to a heading to that heading's anchor there, so an agent that follows a link stays in Markdown.
    - **A pointer** at the top of each page to both, which the elements' stylesheet hides from sight but not from an agent reading the page.
 
