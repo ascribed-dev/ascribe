@@ -6,7 +6,7 @@ Everything a person or an agent touches, read from where the code declares it. I
 
 ## The command line
 
-For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `docs/content/_generated/cli-global-options.md`, `docs/content/command/index.md`, `docs/content/agents/commands.md`, `docs/content/checks/baseline.md`, `docs/content/checks/check.md`, `docs/content/checks/report-command.md`, `docs/content/checks/vale-command.md`, `docs/content/command/init.md`, `docs/content/command/questions.md`, `docs/content/command/references.md`, `docs/content/command/search.md`, `docs/content/editor/language-server.md`, `docs/content/examples/sources.md`, `docs/content/permalinks/command.md`, `docs/content/publishing/addresses.md`, `docs/content/review/diff.md`, `docs/content/templates/command.md`, `docs/content/versions/release.md`.
+For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `docs/content/_generated/cli-global-options.md`, `docs/content/command/index.md`, `docs/content/agents/commands.md`, `docs/content/agents/mcp-command.md`, `docs/content/agents/prompt-and-hook.md`, `docs/content/checks/baseline.md`, `docs/content/checks/check.md`, `docs/content/checks/report-command.md`, `docs/content/checks/vale-command.md`, `docs/content/command/init.md`, `docs/content/command/questions.md`, `docs/content/command/references.md`, `docs/content/command/search.md`, `docs/content/editor/language-server.md`, `docs/content/examples/sources.md`, `docs/content/permalinks/command.md`, `docs/content/publishing/addresses.md`, `docs/content/review/diff.md`, `docs/content/templates/command.md`, `docs/content/versions/release.md`.
 
 | Command | What it's for | Arguments and options | `--format` |
 |---|---|---|---|
@@ -938,15 +938,17 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | Page | Title | Type |
 |---|---|---|
 | `agents/claude-code.md` | Set up Claude Code | how-to |
-| `agents/commands.md` | `ascribe agents` and `mcp` | reference |
+| `agents/commands.md` | `ascribe agents` | reference |
 | `agents/copilot.md` | Set up GitHub Copilot | how-to |
 | `agents/hooks.md` | Check an agent's edits with hooks | how-to |
 | `agents/index.md` | Set up your agent | how-to |
 | `agents/instructions.md` | Write the agent files | how-to |
 | `agents/loop.md` | Work with an agent | how-to |
+| `agents/mcp-command.md` | `ascribe mcp` | reference |
 | `agents/mcp.md` | Set up the MCP server | how-to |
 | `agents/measuring.md` | What to measure | concept |
 | `agents/product-index.md` | Index your docs for your product's agents | how-to |
+| `agents/prompt-and-hook.md` | `ascribe agents prompt` and `hook` | reference |
 | `agents/prompts.md` | Prompt your agent | how-to |
 | `agents/whats-sent.md` | What's sent where | concept |
 | `astro/agents.md` | Publish for AI agents | how-to |

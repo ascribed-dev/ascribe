@@ -90,6 +90,8 @@ pages = [
   "whats-sent.md",
   "measuring.md",
   "commands.md",
+  "prompt-and-hook.md",
+  "mcp-command.md",
 ]
 
 [[sections]]
