@@ -533,7 +533,7 @@ Unknown target or state.
 
 **Fix:** Use a declared dimension value, dimension, feature key, or lifecycle state, or declare the name in `ascribe.toml`.
 
-**Read more:** [`@available`](../writing/directives.md#available) in the directive reference.
+**Read more:** [`@available`](../writing/directives/available.md) in the directive reference.
 
 ### ASC030 `available-history-order`
 @id {permalink=true}: ASC030
@@ -547,7 +547,7 @@ History out of chronological order.
 
 **Fix:** List the target's states oldest first: `self-managed (preview 3.3, ga 3.5)`.
 
-**Read more:** [Availability specs](../writing/directives.md#availability-specs) in the directive reference.
+**Read more:** [Availability specs](../writing/directives/available.md#availability-specs) in the directive reference.
 
 ### ASC031 `available-versionless`
 @id {permalink=true}: ASC031
@@ -561,7 +561,7 @@ Versions given for a versionless target.
 
 **Fix:** Remove the version. A versionless target, or a dimension name, takes a state but no version: `cloud beta`.
 
-**Read more:** [Availability specs](../writing/directives.md#availability-specs) in the directive reference.
+**Read more:** [Availability specs](../writing/directives/available.md#availability-specs) in the directive reference.
 
 ### ASC032 `available-exceeds-scope`
 @id {permalink=true}: ASC032
@@ -575,7 +575,7 @@ Spec exceeds its enclosing scope.
 
 **Fix:** Narrow this availability to what the enclosing page or section allows, or widen the enclosing one.
 
-**Read more:** [`@available`](../writing/directives.md#available) in the directive reference.
+**Read more:** [`@available`](../writing/directives/available.md) in the directive reference.
 
 ### ASC057 `available-syntax`
 @id {permalink=true}: ASC057
@@ -587,9 +587,9 @@ Spec that doesn't parse, in a directive or in `available` frontmatter.
 
 **Message:** "\{spec}" isn't a valid availability spec: \{detail}
 
-**Fix:** Fix the availability spec. Its syntax is in the [directive reference](../writing/directives.md#availability-specs).
+**Fix:** Fix the availability spec. Its syntax is in the [directive reference](../writing/directives/available.md#availability-specs).
 
-**Read more:** [Availability specs](../writing/directives.md#availability-specs) in the directive reference.
+**Read more:** [Availability specs](../writing/directives/available.md#availability-specs) in the directive reference.
 
 ### ASC210 `available-version-ahead`
 @id {permalink=true}: ASC210
@@ -617,7 +617,7 @@ Version newer than every release line its target declares.
 
 **Fix:** Write the version in place of `planned`, or, for work in a line that hasn't shipped, declare that line in `[releases.<target>] planned`. `planned` names a target's planned line, so it needs exactly one: with two, write the version of the one the content is in.
 
-**Read more:** [The planned line](../writing/directives.md#the-planned-line) in the directive reference.
+**Read more:** [The planned line](../writing/directives/available.md#the-planned-line) in the directive reference.
 
 ## `@steps`
 

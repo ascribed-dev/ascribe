@@ -115,7 +115,7 @@ Some things aren't renamed or moved:
 - A permalink's id isn't renamed, since links from outside the docs use it: change its `@id` by hand, then move the old name to the new one, or retire it, with [`ascribe permalinks retire`](../permalinks/command.md#cli-permalinks-retire).
 - A page isn't moved through a folder that's a symbolic link.
 - A phrase used in the code of a source in another repository isn't renamed either, since that code is a copy.
-- A link in a [`@table`](../writing/directives.md#table)'s Markdown cell isn't changed, since it's written in the data file, and a source in another repository is a copy. After making its other changes, `ascribe rename` warns once for each data file with a link to what it renamed, naming the file, the page and line of each `@table` that reads it, and each link to change by hand. Its exit code doesn't change, and [`ascribe check`](../checks/check.md#cli-check) reports each link that no longer names anything.
+- A link in a [`@table`](../writing/directives/table.md)'s Markdown cell isn't changed, since it's written in the data file, and a source in another repository is a copy. After making its other changes, `ascribe rename` warns once for each data file with a link to what it renamed, naming the file, the page and line of each `@table` that reads it, and each link to change by hand. Its exit code doesn't change, and [`ascribe check`](../checks/check.md#cli-check) reports each link that no longer names anything.
 
 | Code | Meaning |
 |---|---|

@@ -32,6 +32,10 @@ label = "Writing pages"
 pages = ["write-a-page.md", "write-it-once.md", "syntax.md", "directives.md", "frontmatter.md", "inline.md", "memo-files.md", "memos.md", "variants.md"]
 
 [[sections]]
+folder = "writing/directives/"
+pages = ["available.md", "snippet.md", "intended.md", "memo.md", "table.md"]
+
+[[sections]]
 folder = "templates/"
 part = "Write"
 label = "Page templates"

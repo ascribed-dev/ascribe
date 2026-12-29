@@ -75,7 +75,7 @@ VS Code's own search, **Search: Find in Files**, reads the source as written: it
 
 ## Code files a page shows
 
-A code file a page shows with [`@snippet`](../writing/directives.md#snippet) says which pages show it, in a code lens above each region a snippet takes, and on the first line of a file a snippet takes whole. A page counts once however many of its `@snippet`s show the region, and a fragment's `@snippet` counts each page that includes the fragment. Choose the code lens to list the pages, and choose one to open the page at its `@snippet`. It's how you find the pages a change to your code will change, as you make it.
+A code file a page shows with [`@snippet`](../writing/directives/snippet.md) says which pages show it, in a code lens above each region a snippet takes, and on the first line of a file a snippet takes whole. A page counts once however many of its `@snippet`s show the region, and a fragment's `@snippet` counts each page that includes the fragment. Choose the code lens to list the pages, and choose one to open the page at its `@snippet`. It's how you find the pages a change to your code will change, as you make it.
 
 ![A code file with the code lens "Shown in 3 pages" over a region, and the peek under it listing the three pages and showing one at its @snippet line.](../images/shown-in-pages-light.png){scheme=light}
 ![A code file with the code lens "Shown in 3 pages" over a region, and the peek under it listing the three pages and showing one at its @snippet line.](../images/shown-in-pages-dark.png){scheme=dark}
@@ -125,4 +125,4 @@ What the server adds is semantic highlighting, which a color theme may leave off
 
 The extension gives `ascribe.nav`, `ascribe.permalinks`, and `ascribe.lock` to VS Code's TOML language, like `ascribe.toml`. VS Code has no TOML coloring of its own, so they're colored only with a TOML extension installed, such as Even Better TOML.
 
-A [memo](../writing/directives.md#memo)'s text is colored as a comment, in either form, and nothing in it is colored as a link, a phrase, or a heading. A container memo folds to its first line, beside the folding of headings, lists, and code blocks.
+A [memo](../writing/directives/memo.md)'s text is colored as a comment, in either form, and nothing in it is colored as a link, a phrase, or a heading. A container memo folds to its first line, beside the folding of headings, lists, and code blocks.

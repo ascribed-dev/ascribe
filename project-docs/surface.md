@@ -1091,6 +1091,11 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `versions/lines.md` | Release lines | reference |
 | `versions/release.md` | `ascribe versions` | reference |
 | `writing/directives.md` | Directive reference | reference |
+| `writing/directives/available.md` | `@available` | reference |
+| `writing/directives/intended.md` | `@intended` | reference |
+| `writing/directives/memo.md` | `@memo` | reference |
+| `writing/directives/snippet.md` | `@snippet` | reference |
+| `writing/directives/table.md` | `@table` | reference |
 | `writing/frontmatter.md` | Frontmatter | reference |
 | `writing/inline.md` | Phrases, links, and images | reference |
 | `writing/memo-files.md` | Memo files | reference |

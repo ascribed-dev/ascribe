@@ -41,7 +41,7 @@ With no section named, it runs the first three; `pages` lists every page rather 
 
 A link in a `@table`'s cell is reported at the `@table`, since it's written in the data file, and a moved one names that file in place of a fix.
 
-A site's root that redirects to another of its own pages, a landing page, hasn't moved. `[checks.links]` in `ascribe.toml` names the command, and the hosts to leave out; a link that's fine as it is, on a site that turns checkers away, is [acknowledged](../writing/directives.md#intended) with `@intended` above its block.
+A site's root that redirects to another of its own pages, a landing page, hasn't moved. `[checks.links]` in `ascribe.toml` names the command, and the hosts to leave out; a link that's fine as it is, on a site that turns checkers away, is [acknowledged](../writing/directives/intended.md) with `@intended` above its block.
 
 It keeps a history of what each address answered, so a run asks about less and reports a failure only once it's sure:
 

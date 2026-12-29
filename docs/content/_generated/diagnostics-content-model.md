@@ -593,7 +593,7 @@ A feature's `available` isn't a valid availability spec.
 
 **Message:** feature `{key}`: "\{spec}" isn't a valid availability spec: \{detail}
 
-**Fix:** Fix the feature's `available` spec. Its syntax is in the [directive reference](../writing/directives.md#availability-specs).
+**Fix:** Fix the feature's `available` spec. Its syntax is in the [directive reference](../writing/directives/available.md#availability-specs).
 
 **Read more:** [`[features.<key>]`](../content-model/variation.md#14-featureskey) in the `ascribe.toml` reference.
 

@@ -29,7 +29,7 @@ The same problems as `ascribe check`, counted three ways: by check, by file, and
 
 The problems include the [addresses compared with the base](../publishing/addresses-file.md#addresses-base), as `ascribe check` compares them by default when the project has `ascribe.addresses`. With `in-check = true`, it runs [Vale](vale.md) as `ascribe check` does, and counts its findings, or its advice that Vale couldn't be run.
 
-It also lists every problem [acknowledged as intended](../writing/directives.md#intended), with its reason, so an acknowledgement that's no longer true is easy to find. `ascribe check --format concise` lists each problem.
+It also lists every problem [acknowledged as intended](../writing/directives/intended.md), with its reason, so an acknowledgement that's no longer true is easy to find. `ascribe check --format concise` lists each problem.
 
 The advice the project has [baselined](baseline.md) isn't in the counts, as it isn't in `ascribe check`'s. The section says how much is baselined instead, `0 errors, 0 warnings, 2 advice, and 3412 in the baseline`, and the JSON's `problems` as `baselined`: the backlog, which goes down as the team fixes it and prunes the file. `--no-baseline` reports everything, without reading the file.
 

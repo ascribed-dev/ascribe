@@ -133,13 +133,13 @@ test("the glibc floor is release-build.yml's everywhere it's written", () => {
 
   expect(phrase("glibc"), "docs/ascribe.toml's glibc phrase").toBe(floor);
   expect(read("docs/content/install.md")).toContain("glibc {glibc} or later");
-  // The directives reference and SPEC.md use the floor as their example of
+  // The `@available` reference and SPEC.md use the floor as their example of
   // prose that differs by release, so it moves with the floor too.
   for (const file of [
     ".github/workflows/release-build.yml",
     "RELEASING.md",
     "packages/cli/README.md",
-    "docs/content/writing/directives.md",
+    "docs/content/writing/directives/available.md",
     "SPEC.md",
   ]) {
     const named = all(read(file), /\bglibc (\d+\.\d+)/g);

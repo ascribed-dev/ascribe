@@ -76,7 +76,7 @@ With `--format json`, it writes the document its [schema](../contracts/json-repo
 @id {permalink=true}: cli-versions-release
 @summary: Releases a line: rewrites each `planned` mark for its target to the line's version, makes the line live, and archives the old current line where no build is versioned by the target.
 
-Releases a line: rewrites each mark's [`planned`](../writing/directives.md#availability-specs) for its target to the line's version, makes the line live, and archives the old current line where no build is versioned by the target. [When a line ships](index.md#release-day) has each step.
+Releases a line: rewrites each mark's [`planned`](../writing/directives/available.md#availability-specs) for its target to the line's version, makes the line live, and archives the old current line where no build is versioned by the target. [When a line ships](index.md#release-day) has each step.
 
 It edits `ascribe.toml` in place, keeping its comments and order, and each mark where it's written. A feature's spec names its versions, so `planned` in one is left as it is.
 

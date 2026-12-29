@@ -23,4 +23,4 @@ A snippet keeps the code on the page current, but not the sentence around it, an
 ## See also
 
 - [`ascribe sources` and `ascribe observe`](sources.md): their options, exit codes, and JSON.
-- [`@snippet`](../writing/directives.md#snippet): every attribute and tag.
+- [`@snippet`](../writing/directives/snippet.md): every attribute and tag.

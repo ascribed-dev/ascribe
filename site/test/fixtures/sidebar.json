@@ -58,6 +58,31 @@
             "label": "Directive reference"
           },
           {
+            "href": "/docs/writing/directives/available/",
+            "label": "@available",
+            "nested": true
+          },
+          {
+            "href": "/docs/writing/directives/snippet/",
+            "label": "@snippet",
+            "nested": true
+          },
+          {
+            "href": "/docs/writing/directives/intended/",
+            "label": "@intended",
+            "nested": true
+          },
+          {
+            "href": "/docs/writing/directives/memo/",
+            "label": "@memo",
+            "nested": true
+          },
+          {
+            "href": "/docs/writing/directives/table/",
+            "label": "@table",
+            "nested": true
+          },
+          {
             "href": "/docs/writing/frontmatter/",
             "label": "Frontmatter"
           },

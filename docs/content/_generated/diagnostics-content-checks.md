@@ -153,7 +153,7 @@ A page or a fragment has an HTML comment, as a block or inside a paragraph. A co
 
 **Fix:** An HTML comment isn't private: it's in the source of every published page, and in the JSON output. Write it as a `@memo` instead, which keeps the same text beside the same block and out of every output: the editor's quick fix, **Rewrite as a memo**, does it for a comment that's a block of its own. A comment written for another tool, which has to stay a comment, is acknowledged with `@intended {check=html-comment}` above its block.
 
-**Read more:** [`@memo`](../writing/directives.md#memo) in the directive reference.
+**Read more:** [`@memo`](../writing/directives/memo.md) in the directive reference.
 
 ### ASC224 `memo-empty`
 @id {permalink=true}: ASC224
@@ -167,7 +167,7 @@ A container memo has nothing between its opening line and its `@end`, or only bl
 
 **Fix:** A memo that says nothing is almost always a slip: write what it was meant to say between `@memo:` and `@end`, or remove it. The fix removes it, which changes no output, since no output shows a memo.
 
-**Read more:** [`@memo`](../writing/directives.md#memo) in the directive reference.
+**Read more:** [`@memo`](../writing/directives/memo.md) in the directive reference.
 
 ### ASC229 `template-section-empty`
 @id {permalink=true}: ASC229

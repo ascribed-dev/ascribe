@@ -11,14 +11,14 @@ Each term below is linked from the pages that use it, with its first paragraph a
 
 A note that a problem a check reports is intended, written with `@intended` beside the content or in `ascribe.toml`, so the check doesn't report it again.
 
-Only a check whose next step is review can be acknowledged, and each diagnostic's entry says where. See [`@intended`](writing/directives.md#intended).
+Only a check whose next step is review can be acknowledged, and each diagnostic's entry says where. See [`@intended`](writing/directives/intended.md).
 
 ## Address
 @term {aliases=addresses, match=marked}
 
 Where a build publishes a page or its Markdown version, such as `/docs/install/`, which `ascribe.addresses` keeps leading somewhere when the page moves or goes.
 
-See [Keep the addresses you've published](publishing/redirects.md). A snippet's address, such as `code:service/client.py#connect`, is another thing: the file and region of a [source](#source) that [`@snippet`](writing/directives.md#snippet) shows.
+See [Keep the addresses you've published](publishing/redirects.md). A snippet's address, such as `code:service/client.py#connect`, is another thing: the file and region of a [source](#source) that [`@snippet`](writing/directives/snippet.md) shows.
 
 ## Agent
 @term {aliases=agents, match=marked}
@@ -39,7 +39,7 @@ See [Groups](writing/syntax.md#groups). A build that selects a value keeps that 
 
 Where content applies and its lifecycle state there, such as `self-managed preview 3.4`, written with `@available` or a page's `available`.
 
-See [`@available`](writing/directives.md#available). Each build either marks it or removes what isn't available.
+See [`@available`](writing/directives/available.md). Each build either marks it or removes what isn't available.
 
 ## Availability mark
 @term {aliases="availability marks"}
@@ -263,7 +263,7 @@ See [`[sources.<name>]`](content-model/sources.md#20-sourcesname) and [`ascribe 
 
 A dimension value that availability names, such as `self-managed` in `self-managed preview 3.4`; a versioned one has release lines, which `[releases.<target>]` lists.
 
-See [Availability specs](writing/directives.md#availability-specs) and [`[releases.<target>]`](content-model/variation.md#121-releasestarget). A link's target, as `ascribe link`, `refs`, and `rename` take it, is what the link leads to, and `ascribe agents sync --target` names an agent whose files it writes.
+See [Availability specs](writing/directives/available.md#availability-specs) and [`[releases.<target>]`](content-model/variation.md#121-releasestarget). A link's target, as `ascribe link`, `refs`, and `rename` take it, is what the link leads to, and `ascribe agents sync --target` names an agent whose files it writes.
 
 ## Variant
 @term {aliases=variants, match=marked}
