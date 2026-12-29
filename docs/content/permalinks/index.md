@@ -61,12 +61,12 @@ In the docs, `ascribe check` reports a list that's behind the content (`permalin
 An agent given a permalink, by `ascribe --help`, `ascribe explain`, or a diagnostic's link, gets the section it names in one fetch:
 
 - **Its section as Markdown,** at the address with `.md` in place of its end, `go/weave-config.md`, under the section's title. A host that answers a page asked for with `Accept: text/markdown` with its Markdown finds it for the address too, and the forwarding page names it, `<link rel="alternate" type="text/markdown">`, beside the JSON entry a product [fetches](in-your-product.md#fetching-the-entry).
-- **A `301` to the section,** with `host = "netlify"`, since an agent's fetcher doesn't follow the forwarding page ([permalinks on Netlify](../publishing/redirects.md#permalinks-on-netlify)). A retired permalink's address answers `410`.
+- **A `301` to the section,** with `host = "netlify"`, since an agent's fetcher doesn't follow the forwarding page ([permalinks on Netlify](../publishing/addresses-file.md#permalinks-on-netlify)). A retired permalink's address answers `410`.
 
 ## When a section moves or goes away
 @id: moving-aliasing-and-retiring
 
-A permalink is a promise to whatever links to it, so what to do when its section changes depends on what happened to the section. What happened to a name no heading declares any more is recorded in [`ascribe.addresses`](../publishing/redirects.md#ascribeaddresses), keyed `go:` and the name, with the rest of where the docs' addresses went:
+A permalink is a promise to whatever links to it, so what to do when its section changes depends on what happened to the section. What happened to a name no heading declares any more is recorded in [`ascribe.addresses`](../publishing/addresses-file.md#ascribeaddresses), keyed `go:` and the name, with the rest of where the docs' addresses went:
 
 - **It moved,** to another page or under another heading: move the `@id` with it, and run `ascribe permalinks sync`. The address leads to the new place, and nothing else changes.
 - **It has a second name,** such as one an older release of the product prints: move that name to the permalink, `ascribe addresses move go:config go:weave-config`. It's an alias now: its address leads where the permalink's does, and `verify` accepts both names.
@@ -87,7 +87,7 @@ Retire rather than delete the line from the list: a deleted line makes the addre
 
 - [Permalinks](../writing/directives.md#permalinks), in the directive reference: how a heading or a page gets one, and the names it may have.
 - [Show the docs in your product](in-your-product.md): a permalink's section, from the build's `_ascribe/help.json`, in a tooltip or beside an error.
-- [`ascribe.addresses`](../publishing/redirects.md#ascribeaddresses): the moved and retired names, with the rest of where the docs' addresses went.
+- [`ascribe.addresses`](../publishing/addresses-file.md#ascribeaddresses): the moved and retired names, with the rest of where the docs' addresses went.
 - [`ascribe permalinks`](command.md): `sync`, `list`, `verify`, and `retire`, their options, and their output.
 - [The permalinks list](../contracts/permalinks-list.md): the file a product's CI checks against.
 - [Permalinks](../astro/reference.md#permalinks), in the `@ascribed/astro` reference: the page at each address, its parameters, and [`MissingPermalink`](../astro/reference.md#a-permalink-that-isnt-here) for the site's 404 page.

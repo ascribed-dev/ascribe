@@ -77,8 +77,8 @@ VS Code's own search, **Search: Find in Files**, reads the source as written: it
 
 A code file a page shows with [`@snippet`](../writing/directives.md#snippet) says which pages show it, in a code lens above each region a snippet takes, and on the first line of a file a snippet takes whole. A page counts once however many of its `@snippet`s show the region, and a fragment's `@snippet` counts each page that includes the fragment. Choose the code lens to list the pages, and choose one to open the page at its `@snippet`. It's how you find the pages a change to your code will change, as you make it.
 
-![A code file, greet.ts, with the code lens "Shown in 3 pages" over the region a snippet takes, and the references peek open under it: it lists the three pages, index.md, quickstart.md, and reference.md, and shows index.md at its line `@snippet: code:examples/greet.ts#greet`.](../images/shown-in-pages-light.png){scheme=light}
-![A code file, greet.ts, with the code lens "Shown in 3 pages" over the region a snippet takes, and the references peek open under it: it lists the three pages, index.md, quickstart.md, and reference.md, and shows index.md at its line `@snippet: code:examples/greet.ts#greet`.](../images/shown-in-pages-dark.png){scheme=dark}
+![A code file with the code lens "Shown in 3 pages" over a region, and the peek under it listing the three pages and showing one at its @snippet line.](../images/shown-in-pages-light.png){scheme=light}
+![A code file with the code lens "Shown in 3 pages" over a region, and the peek under it listing the three pages and showing one at its @snippet line.](../images/shown-in-pages-dark.png){scheme=dark}
 
 The code lens is placed from the saved file, as a build reads it: the editor doesn't send code files to the language server. Lines you add above a region leave its code lens where the region was until you save the file, wherever the source's folder is: in the project's folder, beside it, or in another project's. It's there for the files of the content model's [sources](../content-model/sources.md#20-sourcesname), Markdown files among them, while the project's language server is running, and nowhere else.
 
