@@ -125,7 +125,7 @@ Run `ascribe observe --name node-22` in another environment, and commit each obs
 
 An edit to an example drops its tested line, though a change to a file it only calls, such as a library, doesn't, and `ascribe check` reports [`example-stale`](../checks/diagnostics/output-checks.md#ASC199) until you run `ascribe observe` again and commit. [An example's status](../contracts/tested-examples.md#4-an-examples-status) has each status and what reports it, and [CI](../checks/ci.md#keep-tested-examples-tested) has the checks to run.
 
-In VS Code, the problem is on the `@snippet` line as you write, and [a hover](../editor/writing.md#hover) on the address says what the file was tested with.
+In VS Code, the problem is on the `@snippet` line as you write, and [a hover](../editor/writing.md#hover) on the address says what the file was tested with. Its quick fix [**Copy the command**](../editor/problems.md) copies the line that runs `ascribe observe` in the example's folder.
 
 ## When the code is in another repository
 
