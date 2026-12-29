@@ -4,11 +4,11 @@ title: How review works
 description: What review compares, what its change marks mean, how its comments map to the pull request, what it needs from GitHub, and what reaches GitHub.
 ---
 
-Review is one comparison shown in three places: the **page preview** in VS Code, the **site preview** under `astro dev`, and the **HTML preview** from CI. All three show the same changes with the same marks, and the two previews show the pull request's comments, with the same rules for where each lands. This page describes what's the same in all three. [Review a pull request](index.md) walks through reviewing a pull request; each place's own controls are on [Review in the page preview](../editor/review.md), [Review in the site preview](site-preview.md), and [the HTML preview](diff.md#the-html-report).
+Review is one comparison shown in three places: the **page preview** in VS Code, the **site preview** under `astro dev`, and the **HTML preview** from CI. All three show the same changes with the same marks, and the two previews show the pull request's comments, with the same rules for where each lands. This page describes what's the same in all three. [Review a pull request](index.md) walks through reviewing a pull request; each place's own controls are on [Review in the page preview](../editor/review.md), [Review in the site preview](site-preview.md), and [the HTML preview](../command/diff.md#the-html-report).
 
 ## What review compares
 
-[Review](../glossary.md#review) compares the working tree with a **base**, as [`ascribe diff`](diff.md#cli-diff) does: the base of the branch's pull request, when it has one, the repository's default branch, or a branch, tag, or commit. It compares from the point where the branch left the base, as a pull request does. [`ascribe diff`'s `--base`](diff.md#cli-diff) says how it finds the default branch.
+[Review](../glossary.md#review) compares the working tree with a **base**, as [`ascribe diff`](../command/diff.md#cli-diff) does: the base of the branch's pull request, when it has one, the repository's default branch, or a branch, tag, or commit. It compares from the point where the branch left the base, as a pull request does. [`ascribe diff`'s `--base`](../command/diff.md#cli-diff) says how it finds the default branch.
 
 @intended {check=code-path-missing}: An example of a fragment in a reader's project, not one of these docs.
 It compares **resolved pages**, not files. A change to a fragment shows on every page that includes it, a change to a [phrase](../glossary.md#phrase) on every page that uses it, and reformatting shows on none. A page that changed only through something it uses says what it changed through, such as `_fragments/requirements.md` or `ascribe.toml`.
@@ -31,7 +31,7 @@ A tab's label and a `details`' summary say what changed in what they can hide: "
 
 A block is **changed** when its old and new text are alike: at least half their words are the same, counting the words of both, or one keeps all the other's words, in order, and adds some at its start or its end. Words are runs of letters and digits, so case, punctuation, and markup don't count. "Git 2.39 or later." and "Git 2.40 or later, with LFS." are alike: four of the first one's five words are in the second.
 
-When more than one new block is alike an old one, as when a list item is edited and another is inserted beside it, review pairs the blocks that are most alike, in order. A block that's alike none on the other side is **added** or **removed**, so an edit that replaces most of a short block's words shows as the old block removed and the new one added. [How blocks are matched](diff-json.md#how-blocks-are-matched) has the exact rule, with its limits on a large change.
+When more than one new block is alike an old one, as when a list item is edited and another is inserted beside it, review pairs the blocks that are most alike, in order. A block that's alike none on the other side is **added** or **removed**, so an edit that replaces most of a short block's words shows as the old block removed and the new one added. [How blocks are matched](../command/diff-json.md#how-blocks-are-matched) has the exact rule, with its limits on a large change.
 
 A page's count of changes says where you are, "3 of 10 on this page", with arrows to step through them; past the last one, they offer the next changed page. **Changes / As it will be / As it was** switches between the marks, the page as it will be with none, and the page as it was at the base. In the previews, a mark's label opens its source lines.
 
@@ -90,4 +90,4 @@ Nothing needs a hosted service, and nothing but GitHub stores comments.
 - [](troubleshooting.md)
 - [](../editor/review.md)
 - [](site-preview.md)
-- [`ascribe diff`](diff.md#cli-diff)
+- [`ascribe diff`](../command/diff.md#cli-diff)

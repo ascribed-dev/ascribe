@@ -4,13 +4,7 @@ title: Set up another editor
 description: "Run the language server, `ascribe lsp`, in an editor other than VS Code: setups for Neovim and Helix, the project a server serves, and what it asks of the editor."
 ---
 
-Every feature of the [VS Code extension](index.md) that isn't drawn on the screen comes from the language server, `ascribe lsp`, which runs the same checks as `ascribe check` for the editor's build; [The Problems panel](problems.md#the-problems-panel) says what only `ascribe check` reports. Any editor with a Language Server Protocol client can run it from a project installed with `@ascribed/cli`, and gets the problems, completion, hover, navigation, renaming, formatting, and fixes the extension has. The preview, the sidebar, and review are drawn by the extension, from requests of the server's own, which [The language server's protocol](lsp-protocol.md) lists for a client to send.
-
-## `ascribe lsp`
-@id {permalink=true}: cli-lsp
-@summary: Runs the language server, speaking the Language Server Protocol over standard input and output. An editor starts it; you don't run it yourself.
-
-Runs the language server, speaking the Language Server Protocol over standard input and output. An editor starts it; you don't run it yourself. It takes no options of its own, and refuses `--config` (exit code `2`): its project is the nearest `ascribe.toml` at or above the workspace folder the editor gives it, never one below, and `ascribe.toml`'s `[editor] build` says which build's page-level problems to report. Its logs go to standard error; the project it uses is sent to the editor as a log message when it starts. The options every command accepts are in the [command reference](../command/index.md#options-every-command-accepts).
+Every feature of the [VS Code extension](index.md) that isn't drawn on the screen comes from the language server, `ascribe lsp`, which runs the same checks as `ascribe check` for the editor's build; [The Problems panel](problems.md#the-problems-panel) says what only `ascribe check` reports. Any editor with a Language Server Protocol client can run it from a project installed with `@ascribed/cli`, and gets the problems, completion, hover, navigation, renaming, formatting, and fixes the extension has. The preview, the sidebar, and review are drawn by the extension, from requests of the server's own, which [The language server's protocol](lsp-protocol.md) lists for a client to send. [`ascribe lsp`](../command/lsp.md#cli-lsp) has the command's reference: the project it serves and where its logs go.
 
 ## Set up your editor
 

@@ -36,7 +36,7 @@ A config below a source's root is read by no source, and [`examples-config-unrea
 
 ## 2. Run the test and commit what it records
 
-In the same folder, run [`ascribe observe`](sources.md#cli-observe). It names the commands it will run, asks before running them, and when the test passes, writes `examples.observations/default.toml`: where the test ran, and a hash of every example.
+In the same folder, run [`ascribe observe`](../command/sources.md#cli-observe). It names the commands it will run, asks before running them, and when the test passes, writes `examples.observations/default.toml`: where the test ran, and a hash of every example.
 
 ```console
 $ ascribe observe
@@ -50,7 +50,7 @@ Wrote examples.observations/default.toml: 2 files, Node 24.9.0 on Linux.
 
 Type `y` to run them. Where nobody is there to answer, as in CI or an agent's shell, pass `--yes` once you've read them. Commit the observation with the code, as you would a lockfile.
 
-`ascribe observe` runs where the code is, so `ascribe` has to be installed there. [Its reference](sources.md#cli-observe) says what it does when the test fails, when it replaces an observation, and without a terminal.
+`ascribe observe` runs where the code is, so `ascribe` has to be installed there. [Its reference](../command/sources.md#cli-observe) says what it does when the test fails, when it replaces an observation, and without a terminal.
 
 ## 3. Show the example
 
@@ -152,7 +152,7 @@ Copy one, replace its examples with yours, and run `ascribe observe --name` once
 
 ## See also
 
-- [`ascribe observe`](sources.md#cli-observe): its options, exit codes, and JSON.
+- [`ascribe observe`](../command/sources.md#cli-observe): its options, exit codes, and JSON.
 - [Tested examples](../contracts/tested-examples.md): the two files' formats.
 - [Sources](../content-model/sources.md#20-sourcesname): declaring the folder the examples are in.
 - [The report's inventory](../checks/report.md#inventory): how many of a project's snippets show a tested example, and how many of those are current, stale, and unobserved.

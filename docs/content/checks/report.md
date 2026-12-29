@@ -67,7 +67,7 @@ Without one, every page is counted as having no owner, and the report leaves tha
 
 [Keep pages current](../content-model/keep-current.md) adds an owner and a recheck date to a project's pages, and runs the inventory every week in CI.
 
-For each source with an `ascribe.examples.toml`, it counts the snippets that show one of the source's [tested examples](../examples/tested.md), and how many of those are current, stale, and unobserved: each `@snippet` line once, in pages and fragments alike. A source in another repository is counted from the copies [`ascribe sources fetch`](../examples/sources.md#cli-sources-fetch) puts in its folder. [When an example changes](../examples/tested.md#when-an-example-changes) says what to do about a stale one.
+For each source with an `ascribe.examples.toml`, it counts the snippets that show one of the source's [tested examples](../examples/tested.md), and how many of those are current, stale, and unobserved: each `@snippet` line once, in pages and fragments alike. A source in another repository is counted from the copies [`ascribe sources fetch`](../command/sources.md#cli-sources-fetch) puts in its folder. [When an example changes](../examples/tested.md#when-an-example-changes) says what to do about a stale one.
 
 ```text
   Examples from code: 4 snippets, 2 current, 1 stale, 1 unobserved.

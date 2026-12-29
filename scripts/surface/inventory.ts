@@ -111,8 +111,8 @@ const COMMAND_REFERENCE = "docs/content/command/index.md";
 /**
  * The command reference's pages: its own, then each page that includes a
  * fragment generated from the help text, or that a command's permalink leads
- * to, as `ascribe lsp`'s on the editor's page, which has no options to
- * generate, in the folder of the feature its commands are for.
+ * to, as `ascribe lsp`'s, which has no options to generate. Some are in the
+ * folder of the feature their commands are for.
  */
 function commandReference(): string[] {
   const permalinked = new Set(

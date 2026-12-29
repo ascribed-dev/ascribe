@@ -1,1 +1,1 @@
-- **`ascribe diff`'s page is split in three.** The diff JSON and how blocks are matched have a page of their own, and `ascribe drift`'s reference moved beside its how-to under Examples. See [The diff JSON](docs/content/review/diff-json.md).
+- **`ascribe diff`'s page is split in three.** The diff JSON and how blocks are matched have a page of their own, and `ascribe drift`'s reference moved beside its how-to under Examples. See [The diff JSON](docs/content/command/diff-json.md).

@@ -337,14 +337,6 @@
             "label": "Attach the HTML preview to every pull request"
           },
           {
-            "href": "/docs/review/diff/",
-            "label": "ascribe diff"
-          },
-          {
-            "href": "/docs/review/diff-json/",
-            "label": "The diff JSON"
-          },
-          {
             "href": "/docs/review/troubleshooting/",
             "label": "Troubleshooting review"
           }
@@ -370,20 +362,12 @@
             "label": "Report the pages whose examples changed"
           },
           {
-            "href": "/docs/examples/drift-command/",
-            "label": "ascribe drift"
-          },
-          {
             "href": "/docs/examples/tested/",
             "label": "Show what an example was tested with"
           },
           {
             "href": "/docs/examples/pictures/",
             "label": "Keep pictures current"
-          },
-          {
-            "href": "/docs/examples/sources/",
-            "label": "ascribe sources and observe"
           }
         ]
       },
@@ -640,6 +624,26 @@
           {
             "href": "/docs/command/fmt/",
             "label": "ascribe fmt"
+          },
+          {
+            "href": "/docs/command/diff/",
+            "label": "ascribe diff"
+          },
+          {
+            "href": "/docs/command/diff-json/",
+            "label": "The diff JSON"
+          },
+          {
+            "href": "/docs/command/drift/",
+            "label": "ascribe drift"
+          },
+          {
+            "href": "/docs/command/sources/",
+            "label": "ascribe sources and observe"
+          },
+          {
+            "href": "/docs/command/lsp/",
+            "label": "ascribe lsp"
           },
           {
             "href": "/docs/command/questions/",

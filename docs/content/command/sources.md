@@ -4,7 +4,7 @@ title: "`ascribe sources` and `observe`"
 description: "Fetch and update the code a project copies from other repositories, and record what tested a folder's examples."
 ---
 
-`ascribe sources` fetches and updates the copies a project keeps of its sources in other repositories, and `ascribe observe` records what tested a folder's examples. [Docs in another repository](docs-repository.md) and [Tested examples](tested.md) are the tasks they're used in, and the JSON each command writes with `--format json` is in [their JSON reports' schemas](../contracts/json-reports/sources.md).
+`ascribe sources` fetches and updates the copies a project keeps of its sources in other repositories, and `ascribe observe` records what tested a folder's examples. [Docs in another repository](../examples/docs-repository.md) and [Tested examples](../examples/tested.md) are the tasks they're used in, and the JSON each command writes with `--format json` is in [their JSON reports' schemas](../contracts/json-reports/sources.md).
 
 @include: ../_fragments/command-options.md
 
@@ -24,11 +24,11 @@ What's fetched is someone else's repository, so it's only ever read as text: `gi
 
 Makes the copies match `ascribe.lock`: at each source's pin, it copies the files snippets name that have no copy or a wrong one, and removes the copies no snippet names. It's what you run after writing a new `@snippet` from a source in another repository, or after cloning if the copies were left out. It never moves a pin; a source with no pin yet is pinned to the head of its branch.
 
-Beside the files snippets name, it copies the repository's [tested examples](docs-repository.md#tested-examples) config, `ascribe.examples.toml`, and every file in its `examples.observations/`, whatever the source's `include` says, and the lock lists them as it does every copy. They're read as text, and nothing in them is run. A source whose copies are all in order is left alone, without reaching its repository, so a pin made by an `ascribe` that didn't copy them gets them with the next `update`, or the next time a copy is fetched.
+Beside the files snippets name, it copies the repository's [tested examples](../examples/docs-repository.md#tested-examples) config, `ascribe.examples.toml`, and every file in its `examples.observations/`, whatever the source's `include` says, and the lock lists them as it does every copy. They're read as text, and nothing in them is run. A source whose copies are all in order is left alone, without reaching its repository, so a pin made by an `ascribe` that didn't copy them gets them with the next `update`, or the next time a copy is fetched.
 
 @include: ../_generated/cli-sources-fetch-options.md
 
-It lists each copy it wrote or removed. It changes a copy or `ascribe.lock` only when git could put it back, as every [command that writes](../command/index.md#commands-that-write) does: one with changes not committed is refused, and named, unless you pass `--force`. `update` does the same. With `--dry-run`, each says what it would write and remove, and writes nothing; `update` then doesn't compare the pages. The first time a source's files are copied, it says so, on standard error: the copies are committed with the docs, so everyone who can read the docs repository can read them. In a new project with one snippet from `api`:
+It lists each copy it wrote or removed. It changes a copy or `ascribe.lock` only when git could put it back, as every [command that writes](index.md#commands-that-write) does: one with changes not committed is refused, and named, unless you pass `--force`. `update` does the same. With `--dry-run`, each says what it would write and remove, and writes nothing; `update` then doesn't compare the pages. The first time a source's files are copied, it says so, on standard error: the copies are committed with the docs, so everyone who can read the docs repository can read them. In a new project with one snippet from `api`:
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/sources-fetch.txt
 
@@ -48,8 +48,8 @@ Moves each source's pin to the head of its `branch` (or to `--to`), copies the f
 
 - The commits between the old pin and the new: how many, and the first lines of the newest 20, or that the pin moved back.
 - The copies that changed.
-- The [tested examples](docs-repository.md#tested-examples) whose status changed.
-- The pages whose examples changed, grouped as [`ascribe drift`](drift-command.md#cli-drift) groups them.
+- The [tested examples](../examples/docs-repository.md#tested-examples) whose status changed.
+- The pages whose examples changed, grouped as [`ascribe drift`](drift.md#cli-drift) groups them.
 
 With nothing to move, it changes no file and says so.
 
@@ -61,7 +61,7 @@ A tested example snippets use is listed when the new pin changed its status: it 
 
 The pages are found as `ascribe drift` finds them, comparing the working tree, with the new copies, against `HEAD`, so run it in a clean checkout. A snippet whose region is gone at the new commit is listed among the examples that no longer resolve, and the update still completes: `ascribe check` then fails on it, which is the signal to fix the page. When the project isn't in a git repository, or has no commit yet, the pages aren't listed, and it says why: commit the docs once before the first update.
 
-`--format markdown` writes Markdown for a pull request's description: each source that moved, with its commits, its copies, and its tested examples whose status changed, then the pages, each linked to its route on `[consumer] site`. For a repository on github.com, the old and new pins link to GitHub's comparison of them. Commit subjects are code spans, so a subject like `Fixes #12 @someone` in the code's repository can't close an issue or notify anyone from the docs' pull request. It writes nothing when nothing moved. `--format json` writes one document, as its [schema](../contracts/json-reports/sources.md#ascribe-sources-update) has it; its `pages` are as the [drift JSON](drift-command.md#drift-json) has them.
+`--format markdown` writes Markdown for a pull request's description: each source that moved, with its commits, its copies, and its tested examples whose status changed, then the pages, each linked to its route on `[consumer] site`. For a repository on github.com, the old and new pins link to GitHub's comparison of them. Commit subjects are code spans, so a subject like `Fixes #12 @someone` in the code's repository can't close an issue or notify anyone from the docs' pull request. It writes nothing when nothing moved. `--format json` writes one document, as its [schema](../contracts/json-reports/sources.md#ascribe-sources-update) has it; its `pages` are as the [drift JSON](drift.md#drift-json) has them.
 
 .The JSON for this example
 @details:
@@ -99,7 +99,7 @@ With `--format json`, it writes the same in the document its [schema](../contrac
 @id {permalink=true}: cli-observe
 @summary: Runs the test of a folder of tested examples, and when it passes, writes down what it passed with, in `examples.observations/`.
 
-Runs the test of a folder of [tested examples](tested.md), and the commands whose output it [saves](tested.md#show-what-a-command-printed), and when they pass, writes down what they passed with: `examples.observations/default.toml`, beside `ascribe.examples.toml`, or `examples.observations/<name>.toml` with `--name`. It's run in the code's folder, the one that holds `ascribe.examples.toml`, not the docs project's: it doesn't look in parent folders for a config, and doesn't read `ascribe.toml` or `--config`. For code in another repository, that's the code's repository: it refuses to run in a source's copies, which it knows from the `ascribe.lock` above them. So `ascribe` has to be installed where the code is: with npm, or on the path where there's no Node ([Install Ascribe](../install.md)).
+Runs the test of a folder of [tested examples](../examples/tested.md), and the commands whose output it [saves](../examples/tested.md#show-what-a-command-printed), and when they pass, writes down what they passed with: `examples.observations/default.toml`, beside `ascribe.examples.toml`, or `examples.observations/<name>.toml` with `--name`. It's run in the code's folder, the one that holds `ascribe.examples.toml`, not the docs project's: it doesn't look in parent folders for a config, and doesn't read `ascribe.toml` or `--config`. For code in another repository, that's the code's repository: it refuses to run in a source's copies, which it knows from the `ascribe.lock` above them. So `ascribe` has to be installed where the code is: with npm, or on the path where there's no Node ([Install Ascribe](../install.md)).
 
 @include: ../_generated/cli-observe-options.md
 

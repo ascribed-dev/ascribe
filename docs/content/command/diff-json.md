@@ -49,7 +49,7 @@ A page's `because` lists, in this order:
 | Field | Type | Meaning |
 |---|---|---|
 | `kind` | string | `"changed"`, `"added"`, `"removed"`, or `"moved"` |
-| `now` | object | Where the block is written now (absent for a removed block): `source` and `via`, under [Block sources](#block-sources) |
+| `now` | object | Where the block is written now (absent for a removed block): `source` and `via`, under [Block sources](diff-json.md#block-sources) |
 | `was` | object | Where it was written at the base (absent for an added block) |
 | `words` | object | For changed prose: `now` and `was`, the ranges of words that differ, with `now_text` and `was_text`, the block's text. Absent when that text is the same (only a link's target or an HTML comment changed, say) or the block is too long to compare word by word. |
 | `after` | object | For a removed block, and for a moved block's old place: the block it came after, as it is now. Absent when it was first in its container. |
@@ -68,4 +68,4 @@ A block's `source` is `<path>:<first>-<last>`: the file its text is written in, 
 
 Blocks are compared by their content without positions, so moving a block down the file or rewrapping it is no change. Blocks that didn't stay are paired, in order, with a block of the same kind whose words overlap by at least half, or that keeps its words whole with words added or taken away at one end, as **changed**. A block that matches nothing is **added** or **removed**, and a removed block identical to an added one elsewhere on the page is **moved**.
 
-Two limits keep a large change fast: a block over about 2,500 words gets no word ranges, and a list or container with over 1,000 blocks in it that changed is marked changed as a whole. [Changed, or removed and added](how-it-works.md#changed-or-removed-and-added) explains the same rule with an example, as review shows it.
+Two limits keep a large change fast: a block over about 2,500 words gets no word ranges, and a list or container with over 1,000 blocks in it that changed is marked changed as a whole. [Changed, or removed and added](../review/how-it-works.md#changed-or-removed-and-added) explains the same rule with an example, as review shows it.

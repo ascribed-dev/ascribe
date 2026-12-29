@@ -20,18 +20,18 @@ Each command links to its section, with its options, output, and exit codes, on 
 | [`ascribe baseline`](../checks/baseline.md#cli-baseline) | Puts a project's existing advice off for now, so `ascribe check` reports only what's new. |
 | [`ascribe build`](build.md#cli-build) | Checks the project, then writes each build's outputs. |
 | [`ascribe check`](../checks/check.md#cli-check) | Checks every source file for problems, without building anything. |
-| [`ascribe diff`](../review/diff.md#cli-diff) | Shows what changed between a git revision and the working tree, as readers will see it. |
-| [`ascribe drift`](../examples/drift-command.md#cli-drift) | Lists the pages whose code examples changed, and whether the words around them changed too. |
+| [`ascribe diff`](diff.md#cli-diff) | Shows what changed between a git revision and the working tree, as readers will see it. |
+| [`ascribe drift`](drift.md#cli-drift) | Lists the pages whose code examples changed, and whether the words around them changed too. |
 | [`ascribe explain`](questions.md#cli-explain) | Says what a diagnostic means, and how to fix it. |
 | [`ascribe export`](preview.md#cli-export) | Renders a build into a folder of HTML that needs nothing else, to read from a disk. |
 | [`ascribe fmt`](fmt.md#cli-fmt) | Rewrites Ascribe constructs into canonical form. |
 | [`ascribe init`](init.md#cli-init) | Starts a project: writes its first `ascribe.toml`, and makes the folder its pages go in. |
 | [`ascribe link`](references.md#cli-link) | Says whether a link works, written on a given page, and the destination to write there. |
-| [`ascribe lsp`](../editor/other-editors.md#cli-lsp) | Runs the language server, for an editor. |
+| [`ascribe lsp`](lsp.md#cli-lsp) | Runs the language server, for an editor. |
 | [`ascribe mcp`](../agents/mcp-command.md#cli-mcp) | Runs an MCP server, for an agent that has no shell, or a host that approves tools one by one. |
 | [`ascribe model`](questions.md#cli-model) | Shows the content model as `ascribe` reads it, with the defaults filled in. |
 | [`ascribe new`](../templates/command.md#cli-new) | Starts a page from its type's template, with its type and title set. |
-| [`ascribe observe`](../examples/sources.md#cli-observe) | Runs the test of a folder of tested examples, and records what it passed with. |
+| [`ascribe observe`](sources.md#cli-observe) | Runs the test of a folder of tested examples, and records what it passed with. |
 | [`ascribe outline`](questions.md#cli-outline) | Shows a page's title and type, and the headings a link to it can name. |
 | [`ascribe permalinks`](../permalinks/command.md#cli-permalinks) | Keeps the list of permalinks, checks a product's names against it, and retires a permalink. |
 | [`ascribe preview`](preview.md#cli-preview) | Renders a build's pages as a site, serves it on this computer, and renders it again as you edit. |
@@ -40,7 +40,7 @@ Each command links to its section, with its options, output, and exit codes, on 
 | [`ascribe report`](../checks/report-command.md#cli-report) | Reports what state a project is in, section by section. |
 | [`ascribe resolve`](questions.md#cli-resolve) | Resolves a page for one build and writes it as a reader of that build sees it. [A page in the site output](site-output.md) says what `--emit site` writes. |
 | [`ascribe search`](search.md#cli-search) | Finds the sections about a subject, best first, as their readers read them, and names the line to edit. |
-| [`ascribe sources`](../examples/sources.md#cli-sources) | Copies code from other repositories, pins it in `ascribe.lock`, and says what changed when the pin moves. |
+| [`ascribe sources`](sources.md#cli-sources) | Copies code from other repositories, pins it in `ascribe.lock`, and says what changed when the pin moves. |
 | [`ascribe templates`](../templates/command.md#cli-templates) | Writes the page templates into a project, and says what's changed in them. |
 | [`ascribe vale`](../checks/vale-command.md#cli-vale) | Writes Vale's preset out as the project's own configuration. |
 | [`ascribe versions`](../versions/release.md#cli-versions) | Lists a project's release lines, says what differs between two, and releases, archives, or retires one. |
@@ -89,7 +89,7 @@ A command with nothing to find, such as `ascribe init` or `ascribe new`, has no 
 A few don't follow the pattern:
 
 - [`ascribe agents hook`](../agents/prompt-and-hook.md#cli-agents-hook) exits with `1` when its input isn't JSON, a failure an agent shows to you and not to the model, and with `0` whatever its checks find.
-- [`ascribe lsp`](../editor/other-editors.md#cli-lsp) exits with `1` when the editor stops it without asking it to shut down first, as the Language Server Protocol says, and with `0` when it shuts down.
+- [`ascribe lsp`](lsp.md#cli-lsp) exits with `1` when the editor stops it without asking it to shut down first, as the Language Server Protocol says, and with `0` when it shuts down.
 - [`ascribe preview`](preview.md#cli-preview) runs until you stop it, so it has no `0` or `1`: it exits with `2` only when it couldn't start.
 
 ## Environment variables
@@ -99,11 +99,11 @@ The `ascribe` binary, and the tools that run it, read these. Each is for a test,
 | Variable | Read by | What it does | Default |
 |---|---|---|---|
 | `ASCRIBE_BIN` | [`@ascribed/astro`](../astro/reference.md#options) | The `ascribe` binary the integration runs, when its `binary` option doesn't name one. | The binary `@ascribed/cli` installed |
-| `ASCRIBE_CACHE_DIR` | [`ascribe sources`](../examples/sources.md#cli-sources), and [`ascribe agents hook`](../agents/prompt-and-hook.md#cli-agents-hook)'s check server | The folder Ascribe keeps fetched repositories and the check server's files in. | `ascribe` in your user's cache folder: `$XDG_CACHE_HOME`, `~/.cache`, `~/Library/Caches`, or `%LOCALAPPDATA%` |
+| `ASCRIBE_CACHE_DIR` | [`ascribe sources`](sources.md#cli-sources), and [`ascribe agents hook`](../agents/prompt-and-hook.md#cli-agents-hook)'s check server | The folder Ascribe keeps fetched repositories and the check server's files in. | `ascribe` in your user's cache folder: `$XDG_CACHE_HOME`, `~/.cache`, `~/Library/Caches`, or `%LOCALAPPDATA%` |
 | `ASCRIBE_HOOK_SERVER` | [`ascribe agents hook`](../agents/prompt-and-hook.md#cli-agents-hook) | `off` checks in the hook's own process every time, instead of starting a check server that keeps the project loaded. | A check server |
 | `ASCRIBE_LINKS_RETRY_WAIT` | [`ascribe report links`](../checks/external-links.md#a-servers-error) | How many seconds to wait before asking again about a link that answered with a server error, such as `0` in a test. | `30` |
 | `ASCRIBE_PATH` | [The Claude Code plugin](../agents/claude-code.md#the-plugin) | The `ascribe` binary the plugin runs. | The project's `node_modules/.bin/ascribe`, then `ascribe` on your path |
-| `ASCRIBE_TODAY` | Every command that checks, the [language server](../editor/other-editors.md#cli-lsp), and the hook's check server | The day, written `YYYY-MM-DD`, the checks that depend on the date [check as of](../checks/check.md#checking-as-of-another-day). A value that isn't a date is reported, and today's is used. | Today's date in UTC |
+| `ASCRIBE_TODAY` | Every command that checks, the [language server](lsp.md#cli-lsp), and the hook's check server | The day, written `YYYY-MM-DD`, the checks that depend on the date [check as of](../checks/check.md#checking-as-of-another-day). A value that isn't a date is reported, and today's is used. | Today's date in UTC |
 | `NO_COLOR` | Every command, with `--color auto` | Set to anything, it turns color off at a terminal too. | Color when writing to a terminal |
 
 `ASCRIBE_BLESS`, which rewrites generated files, is for the tests of Ascribe's own repository, and no command reads it.

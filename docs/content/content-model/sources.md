@@ -38,7 +38,7 @@ A page names a file through its source as `<source>:<path>`, with the path relat
 - `ascribe.lock`, beside `ascribe.toml`, pins each such source to a commit, and records the hash of each file copied from it, and which files snippets name that aren't in the repository at that commit.
 - The files the project's snippets use are copied, whole, into `sources/<name>/` beside `ascribe.toml`, at the paths they have in their repository. Only those files are copied, not the repository, and not everything `include` matches. `sources/` can't be inside the content root.
 
-Both are written by [`ascribe sources fetch` and `ascribe sources update`](../examples/sources.md#cli-sources), and committed with the rest of the docs. `check` reports each of these:
+Both are written by [`ascribe sources fetch` and `ascribe sources update`](../command/sources.md#cli-sources), and committed with the rest of the docs. `check` reports each of these:
 
 - A copy that was changed by hand.
 - A copy the lock doesn't list.

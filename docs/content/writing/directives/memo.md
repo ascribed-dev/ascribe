@@ -28,7 +28,7 @@ Revoke the old key once every agent uses the new one.
   - No quick fix or `ascribe check --fix` edits it.
 
   Nothing else reads the memo's text.
-- **It changes no output.** No build, preview, or report shows a memo, in a page, a fragment, or a memo file, and a change to one alone isn't a change to [`ascribe diff`](../../review/diff.md) or to review.
+- **It changes no output.** No build, preview, or report shows a memo, in a page, a fragment, or a memo file, and a change to one alone isn't a change to [`ascribe diff`](../../command/diff.md) or to review.
 - **An HTML comment isn't a memo:** [`html-comment`](../../checks/diagnostics/content-checks.md#ASC223) says why, and how to rewrite one as a memo.
 
 Specification: [§4.10]({repo}/blob/main/SPEC.md#410-memo).

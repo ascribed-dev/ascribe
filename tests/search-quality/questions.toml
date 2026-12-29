@@ -36,7 +36,7 @@ pages = ["command/init.md", "getting-started.md"]
 
 [[question]]
 query = "compare output with main"
-pages = ["review/diff.md"]
+pages = ["command/diff.md"]
 
 [[question]]
 query = "ignore existing warnings"

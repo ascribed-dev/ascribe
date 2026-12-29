@@ -92,4 +92,4 @@ Review stops with a message.
 - [How review works](how-it-works.md): what review compares, and how comments map to the pull request.
 - [Review in the site preview](site-preview.md): the site's side of review.
 - [Comments in the preview](../editor/review.md#comments-in-the-preview): the editor's side.
-- [`ascribe diff`](diff.md#cli-diff): the comparison every part of review makes.
+- [`ascribe diff`](../command/diff.md#cli-diff): the comparison every part of review makes.

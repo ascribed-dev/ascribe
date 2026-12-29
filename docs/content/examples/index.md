@@ -8,7 +8,7 @@ Docs drift when the code changes and the page that describes it doesn't. A code 
 
 - **Check.** `ascribe check` and the editor report a snippet whose file, source, or region doesn't exist, and a file whose tags don't balance, at the `@snippet` line. Renaming a region or moving a file breaks the build instead of the example.
 - **Build.** Every output has the code as it is now. In the JSON output, the code block names its address and the lines of the file it came from.
-- **Diff and review.** [`ascribe diff`](../review/diff.md#cli-diff) and review list every page whose snippet's code changed, with its address as what the change comes from: `install.md: 1 changed (through code:service/client.py#connect)`. The base revision's code is read from git, the same way the pages are.
+- **Diff and review.** [`ascribe diff`](../command/diff.md#cli-diff) and review list every page whose snippet's code changed, with its address as what the change comes from: `install.md: 1 changed (through code:service/client.py#connect)`. The base revision's code is read from git, the same way the pages are.
 
 A snippet keeps the code on the page current, but not the sentence around it, and it can't say whether the code still works. Two more things cover that: a report of the pages whose examples changed while their words didn't, and a line under each example saying what it was tested with.
 
@@ -22,5 +22,5 @@ A snippet keeps the code on the page current, but not the sentence around it, an
 
 ## See also
 
-- [`ascribe sources` and `ascribe observe`](sources.md): their options, exit codes, and JSON.
+- [`ascribe sources` and `ascribe observe`](../command/sources.md): their options, exit codes, and JSON.
 - [`@snippet`](../writing/directives/snippet.md): every attribute and tag.

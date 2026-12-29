@@ -6,7 +6,7 @@ Everything a person or an agent touches, read from where the code declares it. I
 
 ## The command line
 
-For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `docs/content/_generated/cli-global-options.md`, `docs/content/command/index.md`, `docs/content/agents/commands.md`, `docs/content/agents/mcp-command.md`, `docs/content/agents/prompt-and-hook.md`, `docs/content/checks/baseline.md`, `docs/content/checks/check.md`, `docs/content/checks/report-command.md`, `docs/content/checks/vale-command.md`, `docs/content/command/build.md`, `docs/content/command/fmt.md`, `docs/content/command/init.md`, `docs/content/command/preview.md`, `docs/content/command/questions.md`, `docs/content/command/references.md`, `docs/content/command/search.md`, `docs/content/editor/other-editors.md`, `docs/content/examples/drift-command.md`, `docs/content/examples/sources.md`, `docs/content/permalinks/command.md`, `docs/content/publishing/addresses.md`, `docs/content/review/diff.md`, `docs/content/templates/command.md`, `docs/content/versions/release.md`.
+For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `docs/content/_generated/cli-global-options.md`, `docs/content/command/index.md`, `docs/content/agents/commands.md`, `docs/content/agents/mcp-command.md`, `docs/content/agents/prompt-and-hook.md`, `docs/content/checks/baseline.md`, `docs/content/checks/check.md`, `docs/content/checks/report-command.md`, `docs/content/checks/vale-command.md`, `docs/content/command/build.md`, `docs/content/command/diff.md`, `docs/content/command/drift.md`, `docs/content/command/fmt.md`, `docs/content/command/init.md`, `docs/content/command/lsp.md`, `docs/content/command/preview.md`, `docs/content/command/questions.md`, `docs/content/command/references.md`, `docs/content/command/search.md`, `docs/content/command/sources.md`, `docs/content/permalinks/command.md`, `docs/content/publishing/addresses.md`, `docs/content/templates/command.md`, `docs/content/versions/release.md`.
 
 | Command | What it's for | Arguments and options | `--format` |
 |---|---|---|---|
@@ -980,9 +980,13 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `checks/vale-command.md` | `ascribe vale` | reference |
 | `checks/vale.md` | Check prose with Vale | how-to |
 | `command/build.md` | `ascribe build` | reference |
+| `command/diff-json.md` | The diff JSON | reference |
+| `command/diff.md` | `ascribe diff` | reference |
+| `command/drift.md` | `ascribe drift` | reference |
 | `command/fmt.md` | `ascribe fmt` | reference |
 | `command/index.md` | Command reference | reference |
 | `command/init.md` | `ascribe init` | reference |
+| `command/lsp.md` | `ascribe lsp` | reference |
 | `command/preview.md` | `ascribe preview` and `export` | reference |
 | `command/project-files.md` | Files Ascribe writes | reference |
 | `command/questions.md` | `ascribe explain`, `model`, `outline`, and `resolve` | reference |
@@ -990,6 +994,7 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `command/search-ranking.md` | How `ascribe search` ranks sections | reference |
 | `command/search.md` | `ascribe search` | reference |
 | `command/site-output.md` | A page in the site output | reference |
+| `command/sources.md` | `ascribe sources` and `observe` | reference |
 | `content-model/checks.md` | `ascribe.toml`: checks and the editor | reference |
 | `content-model/content.md` | `ascribe.toml`: what pages hold | reference |
 | `content-model/glossary.md` | Set up a glossary | how-to |
@@ -1047,12 +1052,10 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `editor/this-page.md` | The This page view | reference |
 | `editor/writing.md` | Writing in the editor | reference |
 | `examples/docs-repository.md` | Keep the docs in another repository | how-to |
-| `examples/drift-command.md` | `ascribe drift` | reference |
 | `examples/drift.md` | Report the pages whose examples changed | how-to |
 | `examples/index.md` | Examples and drift | concept |
 | `examples/pictures.md` | Keep pictures current | how-to |
 | `examples/snippets.md` | Show an example from the code | how-to |
-| `examples/sources.md` | `ascribe sources` and `observe` | reference |
 | `examples/tested.md` | Show what an example was tested with | how-to |
 | `existing-docs.md` | Bring existing docs to Ascribe | how-to |
 | `from-another-tool.md` | Coming from Docusaurus, Starlight, MkDocs, or Hugo | reference |
@@ -1081,8 +1084,6 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `publishing/routing-settings.md` | Change a routing setting | how-to |
 | `publishing/site.md` | The head, sitemap, `robots.txt`, and headers | reference |
 | `review/ci-report.md` | Attach the HTML preview to every pull request | how-to |
-| `review/diff-json.md` | The diff JSON | reference |
-| `review/diff.md` | `ascribe diff` | reference |
 | `review/how-it-works.md` | How review works | concept |
 | `review/index.md` | Review a pull request | how-to |
 | `review/site-preview.md` | Review in the site preview | reference |
