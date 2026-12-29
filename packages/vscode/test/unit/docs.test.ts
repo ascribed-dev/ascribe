@@ -57,7 +57,7 @@ const commands: Record<string, string> = {
   "ascribe.toggleBuildLens":
     "Turns the build lens on or off for the active file's project: the editor dims what the build you're looking at leaves out of each page, with a hover that says why. See [The build lens](../editor/preview.md#the-build-lens).",
   "ascribe.startReview":
-    "Marks what changed in the preview, against a base it asks for, for the active page's project, or, from the Project view, the view's. Its server must be running: open one of its pages first. See [Review in the preview](../editor/review.md).",
+    "Marks what changed in the preview, against a base it asks for, for the active page's project, or, from the Project view, the view's. Its server must be running: open one of its pages first. See [Review in the page preview](../editor/review.md).",
   "ascribe.stopReview": "Turns review off for the active page's project, and frees its base.",
   "ascribe.changedPages":
     "Lists the pages the change touches in the preview's build; choosing one opens it and its preview.",

@@ -90,7 +90,7 @@ The preview renders at most 300 changed pages; the rest are listed by name, and 
 
 ### The agent prompt
 
-`--format prompt` writes a prompt that asks your agent to review the change as readers will see it, in the [agent prompt format](../agents/commands.md#what-a-prompt-says), and writes nothing when nothing changed. Without a PAGE, it's about every changed page, grouped by build when more than one changed. With a PAGE, it's about that page in the first build it changed in, listing each change with its source lines. For a fragment, or any other file pages changed through, it's about the pages that show it, and asks the agent to check that the new text fits each. A PAGE that isn't a file of the project, at the base or now, is a usage error.
+`--format prompt` writes a prompt that asks your agent to review the change as readers will see it, in the [agent prompt format](../agents/prompt-and-hook.md#what-a-prompt-says), and writes nothing when nothing changed. Without a PAGE, it's about every changed page, grouped by build when more than one changed. With a PAGE, it's about that page in the first build it changed in, listing each change with its source lines. For a fragment, or any other file pages changed through, it's about the pages that show it, and asks the agent to check that the new text fits each. A PAGE that isn't a file of the project, at the base or now, is a usage error.
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/diff-prompt.txt
 
@@ -103,7 +103,7 @@ The prompt asks for a report, not edits: a review reads the change, and its writ
 | Field | Type | Meaning |
 |---|---|---|
 | `schema_version` | number | `1` |
-| `ascribe_version` | string | The release of `ascribe` that wrote the report, as `0.4.5` |
+| `ascribe_version` | string | The release of `ascribe` that wrote the report, such as {version} |
 | `base` | object | `requested`: the revision asked for, or the default branch used. `commit`: the commit it names. `merge_base`: the merge base with `HEAD` that was compared with, or `null` with `--base-exact`. |
 | `repository` | object | `root`: the repository's top-level folder. `project_prefix`: the project's folder in it, with a trailing `/`, or `""` at the root. |
 | `working_tree_errors` | number | How many errors `ascribe check` finds in the working tree for the builds compared (with the same `--build` options). The comparison runs either way. |
@@ -189,7 +189,7 @@ It reads little: one `git diff` listing of the change, and at the base only the 
 | Field | Type | Meaning |
 |---|---|---|
 | `schema_version` | number | `1` |
-| `ascribe_version` | string | The release of `ascribe` that wrote the report, as `0.4.5` |
+| `ascribe_version` | string | The release of `ascribe` that wrote the report, such as {version} |
 | `base` | object | As in the [diff JSON](diff.md#diff-json): `requested`, `commit`, and `merge_base` |
 | `repository` | object | As in the diff JSON: `root` and `project_prefix` |
 | `pages` | array | Every page with an example that changed or no longer resolves, in path order |

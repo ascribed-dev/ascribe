@@ -94,7 +94,7 @@ The rules for agents say it at the end of the type's line. A type `ascribe templ
 
 #### 4.1.7 Where its pages come in search
 
-`search = "after"` puts a type's pages after the other pages that match as well in [`ascribe search`](../../command/search.md#sections-best-first), and in the agents' tool that shares it, for pages that should still be found, but not first:
+`search = "after"` puts a type's pages after the other pages that match as well in [`ascribe search`](../../command/search-ranking.md#page-types-that-come-after), and in the agents' tool that shares it, for pages that should still be found, but not first:
 
 ```toml
 [types.record]

@@ -19,7 +19,7 @@ While `ascribe.toml` doesn't load, its problems are the only ones shown: every o
 
 ## The Problems panel
 
-The Problems panel lists problems only for the projects whose language server is running. A project whose files you haven't opened or changed shows nothing there, even if it has problems. Open one of its files, or set `ascribe.startServers` to `"all"`, to see them ([When servers start](settings.md#when-servers-start)).
+The Problems panel lists problems only for the projects whose language server is running. A project whose server hasn't started shows nothing there, even if it has problems: see [When servers start](settings.md#when-servers-start) for what starts one. Open one of its files, or set `ascribe.startServers` to `"all"`, to see them.
 
 A problem only another build has, such as a link to a page that build leaves out, isn't in the Problems panel until you check every build. While a project has several builds and the panel holds the editor build's problems alone, the [status bar](sidebar.md#the-status-bar) says so: **docs · site · problems: this build only**.
 

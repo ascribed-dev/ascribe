@@ -19,6 +19,8 @@ Ascribe pages are Markdown with YAML frontmatter, `@` directives, and `{phrase}`
 
 `cargo run -q -p ascribe-cli -- check` exits with 0 when there are no errors, 1 when there are, and 2 when it couldn't check at all (no `ascribe.toml` at or above the file, a content model with errors, a path outside the project). Exit code 2 isn't a problem in a page: read its message.
 
+Run the commands that work on the whole project, such as `cargo run -q -p ascribe-cli -- check` with no file, from the folder that holds `ascribe.toml`, or give them `--config <folder>`. At a root with no `ascribe.toml` and several projects below it, such a command exits with 2 and lists the projects' folders.
+
 `--editor-build` checks only the editor's build, which is quicker on a large project: use it after each edit, and the full check before you finish.
 
 **Stop after three rounds.** If the same errors remain after three rounds of checking and fixing, stop and ask the user. More rounds rarely help.
@@ -59,6 +61,8 @@ In a project with an `ascribe.addresses`, which keeps the addresses the docs hav
 ## Checking in CI
 
 A CI job runs two commands: `cargo run -q -p ascribe-cli -- check --deny-warnings`, which fails on an error or a warning in any build, and `cargo run -q -p ascribe-cli -- fmt --check`, which fails on a page `cargo run -q -p ascribe-cli -- fmt` would change. Run them where `ascribe.toml` is, or give each `--config <folder>`.
+
+A project with an `ascribe.addresses`, as every project `cargo run -q -p ascribe-cli -- init` starts has, also needs the job to check out the whole history (`fetch-depth: 0` with `actions/checkout`) and to give `cargo run -q -p ascribe-cli -- check` the base to compare with: `--base origin/<target branch>` on a pull request, and `--base <the commit before the push> --base-exact` on a push. Without them, the check reports `addresses-base-unreadable`, a warning `--deny-warnings` fails on.
 
 ## Fixes
 

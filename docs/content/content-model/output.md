@@ -104,7 +104,7 @@ The list changes, as operators add bots and rename them. Ascribe's release proce
 
 @include: ../_fragments/content-model/search.md
 
-A query word that's a key, with its case ignored and a simple ending taken off as ranking does, so `Swagger` and `swaggers` are `swagger`, also finds the words listed for it, each counting a little less than the word itself, and it's never read as a typo. [`ascribe search`](../command/search.md#sections-best-first) says how a section is ranked. List the words you know readers use and the pages don't, such as a product's old names: a long list of loose synonyms brings in sections that aren't about the question.
+A query word that's a key, with its case ignored and a simple ending taken off as ranking does, so `Swagger` and `swaggers` are `swagger`, also finds the words listed for it, each counting a little less than the word itself, and it's never read as a typo. [How `ascribe search` ranks sections](../command/search-ranking.md) says how a section is ranked. List the words you know readers use and the pages don't, such as a product's old names: a long list of loose synonyms brings in sections that aren't about the question.
 
 **Rules.** A key is one word, letters and digits, since a query is matched a word at a time; its list isn't empty; and no word in it is the key itself, compared without case (`model-search-synonym`). Each word has a letter or a digit (`model-empty-text`). No other key is allowed in `[search]` (`model-unknown-key`).
 

@@ -4,7 +4,7 @@ title: The language server
 description: "`ascribe lsp`, for an editor other than VS Code: setups for Neovim and Helix, the project a server serves, what it asks of the editor, and the requests of its own, with their parameters."
 ---
 
-Every feature of the [VS Code extension](index.md) that isn't drawn on the screen comes from the language server, `ascribe lsp`, which runs the same checks as `ascribe check`. Any editor with a Language Server Protocol client can run it from a project installed with `@ascribed/cli`, and gets the problems, completion, hover, navigation, renaming, formatting, and fixes the extension has. The preview, the sidebar, and review are drawn by the extension, from the requests of the server's own below.
+Every feature of the [VS Code extension](index.md) that isn't drawn on the screen comes from the language server, `ascribe lsp`, which runs the same checks as `ascribe check` for the editor's build; [The Problems panel](problems.md#the-problems-panel) says what only `ascribe check` reports. Any editor with a Language Server Protocol client can run it from a project installed with `@ascribed/cli`, and gets the problems, completion, hover, navigation, renaming, formatting, and fixes the extension has. The preview, the sidebar, and review are drawn by the extension, from the requests of the server's own below.
 
 ## `ascribe lsp`
 @id {permalink=true}: cli-lsp
@@ -62,7 +62,7 @@ Zed runs a language server only from an extension: its settings can change how a
 
 ## The project a server serves
 
-A server serves one project, the one `ascribe lsp` finds, so a server started at the root of a repository whose projects are all in subfolders has no project. For a workspace with several projects, start one `ascribe lsp` per project, rooted at the folder that holds its `ascribe.toml`, and give each file to the server of the nearest `ascribe.toml` above it. Marking a project's root by its `ascribe.toml` does both, as each [setup below](#set-up-your-editor) does. The VS Code extension does the same, one server for each project in the workspace: see [Workspaces with several projects](settings.md#workspaces-with-several-projects).
+A server serves one project, the one `ascribe lsp` finds, so a server started at the root of a repository whose projects are all in subfolders has no project. For a workspace with several projects, start one `ascribe lsp` per project, rooted at the folder that holds its `ascribe.toml`, and give each file to the server of the nearest `ascribe.toml` above it. Marking a project's root by its `ascribe.toml` does both, as each [setup above](#set-up-your-editor) does. The VS Code extension does the same, one server for each project in the workspace: see [Workspaces with several projects](settings.md#workspaces-with-several-projects).
 
 When it starts, the server sends a `window/logMessage` at Info with its version and the project it uses: `ascribe-lsp <version>: using the project at <path>`, or, when it finds none, `ascribe-lsp <version>: no ascribe.toml at or above <folder>`. A server with no project reports nothing. If an `ascribe.toml` is then created in the workspace folder itself, the server loads it, when the editor supports watching files for the server.
 
@@ -70,13 +70,13 @@ When one project is nested in another's content root, the outer project's server
 
 ## What it asks of the editor
 
-The lens in a code file a page shows and the action that applies a page's safe fixes come from the server, so any editor that asks gets them. The server asks for lenses in its sources' files by registering them for those files (`client/registerCapability` for `textDocument/codeLens`), when the editor supports registering lenses; one that doesn't gets the lenses on `@include` in the pages it sends.
+The code lens in a code file a page shows and the action that applies a page's safe fixes come from the server, so any editor that asks gets them. The server asks for lenses in its sources' files by registering them for those files (`client/registerCapability` for `textDocument/codeLens`), when the editor supports registering lenses; one that doesn't gets the lenses on `@include` in the pages it sends.
 
 The lens on an `@include`, and on one memo, runs `ascribe.openFile`, the server's own command, which needs nothing of the editor: the server answers it by asking the editor to show the file (`window/showDocument`). Four commands are the editor's to run:
 
 | Command | Carried by | Its arguments |
 |---|---|---|
-| `ascribe.showReferences` | The lens in a code file a page shows | A file, a position in it, and the places, as VS Code's `editor.action.showReferences` takes them |
+| `ascribe.showReferences` | The code lens in a code file a page shows | A file, a position in it, and the places, as VS Code's `editor.action.showReferences` takes them |
 | `ascribe.showMemos` | A lens that counts several memos | The memos, to pick one from |
 | `ascribe.selectRange` | The quick fix that writes a term's definition | A file, and the range to select in it after the edit; an editor that doesn't run it still gets the edit |
 | `ascribe.copyCommand` | The quick fix **Copy the command** on `example-stale` and `example-unobserved` | The line of shell that observes the example's source again, to put on the clipboard; an editor that doesn't register it gets a quick fix that does nothing |

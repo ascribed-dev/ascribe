@@ -63,4 +63,6 @@ What doesn't reach every agent is the hooks: `ascribe agents hook` serves Claude
 ascribe check --deny-warnings
 ```
 
+A project with `ascribe.addresses`, as every project `ascribe init` starts has, needs more from the CI job: [Add the workflow](../checks/ci.md#add-the-workflow) has the whole job.
+
 **In Cursor**, the Ascribe extension works as it does in VS Code, and **Prompt agent** can fill Cursor's chat in with `ascribe.agents.promptTarget` set to `cursor`. Cursor installs extensions from Open VSX, where Ascribe isn't, so install the `.vsix` for your platform from a [release]({repo}/releases) with **Extensions: Install from VSIX…**. Add the MCP server to `.cursor/mcp.json`.
