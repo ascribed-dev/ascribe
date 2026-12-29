@@ -163,7 +163,9 @@ fn the_directive_reference_s_built_ins_are_current() {
 
     // A built-in with a page of its own has the page, and its section links it.
     for (builtin, _) in builtins() {
-        let Some(own) = own_page(builtin) else { continue };
+        let Some(own) = own_page(builtin) else {
+            continue;
+        };
         let name = builtin.name();
         assert!(
             repo().join("docs/content/writing").join(own).is_file(),
