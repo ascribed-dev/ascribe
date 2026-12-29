@@ -992,6 +992,7 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `content-model/output.md` | `ascribe.toml`: where pages are published | reference |
 | `content-model/page-types.md` | Define your page types and fields | how-to |
 | `content-model/sources.md` | `ascribe.toml`: what pages draw from | reference |
+| `content-model/types.md` | `ascribe.toml`: page types and fields | reference |
 | `content-model/variation.md` | `ascribe.toml`: how content varies | reference |
 | `contracts/archive.md` | Archive and export contract | reference |
 | `contracts/assets.md` | Asset contract | reference |
@@ -1062,9 +1063,11 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `permalinks/command.md` | `ascribe permalinks` | reference |
 | `permalinks/in-your-product.md` | Show the docs in your product | how-to |
 | `permalinks/index.md` | Link to the docs from your product | how-to |
+| `publishing/addresses-file.md` | `ascribe.addresses` and the address check | reference |
 | `publishing/addresses.md` | `ascribe addresses` | reference |
 | `publishing/index.md` | Search engines and crawlers | concept |
 | `publishing/redirects.md` | Keep the addresses you've published | how-to |
+| `publishing/routing-settings.md` | Change a routing setting | how-to |
 | `publishing/site.md` | The head, sitemap, `robots.txt`, and headers | reference |
 | `review/ci-report.md` | Attach the HTML preview to every pull request | how-to |
 | `review/diff.md` | `ascribe diff` and `drift` | reference |

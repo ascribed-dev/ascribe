@@ -103,6 +103,8 @@ A processor that edits `ascribe.toml` in place MUST make an edit of a taken key 
 
 @include: ../_fragments/content-model/types.md
 
+#### 4.1.9 What every page type has
+
 **The page title.** Every page type has `title`, a required `string` field, whether `[frontmatter]` or the type declares it or not, and a page's frontmatter `title` is its title wherever SPEC needs one (SPEC §5.2). A declaration of it MAY set `phrases = true` (§7) and `inline = "code"` (§5.3), and MUST NOT make it optional, give it a default, or give it another type (`model-field-reserved`).
 
 **A type's name in generated code.** A generated consumer schema (SPEC §9.6) MUST name each type's schema for the type: the site output's Zod schema exports a type named `reference-guide` as `referenceGuideSchema`, with the TypeScript type `ReferenceGuide`, and every type's schema in `schemas`, keyed by the type's name.
@@ -112,8 +114,6 @@ A processor that edits `ascribe.toml` in place MUST make an edit of a taken key 
 **Reserved keys.** `type`, `available`, `variant`, `permalink`, `listing`, `replaces`, `nav-label` (SPEC §2.1, §4.3, §4.4, §7.2), and `intended` (SPEC §4.9) are reserved frontmatter keys. Every page MUST accept them, with the meaning SPEC gives them, whatever its type declares, and neither a type nor `[frontmatter]` MAY declare one (`model-field-reserved`). A generated consumer schema MUST include `type`, as the literal of the type's name on a type the project declares, `available`, `variant`, and `permalink`, and MUST NOT include `listing` (the page's record has it, [output-layout contract §1.3](output-layout/pages.md#13-the-page-records)), `replaces` (the versions file has it, [§1.5](output-layout/versions.md#15-the-versions-file)), `nav-label` (the navigation has it, [§1.6](output-layout/pages.md#16-the-navigation)), or `intended`, which no output has. A page type MUST NOT declare `formatted` (§5.3) or `source` (SPEC §9.6), which the site output writes, nor, under the `astro` profile, `slug`, which Astro's content loader reads as an entry id (`model-field-reserved`); a page's frontmatter can't use `formatted` or `source`, since no type declares them.
 
 @include: ../_fragments/content-model/types-frontmatter-and-fragments.md
-
-**Reserved keys on fragments.** A fragment's frontmatter MUST NOT use `type`, `available`, `variant`, `permalink`, `listing`, `replaces`, or `nav-label`, which SPEC defines for pages only (`frontmatter-reserved-in-fragment`, an error on the fragment), and MAY use `intended`. `[fragments.frontmatter]` MUST NOT declare any of the eight (`model-field-reserved`).
 
 ---
 

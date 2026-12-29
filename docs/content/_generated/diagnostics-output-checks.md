@@ -13,7 +13,7 @@
 
 **Fix:** Shorten the description to one sentence that says what the page is for. It's the page's line in `llms.txt`, which an agent reads to choose a page, so the whole index should stay short.
 
-**Read more:** [Field roles](../content-model/index.md#54-field-roles) in the `ascribe.toml` reference.
+**Read more:** [Field roles](../content-model/types.md#54-field-roles) in the `ascribe.toml` reference.
 
 ### ASC164 `llms-section-large`
 @id {permalink=true}: ASC164

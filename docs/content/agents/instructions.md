@@ -39,7 +39,7 @@ When the project has an [`ascribe.addresses`](../publishing/redirects.md), `AGEN
 
 `AGENTS.md` also says how to see what a reader of the site gets, not only a reader of the Markdown: `ascribe resolve <page> --build <name> --emit site`, or `ascribe_resolve` with `emit: "site"`, writes the page [as the site output gives it](../command/site-output.md), and links to [reading the site output](../command/site-output.md#reading-site-output). The skill's line for `ascribe resolve` says the same.
 
-What a type is for is its `purpose` in `ascribe.toml`, or, for a type [`ascribe templates eject`](../templates/index.md) added, The Good Docs Project's summary of it, from `templates.lock` (the [content model reference](../content-model/index.md#41-page-types)).
+What a type is for is its `purpose` in `ascribe.toml`, or, for a type [`ascribe templates eject`](../templates/index.md) added, The Good Docs Project's summary of it, from `templates.lock` (the [content model reference](../content-model/types.md#41-page-types)).
 
 For the Quill example, it writes:
 

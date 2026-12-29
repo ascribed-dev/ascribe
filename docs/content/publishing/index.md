@@ -8,7 +8,7 @@ A site has readers that aren't people: search engines, the crawlers that gather 
 
 | What | Set in | Written to |
 |---|---|---|
-| Whether a page is listed | a page's [`listing`](../content-model/index.md#listing-a-page), and [`[listing]`](../content-model/output.md#17-listing) for a folder, a type, or the site | each page's head, the sitemap, `llms.txt`, and the Markdown versions' headers |
+| Whether a page is listed | a page's [`listing`](../content-model/types.md#listing-a-page), and [`[listing]`](../content-model/output.md#17-listing) for a folder, a type, or the site | each page's head, the sitemap, `llms.txt`, and the Markdown versions' headers |
 | What each kind of crawler may fetch | [`[crawlers]`](../content-model/output.md#18-crawlers) | `robots.txt` |
 | What agents read | [`[consumer] agents`](../content-model/output.md#consumer) | `llms.txt`, and a Markdown version of each page |
 | What the host sends with a Markdown version | [`[consumer] host`](../content-model/output.md#consumer) | `_ascribe/headers.json`, and a host's own file, such as Netlify's `_headers` |

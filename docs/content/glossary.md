@@ -135,7 +135,7 @@ See [Examples and drift](examples/index.md) and [Show what an example was tested
 ## Fragment
 @term {aliases=fragments}
 
-A source file that exists only to be included in other files: any file with a path segment starting with `_`, or whose path matches one of the content model's [`[fragments] patterns`](content-model/index.md#4-typesname-and-fragments).
+A source file that exists only to be included in other files: any file with a path segment starting with `_`, or whose path matches one of the content model's [`[fragments] patterns`](content-model/types.md#4-typesname-and-fragments).
 
 See [Files](writing/frontmatter.md#files) and [`@include`](writing/directives.md#include).
 
@@ -221,7 +221,7 @@ See [Conventions](content-model/index.md#1-conventions). The [content root](#con
 
 When a page is next due to be read against what it describes: its field with the `recheck-date` role, which [`recheck-overdue`](checks/diagnostics/content-checks.md#ASC153) compares with today. It was the review date, with the role `review-date` and the check `review-overdue`, and both old names still work, for now.
 
-See [Field roles](content-model/index.md#54-field-roles).
+See [Field roles](content-model/types.md#54-field-roles).
 
 ## Release line
 @term {aliases="release lines"}
