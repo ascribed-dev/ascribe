@@ -1014,6 +1014,11 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `contracts/json-reports/versions.md` | JSON reports: `ascribe versions` | reference |
 | `contracts/navigation.md` | The navigation contract | reference |
 | `contracts/output-layout.md` | Output-layout contract | reference |
+| `contracts/output-layout/addresses.md` | Output-layout contract: permalinks and redirects | reference |
+| `contracts/output-layout/help.md` | Output-layout contract: the help file | reference |
+| `contracts/output-layout/host.md` | Output-layout contract: headers and the host's files | reference |
+| `contracts/output-layout/pages.md` | Output-layout contract: page records and navigation | reference |
+| `contracts/output-layout/versions.md` | Output-layout contract: the versions file | reference |
 | `contracts/permalinks-list.md` | The permalinks list | reference |
 | `contracts/site-render.md` | Site-render contract | reference |
 | `contracts/tested-examples.md` | Tested examples contract | reference |
