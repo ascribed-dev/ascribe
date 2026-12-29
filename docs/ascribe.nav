@@ -68,12 +68,12 @@ label = "Checks and reports"
 folder = "review/"
 part = "Write"
 label = "Review"
-pages = ["how-it-works.md", "site-preview.md", "ci-report.md", "diff.md", "troubleshooting.md"]
+pages = ["how-it-works.md", "site-preview.md", "ci-report.md", "diff.md", "diff-json.md", "troubleshooting.md"]
 
 [[sections]]
 folder = "examples/"
 part = "Write"
-pages = ["snippets.md", "docs-repository.md", "drift.md", "tested.md", "pictures.md", "sources.md"]
+pages = ["snippets.md", "docs-repository.md", "drift.md", "drift-command.md", "tested.md", "pictures.md", "sources.md"]
 
 [[sections]]
 folder = "agents/"

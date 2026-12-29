@@ -49,7 +49,7 @@ Moves each source's pin to the head of its `branch` (or to `--to`), copies the f
 - The commits between the old pin and the new: how many, and the first lines of the newest 20, or that the pin moved back.
 - The copies that changed.
 - The [tested examples](tested.md#when-the-code-is-in-another-repository) whose status changed.
-- The pages whose examples changed, grouped as [`ascribe drift`](../review/diff.md#cli-drift) groups them.
+- The pages whose examples changed, grouped as [`ascribe drift`](drift-command.md#cli-drift) groups them.
 
 With nothing to move, it changes no file and says so.
 
@@ -61,7 +61,7 @@ A tested example snippets use is listed when the new pin changed its status: it 
 
 The pages are found as `ascribe drift` finds them, comparing the working tree, with the new copies, against `HEAD`, so run it in a clean checkout. A snippet whose region is gone at the new commit is listed among the examples that no longer resolve, and the update still completes: `ascribe check` then fails on it, which is the signal to fix the page. When the project isn't in a git repository, or has no commit yet, the pages aren't listed, and it says why: commit the docs once before the first update.
 
-`--format markdown` writes Markdown for a pull request's description: each source that moved, with its commits, its copies, and its tested examples whose status changed, then the pages, each linked to its route on `[consumer] site`. For a repository on github.com, the old and new pins link to GitHub's comparison of them. Commit subjects are code spans, so a subject like `Fixes #12 @someone` in the code's repository can't close an issue or notify anyone from the docs' pull request. It writes nothing when nothing moved. `--format json` writes one document, as its [schema](../contracts/json-reports/sources.md#ascribe-sources-update) has it; its `pages` are as the [drift JSON](../review/diff.md#drift-json) has them.
+`--format markdown` writes Markdown for a pull request's description: each source that moved, with its commits, its copies, and its tested examples whose status changed, then the pages, each linked to its route on `[consumer] site`. For a repository on github.com, the old and new pins link to GitHub's comparison of them. Commit subjects are code spans, so a subject like `Fixes #12 @someone` in the code's repository can't close an issue or notify anyone from the docs' pull request. It writes nothing when nothing moved. `--format json` writes one document, as its [schema](../contracts/json-reports/sources.md#ascribe-sources-update) has it; its `pages` are as the [drift JSON](drift-command.md#drift-json) has them.
 
 .The JSON for this example
 @details:

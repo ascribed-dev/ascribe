@@ -6,7 +6,7 @@ Everything a person or an agent touches, read from where the code declares it. I
 
 ## The command line
 
-For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `docs/content/_generated/cli-global-options.md`, `docs/content/command/index.md`, `docs/content/agents/commands.md`, `docs/content/agents/mcp-command.md`, `docs/content/agents/prompt-and-hook.md`, `docs/content/checks/baseline.md`, `docs/content/checks/check.md`, `docs/content/checks/report-command.md`, `docs/content/checks/vale-command.md`, `docs/content/command/init.md`, `docs/content/command/questions.md`, `docs/content/command/references.md`, `docs/content/command/search.md`, `docs/content/editor/other-editors.md`, `docs/content/examples/sources.md`, `docs/content/permalinks/command.md`, `docs/content/publishing/addresses.md`, `docs/content/review/diff.md`, `docs/content/templates/command.md`, `docs/content/versions/release.md`.
+For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `docs/content/_generated/cli-global-options.md`, `docs/content/command/index.md`, `docs/content/agents/commands.md`, `docs/content/agents/mcp-command.md`, `docs/content/agents/prompt-and-hook.md`, `docs/content/checks/baseline.md`, `docs/content/checks/check.md`, `docs/content/checks/report-command.md`, `docs/content/checks/vale-command.md`, `docs/content/command/init.md`, `docs/content/command/questions.md`, `docs/content/command/references.md`, `docs/content/command/search.md`, `docs/content/editor/other-editors.md`, `docs/content/examples/drift-command.md`, `docs/content/examples/sources.md`, `docs/content/permalinks/command.md`, `docs/content/publishing/addresses.md`, `docs/content/review/diff.md`, `docs/content/templates/command.md`, `docs/content/versions/release.md`.
 
 | Command | What it's for | Arguments and options | `--format` |
 |---|---|---|---|
@@ -1032,6 +1032,7 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `editor/sidebar.md` | The sidebar and the status bar | reference |
 | `editor/writing.md` | Writing in the editor | reference |
 | `examples/docs-repository.md` | Keep the docs in another repository | how-to |
+| `examples/drift-command.md` | `ascribe drift` | reference |
 | `examples/drift.md` | Report the pages whose examples changed | how-to |
 | `examples/index.md` | Examples and drift | concept |
 | `examples/pictures.md` | Keep pictures current | how-to |
@@ -1065,7 +1066,8 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `publishing/routing-settings.md` | Change a routing setting | how-to |
 | `publishing/site.md` | The head, sitemap, `robots.txt`, and headers | reference |
 | `review/ci-report.md` | Attach the HTML preview to every pull request | how-to |
-| `review/diff.md` | `ascribe diff` and `drift` | reference |
+| `review/diff-json.md` | The diff JSON | reference |
+| `review/diff.md` | `ascribe diff` | reference |
 | `review/how-it-works.md` | How review works | concept |
 | `review/index.md` | Review a pull request | how-to |
 | `review/site-preview.md` | Review in the site preview | reference |
