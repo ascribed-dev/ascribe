@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/outline-project.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/outline-project.schema.json`]({repo}/blob/v{version}/schemas/outline-project.schema.json):
 
-**`OutlineProjectReport`**: What `ascribe outline` with no page answers: every page's outline, in the order its readers meet them.
+### The document
+@id: outline-project-document
+
+What `ascribe outline` with no page answers: every page's outline, in the order its readers meet them.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -9,6 +12,14 @@ The fields of [`schemas/outline-project.schema.json`]({repo}/blob/v{version}/sch
 | `ascribe_version` | `string` | yes | no | The release of Ascribe that wrote it, as `0.4.5`. |
 | `build` | `string` | yes | yes | The build the pages and headings are limited to, with `--build`. |
 | `pages` | `object[]` | yes | no | Each page's outline, as `ascribe outline <PAGE>` writes it, in the navigation's reading order: `ascribe.nav`'s order over the default. Fragments aren't listed; with `--build`, nor are the pages it doesn't publish; with a folder, nor are the pages outside it. |
+
+### `pages[]`
+@id: outline-project-document-pages
+
+Each page's outline, as `ascribe outline <PAGE>` writes it, in the navigation's reading order: `ascribe.nav`'s order over the default. Fragments aren't listed; with `--build`, nor are the pages it doesn't publish; with a folder, nor are the pages outside it.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `pages[].schema_version` | `integer` | yes | no | The version of this schema. It changes only when a field is removed or changes meaning. |
 | `pages[].ascribe_version` | `string` | yes | no | The release of Ascribe that wrote it, as `0.4.5`. |
 | `pages[].page` | `string` | yes | no | The page's path from the content root, as links write it. |
@@ -29,7 +40,10 @@ The fields of [`schemas/outline-project.schema.json`]({repo}/blob/v{version}/sch
 | `pages[].headings[].fragment` | `string` | yes | yes | The fragment it comes from, as a path from the content root; `null` for the page's own. |
 | `pages[].headings[].memos` | `OutlineMemo[]` | yes | no | The memo files about its section, or a block in it, in path order. |
 
-**`OutlineMemo`**: A memo file about a page or a heading.
+### `OutlineMemo`
+@id: outline-project-outline-memo
+
+A memo file about a page or a heading.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -39,7 +53,12 @@ The fields of [`schemas/outline-project.schema.json`]({repo}/blob/v{version}/sch
 | `first_line` | `string` | yes | no | The first line of its text that isn't blank. |
 | `personal` | `boolean` | yes | no | Whether it's one of the memos kept on this machine only, rather than the project's `memos/`. |
 
-**`OutlineMemoState`**: Where a listed memo is. One of:
+### `OutlineMemoState`
+@id: outline-project-outline-memo-state
+
+Where a listed memo is.
+
+One of:
 
 | Value | Description |
 | --- | --- |

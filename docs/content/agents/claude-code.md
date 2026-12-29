@@ -13,7 +13,7 @@ The Ascribe plugin, in `plugins/ascribe/` in [Ascribe's repository]({repo}), giv
 - **The skill**: how to write, check, and fix pages.
 - **The MCP server**, whose tools are for an agent with no shell; one with a shell does as well with the commands.
 - **The stop hook**, and **the language server**, which Claude Code starts for `.md` files and whose problems it reads after each edit: they check for an agent that doesn't check its own work. The language server reports the editor's build, as the edit hook does, and only for edits Claude Code makes with its own tools, not through its shell.
-- **Commands:** `/ascribe:check`, `/ascribe:new-page`, and `/ascribe:review`, which run the [named prompts](commands.md#cli-agents-prompt). `/ascribe:new-page` takes what the page is for: the agent chooses the page type from `ascribe model`, then runs the prompt.
+- **Commands:** `/ascribe:check`, `/ascribe:new-page`, and `/ascribe:review`, which run the [named prompts](prompt-and-hook.md#cli-agents-prompt). `/ascribe:new-page` takes what the page is for: the agent chooses the page type from `ascribe model`, then runs the prompt.
 
 Ascribe's repository is the plugin's marketplace, so Claude Code adds it from GitHub, with no copy of the repository. In Claude Code in a terminal (its VS Code extension doesn't offer `/plugin`):
 

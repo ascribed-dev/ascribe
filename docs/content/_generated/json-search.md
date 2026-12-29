@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/search.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/search.schema.json`]({repo}/blob/v{version}/schemas/search.schema.json):
 
-**`SearchReport`**: What `ascribe search <QUERY>` answers: what `--format json` writes.
+### The document
+@id: search-document
+
+What `ascribe search <QUERY>` answers: what `--format json` writes.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -11,6 +14,26 @@ The fields of [`schemas/search.schema.json`]({repo}/blob/v{version}/schemas/sear
 | `builds` | `string[]` | yes | no | The builds searched, in the content model's order. |
 | `order` | `Order` | yes | no | The order of what's listed: `relevance`, `sections` best first, or `path`, `places` in a fixed order. A search asked for relevance that finds no section is in `path` order, with what that says. |
 | `sections` | `object[]` | yes | no | In `relevance` order, the sections that have any of the words a match needs, best first, then, with a `score` of 0 and in path order, those where path order's matching finds a block; at most `shown` of them. Empty in `path` order, and with `--summary`. |
+| `places` | `SearchPlace[]` | yes | no | In `path` order, the places, at most `shown` of them: titles, then headings, then the rest; in each, the places written in pages, then those in fragments and code files, each in path order and in order within a file. Empty in `relevance` order, and with `--summary`. |
+| `pages` | `object[]` | yes | yes | With `--summary`, in place of the sections or places: each page that shows a place and how many it shows; in `relevance` order, the pages in the order of their best section, and in `path` order most places first, then in path order; at most `shown` of them. `null` without it. |
+| `pages_matched` | `integer` | yes | no | How many pages show a section, or in `path` order, a place. |
+| `total` | `integer` | yes | no | How many sections match, or in `path` order, places. |
+| `shown` | `integer` | yes | no | How many sections are listed, or in `path` order, places, or with `--summary`, pages. |
+| `truncated` | `boolean` | yes | no | Whether the list was cut: `shown` is less than `total`, or with `--summary`, than `pages_matched`. When the text leaves out the folded sections, whether one it doesn't leave out was cut. |
+| `next_command` | `string` | yes | yes | The command that lists them all, when the list was cut. |
+| `source_places` | `object[]` | yes | no | When nothing matched, the first places the source writes the words as given, at most three, though no build searched publishes them there; empty when something matched, or when the words aren't written. |
+| `not_searched_builds` | `string[]` | yes | no | When nothing matched, the builds that weren't searched that publish the words, in the content model's order; empty otherwise. |
+| `stop_words` | `string[]` | yes | no | The query's stop words, as written: common English words, such as `how`, `do`, and `the`, that a place or a section doesn't need to have, though a section that has them ranks higher. Empty when every word is one, since then a match needs them all. |
+| `partial_places` | `object[]` | yes | no | When nothing matched and a place needs two or more words or phrases, the places that have some of them, at most 10: those that have the most first, then those with the most stop words, then in the order of `places`. Each is a place as in `places`, its `match` covering the words it has, with how many it `has` and what it `lacks`. Empty when something matched. |
+| `corrected` | `object[]` | yes | no | In `relevance` order, the query's words that no section has and that were read as typos, each with the words searched for in its place, in the query's order; empty in `path` order. |
+
+### `sections[]`
+@id: search-document-sections
+
+In `relevance` order, the sections that have any of the words a match needs, best first, then, with a `score` of 0 and in path order, those where path order's matching finds a block; at most `shown` of them. Empty in `path` order, and with `--summary`.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `sections[].file` | `string` | yes | no | The page's file, from the project root, as `ascribe check` reports it. |
 | `sections[].line` | `integer` | yes | no | The line of the section's heading, from 1, in the file it's written in, which is `file` unless a fragment writes it; for the text before the first heading, the title's line. |
 | `sections[].page` | `string` | yes | no | The page's content path. |
@@ -28,21 +51,34 @@ The fields of [`schemas/search.schema.json`]({repo}/blob/v{version}/schemas/sear
 | `sections[].builds` | `string[]` | yes | no | The builds that publish it, in the content model's order. |
 | `sections[].type` | `string` | yes | yes | The type of its page (decision #1568). |
 | `sections[].folded` | `boolean` | yes | no | Whether the text leaves it out: its page has three sections before it in this order. The text lists a page's first three sections, and after the third, how many more the page has (#1559). |
-| `places` | `SearchPlace[]` | yes | no | In `path` order, the places, at most `shown` of them: titles, then headings, then the rest; in each, the places written in pages, then those in fragments and code files, each in path order and in order within a file. Empty in `relevance` order, and with `--summary`. |
-| `pages` | `object[]` | yes | yes | With `--summary`, in place of the sections or places: each page that shows a place and how many it shows; in `relevance` order, the pages in the order of their best section, and in `path` order most places first, then in path order; at most `shown` of them. `null` without it. |
+
+### `pages[]`
+@id: search-document-pages
+
+With `--summary`, in place of the sections or places: each page that shows a place and how many it shows; in `relevance` order, the pages in the order of their best section, and in `path` order most places first, then in path order; at most `shown` of them. `null` without it.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `pages[].page` | `string` | yes | no | The page, from the project root. |
 | `pages[].places` | `integer` | yes | no | How many places it shows. |
-| `pages_matched` | `integer` | yes | no | How many pages show a section, or in `path` order, a place. |
-| `total` | `integer` | yes | no | How many sections match, or in `path` order, places. |
-| `shown` | `integer` | yes | no | How many sections are listed, or in `path` order, places, or with `--summary`, pages. |
-| `truncated` | `boolean` | yes | no | Whether the list was cut: `shown` is less than `total`, or with `--summary`, than `pages_matched`. When the text leaves out the folded sections, whether one it doesn't leave out was cut. |
-| `next_command` | `string` | yes | yes | The command that lists them all, when the list was cut. |
-| `source_places` | `object[]` | yes | no | When nothing matched, the first places the source writes the words as given, at most three, though no build searched publishes them there; empty when something matched, or when the words aren't written. |
+
+### `source_places[]`
+@id: search-document-source-places
+
+When nothing matched, the first places the source writes the words as given, at most three, though no build searched publishes them there; empty when something matched, or when the words aren't written.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `source_places[].file` | `string` | yes | no | The file, from the project root. |
 | `source_places[].line` | `integer` | yes | no | The line, from 1. |
-| `not_searched_builds` | `string[]` | yes | no | When nothing matched, the builds that weren't searched that publish the words, in the content model's order; empty otherwise. |
-| `stop_words` | `string[]` | yes | no | The query's stop words, as written: common English words, such as `how`, `do`, and `the`, that a place or a section doesn't need to have, though a section that has them ranks higher. Empty when every word is one, since then a match needs them all. |
-| `partial_places` | `object[]` | yes | no | When nothing matched and a place needs two or more words or phrases, the places that have some of them, at most 10: those that have the most first, then those with the most stop words, then in the order of `places`. Each is a place as in `places`, its `match` covering the words it has, with how many it `has` and what it `lacks`. Empty when something matched. |
+
+### `partial_places[]`
+@id: search-document-partial-places
+
+When nothing matched and a place needs two or more words or phrases, the places that have some of them, at most 10: those that have the most first, then those with the most stop words, then in the order of `places`. Each is a place as in `places`, its `match` covering the words it has, with how many it `has` and what it `lacks`. Empty when something matched.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `partial_places[].file` | `string` | yes | no | The file, from the project root, as `ascribe check` reports it: a page, a fragment, a snippet's code file, or `ascribe.toml` for a phrase. |
 | `partial_places[].line` | `integer` | yes | no | The line, from 1. |
 | `partial_places[].column` | `integer` | yes | no | The column of the match's first character, from 1, in Unicode characters. |
@@ -57,18 +93,33 @@ The fields of [`schemas/search.schema.json`]({repo}/blob/v{version}/schemas/sear
 | `partial_places[].refs_command` | `string` | yes | yes | The `ascribe refs` command that lists where it's used, for a phrase, and for a fragment's place when `pages` was cut. |
 | `partial_places[].has` | `integer` | yes | no | How many of the words and phrases a place needs it has. |
 | `partial_places[].lacks` | `string[]` | yes | no | The words and phrases it lacks, as the query writes them, a phrase in its quotes, in the query's order. |
-| `corrected` | `object[]` | yes | no | In `relevance` order, the query's words that no section has and that were read as typos, each with the words searched for in its place, in the query's order; empty in `path` order. |
+
+### `corrected[]`
+@id: search-document-corrected
+
+In `relevance` order, the query's words that no section has and that were read as typos, each with the words searched for in its place, in the query's order; empty in `path` order.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `corrected[].word` | `string` | yes | no | The word, as the query writes it. |
 | `corrected[].read_as` | `string[]` | yes | no | The words searched for in its place, as the pages first write them: at most three, those in the most sections first, each within one edit of it, or two from eight characters. |
 
-**`Order`**: The order `ascribe search` lists what it finds in. One of:
+### `Order`
+@id: search-order
+
+The order `ascribe search` lists what it finds in.
+
+One of:
 
 | Value | Description |
 | --- | --- |
 | `"relevance"` | Sections, best first: any of the query's words is a match. |
 | `"path"` | Places, in a fixed order: titles, then headings, then the rest, each in path order; a place needs every word in one block. |
 
-**`SearchPlace`**: A place a query matches: a line of the source to edit.
+### `SearchPlace`
+@id: search-search-place
+
+A place a query matches: a line of the source to edit.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -85,27 +136,44 @@ The fields of [`schemas/search.schema.json`]({repo}/blob/v{version}/schemas/sear
 | `pages_total` | `integer` | yes | no | How many pages show it; for a phrase, how many places in the source use it. |
 | `refs_command` | `string` | yes | yes | The `ascribe refs` command that lists where it's used, for a phrase, and for a fragment's place when `pages` was cut. |
 
-**`SearchThrough`**: What a match reads through that its line doesn't spell. One of these options:
+### `SearchThrough`
+@id: search-search-through
 
-**`SearchThrough`** with `phrase`: A phrase's value, by its key.
+What a match reads through that its line doesn't spell.
+
+One of these options.
+
+### `SearchThrough` with `phrase`
+@id: search-search-through-1
+
+A phrase's value, by its key.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
 | `phrase` | `string` | yes | no |  |
 
-**`SearchThrough`** with `title`: The title of a page a link with no text takes, or the text of the heading it names: `page.md` or `page.md#id`.
+### `SearchThrough` with `title`
+@id: search-search-through-2
+
+The title of a page a link with no text takes, or the text of the heading it names: `page.md` or `page.md#id`.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
 | `title` | `string` | yes | no |  |
 
-**`SearchThrough`** with `code`: A snippet's code: its address, as written (`code:app.py#main`).
+### `SearchThrough` with `code`
+@id: search-search-through-3
+
+A snippet's code: its address, as written (`code:app.py#main`).
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
 | `code` | `string` | yes | no |  |
 
-**`SearchPage`**: A page that shows a place.
+### `SearchPage`
+@id: search-search-page
+
+A page that shows a place.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |

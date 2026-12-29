@@ -19,13 +19,13 @@ Every document follows these rules:
 
 ## Reading the tables
 
-Each command's section has tables generated from the schema it links. The first is the document's own fields; then there's one for each type a field names, such as `Range`, in the order they're first named. A field that's an object, or a list of objects, has its fields as rows below it, under its path, such as `diagnostics[].file`; a type named once has its fields there too, and no table of its own.
+Each command's section has tables generated from the schema it links, each under a heading of its own that you can link to. The first, **The document**, is the document's own fields; then there's one for each type a field names, such as `Range`, in the order they're first named. A field of the document, or of a type, that's an object or a list of objects has its fields in a table of their own, under a heading with its path, such as `` `diagnostics[]` `` or `` `Availability.source` ``, after the table that names it. An object inside that one has its fields as rows of the same table, under their full path, such as `diagnostics[].related[].file`. A type named once has its fields where it's named, and no table of its own.
 
 - **Type** is the field's JSON type: `string`, `integer`, `boolean`, `object`, a type's name, `T[]` for a list, `[T, T]` for a list of fixed length, `{ [name]: T }` for an object of names, `"value"` for a constant, and `A | B` for either. `any` takes any value.
 - **Required** says whether the field is always written. A field that isn't is left out when it has no value.
 - **Nullable** says whether a required field can be `null`.
 
-A type that's one of several kinds of object, such as a block, has a table of the fields every kind has, then one for each kind, named by the field that tells them apart: `` `type` is `"heading"` ``. A type that's one of several names has a table of the names.
+A type that's one of several kinds of object, such as a block, has a table of the fields every kind has, then a heading and a table for each kind, named by the field that tells them apart: `` `Block` when `type` is `"heading"` ``. A type that's one of several names has a table of the names.
 
 ## The pages
 

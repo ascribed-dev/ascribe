@@ -8,11 +8,15 @@ A link names an operation by its `operationId`, and some specs leave operations 
 
 ## Link by method and path
 
-Write the method in lowercase, then the path as the spec writes it, parameters and all, as the link's fragment:
+@steps
+1. Write the method in lowercase, then the path as the spec writes it, parameters and all, as the link's fragment:
 
-```markdown
-Delete the user with [Delete a user](../api/openapi.yaml#delete/users/{id}).
-```
+   ```markdown
+   Delete the user with [Delete a user](../api/openapi.yaml#delete/users/{id}).
+   ```
+
+2. Publish the reference with Redoc 3, which has an address for an operation with no id: see [It needs Redoc 3](#it-needs-redoc-3).
+3. Once the spec has ids, run `ascribe check --fix`, which rewrites each link by method and path as a link by id: see [Set ids instead](#set-ids-instead).
 
 The link is checked against the spec as a link by id is: a method and path the spec doesn't have is `link-operation-missing`, with the closest operations as its fixes. The path is matched exactly, so `#delete/users/{userId}` doesn't name `/users/{id}`.
 
@@ -27,3 +31,5 @@ An address pattern has no placeholder for an operation with no id, so with one f
 ## Set ids instead
 
 A link by method and path is a way to link before the spec has ids, not a better one. An id stays the operation's when its path changes, and every renderer addresses an operation by its id, so give each operation an `operationId` in the code it's generated from, and link to that. A link by method and path to an operation that has an id is advice, `link-operation-by-path`, and its fix writes the id: `ascribe check --fix` changes them all.
+
+Some generators write no ids by default (.NET's own and Swashbuckle), and some write ids that can change meaning between builds: springdoc gives a second method of the same name `findAll_1`, which one depending on scan order. Set each operation's `operationId` in the code it's generated from, so the id a guide links to stays the operation's.

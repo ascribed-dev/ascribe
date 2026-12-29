@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/outline.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/outline.schema.json`]({repo}/blob/v{version}/schemas/outline.schema.json):
 
-**`OutlineReport`**: What `ascribe outline <PAGE>` answers.
+### The document
+@id: outline-document
+
+What `ascribe outline <PAGE>` answers.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -16,6 +19,14 @@ The fields of [`schemas/outline.schema.json`]({repo}/blob/v{version}/schemas/out
 | `not_published` | `string` | yes | yes | Why that build doesn't publish the page, when it doesn't; there are no headings then. |
 | `memos` | `OutlineMemo[]` | yes | no | The memo files about the page as a whole, in path order. A detached memo isn't listed. |
 | `headings` | `object[]` | yes | no | The headings a link to the page can name, in document order, each id once. |
+
+### `headings[]`
+@id: outline-document-headings
+
+The headings a link to the page can name, in document order, each id once.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `headings[].level` | `integer` | yes | no | 1 to 6. |
 | `headings[].text` | `string` | yes | no | Its text, phrases replaced by their values. |
 | `headings[].id` | `string` | yes | no | Its id: what a link writes after `#`. |
@@ -25,7 +36,10 @@ The fields of [`schemas/outline.schema.json`]({repo}/blob/v{version}/schemas/out
 | `headings[].fragment` | `string` | yes | yes | The fragment it comes from, as a path from the content root; `null` for the page's own. |
 | `headings[].memos` | `OutlineMemo[]` | yes | no | The memo files about its section, or a block in it, in path order. |
 
-**`OutlineMemo`**: A memo file about a page or a heading.
+### `OutlineMemo`
+@id: outline-outline-memo
+
+A memo file about a page or a heading.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -35,7 +49,12 @@ The fields of [`schemas/outline.schema.json`]({repo}/blob/v{version}/schemas/out
 | `first_line` | `string` | yes | no | The first line of its text that isn't blank. |
 | `personal` | `boolean` | yes | no | Whether it's one of the memos kept on this machine only, rather than the project's `memos/`. |
 
-**`OutlineMemoState`**: Where a listed memo is. One of:
+### `OutlineMemoState`
+@id: outline-outline-memo-state
+
+Where a listed memo is.
+
+One of:
 
 | Value | Description |
 | --- | --- |

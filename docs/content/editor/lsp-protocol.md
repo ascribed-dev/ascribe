@@ -1,87 +1,10 @@
 ---
 type: reference
-title: The language server
-description: "`ascribe lsp`, for an editor other than VS Code: setups for Neovim and Helix, the project a server serves, what it asks of the editor, and the requests of its own, with their parameters."
+title: The language server's protocol
+description: "The requests and notifications of its own the language server answers and sends, beside the Language Server Protocol's, with their parameters and schemas: for writing a client of `ascribe lsp`."
 ---
 
-Every feature of the [VS Code extension](index.md) that isn't drawn on the screen comes from the language server, `ascribe lsp`, which runs the same checks as `ascribe check` for the editor's build; [The Problems panel](problems.md#the-problems-panel) says what only `ascribe check` reports. Any editor with a Language Server Protocol client can run it from a project installed with `@ascribed/cli`, and gets the problems, completion, hover, navigation, renaming, formatting, and fixes the extension has. The preview, the sidebar, and review are drawn by the extension, from the requests of the server's own below.
-
-## `ascribe lsp`
-@id {permalink=true}: cli-lsp
-@summary: Runs the language server, speaking the Language Server Protocol over standard input and output. An editor starts it; you don't run it yourself.
-
-Runs the language server, speaking the Language Server Protocol over standard input and output. An editor starts it; you don't run it yourself. It takes no options of its own, and refuses `--config` (exit code `2`): its project is the nearest `ascribe.toml` at or above the workspace folder the editor gives it, never one below, and `ascribe.toml`'s `[editor] build` says which build's page-level problems to report. Its logs go to standard error; the project it uses is sent to the editor as a log message when it starts. The options every command accepts are in the [command reference](../command/index.md#options-every-command-accepts).
-
-## Set up your editor
-
-An editor needs three things to run the server: the command, `npx ascribe lsp`; the files to send it, Markdown pages and `ascribe.toml`; and the project's root, the folder that holds `ascribe.toml`. `npx` runs the `@ascribed/cli` a project installs ([In a project, with npm](../install.md#npm)), looking for it from the folder the editor starts the server in and then in each parent. When the editor starts it somewhere else, or you put `ascribe` on your path instead ([On your path, without Node](../install.md#without-node)), write the binary's path, or `ascribe`, in place of `npx` and `ascribe`.
-
-The server reads no settings of the editor's: it ignores `initializationOptions`, never asks for `workspace/configuration`, and doesn't follow `workspace/didChangeConfiguration`. What it checks and which build it reports come from `ascribe.toml`, its `[editor] build` above all, so every editor gets the same problems. The VS Code extension's [settings](settings.md) are the extension's own, and none of them reaches the server.
-
-### Neovim
-
-Neovim 0.11 and later configure a server with `vim.lsp.config`. In your `init.lua`:
-
-```lua
-vim.lsp.config("ascribe", {
-  cmd = { "npx", "ascribe", "lsp" },
-  filetypes = { "markdown", "toml" },
-  root_markers = { "ascribe.toml" },
-  workspace_required = true,
-})
-vim.lsp.enable("ascribe")
-```
-
-`root_markers` starts one server for each project, at the nearest `ascribe.toml` above the file. `workspace_required`, which Neovim reads from 0.11.1, starts none for a file outside every project. Without it, or in 0.11.0, such a file gets a server of its own with no project, which reports nothing.
-
-### Helix
-
-Helix configures servers in `languages.toml`, in its configuration folder or in a project's `.helix/` folder:
-
-```toml
-[language-server.ascribe]
-command = "npx"
-args = ["ascribe", "lsp"]
-
-[[language]]
-name = "markdown"
-roots = ["ascribe.toml"]
-language-servers = ["marksman", "ascribe"]
-
-[[language]]
-name = "toml"
-roots = ["ascribe.toml"]
-language-servers = ["taplo", "ascribe"]
-```
-
-A language's `language-servers` replaces the list Helix has for it, so name the other servers you use beside `ascribe`, as these keep `marksman` and `taplo`. `roots` makes the nearest `ascribe.toml` above the file the server's root. `hx --health markdown` says whether Helix finds the command.
-
-### Zed
-
-Zed runs a language server only from an extension: its settings can change how an extension's server starts, but can't add a server. Ascribe has no Zed extension, so there's no setup to copy for Zed yet.
-
-## The project a server serves
-
-A server serves one project, the one `ascribe lsp` finds, so a server started at the root of a repository whose projects are all in subfolders has no project. For a workspace with several projects, start one `ascribe lsp` per project, rooted at the folder that holds its `ascribe.toml`, and give each file to the server of the nearest `ascribe.toml` above it. Marking a project's root by its `ascribe.toml` does both, as each [setup above](#set-up-your-editor) does. The VS Code extension does the same, one server for each project in the workspace: see [Workspaces with several projects](settings.md#workspaces-with-several-projects).
-
-When it starts, the server sends a `window/logMessage` at Info with its version and the project it uses: `ascribe-lsp <version>: using the project at <path>`, or, when it finds none, `ascribe-lsp <version>: no ascribe.toml at or above <folder>`. A server with no project reports nothing. If an `ascribe.toml` is then created in the workspace folder itself, the server loads it, when the editor supports watching files for the server.
-
-When one project is nested in another's content root, the outer project's server leaves the nested project's files alone, open or not, so each file gets its problems from one server only. A nested project's `ascribe.toml` created or deleted while the server runs changes which files it checks, when the editor supports watching files for the server.
-
-## What it asks of the editor
-
-The code lens in a code file a page shows and the action that applies a page's safe fixes come from the server, so any editor that asks gets them. The server asks for lenses in its sources' files by registering them for those files (`client/registerCapability` for `textDocument/codeLens`), when the editor supports registering lenses; one that doesn't gets the lenses on `@include` in the pages it sends.
-
-The lens on an `@include`, and on one memo, runs `ascribe.openFile`, the server's own command, which needs nothing of the editor: the server answers it by asking the editor to show the file (`window/showDocument`). Four commands are the editor's to run:
-
-| Command | Carried by | Its arguments |
-|---|---|---|
-| `ascribe.showReferences` | The code lens in a code file a page shows | A file, a position in it, and the places, as VS Code's `editor.action.showReferences` takes them |
-| `ascribe.showMemos` | A lens that counts several memos | The memos, to pick one from |
-| `ascribe.selectRange` | The quick fix that writes a term's definition | A file, and the range to select in it after the edit; an editor that doesn't run it still gets the edit |
-| `ascribe.copyCommand` | The quick fix **Copy the command** on `example-stale` and `example-unobserved` | The line of shell that observes the example's source again, to put on the clipboard; an editor that doesn't register it gets a quick fix that does nothing |
-
-The action that applies a page's safe fixes has the kind `source.fixAll.ascribe`, which `editor.codeActionsOnSave` can name ([Apply the safe fixes](problems.md#apply-the-safe-fixes)).
+This page is for writing a client of the language server, `ascribe lsp`, as the VS Code extension is one. To run the server in an editor, see [Set up another editor](other-editors.md).
 
 ## Ascribe's own requests
 
@@ -188,7 +111,19 @@ An empty `range` is the cursor; any other is a selection.
 }
 ```
 
-`range` is the cursor or selection the action was chosen at, `action` one of the actions below, and `args` what it needs, `{}` when left out. `version`, optional, is the document version the editor saw: when the document has changed since, the action is refused. An insertable line is one `ascribe/context` answers `insertable` for, a blank line between blocks. `attributes` is an object of key to value: a string, a number, a boolean, or a list for a set. Names, types, keys, pages, and the rest are checked against the project, and `ascribe/targets` lists the valid choices. `?` marks an optional argument.
+Its parameters:
+
+- `range`: the cursor or selection the action was chosen at.
+- `action`: one of the actions below.
+- `args`: what the action needs, `{}` when left out. In the tables, `?` marks an optional argument.
+- `version`, optional: the document version the editor saw. When the document has changed since, the action is refused.
+
+Names, types, keys, pages, and the rest are checked against the project, and `ascribe/targets` lists the valid choices. Two words in the tables:
+
+- **An insertable line** is one `ascribe/context` answers `insertable` for: a blank line between blocks.
+- **`attributes`** is an object of key to value: a string, a number, a boolean, or a list for a set.
+
+#### Blocks and notes
 
 | Action | Applies to | Its arguments | What it writes |
 |---|---|---|---|
@@ -201,39 +136,112 @@ An empty `range` is the cursor; any other is a selection.
 | `makeSteps` | An ordered list | | `@steps` above it |
 | `removeSteps` | Steps | | The ordered list, without `@steps` |
 | `addHeadingId` | A heading without `@id` | `id?` (default its slug) | `@id: …` after the heading |
+| `addVariantArm` | A group of one dimension's arms | `value` | A new arm, in the dimension's declared order |
+| `removeVariantArm` | An arm of a group with others | | The group without it |
+| `markAvailable` | A heading (its section), a block, or a table's body row | `spec` (a spec or a feature key) | `@available: …` under the heading or before the block; for a row, `{available=…}` at the end of its first cell |
+
+#### Insertions
+
+| Action | Applies to | Its arguments | What it writes |
+|---|---|---|---|
 | `insertNote` | An insertable line | `type?`, `text?` | A note; without `text`, a placeholder |
 | `insertSteps` | An insertable line | `count?` (1 to 50, default 3) | `@steps` and a numbered list of placeholders |
 | `insertVariantGroup` | An insertable line | `dimension`, `values` | One `@variant {dimension=value}:` arm per value, each with a placeholder, and `@end` |
-| `addVariantArm` | A group of one dimension's arms | `value` | A new arm, in the dimension's declared order |
-| `removeVariantArm` | An arm of a group with others | | The group without it |
 | `insertDetails` | An insertable line | `title` | `.Title`, `@details:`, a placeholder, `@end` |
 | `insertInclude` | An insertable line | `path` (with `#id` for a section) | `@include: …` |
 | `insertSnippet` | An insertable line | `address`, `lang?`, `title?` | `@snippet: …`, with the attributes given |
 | `insertImage` | An insertable line | `path`, `alt`, `attributes?` | An image of `path`, with `alt` as its text and the attributes after it |
 | `insertWidget` | An insertable line | `name`, `primary?`, `attributes?` | The widget, attributes in declared order; the container form with a placeholder when it takes one, and a `.Title` placeholder when its title is required |
-| `markAvailable` | A heading (its section), a block, or a table's body row | `spec` (a spec or a feature key) | `@available: …` under the heading or before the block; for a row, `{available=…}` at the end of its first cell |
+| `nextPlaceholder` | A page of a type with a template | | Nothing: `select` is the next thing the template left to fill in after `range`, or the first when none is after it |
+
+#### Links, phrases, and images
+
+| Action | Applies to | Its arguments | What it writes |
+|---|---|---|---|
+| `linkSelection` | Prose selected in one paragraph or heading | `destination` | A link to `destination`, with the selection as its text |
+| `insertLink` | A cursor in prose | `destination` | A link to `destination` with empty text, so the target's title fills it |
+| `setLinkTarget` | A link | `destination` | The link's destination |
+| `useTargetTitle` | A link to a page | | Empty link text, so the target's title fills it |
+| `insertPhrase` | A cursor in prose | `key` | `{key}` |
+| `makePhrase` | Plain text selected in prose, on one line | `key`, `everywhere?` (default `false`) | `key = "<the text>"` in `[phrases]`, and `{key}` in place of the selection; with `everywhere`, in place of each of its `occurrences` too |
+| `setImageWidth` | An image | `width` | The image's `width` attribute, when the model declares one |
+| `setImageAlt` | An image | `alt` | The image's alt text |
+
+#### Frontmatter
+
+| Action | Applies to | Its arguments | What it writes |
+|---|---|---|---|
 | `setPageVariant` | Anywhere in a page | `dimension`, `value` | That dimension's value under `variant:` in the frontmatter, keeping the rest |
 | `setPageAvailable` | Anywhere in a page | `spec` | `available:` in the frontmatter |
 | `setPageLabel` | Any of the project's pages, open or not | `label?` (none or empty to take it out) | `nav-label:` in the frontmatter, a comment after it kept; nothing when it's already so |
-| `linkSelection` | Prose selected in one paragraph or heading | `destination` | A link to `destination`, with the selection as its text |
-| `insertLink` | A cursor in prose | `destination` | A link to `destination` with empty text, so the target's title fills it |
-| `insertPhrase` | A cursor in prose | `key` | `{key}` |
-| `setLinkTarget` | A link | `destination` | The link's destination |
-| `useTargetTitle` | A link to a page | | Empty link text, so the target's title fills it |
-| `setImageWidth` | An image | `width` | The image's `width` attribute, when the model declares one |
-| `setImageAlt` | An image | `alt` | The image's alt text |
-| `makePhrase` | Plain text selected in prose, on one line | `key`, `everywhere?` (default `false`) | `key = "<the text>"` in `[phrases]`, and `{key}` in place of the selection; with `everywhere`, in place of each of its `occurrences` too |
+
+#### Project files
+
+These change a file other than the page. An action that applies to any of the project's files takes `textDocument` only to name the project, and doesn't read `range`.
+
+| Action | Applies to | Its arguments | What it writes |
+|---|---|---|---|
 | `addGlossaryTerm` | Anywhere in a page | `term`, `definition`, `aliases?` (a list) | A section at the end of the first page `[glossary] pages` lists: the term as its heading, `@term` with the aliases, and the definition as its paragraph |
 | `promoteFeature` | Anywhere in a page | `key`, `spec` | The feature's `available` in `[features.<key>]` |
-| `newPage` | Any of the project's files: `textDocument` names the project, and `range` is unused | `type`, `title`, `folder?` (a folder in the content root, as a `file:` URI) | A new page, made by `ascribe_templates::start`: the type's template with its `title` set, or its frontmatter when it has none, with `type:` first in its frontmatter, in `folder` or the content root, named for the title. Never over a file. `select` is the first thing the template left to fill in |
-| `moveSection` | Any of the project's files, as `newPage` | `folder` (a section's folder from the content root, ending in `/`), `before?` (a sibling section's folder; none for the end) | `ascribe.nav`'s `[[sections]]` with the section before `before` among its siblings: the siblings it didn't list are listed in the order they had, so nothing else moves |
-| `movePage` | Any of the project's files, as `newPage` | `page` (a content path), `before?` (a page of the same section; none for the end) | The section's `pages`, listing its pages as they stood with `page` before `before`; its table is added, and its siblings', when the file doesn't list it |
-| `placePage` | Any of the project's files, as `newPage` | `page` | `page` at the end of its section's `pages`, which leaves it out |
-| `setSectionLabel` | Any of the project's files, as `newPage` | `folder`, `label?` (none or empty for the default) | The section's `label` |
-| `setSetting` | Any of the project's files, as `newPage` | `table` (a dotted path, `consumer`; a check's is `checks.<check>`, with the key `level` or `limit`), `key`, `value` (a boolean, a whole number, or a string, as the setting's kind takes, or `null` to reset it to its default), `shown` (the `version` the `ascribe/settings` answer it was shown from had: a number, or `null` for the disk) | The value where `ascribe.toml` writes it, as it is now, and nothing else; a value the file leaves out added after its table's last entry, or in a new table at the end; or, for `null`, the setting's line taken out with the comment lines touching it from above. A check is set in the form the file writes it (a level alone, an inline table, or a `[checks.<check>]` table). Refused when `shown` isn't the version `ascribe.toml` has now, a buffer's for the disk's and the disk's for a buffer's included. Not refused for a problem the model then has, which `ascribe/settings` shows under the setting |
-| `nextPlaceholder` | A page of a type with a template | | Nothing: `select` is the next thing the template left to fill in after `range`, or the first when none is after it |
-| `addMemo` | Anywhere in a page | | A new memo file in `memos/`, its `documentChanges` creating it and giving it its text: `about` is the innermost section with an id at the cursor, as `page.md#id`, or the page above the first heading; `quote` is the selection, its whitespace runs as one space, or the first line of the block at the cursor, left out on a heading or when the memo wouldn't find it. Named from the quote's first words, or the heading's id, never over a file. `select` is the empty line for the memo's text. Refused when `memos/` is in the content root |
+| `newPage` | Any of the project's files | `type`, `title`, `folder?` (a folder in the content root, as a `file:` URI) | A new page, made by `ascribe_templates::start`: the type's template with its `title` set, or its frontmatter when it has none, with `type:` first. It's written in `folder` or the content root, named for the title, never over a file. `select` is the first thing the template left to fill in |
+| `moveSection` | Any of the project's files | `folder` (a section's folder from the content root, ending in `/`), `before?` (a sibling section's folder; none for the end) | `ascribe.nav`'s `[[sections]]` with the section before `before` among its siblings: the siblings it didn't list are listed in the order they had, so nothing else moves |
+| `movePage` | Any of the project's files | `page` (a content path), `before?` (a page of the same section; none for the end) | The section's `pages`, listing its pages as they stood with `page` before `before`; its table is added, and its siblings', when the file doesn't list it |
+| `placePage` | Any of the project's files | `page` | `page` at the end of its section's `pages`, which leaves it out |
+| `setSectionLabel` | Any of the project's files | `folder`, `label?` (none or empty for the default) | The section's `label` |
+| `setSetting` | Any of the project's files | `table`, `key`, `value`, `shown` | One value in `ascribe.toml`: see [`setSetting`](#setsetting) |
+
+#### Memos
+
+| Action | Applies to | Its arguments | What it writes |
+|---|---|---|---|
+| `addMemo` | Anywhere in a page | | A new memo file in `memos/`: see [`addMemo`](#addmemo) |
 | `addPersonalMemo` | Anywhere in a page | | As `addMemo`, in `.ascribe/memos/` |
+
+#### `setSetting`
+
+Changes one setting of `ascribe.toml`, as [Project Settings](settings.md#project-settings) does. Its arguments:
+
+- `table`: the setting's table, as a dotted path, such as `consumer`. A check's is `checks.<check>`, with the key `level` or `limit`.
+- `key`: the setting's key in that table.
+- `value`: a boolean, a whole number, or a string, as the setting's kind takes, or `null` to reset it to its default.
+- `shown`: the `version` of the `ascribe/settings` answer the setting was shown from: a number, or `null` for the file on disk.
+
+```json
+{
+  "textDocument": { "uri": "file:///…/ascribe.toml" },
+  "range": { "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 0 } },
+  "action": "setSetting",
+  "args": { "table": "consumer", "key": "trailing-slash", "value": "never", "shown": null }
+}
+```
+
+It writes the value where `ascribe.toml` writes it, as it is now, and nothing else:
+
+- A value the file sets is replaced where it is.
+- A value the file leaves out is added after its table's last entry, or in a new table at the end.
+- `null` takes the setting's line out, with the comment lines touching it from above.
+- A check is set in the form the file writes it: a level alone, an inline table, or a `[checks.<check>]` table.
+
+It's refused when `shown` isn't the version `ascribe.toml` has now, a buffer's for the disk's and the disk's for a buffer's included. It isn't refused for a problem the model has after the change: `ascribe/settings` shows that under the setting.
+
+#### `addMemo`
+
+Writes a new memo file in `memos/`, about the place in the page at `range`. It takes no arguments:
+
+```json
+{
+  "textDocument": { "uri": "file:///…/docs/install.md" },
+  "range": { "start": { "line": 20, "character": 0 }, "end": { "line": 20, "character": 31 } },
+  "action": "addMemo"
+}
+```
+
+The result's `documentChanges` create the file and give it its text:
+
+- `about` is the innermost section with an id at the cursor, as `page.md#id`, or the page when the cursor is above the first heading.
+- `quote` is the selection, with each run of whitespace as one space, or the first line of the block at the cursor. It's left out on a heading, or when the memo wouldn't find it.
+
+The file is named from the quote's first words, or the heading's id, and never written over another. `select` is the empty line for the memo's text. It's refused when `memos/` is in the content root. `addPersonalMemo` does the same in `.ascribe/memos/`.
 
 ### `ascribe/inventory`
 

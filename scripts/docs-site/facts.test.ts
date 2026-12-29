@@ -321,7 +321,7 @@ test("the language server's page lists each request of its own, with its schema"
     .flatMap((file) => all(read(file), /pub const \w*METHOD: &str = "(ascribe\/[^"]+)";/g))
     .sort();
   expect(declared.length).toBeGreaterThan(0);
-  const page = section(read("docs/content/editor/language-server.md"), "Ascribe's own requests");
+  const page = section(read("docs/content/editor/lsp-protocol.md"), "Ascribe's own requests");
   const rows = Array.from(
     page.matchAll(/^\| `(ascribe\/[^`]+)` \|.*\| `([^`]+\.schema\.json)` \|$/gm),
     (row) => ({

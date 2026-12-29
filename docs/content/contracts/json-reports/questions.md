@@ -11,7 +11,7 @@ The JSON Schemas of what `ascribe explain`, `outline`, `link`, `refs`, `rename`,
 
 @include: ../../_generated/json-explain.md
 
-With `--list`:
+## `ascribe explain --list`
 
 @include: ../../_generated/json-explain-list.md
 

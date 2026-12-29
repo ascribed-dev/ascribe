@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/baseline-prune.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/baseline-prune.schema.json`]({repo}/blob/v{version}/schemas/baseline-prune.schema.json):
 
-**`BaselinePruneReport`**: What `ascribe baseline prune --format json` writes.
+### The document
+@id: baseline-prune-document
+
+What `ascribe baseline prune --format json` writes.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |

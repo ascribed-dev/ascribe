@@ -51,7 +51,7 @@ A project that writes for agents also publishes the plain Markdown beside the si
 
 The checks run in four more places, and each reports what `ascribe check` reports:
 
-- **The editor.** The VS Code extension checks a page as you type, through the [language server](editor/language-server.md), `ascribe lsp`, which any editor can run ([Editing](editor/index.md)).
+- **The editor.** The VS Code extension checks a page as you type, through the [language server](editor/other-editors.md), `ascribe lsp`, which any editor can run ([Editing](editor/index.md)).
 - **CI.** A workflow runs `ascribe check` on every pull request, so a problem nobody saw in the editor still fails it ([Checks in CI](checks/ci.md)).
 - **Review.** Review shows a pull request's changed pages rendered and marked, and counts the problems `ascribe check` finds beside the changes ([How review works](review/how-it-works.md)).
 - **Agents.** An agent gets the checks as tools from [the MCP server](agents/mcp.md), and [hooks](agents/hooks.md) run them after each file it writes and before it finishes ([Agents](agents/index.md)).

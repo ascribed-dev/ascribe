@@ -57,7 +57,7 @@ Each project's server logs to its own output channel, `Ascribe (<project>)`. The
 
 A channel's name is set when the channel is first needed, usually when its project's server first starts. So if a workspace with one project gains a second, the first project's channel keeps the name `Ascribe`, beside `Ascribe (<other project>)`, until you reload the window.
 
-A server's first line names its version and the `ascribe.toml` it uses, as [the language server](language-server.md#the-project-a-server-serves) says.
+A server's first line names its version and the `ascribe.toml` it uses, as [the language server](other-editors.md#the-project-a-server-serves) says.
 
 ## Project Settings
 
