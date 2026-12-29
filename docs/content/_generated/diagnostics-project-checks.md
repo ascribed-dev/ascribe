@@ -139,7 +139,7 @@
 
 **Fix:** Give each page a description that says what it's for and what sets it apart from the others. When one page replaces the other, remove the old one, or publish only one of them in each build with `available`.
 
-**Read more:** [Field roles](../content-model/index.md#54-field-roles) in the `ascribe.toml` reference.
+**Read more:** [Field roles](../content-model/types.md#54-field-roles) in the `ascribe.toml` reference.
 
 ### ASC211 `available-line-undeclared`
 @id {permalink=true}: ASC211
@@ -281,7 +281,7 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 
 **Fix:** Delete the type's field, and the type has the one in `[frontmatter]`, which is the same. The fix deletes its line, with the comment lines directly above it, when it's written as `key = value` under the table's header; one written another way is deleted by hand. A type's field that differs from the shared one in any key replaces it whole, for that type, and isn't reported: keep it when the type needs it to differ.
 
-**Read more:** [Page types](../content-model/index.md#41-page-types) in the `ascribe.toml` reference.
+**Read more:** [Page types](../content-model/types.md#41-page-types) in the `ascribe.toml` reference.
 
 ### ASC257 `addresses-base-unreadable`
 @id {permalink=true}: ASC257
@@ -365,7 +365,7 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 
 **Fix:** Fix the pattern so it matches the pages to give the type, written from the content root, such as `generated/**` for every page in the folder `generated`. A fragment isn't a page, so a pattern naming only fragments matches nothing. Remove it once nothing it named is left in the content root.
 
-**Read more:** [A page's type by path](../content-model/index.md#a-pages-type-by-path) in the `ascribe.toml` reference.
+**Read more:** [A page's type by path](../content-model/types.md#a-pages-type-by-path) in the `ascribe.toml` reference.
 
 ### ASC326 `nav-part-empty`
 @id {permalink=true}: ASC326

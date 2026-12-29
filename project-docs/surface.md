@@ -6,7 +6,7 @@ Everything a person or an agent touches, read from where the code declares it. I
 
 ## The command line
 
-For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `docs/content/_generated/cli-global-options.md`, `docs/content/command/index.md`, `docs/content/agents/commands.md`, `docs/content/agents/mcp-command.md`, `docs/content/agents/prompt-and-hook.md`, `docs/content/checks/baseline.md`, `docs/content/checks/check.md`, `docs/content/checks/report-command.md`, `docs/content/checks/vale-command.md`, `docs/content/command/init.md`, `docs/content/command/questions.md`, `docs/content/command/references.md`, `docs/content/command/search.md`, `docs/content/editor/language-server.md`, `docs/content/examples/sources.md`, `docs/content/permalinks/command.md`, `docs/content/publishing/addresses.md`, `docs/content/review/diff.md`, `docs/content/templates/command.md`, `docs/content/versions/release.md`.
+For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `docs/content/_generated/cli-global-options.md`, `docs/content/command/index.md`, `docs/content/agents/commands.md`, `docs/content/agents/mcp-command.md`, `docs/content/agents/prompt-and-hook.md`, `docs/content/checks/baseline.md`, `docs/content/checks/check.md`, `docs/content/checks/report-command.md`, `docs/content/checks/vale-command.md`, `docs/content/command/init.md`, `docs/content/command/questions.md`, `docs/content/command/references.md`, `docs/content/command/search.md`, `docs/content/editor/other-editors.md`, `docs/content/examples/sources.md`, `docs/content/permalinks/command.md`, `docs/content/publishing/addresses.md`, `docs/content/review/diff.md`, `docs/content/templates/command.md`, `docs/content/versions/release.md`.
 
 | Command | What it's for | Arguments and options | `--format` |
 |---|---|---|---|
@@ -959,6 +959,8 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `astro/more-than-docs.md` | Put the docs in a site with more than the docs | how-to |
 | `astro/one-site.md` | Several projects, versions, and permalinks in one site | reference |
 | `astro/reference.md` | The `@ascribed/astro` integration | reference |
+| `astro/reference.md` | The `@ascribed/astro` integration | reference |
+| `astro/reference.md` | The `@ascribed/astro` integration | reference |
 | `astro/serve-markdown.md` | Serve the Markdown versions | how-to |
 | `checks/baseline.md` | The baseline | reference |
 | `checks/check.md` | `ascribe check`, `build`, `preview`, `export`, and `fmt` | reference |
@@ -994,6 +996,7 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `content-model/output.md` | `ascribe.toml`: where pages are published | reference |
 | `content-model/page-types.md` | Define your page types and fields | how-to |
 | `content-model/sources.md` | `ascribe.toml`: what pages draw from | reference |
+| `content-model/types.md` | `ascribe.toml`: page types and fields | reference |
 | `content-model/variation.md` | `ascribe.toml`: how content varies | reference |
 | `contracts/archive.md` | Archive and export contract | reference |
 | `contracts/assets.md` | Asset contract | reference |
@@ -1024,7 +1027,8 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `editor/actions.md` | Actions, new pages, and memos | reference |
 | `editor/agents.md` | Agents in the editor | reference |
 | `editor/index.md` | Editing | reference |
-| `editor/language-server.md` | The language server | reference |
+| `editor/lsp-protocol.md` | The language server's protocol | reference |
+| `editor/other-editors.md` | Set up another editor | how-to |
 | `editor/preview.md` | The preview and builds | reference |
 | `editor/problems.md` | Problems and fixes | reference |
 | `editor/review.md` | Review in the page preview | reference |

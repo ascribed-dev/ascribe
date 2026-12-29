@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/report.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/report.schema.json`]({repo}/blob/v{version}/schemas/report.schema.json):
 
-**`ReportReport`**: What `ascribe report --format json` writes: one document, whatever the outcome. A reader ignores fields it doesn't know.
+### The document
+@id: report-document
+
+What `ascribe report --format json` writes: one document, whatever the outcome. A reader ignores fields it doesn't know.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -14,6 +17,19 @@ The fields of [`schemas/report.schema.json`]({repo}/blob/v{version}/schemas/repo
 | `summary` | `Summary` | yes | no | How many problems of each severity the sections that ran have, and of each kind of next step: the diagnostics of `problems`, `links`, and `delivery`. |
 | `next_command` | `string` | yes | yes | The command that lists everything a list here leaves out, when one does; `null` otherwise. |
 | `builds` | `object[]` | no | no | `builds`, when asked for: one for each build checked. |
+| `delivery` | `object` | no | no | `delivery`, when asked for. |
+| `inventory` | `object` | no | no | `inventory`, when asked for. |
+| `links` | `object` | no | no | `links`, when asked for. |
+| `pages` | `object[]` | no | no | `pages`, when asked for: one for each build checked. |
+| `problems` | `object` | no | no | `problems`, when asked for. |
+
+### `builds[]`
+@id: report-document-builds
+
+`builds`, when asked for: one for each build checked.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `builds[].build` | `string` | yes | no | The build. |
 | `builds[].pages` | `object` | yes | no | The pages it doesn't publish, in path order. |
 | `builds[].pages.items` | `object[]` | yes | no | The items, at most `--limit` of them. |
@@ -37,8 +53,15 @@ The fields of [`schemas/report.schema.json`]({repo}/blob/v{version}/schemas/repo
 | `builds[].content.shown` | `integer` | yes | no | How many are listed. |
 | `builds[].content.total` | `integer` | yes | no | How many there are. |
 | `builds[].content.truncated` | `boolean` | yes | no | Whether some are left out: `shown` is less than `total`. The report's `next_command` lists them all. |
-| `delivery` | `object` | no | no | `delivery`, when asked for. |
-| `delivery.not_run` | `NotRunJson` | yes | yes | Why it couldn't run, or `null` when it ran. When it isn't `null`, the rest is empty. |
+
+### `delivery`
+@id: report-document-delivery
+
+`delivery`, when asked for.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
+| `delivery.not_run` | `NotRun` | yes | yes | Why it couldn't run, or `null` when it ran. When it isn't `null`, the rest is empty. |
 | `delivery.site` | `string` | yes | no | The site checked, as `--site` gives it; empty when none was given. |
 | `delivery.results` | `object[]` | yes | no | Each check's result, in the checker's order. |
 | `delivery.results[].id` | `string` | yes | no | The check's id, such as `llms-txt-exists`. |
@@ -46,12 +69,19 @@ The fields of [`schemas/report.schema.json`]({repo}/blob/v{version}/schemas/repo
 | `delivery.results[].status` | `string` | yes | no | `pass`, `warn`, `fail`, `skip`, or `error`. |
 | `delivery.results[].message` | `string` | yes | no | What the checker said. |
 | `delivery.results[].owner` | `string` | yes | no | Who changes what it checks: `ascribe` (what Ascribe writes), `hosting` (where the site is hosted), or `pages` (the pages, which `ascribe check` reports on). |
-| `delivery.diagnostics` | `Capped_Entry` | yes | no | A diagnostic for each check that failed or warned that the hosting or Ascribe owns. One a page owns is `ascribe check`'s, and isn't repeated. |
+| `delivery.diagnostics` | `EntryList` | yes | no | A diagnostic for each check that failed or warned that the hosting or Ascribe owns. One a page owns is `ascribe check`'s, and isn't repeated. |
 | `delivery.previous_run` | `string` | yes | yes | The day of the last report that checked the same site, `YYYY-MM-DD`, or `null` on a first run, with `--no-history`, or when the last report checked another site or none. |
 | `delivery.new` | `integer` | yes | yes | How many checks fail or warn now that passed on the last report or weren't in it, or `null` when `previous_run` is. A check is told from another by the site's address and its id. |
 | `delivery.resolved` | `integer` | yes | yes | How many checks that failed or warned on the last report pass now or aren't in this one, or `null` when `previous_run` is. |
 | `delivery.new_checks` | `string[]` | yes | no | The ids of the checks `new` counts, in the checker's order; empty when `previous_run` is `null`. |
-| `inventory` | `object` | no | no | `inventory`, when asked for. |
+
+### `inventory`
+@id: report-document-inventory
+
+`inventory`, when asked for.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `inventory.pages` | `integer` | yes | no | How many pages. |
 | `inventory.by_type` | `object[]` | yes | no | How many pages of each type, most first. |
 | `inventory.by_type[].type` | `string` | yes | yes | The type's name; `null` for the pages no one type applies to. |
@@ -59,9 +89,9 @@ The fields of [`schemas/report.schema.json`]({repo}/blob/v{version}/schemas/repo
 | `inventory.by_owner` | `object[]` | yes | no | How many pages each owner has, most first: the value of the frontmatter field the page's type marks `role = "owner"`. |
 | `inventory.by_owner[].owner` | `string` | yes | yes | The owner, as the frontmatter gives it; `null` for the pages without one. |
 | `inventory.by_owner[].pages` | `integer` | yes | no | How many pages. |
-| `inventory.overdue` | `Capped_Entry` | yes | no | The pages whose recheck date has passed (`recheck-overdue`). |
-| `inventory.orphans` | `Capped_Entry` | yes | no | The pages nothing links to (`page-orphan`). |
-| `inventory.unused` | `Capped_Entry` | yes | no | The fragments, phrases, features, glossary terms, and images nothing uses. |
+| `inventory.overdue` | `EntryList` | yes | no | The pages whose recheck date has passed (`recheck-overdue`). |
+| `inventory.orphans` | `EntryList` | yes | no | The pages nothing links to (`page-orphan`). |
+| `inventory.unused` | `EntryList` | yes | no | The fragments, phrases, features, glossary terms, and images nothing uses. |
 | `inventory.apis` | `object[]` | no | no | How many of each declared API's operations the pages cover, for each API whose spec could be read, in the content model's order. Absent when the project declares no API. |
 | `inventory.apis[].api` | `string` | yes | no | The API's name, its key in `[apis]`. |
 | `inventory.apis[].operations` | `integer` | yes | no | How many operations its spec has. |
@@ -73,15 +103,22 @@ The fields of [`schemas/report.schema.json`]({repo}/blob/v{version}/schemas/repo
 | `inventory.examples[].current` | `integer` | yes | no | How many of those show an example an observation is current for. |
 | `inventory.examples[].stale` | `integer` | yes | no | How many show one that changed after every observation listing it. |
 | `inventory.examples[].unobserved` | `integer` | yes | no | How many show one no observation lists. |
-| `links` | `object` | no | no | `links`, when asked for. |
-| `links.not_run` | `NotRunJson` | yes | yes | Why it couldn't run, or `null` when it ran. When it isn't `null`, the rest is empty. |
+
+### `links`
+@id: report-document-links
+
+`links`, when asked for.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
+| `links.not_run` | `NotRun` | yes | yes | Why it couldn't run, or `null` when it ran. When it isn't `null`, the rest is empty. |
 | `links.checked` | `integer` | yes | no | How many different addresses were checked: `asked` and `reused`. |
 | `links.asked` | `integer` | yes | no | How many different addresses the link checker was asked about in this run. |
 | `links.reused` | `integer` | yes | no | How many different addresses' answers were reused from an earlier run, within `[checks.links] reuse-days`. None of `diagnostics` is from a reused answer: only an answer with nothing to report is kept. |
 | `links.oldest_answer` | `string` | yes | yes | The day of the oldest answer reused, `YYYY-MM-DD`, or `null` when none was. |
 | `links.ignored` | `integer` | yes | no | How many `[checks.links] ignore` left out. |
-| `links.diagnostics` | `Capped_Entry` | yes | no | A diagnostic for each link that moved or is broken, at its place, and for each acknowledgement of a broken link that covers nothing. |
-| `links.acknowledged` | `Capped_AcknowledgedEntry` | yes | no | The broken links acknowledged as intended, confirmed or not. |
+| `links.diagnostics` | `EntryList` | yes | no | A diagnostic for each link that moved or is broken, at its place, and for each acknowledgement of a broken link that covers nothing. |
+| `links.acknowledged` | `AcknowledgedEntryList` | yes | no | The broken links acknowledged as intended, confirmed or not. |
 | `links.previous_run` | `string` | yes | yes | The day of the run the link history is from, `YYYY-MM-DD`, or `null` on a first run, or with `--no-history`. |
 | `links.new` | `integer` | yes | yes | How many of `diagnostics` the previous run didn't report, or `null` when `previous_run` is. |
 | `links.resolved` | `integer` | yes | yes | How many addresses the previous run reported that this one doesn't, fixed or no longer linked to, or `null` when `previous_run` is. |
@@ -97,7 +134,14 @@ The fields of [`schemas/report.schema.json`]({repo}/blob/v{version}/schemas/repo
 | `links.unconfirmed.shown` | `integer` | yes | no | How many are listed. |
 | `links.unconfirmed.total` | `integer` | yes | no | How many there are. |
 | `links.unconfirmed.truncated` | `boolean` | yes | no | Whether some are left out: `shown` is less than `total`. The report's `next_command` lists them all. |
-| `pages` | `object[]` | no | no | `pages`, when asked for: one for each build checked. |
+
+### `pages[]`
+@id: report-document-pages
+
+`pages`, when asked for: one for each build checked.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `pages[].build` | `string` | yes | no | The build. |
 | `pages[].published` | `integer` | yes | no | How many pages the build publishes. |
 | `pages[].not_listed` | `integer` | yes | no | How many of them aren't `listed`: `unquoted` or `unlisted`. |
@@ -123,7 +167,14 @@ The fields of [`schemas/report.schema.json`]({repo}/blob/v{version}/schemas/repo
 | `pages[].records.total` | `integer` | yes | no | How many there are. |
 | `pages[].records.truncated` | `boolean` | yes | no | Whether some are left out: `shown` is less than `total`. The report's `next_command` lists them all. |
 | `pages[].site` | `string` | no | no | The project's address, `[consumer] site`, as the build's `_ascribe/pages.json` has it; absent when it isn't set. |
-| `problems` | `object` | no | no | `problems`, when asked for. |
+
+### `problems`
+@id: report-document-problems
+
+`problems`, when asked for.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `problems.summary` | `Summary` | yes | no | How many errors, warnings, and advice, and of each kind of next step. |
 | `problems.by_check` | `object` | yes | no | How many diagnostics each check reports, most first. |
 | `problems.by_check.items` | `object[]` | yes | no | The items, at most `--limit` of them. |
@@ -144,15 +195,18 @@ The fields of [`schemas/report.schema.json`]({repo}/blob/v{version}/schemas/repo
 | `problems.by_file.shown` | `integer` | yes | no | How many are listed. |
 | `problems.by_file.total` | `integer` | yes | no | How many there are. |
 | `problems.by_file.truncated` | `boolean` | yes | no | Whether some are left out: `shown` is less than `total`. The report's `next_command` lists them all. |
-| `problems.acknowledged` | `Capped_AcknowledgedEntry` | yes | no | The problems acknowledged as intended, with their reasons, in file order. |
+| `problems.acknowledged` | `AcknowledgedEntryList` | yes | no | The problems acknowledged as intended, with their reasons, in file order. |
 | `problems.list_command` | `string` | yes | no | The command that lists each problem: `ascribe check`, as JSON. |
 | `problems.previous_run` | `string` | yes | yes | The day of the last report, `YYYY-MM-DD`, or `null` on a first run, with `--no-history`, or when the last report checked other builds. |
 | `problems.new` | `integer` | yes | yes | How many problems the last report didn't list, or `null` when `previous_run` is. A problem is told from another by its check, its file, the text it's about, and its order among those alike. |
 | `problems.resolved` | `integer` | yes | yes | How many problems the last report listed that this one doesn't, fixed or with the text they're about edited, or `null` when `previous_run` is. |
-| `problems.new_items` | `Capped_Entry` | yes | no | The problems the last report didn't list, in the order `ascribe check` reports them; none when `previous_run` is `null`. |
+| `problems.new_items` | `EntryList` | yes | no | The problems the last report didn't list, in the order `ascribe check` reports them; none when `previous_run` is `null`. |
 | `problems.baselined` | `integer` | no | no | How many advice are baselined, listed in `ascribe.baseline`, which the counts leave out: the project's backlog. Left out when there are none, and with `--no-baseline`. |
 
-**`Summary`**: How many problems of each severity, and of each kind of next step.
+### `Summary`
+@id: report-summary
+
+How many problems of each severity, and of each kind of next step.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -160,28 +214,56 @@ The fields of [`schemas/report.schema.json`]({repo}/blob/v{version}/schemas/repo
 | `warnings` | `integer` | yes | no | How many warnings. |
 | `advice` | `integer` | yes | no | How many advice. |
 | `by_next` | `object[]` | yes | no | How many of each kind of next step, in the order `fix`, `choose`, `write`, `review`, `outside`; a kind with none is left out. |
+
+### `Summary.by_next[]`
+@id: report-summary-by-next
+
+How many of each kind of next step, in the order `fix`, `choose`, `write`, `review`, `outside`; a kind with none is left out.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `by_next[].next` | `string` | yes | no | `fix`, `choose`, `write`, `review`, or `outside`, as a diagnostic's `next` is. |
 | `by_next[].count` | `integer` | yes | no | How many. |
 
-**`Range`**: A span of a file. `end` is just past its last character; an empty range (an insertion) has equal positions.
+### `Range`
+@id: report-range
+
+A span of a file. `end` is just past its last character; an empty range (an insertion) has equal positions.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
 | `start` | `Pos` | yes | no | Its first character. |
 | `end` | `Pos` | yes | no | Just past its last character. |
 
-**`NotRunJson`**: Why a section couldn't run, and what would let it.
+### `NotRun`
+@id: report-not-run
+
+Why a section couldn't run, and what would let it.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
 | `reason` | `string` | yes | no | Why, as a sentence. |
 | `how` | `string` | yes | no | What to do so that it runs, as a sentence. |
 
-**`Capped_Entry`**: A list of at most `--limit` items.
+### `EntryList`
+@id: report-entry-list
+
+A list of at most `--limit` items.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
 | `items` | `object[]` | yes | no | The items, at most `--limit` of them. |
+| `shown` | `integer` | yes | no | How many are listed. |
+| `total` | `integer` | yes | no | How many there are. |
+| `truncated` | `boolean` | yes | no | Whether some are left out: `shown` is less than `total`. The report's `next_command` lists them all. |
+
+### `EntryList.items[]`
+@id: report-entry-list-items
+
+The items, at most `--limit` of them.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `items[].code` | `string` | yes | no | The code, such as `ASC036`. |
 | `items[].slug` | `string` | yes | no | The diagnostic's name, such as `link-target-missing`. |
 | `items[].severity` | `string` | yes | no | `error`, `warning`, or `advice`. Advice never fails the command. More severities may be added; a reader treats one it doesn't know as it treats advice. |
@@ -206,15 +288,26 @@ The fields of [`schemas/report.schema.json`]({repo}/blob/v{version}/schemas/repo
 | `items[].docs` | `string` | yes | no | The address of its entry in the diagnostics reference: the docs' permalink for its code, such as `https://ascribed-dev.com/go/ASC036/`, which forwards to the entry wherever it is. |
 | `items[].repeats` | `integer` | yes | no | For a problem in included content reported because one of its related places is in a path named: at how many other includes it's reported too, collapsed into this one. `0` otherwise. |
 | `items[].rule` | `string` | no | no | The rule of the program that found it, such as `Ascribe.Repeated` from Vale, for a `prose` diagnostic. Absent for Ascribe's own. |
-| `shown` | `integer` | yes | no | How many are listed. |
-| `total` | `integer` | yes | no | How many there are. |
-| `truncated` | `boolean` | yes | no | Whether some are left out: `shown` is less than `total`. The report's `next_command` lists them all. |
 
-**`Capped_AcknowledgedEntry`**: A list of at most `--limit` items.
+### `AcknowledgedEntryList`
+@id: report-acknowledged-entry-list
+
+A list of at most `--limit` items.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
 | `items` | `object[]` | yes | no | The items, at most `--limit` of them. |
+| `shown` | `integer` | yes | no | How many are listed. |
+| `total` | `integer` | yes | no | How many there are. |
+| `truncated` | `boolean` | yes | no | Whether some are left out: `shown` is less than `total`. The report's `next_command` lists them all. |
+
+### `AcknowledgedEntryList.items[]`
+@id: report-acknowledged-entry-list-items
+
+The items, at most `--limit` of them.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `items[].code` | `string` | yes | no | The code of the check that found it, such as `ASC036`. |
 | `items[].slug` | `string` | yes | no | The check's name. |
 | `items[].message` | `string` | yes | no | What the check found. |
@@ -225,11 +318,11 @@ The fields of [`schemas/report.schema.json`]({repo}/blob/v{version}/schemas/repo
 | `items[].at` | `object` | yes | no | Where the acknowledgement is written. |
 | `items[].at.file` | `string` | yes | no | The file, as a diagnostic's `file` is. |
 | `items[].at.range` | `Range` | yes | no | Where in the file. |
-| `shown` | `integer` | yes | no | How many are listed. |
-| `total` | `integer` | yes | no | How many there are. |
-| `truncated` | `boolean` | yes | no | Whether some are left out: `shown` is less than `total`. The report's `next_command` lists them all. |
 
-**`Pos`**: A position in a file.
+### `Pos`
+@id: report-pos
+
+A position in a file.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |

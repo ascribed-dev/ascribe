@@ -1,13 +1,24 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/sources-status.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/sources-status.schema.json`]({repo}/blob/v{version}/schemas/sources-status.schema.json):
 
-**`SourcesStatusReport`**: What `ascribe sources status --format json` writes: each source's pin and the state of its copies, read from the files alone.
+### The document
+@id: sources-status-document
+
+What `ascribe sources status --format json` writes: each source's pin and the state of its copies, read from the files alone.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
 | `schema_version` | `integer` | yes | no | The version of this schema. It changes only when a field is removed or changes meaning. |
 | `ascribe_version` | `string` | yes | no | The release of Ascribe that wrote it, as `0.4.5`. |
 | `sources` | `object[]` | yes | no | Each source in another repository, in declaration order. |
+
+### `sources[]`
+@id: sources-status-document-sources
+
+Each source in another repository, in declaration order.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `sources[].name` | `string` | yes | no | The source. |
 | `sources[].git` | `string` | yes | no | Its repository. |
 | `sources[].branch` | `string` | yes | yes | The branch an update follows; `None` for the repository's default. |
@@ -16,7 +27,12 @@ The fields of [`schemas/sources-status.schema.json`]({repo}/blob/v{version}/sche
 | `sources[].files[].path` | `string` | yes | no | Its path in the source. |
 | `sources[].files[].state` | `CopyState` | yes | no | Its state. |
 
-**`CopyState`**: The state of a copy. One of:
+### `CopyState`
+@id: sources-status-copy-state
+
+The state of a copy.
+
+One of:
 
 | Value | Description |
 | --- | --- |

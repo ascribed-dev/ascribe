@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/explain.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/explain.schema.json`]({repo}/blob/v{version}/schemas/explain.schema.json):
 
-**`ExplainReport`**: What `ascribe explain <CODE>` answers: one diagnostic.
+### The document
+@id: explain-document
+
+What `ascribe explain <CODE>` answers: one diagnostic.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -15,11 +18,27 @@ The fields of [`schemas/explain.schema.json`]({repo}/blob/v{version}/schemas/exp
 | `configurable` | `boolean` | yes | no | Whether a project can set its level, or turn it off, in `[checks]`, by its slug. A diagnostic about whether the project is valid can't be. |
 | `message` | `string` | yes | no | The message, with its placeholders (`{path}`) as written. |
 | `variants` | `object[]` | yes | no | The other ways the message is worded, by the case they're for, in name order. |
-| `variants[].name` | `string` | yes | no | The case it's for. |
-| `variants[].message` | `string` | yes | no | The message, with its placeholders as written. |
 | `fix` | `string` | yes | yes | How to fix it, in general. Every diagnostic has one. |
 | `docs` | `string` | yes | no | The address of its entry in the diagnostics reference: the docs' permalink for its code, such as `https://ascribed-dev.com/go/ASC036/`, which forwards to the entry wherever it is. |
 | `example` | `object` | yes | yes | A page that has the problem and the same page fixed; `null` when the diagnostic has no example. |
+
+### `variants[]`
+@id: explain-document-variants
+
+The other ways the message is worded, by the case they're for, in name order.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
+| `variants[].name` | `string` | yes | no | The case it's for. |
+| `variants[].message` | `string` | yes | no | The message, with its placeholders as written. |
+
+### `example`
+@id: explain-document-example
+
+A page that has the problem and the same page fixed; `null` when the diagnostic has no example.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `example.wrong` | `string` | yes | no | The page, `page.md`, with the problem. |
 | `example.right` | `string` | yes | no | The same page, fixed. |
 | `example.model` | `string` | yes | yes | The content model the example assumes, when the problem depends on one: the example's own fragment, or else the explain model. `null` when it's a problem under any content model. |

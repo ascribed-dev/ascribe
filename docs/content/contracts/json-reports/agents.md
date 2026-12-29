@@ -19,6 +19,6 @@ The JSON Schemas of what `ascribe agents index`, `sync`, and `prompt` write with
 
 @include: ../../_generated/json-agents-prompt.md
 
-With `--list`:
+## `ascribe agents prompt --list`
 
 @include: ../../_generated/json-agents-prompt-list.md

@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/init.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/init.schema.json`]({repo}/blob/v{version}/schemas/init.schema.json):
 
-**`InitReport`**: What `ascribe init` did.
+### The document
+@id: init-document
+
+What `ascribe init` did.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -14,6 +17,15 @@ The fields of [`schemas/init.schema.json`]({repo}/blob/v{version}/schemas/init.s
 | `local` | `boolean` | yes | no | Whether it started a local project, for docs that are never published: one with no `ascribe.addresses`, whose text output doesn't point to the Astro guide. |
 | `pages` | `integer` | yes | no | How many pages the content root held already. When it held any, `ascribe.toml` declares no page types, so none of them needs `type:`. |
 | `templates` | `object` | yes | yes | What eject did, when the templates were asked for; otherwise null. When its `refused` isn't empty, nothing was written. |
+| `next` | `string` | yes | no | The page to read to publish the pages as a site: the Astro guide, by its permalink. The text output leaves it out of a local project's. |
+
+### `templates`
+@id: init-document-templates
+
+What eject did, when the templates were asked for; otherwise null. When its `refused` isn't empty, nothing was written.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `templates.schema_version` | `integer` | yes | no | The version of this schema. It changes only when a field is removed or changes meaning. |
 | `templates.ascribe_version` | `string` | yes | no | The release of Ascribe that wrote it, as `0.4.5`. |
 | `templates.written` | `string[]` | yes | no | The files written, from the folder `ascribe.toml` is in, `/`-separated, in the order they were written: each template, its guide, and Ascribe's notes on its type, then `templates.lock`, then `ascribe.toml`, when it changed. Empty when anything was refused. With `dry_run`, the files it would write. |
@@ -37,9 +49,13 @@ The fields of [`schemas/init.schema.json`]({repo}/blob/v{version}/schemas/init.s
 | `templates.refused[].message` | `string` | yes | no | Why, in a sentence. |
 | `templates.page_declared` | `boolean` | yes | no | Whether `ascribe.toml` declared no types, so that every page was of the implicit type `page`, and `[types.page]` was written out first, as it was, so the pages that aren't of a type added can name it. |
 | `templates.untyped` | `string[]` | yes | no | The project's pages that name no type, from the folder `ascribe.toml` is in, in order. With the types added the project declares types, so each needs `type:` in its frontmatter, naming its type. |
-| `next` | `string` | yes | no | The page to read to publish the pages as a site: the Astro guide, by its permalink. The text output leaves it out of a local project's. |
 
-**`RefusalReason`**: Why a template was refused. One of:
+### `RefusalReason`
+@id: init-refusal-reason
+
+Why a template was refused.
+
+One of:
 
 | Value | Description |
 | --- | --- |

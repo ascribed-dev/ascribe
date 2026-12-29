@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/resolve-permalink.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/resolve-permalink.schema.json`]({repo}/blob/v{version}/schemas/resolve-permalink.schema.json):
 
-**`ResolvePermalinkReport`**: What `ascribe resolve go:<name> --format json` answers: the name's entry as the build's `_ascribe/help.json` writes it, with the file's `version`, `build`, and `line`.
+### The document
+@id: resolve-permalink-document
+
+What `ascribe resolve go:<name> --format json` answers: the name's entry as the build's `_ascribe/help.json` writes it, with the file's `version`, `build`, and `line`.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |

@@ -40,7 +40,7 @@ The package's main entry, `@ascribed/astro`, is the integration, and doesn't exp
 
 An entry's data, besides its frontmatter:
 
-- `formatted`, when the content model sets `inline = "code"` on a field: the field as HTML, with each code span a `<code>`, for the heading and navigation (`set:html`). The example's model sets it on `title`, so a title can show code, as "`` `loom.yaml` options ``": `entry.data.title` is plain text, for `<title>` and search, and `entry.data.formatted.title` the HTML. See [code in a field](../content-model/index.md#53-code-in-a-field).
+- `formatted`, when the content model sets `inline = "code"` on a field: the field as HTML, with each code span a `<code>`, for the heading and navigation (`set:html`). The example's model sets it on `title`, so a title can show code, as "`` `loom.yaml` options ``": `entry.data.title` is plain text, for `<title>` and search, and `entry.data.formatted.title` the HTML. See [code in a field](../content-model/types.md#53-code-in-a-field).
 - `source`, the page's path from the content root, with `/`, as `guides/install.md`. An "Edit this page" link is your repository's edit address, the content root's folder in it, and `source`, wherever Ascribe's build folder is.
 - `available`, the page's `available` frontmatter: a list of targets, each with the text to show.
 - `line` and `current`, in a [versioned build](one-site.md#versions) only: the line the page is from, and whether that's the current line. The generated schema doesn't type them.
