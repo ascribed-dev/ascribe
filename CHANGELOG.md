@@ -189,7 +189,7 @@ Every Ascribe release: the `ascribe` binary, the npm packages (`@ascribed/cli`, 
 - **Fixed:** An image's attribute block in a table cell ends at the cell's `|`. A `}` in the next cell no longer closes it.
 - **Fixed:** `ascribe check` gives an image check's problem the image's path in every format. It gave an internal file id, and the text output printed an error first.
 - **Fixed:** Short steps in a loose `@steps` list are no longer three lines apart. A list with a blank line between its steps now spaces them as one without, and a step's paragraphs and pictures keep their spacing. See [`@steps`](docs/content/writing/directives.md).
-- **Fixed:** A Markdown version an older line's folder moved is reported lost with its page. With `agents` turned off in the same change, it was neither reported nor forwarded. See [Redirects](docs/content/publishing/redirects.md#a-settings-change).
+- **Fixed:** A Markdown version an older line's folder moved is reported lost with its page. With `agents` turned off in the same change, it was neither reported nor forwarded. See [Redirects](docs/content/publishing/routing-settings.md).
 - **Fixed:** The MCP server's setup no longer runs `npx ascribe mcp`. That could install and run an unrelated npm package named `ascribe`. See [Set up the MCP server](docs/content/agents/mcp.md).
 - **Fixed:** A paragraph after a link reference definition no longer starts on a lazy line's spaces.
 - **Fixed:** A paragraph after link reference definitions no longer starts on an indented line's spaces.

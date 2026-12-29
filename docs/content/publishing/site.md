@@ -138,7 +138,7 @@ host = "netlify"
 ```
 
 - **`_headers`:** the [response headers](#response-headers) each Markdown version and help entry needs.
-- **`_redirects`:** a `301` from each address [`ascribe.addresses`](redirects.md) records a move from to where it leads now, so a reader with an old link lands on the page, and from each [permalink's address](redirects.md#permalinks-on-netlify) to its section.
+- **`_redirects`:** a `301` from each address [`ascribe.addresses`](redirects.md) records a move from to where it leads now, so a reader with an old link lands on the page, and from each [permalink's address](addresses-file.md#permalinks-on-netlify) to its section.
 
 With several projects, each file holds the lines of each project that sets `host`, the first entry's first when two give one path.
 
@@ -154,4 +154,4 @@ Without `host`, nothing is written for a host, and the redirects and headers are
 Cloudflare Pages reads files named `_headers` and `_redirects` at the root too, so set `host = "netlify"` there. It reads less of them than Netlify does:
 
 - **`_headers`:** every line, up to 100 rules. There's one rule for each Markdown version, so a larger site gives the rules to a Worker instead ([Serve the Markdown versions](../astro/serve-markdown.md)).
-- **`_redirects`:** only the plain `301` lines, which are the [recorded moves](redirects.md). It ignores the lines it doesn't support: a line that matches a query parameter, a status with `!`, and a `404` or `410` status. So a [permalink's address](redirects.md#permalinks-on-netlify) is served by its forwarding page, which forwards in the browser, a retired permalink's page answers 200 instead of 410, and a [retired address](redirects.md#a-retired-addresss-page) gets the site's not-found page instead of the page that says why it was removed.
+- **`_redirects`:** only the plain `301` lines, which are the [recorded moves](redirects.md), up to 2,000 of them, the site's own lines included. A site with more gives the rest to Cloudflare's Bulk Redirects. It ignores the lines it doesn't support: a line that matches a query parameter, a status with `!`, and a `404` or `410` status. So a [permalink's address](addresses-file.md#permalinks-on-netlify) is served by its forwarding page, which forwards in the browser, a retired permalink's page answers 200 instead of 410, and a [retired address](addresses-file.md#a-retired-addresss-page) gets the site's not-found page instead of the page that says why it was removed.

@@ -1,0 +1,1 @@
+- **The guide to keeping addresses is three pages.** The how-to keeps its steps; the file's format, the check, and what the build writes have a reference page; and changing `base-path` or another routing setting has a how-to. See [`ascribe.addresses` and the address check](docs/content/publishing/addresses-file.md).

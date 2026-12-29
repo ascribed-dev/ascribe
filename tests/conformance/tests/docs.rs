@@ -1601,7 +1601,10 @@ const REFERENCES: [(&str, &str); 9] = [
     ("writing/memo-files.md", "memo files reference"),
     ("content-model/index.md", "`ascribe.toml` reference"),
     ("navigation/index.md", "navigation reference"),
-    ("publishing/redirects.md", "guide to keeping addresses"),
+    (
+        "publishing/addresses-file.md",
+        "`ascribe.addresses` reference",
+    ),
     ("openapi/examples.md", "guide to checked examples"),
 ];
 
