@@ -492,7 +492,15 @@
           },
           {
             "href": "/docs/astro/reference/",
-            "label": "@ascribed/astro reference"
+            "label": "The @ascribed/astro integration"
+          },
+          {
+            "href": "/docs/astro/layout/",
+            "label": "The layout's components and functions"
+          },
+          {
+            "href": "/docs/astro/one-site/",
+            "label": "Several projects, versions, and permalinks in one site"
           },
           {
             "href": "/docs/astro/elements/",
