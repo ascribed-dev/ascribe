@@ -152,7 +152,7 @@ Advice, a problem below a warning, is listed after the errors and warnings, in e
 
 #### Acknowledged
 
-A problem [acknowledged as intended](../writing/directives.md#intended) isn't listed, and doesn't fail the command; the summary counts it when there is one: `0 errors, 2 warnings, 0 advice, 1 acknowledged`. `ascribe build` counts it the same way.
+A problem [acknowledged as intended](../writing/directives/intended.md) isn't listed, and doesn't fail the command; the summary counts it when there is one: `0 errors, 2 warnings, 0 advice, 1 acknowledged`. `ascribe build` counts it the same way.
 
 #### Baselined
 

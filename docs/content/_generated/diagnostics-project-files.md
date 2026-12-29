@@ -299,7 +299,7 @@ Address that isn't `<source>:<path>`, optionally with `#<pointer>`, or that name
 
 **Fix:** Write the address as `<source>:<path>`, with the path relative to the source's folder, then `#` and a JSON Pointer to the array of rows when it isn't the whole file. A file outside the project's folder can only be named through a source: declare one in `[sources.<name>]`.
 
-**Read more:** [`@table`](../writing/directives.md#table) in the directive reference.
+**Read more:** [`@table`](../writing/directives/table.md) in the directive reference.
 
 ### ASC294 `table-file`
 @id {permalink=true}: ASC294
@@ -313,7 +313,7 @@ File doesn't exist, its source doesn't include it, or it isn't JSON.
 
 **Fix:** Fix the path, which is relative to the source's folder, or fix the file so it's valid JSON. A table reads a JSON file: one whose name ends in `.json`, which the source's `include` patterns make readable.
 
-**Read more:** [`@table`](../writing/directives.md#table) in the directive reference.
+**Read more:** [`@table`](../writing/directives/table.md) in the directive reference.
 
 ### ASC295 `table-pointer-missing`
 @id {permalink=true}: ASC295
@@ -327,7 +327,7 @@ Pointer that names nothing in the file.
 
 **Fix:** Fix the JSON Pointer after `#`: each step after a `/` is a key of an object, or the position of an item of an array, from 0. Write `~1` for a `/` in a key, and `~0` for a `~`.
 
-**Read more:** [`@table`](../writing/directives.md#table) in the directive reference.
+**Read more:** [`@table`](../writing/directives/table.md) in the directive reference.
 
 ### ASC296 `table-not-rows`
 @id {permalink=true}: ASC296
@@ -341,7 +341,7 @@ What the address names isn't an array of objects.
 
 **Fix:** Point the address at an array of objects, one for each row, with the pointer after `#`. A table's columns are the objects' keys that `columns` names.
 
-**Read more:** [`@table`](../writing/directives.md#table) in the directive reference.
+**Read more:** [`@table`](../writing/directives/table.md) in the directive reference.
 
 ### ASC297 `table-column-missing`
 @id {permalink=true}: ASC297
@@ -355,7 +355,7 @@ Column that no row has.
 
 **Fix:** Fix the key's name in `columns`, or remove it. A row that lacks a key has an empty cell, so a key only some rows have is fine.
 
-**Read more:** [`@table`](../writing/directives.md#table) in the directive reference.
+**Read more:** [`@table`](../writing/directives/table.md) in the directive reference.
 
 ### ASC298 `table-cell`
 @id {permalink=true}: ASC298
@@ -369,7 +369,7 @@ Cell whose value is an object, or a list holding an object or a list.
 
 **Fix:** Leave the column out of `columns`, or point a table of its own at the value. A cell shows a string, a number, `true` or `false`, or a list of those, joined with commas.
 
-**Read more:** [`@table`](../writing/directives.md#table) in the directive reference.
+**Read more:** [`@table`](../writing/directives/table.md) in the directive reference.
 
 ### ASC299 `table-columns`
 @id {permalink=true}: ASC299
@@ -383,7 +383,7 @@ Cell whose value is an object, or a list holding an object or a list.
 
 **Fix:** List each key once in `columns`, separated by commas, as `name: Option, default`. `markdown` and `code` name columns by their keys, which `columns` lists.
 
-**Read more:** [`@table`](../writing/directives.md#table) in the directive reference.
+**Read more:** [`@table`](../writing/directives/table.md) in the directive reference.
 
 ### ASC300 `table-pointer-position`
 @id {permalink=true}: ASC300
@@ -397,7 +397,7 @@ Pointer that steps into an array by position.
 
 **Fix:** Write the data with an object keyed by name where the array is, such as `"commands": {"build": {…}}`, and point at the name: `#/commands/build/options`. A pointer by position shows other rows, and passes every check, once an item is added above the one it means.
 
-**Read more:** [`@table`](../writing/directives.md#table) in the directive reference.
+**Read more:** [`@table`](../writing/directives/table.md) in the directive reference.
 
 ### ASC313 `table-cell-shown-as-text`
 @id {permalink=true}: ASC313
@@ -411,4 +411,4 @@ Markdown cell of a data file from a source in another repository that holds raw 
 
 **Fix:** The cell shows that HTML, link, or image as text, so nothing another repository wrote can run a script on the page. To show it as written, change the data in its repository and update the source's copy; to show the whole column as literal text, leave it out of `markdown`.
 
-**Read more:** [`@table`](../writing/directives.md#table) in the directive reference.
+**Read more:** [`@table`](../writing/directives/table.md) in the directive reference.

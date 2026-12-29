@@ -4,7 +4,7 @@ title: Memo files
 description: "A memo longer than a line or two, in a file of its own in `memos/`: what it's about, where it's placed, and what `ascribe check` reports."
 ---
 
-A memo says why a page is written the way it is, for whoever changes it next. One a line or two long goes in the page, as [`@memo`](directives.md#memo). A longer one goes in a file of its own, a **memo file**, in the folder `memos/` beside `ascribe.toml`. Neither is ever published. This page describes memo files, and [Leave a memo for whoever edits next](memos.md) says when to write one; the [Ascribe specification]({repo}/blob/main/SPEC.md#77-memo-files) has the exact rules.
+A memo says why a page is written the way it is, for whoever changes it next. One a line or two long goes in the page, as [`@memo`](directives/memo.md). A longer one goes in a file of its own, a **memo file**, in the folder `memos/` beside `ascribe.toml`. Neither is ever published. This page describes memo files, and [Leave a memo for whoever edits next](memos.md) says when to write one; the [Ascribe specification]({repo}/blob/main/SPEC.md#77-memo-files) has the exact rules.
 
 ## Write a memo file
 
@@ -31,7 +31,7 @@ doesn't mention the agent.
 
   A path is written as a link's is: `%20` and the rest are decoded, so a file whose name has a `#` is written with `%23`, and a `%` with `%25`. The first `#` starts the heading's id. A path that starts like an entry, such as `term:basics.md`, is written `./term:basics.md`. Names and paths are compared as written, so `phrase:Product` names no phrase. The exact rule for reading `about` is in the specification ([SPEC §7.7]({repo}/blob/main/SPEC.md#77-memo-files), the rule `about-target`).
 - **`quote`**, which you can leave out, narrows the memo to the block that holds those words: a paragraph, a heading, a list item's paragraph, a code block, or a table, for instance. An entry of `ascribe.toml` has no words to quote; a term's are those of its section.
-- **The text** after the frontmatter is the memo, as you write it, read by nothing, as a [`@memo`](directives.md#memo)'s isn't.
+- **The text** after the frontmatter is the memo, as you write it, read by nothing, as a [`@memo`](directives/memo.md)'s isn't.
 
 The files are every `.md` file in `memos/` and its subfolders. A file's name and its folder mean nothing to Ascribe, so name and arrange them as your team likes; a name or folder that starts with `.` is skipped. A memo is about one thing, with no writer, no date, and nothing to finish: a reason, kept for as long as it holds.
 
@@ -73,4 +73,4 @@ In `examples/quill`, the memo above is about the section of `install-agent.md` t
 
 - **Agents' prompts and rules** name the memos about the page they're about, or about what changed, a line each with the memo's path, and never its text. The rules say where to find a page's memos ([Memos in a prompt](../agents/prompts.md#memos-in-a-prompt)).
 
-A memo file changes no output, as a [`@memo`](directives.md#memo) doesn't.
+A memo file changes no output, as a [`@memo`](directives/memo.md) doesn't.

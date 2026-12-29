@@ -38,7 +38,7 @@ Specification: [§3.1]({repo}/blob/main/SPEC.md#31-syntax), [§3.2]({repo}/blob/
 
 ## Attributes
 
-Attributes are `key=value` pairs in braces, separated by commas. They use the same syntax after a directive's name, after an image, and at the end of a table row's first cell ([table rows](directives.md#table-rows)).
+Attributes are `key=value` pairs in braces, separated by commas. They use the same syntax after a directive's name, after an image, and at the end of a table row's first cell ([table rows](directives/available.md#table-rows)).
 
 ```markdown
 @note {type=caution}: …

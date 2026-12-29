@@ -62,7 +62,7 @@ In `astro build`, and in `astro dev` unless a section says otherwise, the integr
 
 ## Code block titles
 
-A code block's title, such as a [`@snippet`](../writing/directives.md#snippet)'s `title`, is in its info string (`` ```mjs title="astro.config.mjs" ``). So is a tested example's `tested`, what it was tested with. Astro's highlighting ignores both, so the integration adds a Shiki transformer that puts such a block in a figure with the title as its caption, and the tested line under it in a `<div class="ascribe-code-tested">`, whose "Tested with" lead-in is the [element library's stylesheet's](elements.md#generated-text):
+A code block's title, such as a [`@snippet`](../writing/directives/snippet.md)'s `title`, is in its info string (`` ```mjs title="astro.config.mjs" ``). So is a tested example's `tested`, what it was tested with. Astro's highlighting ignores both, so the integration adds a Shiki transformer that puts such a block in a figure with the title as its caption, and the tested line under it in a `<div class="ascribe-code-tested">`, whose "Tested with" lead-in is the [element library's stylesheet's](elements.md#generated-text):
 
 ```html
 <figure class="code-title">

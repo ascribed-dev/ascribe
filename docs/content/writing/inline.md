@@ -48,7 +48,7 @@ See [](keys.md#rotate-keys).
 
 ### A file outside the content
 
-A link can name a file outside the content, such as a README or a design note elsewhere in the repository, through a [source](../content-model/sources.md) that `ascribe.toml` declares. Write the source's name, a colon, and the file's path in the source's folder, as a [`@snippet`](directives.md#snippet) names its file:
+A link can name a file outside the content, such as a README or a design note elsewhere in the repository, through a [source](../content-model/sources.md) that `ascribe.toml` declares. Write the source's name, a colon, and the file's path in the source's folder, as a [`@snippet`](directives/snippet.md) names its file:
 
 ```toml
 [sources.repo]

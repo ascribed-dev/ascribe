@@ -9,7 +9,7 @@ A reader on 3.4 should read the docs for 3.4, and find the same page for 3.5. Th
 
 ## Before you start
 
-- Mark the content that's in some versions and not others with [`@available`](../writing/directives.md#available), naming a target `ascribe.toml` declares, such as `self-managed 3.5`.
+- Mark the content that's in some versions and not others with [`@available`](../writing/directives/available.md), naming a target `ascribe.toml` declares, such as `self-managed 3.5`.
 - To publish with Astro, set the site up with [`@ascribed/astro`](../astro/index.md) first.
 
 ## Steps
@@ -107,7 +107,7 @@ A site not built with Astro reads the same from `versions.json` and the page rec
 ## When a line ships
 @id: release-day
 
-Before a line ships, mark what's written for it with [`planned`](../writing/directives.md#availability-specs) where its version goes: `@available: self-managed planned`, or `self-managed preview planned`, means the target's planned line, so the pages don't write its number until it's released. On the day, one command moves the docs:
+Before a line ships, mark what's written for it with [`planned`](../writing/directives/available.md#availability-specs) where its version goes: `@available: self-managed planned`, or `self-managed preview planned`, means the target's planned line, so the pages don't write its number until it's released. On the day, one command moves the docs:
 
 ```sh
 ascribe versions release "self-managed 3.6"

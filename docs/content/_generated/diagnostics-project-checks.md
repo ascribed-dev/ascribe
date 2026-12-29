@@ -67,7 +67,7 @@ The term, and each of its aliases, appears in no other page's prose, and no link
 
 **Message:** the glossary term `{term}` appears in no other file's prose, and no link names its heading, so it's never linked
 
-**Fix:** Check the term and its `aliases` against how the pages write it: occurrences match whole words, in prose only, and ignore case unless the term is case-sensitive. Remove the term when the pages don't need it. A term with `match = "marked"` is used only where a link names its heading: link the occurrences that mean it, as `[build](glossary.md#build)`. A term used only inside a phrase's value is reported too, since phrase values aren't searched: acknowledge it with [`@intended`](../writing/directives.md#intended) at the top of the term's section, under its heading.
+**Fix:** Check the term and its `aliases` against how the pages write it: occurrences match whole words, in prose only, and ignore case unless the term is case-sensitive. Remove the term when the pages don't need it. A term with `match = "marked"` is used only where a link names its heading: link the occurrences that mean it, as `[build](glossary.md#build)`. A term used only inside a phrase's value is reported too, since phrase values aren't searched: acknowledge it with [`@intended`](../writing/directives/intended.md) at the top of the term's section, under its heading.
 
 **Read more:** [Terms](../content-model/content.md#82-terms) in the `ascribe.toml` reference.
 

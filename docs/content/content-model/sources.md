@@ -9,7 +9,7 @@ These sections of `ascribe.toml` name what pages draw from outside the content: 
 
 ## 20. `[sources.<name>]`
 
-A source is a folder outside the project's content, or another repository, that its pages may take code examples from, with [`@snippet`](../writing/directives.md#snippet) ([SPEC §7.3]({repo}/blob/main/SPEC.md#73-sources)). It's the only way a page can show a file outside the project's folder as code.
+A source is a folder outside the project's content, or another repository, that its pages may take code examples from, with [`@snippet`](../writing/directives/snippet.md) ([SPEC §7.3]({repo}/blob/main/SPEC.md#73-sources)). It's the only way a page can show a file outside the project's folder as code.
 
 ```toml
 [sources.code]

@@ -32,7 +32,7 @@ A light and a dark picture are two images, so each has a record of its own. The 
 - **`image`** is the picture's own hash. A picture replaced by hand no longer matches it, so an old record can't vouch for a new picture.
 - **`command`**, optional, says how to take the picture again. It's shown in the problem `ascribe check` reports, and never run.
 - **`[release]`** names, for a release target `ascribe.toml` declares in [`[releases.<target>]`](../content-model/index.md#contents), the line the picture was taken at, such as `app = "2.3"`.
-- **`[files]`** names the files the picture was taken from, each by its address as a [`@snippet`](../writing/directives.md#snippet) writes it, `<source>:<path>`, with its hash. They're usually the source files of the screen the picture shows.
+- **`[files]`** names the files the picture was taken from, each by its address as a [`@snippet`](../writing/directives/snippet.md) writes it, `<source>:<path>`, with its hash. They're usually the source files of the screen the picture shows.
 
 A record has `[release]`, `[files]`, or both: with neither, nothing says when the picture is stale.
 

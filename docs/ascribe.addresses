@@ -94,9 +94,6 @@ version = 1
 "checks/check.md#cli-export" = "command/preview.md#cli-export"
 "checks/check.md#cli-fmt" = "command/fmt.md#cli-fmt"
 "checks/check.md#cli-preview" = "command/preview.md#cli-preview"
-"checks/check.md#one-preview-of-a-project-at-a-time" = "command/preview.md#one-preview-of-a-project-at-a-time"
-"checks/check.md#outputs" = "command/build.md#outputs"
-"checks/check.md#quieting-a-problem" = "checks/set-aside.md"
 "checks/vale.md#cli-vale" = "checks/vale-command.md#cli-vale"
 "checks/vale.md#cli-vale-eject" = "checks/vale-command.md#cli-vale-eject"
 "command/questions.md#cli-link" = "command/references.md#cli-link"
@@ -128,5 +125,7 @@ version = 1
 "review/diff.md#drift-exit-codes" = "examples/drift-command.md#drift-exit-codes"
 "templates/index.md#cli-new" = "templates/command.md#cli-new"
 "versions/release.md#cli-versions-archive" = "versions/release.md#cli-versions-export"
+"writing/directives.md#availability-specs" = "writing/directives/available.md#availability-specs"
+"writing/directives.md#intended" = "writing/directives/intended.md"
 
 [retired]

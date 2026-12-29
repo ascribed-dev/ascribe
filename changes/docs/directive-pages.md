@@ -1,0 +1,1 @@
+- **`@available`, `@snippet`, `@intended`, `@memo`, and `@table` each have a page of their own.** The directive reference sums each up and links its page. See [the directive reference](docs/content/writing/directives.md).

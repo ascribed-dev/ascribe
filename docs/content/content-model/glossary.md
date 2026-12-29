@@ -95,7 +95,7 @@ Ascribe's own glossary marks three of its terms this way: build, phrase, and var
 
 ## A term that differs by version or product
 
-A term follows its section into each build. Mark the section with [`@available`](../writing/directives.md#available), under `@term`, and the term exists only in the builds that keep it; in the rest, its occurrences are plain text.
+A term follows its section into each build. Mark the section with [`@available`](../writing/directives/available.md), under `@term`, and the term exists only in the builds that keep it; in the rest, its occurrences are plain text.
 
 ```markdown
 ## Usage limit
@@ -141,7 +141,7 @@ A heading the fragment brings in is one term, wherever it's shown. Each build li
 
 Run `ascribe check`. The [rules for `[glossary]`](content.md#8-glossary) say what it reports, and each diagnostic is in [the diagnostics reference](../checks/diagnostics.md) with its fix.
 
-A term you keep though no page uses it yet is acknowledged at its heading, with [`@intended`](../writing/directives.md#intended) among the directives under it:
+A term you keep though no page uses it yet is acknowledged at its heading, with [`@intended`](../writing/directives/intended.md) among the directives under it:
 
 ```markdown
 ## Rollback

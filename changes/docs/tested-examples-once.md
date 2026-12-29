@@ -1,0 +1,1 @@
+- **Tested examples' how-to keeps to its steps.** The config's keys and `ascribe observe`'s behavior are written once, in their reference, and tested examples from another repository moved to that guide. See [Show what an example was tested with](docs/content/examples/tested.md).

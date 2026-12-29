@@ -32,7 +32,7 @@ The callout types are `note`, `tip`, `important`, `warning`, and `caution`; `[no
 
 Older pages often name another page without linking to it, which a link check can't see. Two checks look for that:
 
-- **A page's path in code marks**, such as `` `guides/old/report.md` ``, with no page there: [`code-path-missing`](checks/diagnostics/content-checks.md#ASC317), on by default, reports it, and says which paths it reads as a page's. When one page has the same name, the advice names it, since a page that moved keeps its name. A path the reader is told to create, or an example from their project, is acknowledged with [`@intended {check=code-path-missing}`](writing/directives.md#intended) above its block.
+- **A page's path in code marks**, such as `` `guides/old/report.md` ``, with no page there: [`code-path-missing`](checks/diagnostics/content-checks.md#ASC317), on by default, reports it, and says which paths it reads as a page's. When one page has the same name, the advice names it, since a page that moved keeps its name. A path the reader is told to create, or an example from their project, is acknowledged with [`@intended {check=code-path-missing}`](writing/directives/intended.md) above its block.
 - **A section named in quotes beside a link**, as `[Setup](setup.md), "Installing on Linux"`, when the page has no such heading: [`link-section-quoted`](checks/diagnostics/content-checks.md#ASC318) reports it. Quoted text after a link isn't always a heading's name, so it's off until `[checks]` names it: `link-section-quoted = "advice"`. When one heading is close, its fix links to it, as `setup.md#installing-on-linux`.
 
 Rewrite each as a link, `[the report](guides/old/report.md)` or `[Setup](setup.md#installing-on-linux)`, so the check reports it when the page or heading moves again.
@@ -51,7 +51,7 @@ The check reports none of these: an MDX component or a shortcode is text or raw 
 | `:::tip[Title]`, `:::tip Title`, or Starlight's `<Aside type="tip" title="Title">` | `!!! tip "Title"` | `> [!TIP]`, which the check reports, and `--fix` rewrites | A title line, then the note: `.Title` on the line above `@note {type=tip}`. Without a title, `@note {type=tip}: …` alone |
 | `<details>` with a `<summary>` | `??? note "Title"` | `{{< details >}}` | [`@details`](writing/directives.md#details), with the summary as its title line |
 | A value written into the page, such as a version | A `{{ variable }}` from `mkdocs-macros` | `{{% param "version" %}}` | A [phrase](glossary.md#phrase), `{version}`, declared once in `[phrases]`. In a code block, the fence opts in with `phrases=true` |
-| `<Badge>`, or a label saying where a section applies | | | [`@available`](writing/directives.md#available) under the heading, such as `@available: self-managed 3.4`, naming a target `ascribe.toml` declares |
+| `<Badge>`, or a label saying where a section applies | | | [`@available`](writing/directives/available.md) under the heading, such as `@available: self-managed 3.4`, naming a target `ascribe.toml` declares |
 | Any other component the project wrote, such as `<Video>` | A Markdown extension or a macro | A shortcode of the project's own | A [project widget](writing/directives.md#project-widgets): a directive declared in `[widgets.<name>]`, such as `@quill-video {id=intro}`. The site writes it as a custom element with its name, for the site to define, and plain Markdown writes its fallback text |
 
 Markdown that isn't a directive stays as it's written: an ordered list stays an ordered list. A heading's id is `@id` on the line below it, as the table above rewrites it.
@@ -62,7 +62,7 @@ Docusaurus keeps a copy of every page for each version in `versioned_docs/`, and
 
 @steps
 1. Start from the newest copy, the one in `docs/`, and leave the others out of the content root.
-2. Where an older version's page differs, mark what's in some versions and not others with [`@available`](writing/directives.md#available): `@available: self-managed 3.5` under a heading that's new in 3.5, or `available:` in a page's frontmatter for a page that's new.
+2. Where an older version's page differs, mark what's in some versions and not others with [`@available`](writing/directives/available.md): `@available: self-managed 3.5` under a heading that's new in 3.5, or `available:` in a page's frontmatter for a page that's new.
 3. List the versions a reader can be on in [`[releases]`](content-model/variation.md#121-releasestarget), as `live = ["3.4", "3.5"]`, and name it on the site's build, as `versions = "self-managed"`. Each live line gets its own output: the current line keeps the site's addresses, so turning versions on moves none, and each older one is under its number, as `/docs/3.4/`.
 4. For a version too old to rebuild, keep the site the old tool published, and list it under `archived` in `[releases]` with its address, so the live site lists it among the versions.
 

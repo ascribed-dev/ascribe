@@ -27,13 +27,21 @@ Ascribe doesn't read the other repository whenever it checks. It copies the file
 
 Everything else reads the copies: `ascribe check`, `ascribe build`, the editor, and `ascribe diff` and `ascribe drift`, which read the copies at the base from the docs repository's own history. None of them run `git` against the code's repository or use the network, and `ascribe check` fails on a copy edited by hand, since the change belongs in the code. `ascribe sources status` shows each pin and copy.
 
-- **Tested examples.** When the code's repository has an [`ascribe.examples.toml`](tested.md#when-the-code-is-in-another-repository), `fetch` and `update` copy it and its observations too, whatever `include` says, and the pages say what each example was tested with. They're read as text: nothing in them is run here.
+- **Tested examples.** When the code's repository has [tested examples](#tested-examples), the pages say what each was tested with here too.
 - **What's published.** The copies are committed with the docs, so everyone who can read the docs repository can read them. When the code is private and the docs are public, that's a decision to make knowingly; `fetch` and `update` say so the first time they copy a source's files.
 - **Access.** `ascribe sources fetch` and `update` run `git`, with whatever credentials let `git fetch` work in that shell. A CI job that only checks or builds needs no access to the code's repository, and neither does the host that builds your site. A job that runs `update` needs read access, for a private repository a token from a GitHub App or a read-only deploy key, given to `git` as any other job would, for example:
 
   ```sh
   git config --global url."https://x-access-token:${CODE_TOKEN}@github.com/".insteadOf "https://github.com/"
   ```
+
+## Tested examples
+
+When the code's repository has [tested examples](tested.md), its `ascribe.examples.toml` and observations stay there, beside the examples, and `ascribe observe` runs there. [`ascribe sources fetch`](sources.md#cli-sources-fetch) copies both into `sources/<name>/` with the files your snippets use, whatever the source's `include` says, and `ascribe.lock` lists them as it does every copy. The pages then say what each example was tested with, as they do for a folder in the same repository.
+
+- **An update says what changed.** When [`ascribe sources update`](sources.md#cli-sources-update) moves a pin, its summary names the examples that went stale (the file changed and its observation didn't follow), the ones the new observation doesn't list, and the ones tested again. [The update pull request](#the-update-pull-request) carries the same lines.
+- **The fix is in the code's repository.** `example-stale` and `example-unobserved` say so: run `ascribe observe` there and commit, and the next update brings the observation here.
+- **Nothing here runs the config.** Its `test` and commands are read as text and never run, and `ascribe observe` refuses to run in `sources/<name>/`.
 
 ## The update pull request
 
@@ -53,7 +61,7 @@ The first token can write to the docs repository only; the second can only read 
 
 Your docs repository needs a workflow that runs `ascribe check` on pull requests, so a pull request with a broken example fails.
 
-The pull request's title names each source and its new pin. Its description is what `ascribe sources update --format markdown` writes: the commits that came in, linked to the comparison on GitHub, the copies that changed, the [tested examples](tested.md#when-the-code-is-in-another-repository) that went stale or were tested again, and the pages to reread, as `ascribe drift` groups them. When an example no longer resolves, because its region was renamed or its file moved, the description says so, with `ascribe check`'s errors, and the pull request fails your docs' checks like any other. So does one that brings an example that went stale: [`example-stale`](../checks/diagnostics/output-checks.md#ASC199) is a warning, which `--deny-warnings` fails on, until the code's repository runs `ascribe observe` again.
+The pull request's title names each source and its new pin. Its description is what `ascribe sources update --format markdown` writes: the commits that came in, linked to the comparison on GitHub, the copies that changed, the [tested examples](#tested-examples) that went stale or were tested again, and the pages to reread, as `ascribe drift` groups them. When an example no longer resolves, because its region was renamed or its file moved, the description says so, with `ascribe check`'s errors, and the pull request fails your docs' checks like any other. So does one that brings an example that went stale: [`example-stale`](../checks/diagnostics/output-checks.md#ASC199) is a warning, which `--deny-warnings` fails on, until the code's repository runs `ascribe observe` again.
 
 Because the copies are in its diff, the pull request is reviewed like any change to the docs: your checks, the [HTML preview](../review/ci-report.md), and your site's preview all show the pages with the new code.
 

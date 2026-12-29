@@ -10,7 +10,7 @@ There are five ways to set aside a problem [`ascribe check`](check.md) reports: 
 
 | Way | What it covers | For how long | Reason | Read by |
 |---|---|---|---|---|
-| [`@intended`](../writing/directives.md#intended), the `intended` frontmatter key, or [`[[intended]]`](../content-model/checks.md#intended-acknowledgements) | One problem of a review check, at its place | For good | Required | Everything |
+| [`@intended`](../writing/directives/intended.md), the `intended` frontmatter key, or [`[[intended]]`](../content-model/checks.md#intended-acknowledgements) | One problem of a review check, at its place | For good | Required | Everything |
 | [`[checks]`](../content-model/checks.md#22-checks) `<check> = "off"` | A content check, in the whole project | Until it's turned back on | None | Everything |
 | `[checks]` `<check> = "advice"` or `"warning"` | Lowers a content check, in the whole project | Until it's set again | None | Everything |
 | [`[checks.<check>] skip`](../content-model/checks.md#skipping-files) | A content check, in the files its patterns match | Until the pattern is removed | None | Everything |

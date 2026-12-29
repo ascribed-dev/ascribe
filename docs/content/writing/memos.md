@@ -47,7 +47,7 @@ agents. See [the incident](notes/2026-08.md).
 Revoke the old key once every agent uses the new one.
 ```
 
-The [`@memo` reference](directives.md#memo) has every rule, among them what reads a memo and what it changes.
+The [`@memo` reference](directives/memo.md) has every rule, among them what reads a memo and what it changes.
 
 ## Write a memo file
 
@@ -86,7 +86,7 @@ An agent reads a memo before it changes the page: [Agent instructions](../agents
 
 ## See also
 
-- [`@memo`](directives.md#memo): the directive, in the directive reference.
+- [`@memo`](directives/memo.md): the directive, in the directive reference.
 - [Memo files](memo-files.md): the format, the states, and the checks.
 - [Memo files in the editor](../editor/actions.md#memo-files): the CodeLens, adding a memo, and the **Memos** section of **This page**.
 - [`ascribe outline`](../command/questions.md#cli-outline) and [`ascribe refs`](../command/references.md#cli-refs), which list the memos about a page and a target.

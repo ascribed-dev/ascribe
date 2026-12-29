@@ -12,7 +12,7 @@ description: "List the pages whose code examples changed while the words around 
 @id {permalink=true}: cli-drift
 @summary: Lists the pages whose code examples changed while the words around them didn't, and the pages whose examples no longer resolve.
 
-Lists the pages whose code examples changed between a git revision and the working tree, and whether the words around them changed too, and the pages whose examples no longer resolve. A page covers the code it shows, and nothing else: every region it takes a [snippet](../writing/directives.md#snippet) from, and every whole file it takes as one, including its fragments' snippets. It's for CI, where it says which pages a reviewer should reread.
+Lists the pages whose code examples changed between a git revision and the working tree, and whether the words around them changed too, and the pages whose examples no longer resolve. A page covers the code it shows, and nothing else: every region it takes a [snippet](../writing/directives/snippet.md) from, and every whole file it takes as one, including its fragments' snippets. It's for CI, where it says which pages a reviewer should reread.
 
 @include: ../_generated/cli-drift-options.md
 

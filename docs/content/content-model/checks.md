@@ -73,7 +73,7 @@ The check isn't reported in a file a pattern matches, by `ascribe check`, `ascri
 ### `[[intended]]`: acknowledgements
 @id {permalink=true}: intended-acknowledgements
 
-Says that a check's problem with a content model entry or an image is intended, as [`@intended`](../writing/directives.md#intended) does for a block and the `intended` frontmatter key for a page. Each table names one check, one entry, and why.
+Says that a check's problem with a content model entry or an image is intended, as [`@intended`](../writing/directives/intended.md) does for a block and the `intended` frontmatter key for a page. Each table names one check, one entry, and why.
 
 ```toml
 [[intended]]
@@ -84,7 +84,7 @@ reason = "Kept for the 2.x pages restored in the next release."
 
 @include: ../_generated/content-model-intended.md
 
-A glossary term is a heading, so it's acknowledged on its page instead, with [`@intended`](../writing/directives.md#intended) under its heading; `term` here is an error that says so.
+A glossary term is a heading, so it's acknowledged on its page instead, with [`@intended`](../writing/directives/intended.md) under its heading; `term` here is an error that says so.
 
 **Rules.** A check that doesn't exist, isn't a review check, or reports its problems somewhere other than an entry is an error (`model-intended-check`). A table without exactly one entry key, or naming an entry that isn't declared, is an error (`model-intended-entry`).
 

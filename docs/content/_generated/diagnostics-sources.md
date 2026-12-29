@@ -29,7 +29,7 @@ Address that isn't `<source>:<path>`, optionally with `#<region>`.
 
 **Fix:** Write the address as `<source>:<path>`, with the path relative to the source's folder and no `..`, and add `#<region>` for a region. A file outside the project's folder can only be named through a source: declare one in `[sources.<name>]`.
 
-**Read more:** [`@snippet`](../writing/directives.md#snippet) in the directive reference.
+**Read more:** [`@snippet`](../writing/directives/snippet.md) in the directive reference.
 
 ### ASC128 `snippet-source-unknown`
 @id {permalink=true}: ASC128
@@ -43,7 +43,7 @@ Source the content model doesn't declare.
 
 **Fix:** Fix the source's name, or declare it in ascribe.toml: `[sources.<name>]` with a `path`.
 
-**Read more:** [`@snippet`](../writing/directives.md#snippet) in the directive reference.
+**Read more:** [`@snippet`](../writing/directives/snippet.md) in the directive reference.
 
 ### ASC129 `snippet-file-missing`
 @id {permalink=true}: ASC129
@@ -57,7 +57,7 @@ File doesn't exist, or its source doesn't include it.
 
 **Fix:** Fix the path. It's relative to the source's folder, so it doesn't repeat it: with `path = "src"`, `src/config.js` is `<source>:config.js`. When the message says the source's patterns leave the file out, it's a link, or it's in another repository, the reference page has the steps.
 
-**Read more:** [`@snippet`](../writing/directives.md#snippet) in the directive reference.
+**Read more:** [`@snippet`](../writing/directives/snippet.md) in the directive reference.
 
 ### ASC130 `snippet-file-not-text`
 @id {permalink=true}: ASC130
@@ -71,7 +71,7 @@ File isn't text.
 
 **Fix:** Take the snippet from a text file: UTF-8, with no NUL characters.
 
-**Read more:** [`@snippet`](../writing/directives.md#snippet) in the directive reference.
+**Read more:** [`@snippet`](../writing/directives/snippet.md) in the directive reference.
 
 ### ASC131 `snippet-region-missing`
 @id {permalink=true}: ASC131
@@ -85,7 +85,7 @@ Region doesn't exist in the file.
 
 **Fix:** Fix the region's name, or mark the region in the file with `:snippet-start: <name>` and `:snippet-end:` comments. A file whose name and extension are in neither comment table can only be used whole.
 
-**Read more:** [`@snippet`](../writing/directives.md#snippet) in the directive reference.
+**Read more:** [`@snippet`](../writing/directives/snippet.md) in the directive reference.
 
 ### ASC132 `snippet-tags`
 @id {permalink=true}: ASC132
@@ -99,7 +99,7 @@ The file's tags are unbalanced, name a region twice, or use a reserved tag.
 
 **Fix:** Fix the tags in the code file: give every `-start` tag its `-end`, give each region its own name, and remove tags Ascribe reserves for later (`state`, `replace`, `uncomment`, `emphasize`).
 
-**Read more:** [`@snippet`](../writing/directives.md#snippet) in the directive reference.
+**Read more:** [`@snippet`](../writing/directives/snippet.md) in the directive reference.
 
 ## Source copies
 
@@ -187,7 +187,7 @@ Names no check, a check that doesn't exist, a check that isn't a review check, o
 
 **Fix:** Name the check whose problem is intended, by its name in the [diagnostics reference](../checks/diagnostics.md): a check whose next step is review, acknowledged where it reports its problems. A page's problem goes in the page's `intended` frontmatter, a block's with `@intended` above the block (a heading's under the heading), and a content model entry's in `[[intended]]` in `ascribe.toml`. Any other problem isn't acknowledged; fix it, or set its level in `[checks]` if it's configurable.
 
-**Read more:** [`@intended`](../writing/directives.md#intended) in the directive reference.
+**Read more:** [`@intended`](../writing/directives/intended.md) in the directive reference.
 
 ### ASC144 `intended-entry`
 @id {permalink=true}: ASC144
@@ -209,7 +209,7 @@ intended:
 
 The editor's quick fix writes a placeholder reason for you to replace: until you do, the acknowledgement is reported.
 
-**Read more:** [`@intended`](../writing/directives.md#intended) in the directive reference.
+**Read more:** [`@intended`](../writing/directives/intended.md) in the directive reference.
 
 ### ASC145 `intended-unused`
 @id {permalink=true}: ASC145
@@ -223,7 +223,7 @@ An acknowledgement that matches no problem in any build.
 
 **Fix:** Remove the acknowledgement: what it excused has gone. `ascribe check` reports this only when it checks every build, since a problem may appear in one build alone.
 
-**Read more:** [`@intended`](../writing/directives.md#intended) in the directive reference.
+**Read more:** [`@intended`](../writing/directives/intended.md) in the directive reference.
 
 ## Permalinks list
 
