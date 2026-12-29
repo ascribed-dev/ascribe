@@ -12560,9 +12560,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Split `checks/check.md` into one reference per command",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1650",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1650"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-oc8",
       "labels": [
@@ -12572,7 +12570,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1682"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Split `checks/check.md` into one reference per command"
     },
     {
@@ -12702,16 +12700,17 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Give the longest directives their own reference pages",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1657",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1657"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-olU",
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1693"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Give the longest directives their own reference pages"
     },
     {
@@ -12761,16 +12760,17 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Add headings to long sections that have none",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1660",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1660"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-opk",
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1694"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "Add headings to long sections that have none"
     },
     {
@@ -12780,16 +12780,17 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Write each fact about pages and the content model once",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1661",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1661"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-oq8",
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1695"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "Write each fact about pages and the content model once"
     },
     {
@@ -12799,9 +12800,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Write each fact about tested examples and review once",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1662",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1662"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-os4",
       "labels": [
@@ -12811,7 +12810,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1692"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "In review",
       "title": "Write each fact about tested examples and review once"
     },
     {
@@ -12910,6 +12909,22 @@
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "Done",
       "title": "Board: a move dispatched while another run waits is cancelled, and the card doesn't move"
+    },
+    {
+      "content": {
+        "body": "The command reference ([`command/index.md`](https://github.com/ascribed-dev/ascribe/blob/main/docs/content/command/index.md)) links five commands whose reference sits in another section's folder, though the page is reference for the command alone. Move them into `docs/content/command/`, with the other command pages, so the sidebar's \"The command\" section has them. Each old address keeps working through a redirect.\n\n## What moves\n\n| Now | Moves to | What moves |\n|---|---|---|\n| `review/diff.md` | `command/diff.md` | The whole page: it's the `ascribe diff` reference. |\n| `review/diff-json.md` | `command/diff-json.md` | The whole page: the document `ascribe diff --format json` writes, which the diff page links as its JSON. |\n| `examples/drift-command.md` | `command/drift.md` | The whole page. The how-to, `examples/drift.md` (\"Report the pages whose examples changed\"), stays where it is. |\n| `examples/sources.md` | `command/sources.md` | The whole page, `ascribe sources` and `ascribe observe` together, as it is now. The how-tos, `examples/docs-repository.md` and `examples/tested.md`, stay. |\n| `editor/other-editors.md`, section `## ascribe lsp` (`cli-lsp`) | a new `command/lsp.md` | Only that section, a reference page of its own. The rest of \"Set up another editor\" (the editor setups, the project a server serves, what it asks of the editor) stays a how-to in `editor/`, with a sentence linking the new page. `editor/lsp-protocol.md` stays in `editor/`: it's for writing a client, beside the editor's other pages. |\n\nOut of scope: the commands whose reference is part of a section about its kind of work, such as `check`, `report`, `baseline`, `addresses`, `agents`, `mcp`, `new`, `templates`, `permalinks`, and `versions`. The command reference's table already says each is \"on the page for its kind of work\"; moving those is a separate question.\n\n## Done looks like\n\n- The five pages are in `docs/content/command/`, made with `ascribe rename` for the whole pages (so links to them are rewritten), and `ascribe addresses move` for the lsp section, so `docs/ascribe.addresses`'s `[moved]` records each old page and the old `editor/other-editors.md#cli-lsp` anchor, and the site's `_redirects` sends the old URLs to the new ones.\n- `docs/ascribe.permalinks` points `cli-diff`, `cli-drift`, `cli-sources` (and its subcommands), `cli-observe`, and `cli-lsp` at the new pages; `/go/cli-…` addresses don't change.\n- `docs/ascribe.nav`: the moved pages leave the `review/` and `examples/` sections' `pages` lists and join `command/`'s, in an order that reads as a reference (for example after `fmt.md`: `diff.md`, `diff-json.md`, `drift.md`, `sources.md`, `lsp.md`). The sidebar fixture is rewritten with `ASCRIBE_BLESS=1 cargo test -p ascribe-emit --test all site_sidebar`.\n- The table in `command/index.md` links each moved command at its new page, and the pages that led a reader to them (the review and examples sections' own pages, the how-tos above, `other-editors.md`) still link them, so nothing in those sections loses its way to the reference.\n- Anything that names these paths outside `docs/content/` follows: help links the binary prints, generated files (`pnpm bless`), tests that name a docs path, and `ascribe.examples.toml` if it does (then `ascribe observe` again, per AGENTS.md).\n- `cargo run -q -p ascribe-cli -- check --config docs` is clean, and `pnpm check:all` passes.\n- No changelog entry beyond one line under the docs, if `changes/README.md` asks for one for moved docs pages.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1696,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Move the diff, drift, sources, observe, and lsp reference pages into the command section",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1696",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhWCi-c",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Ready",
+      "title": "Move the diff, drift, sources, observe, and lsp reference pages into the command section"
     }
   ]
 }
