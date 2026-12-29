@@ -4,7 +4,7 @@ title: Set a problem aside
 description: "The five ways to set aside a problem `ascribe check` reports, compared: acknowledging it, turning its check off or down, skipping its check in some files, and baselining it."
 ---
 
-There are five ways to set aside a problem [`ascribe check`](check.md) reports to set a problem aside: acknowledge it, turn its check off, lower its check, skip its check in a few files, or baseline it. Each has its own rules:
+There are five ways to set aside a problem [`ascribe check`](check.md) reports: acknowledge it, turn its check off, lower its check, skip its check in a few files, or baseline it. Each has its own rules:
 
 ## The five ways
 
