@@ -12917,13 +12917,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Move the diff, drift, sources, observe, and lsp reference pages into the command section",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1696",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1696"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhWCi-c",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1697"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "Move the diff, drift, sources, observe, and lsp reference pages into the command section"
     }
   ]
