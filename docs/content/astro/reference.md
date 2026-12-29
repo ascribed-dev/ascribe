@@ -104,7 +104,6 @@ For a processor you configure yourself, the plugins are exported:
 Their types come from `satteri` 0.11 and `@types/hast`, optional peer dependencies: a Sätteri processor already has the first, and a `unified()` one the second.
 
 ## What the package exports
-@id: exports
 
 Each entry point, and the page that documents it:
 
