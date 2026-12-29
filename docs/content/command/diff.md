@@ -4,7 +4,7 @@ title: "`ascribe diff`"
 description: "Compare a project's output with another revision, as readers will see it: options, output, the HTML preview, and the agent prompt."
 ---
 
-`ascribe diff` compares a project with another revision of itself: what changed on each page, as readers see it. [The diff JSON](diff-json.md) has the document it writes with `--format json`, and [`ascribe drift`](../examples/drift-command.md), which lists the pages whose code examples changed while their words didn't, finds its base the same way.
+`ascribe diff` compares a project with another revision of itself: what changed on each page, as readers see it. [The diff JSON](diff-json.md) has the document it writes with `--format json`, and [`ascribe drift`](drift.md), which lists the pages whose code examples changed while their words didn't, finds its base the same way.
 
 @include: ../_fragments/command-options.md
 
@@ -16,7 +16,7 @@ Shows what changed between a git revision and the working tree, as readers will 
 
 @include: ../_generated/cli-diff-options.md
 
-The argument is a page, not a revision as in `git diff main`: the revision goes in `--base`. When the argument isn't a file of the project but is a revision git knows, the error says which `--base` compares with it: `ascribe diff main` names `--base main`. [`ascribe drift`](../examples/drift-command.md#cli-drift), which takes no argument, says the same of a revision given as one.
+The argument is a page, not a revision as in `git diff main`: the revision goes in `--base`. When the argument isn't a file of the project but is a revision git knows, the error says which `--base` compares with it: `ascribe diff main` names `--base main`. [`ascribe drift`](drift.md#cli-drift), which takes no argument, says the same of a revision given as one.
 
 The other side is the working tree: the files on disk, committed or not, as `ascribe build` would read them now. Unsaved editor changes aren't included. The base is read from git, `ascribe.toml` included, so a change to the content model is compared too; if the project didn't exist at the base, every page is added.
 
@@ -48,7 +48,7 @@ A build the page didn't change in says so. Name a fragment, or another file page
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/diff-page.txt
 
-Pages with errors are compared as they are. When `ascribe check` would find errors for the builds compared, `ascribe diff` says so on standard error, as review does in every place ([When the project has errors](how-it-works.md#when-the-project-has-errors) says why):
+Pages with errors are compared as they are. When `ascribe check` would find errors for the builds compared, `ascribe diff` says so on standard error, as review does in every place ([When the project has errors](../review/how-it-works.md#when-the-project-has-errors) says why):
 
 ```text
 warning: the working tree has 3 errors; `ascribe check` lists them
@@ -73,7 +73,7 @@ ascribe diff --format html > review.html
 ```
 
 @intended {check=code-path-missing}: An example of a fragment in a reader's project, not one of these docs.
-It lists the changed pages of each build. A page that changed only through something it uses is marked with it ("via `_fragments/prereqs.md`"), and a page that moved with where it moved from, its "As it was" rendered from there. With more than one build changed, a picker switches between them. Each page is rendered as it is now, the way the editor's page preview renders it, without the site's layout, with review's [marks](how-it-works.md#the-marks):
+It lists the changed pages of each build. A page that changed only through something it uses is marked with it ("via `_fragments/prereqs.md`"), and a page that moved with where it moved from, its "As it was" rendered from there. With more than one build changed, a picker switches between them. Each page is rendered as it is now, the way the editor's page preview renders it, without the site's layout, with review's [marks](../review/how-it-works.md#the-marks):
 
 ![The HTML preview in a browser, with the list of changed pages above a page whose changed, added, removed, and moved paragraphs are marked.](../images/html-report-light.png){scheme=light}
 ![The HTML preview in a browser, with the list of changed pages above a page whose changed, added, removed, and moved paragraphs are marked.](../images/html-report-dark.png){scheme=dark}
@@ -84,9 +84,9 @@ Hovering over a block shows the source file and line it came from (`guides/insta
 
 The lines of a versioned build are one build in the list: a changed page is listed once, with "in every line" or the lines it changed in, and a **Line** switch shows it as each line publishes it.
 
-**Copy prompt** copies the page's [agent prompt](#the-agent-prompt), the one `ascribe diff --format prompt <page>` writes, to paste into your agent. The preview has no link that opens an agent: a file opened from a disk or a CI artifact can't tell which editor you use, so it only copies.
+**Copy prompt** copies the page's [agent prompt](diff.md#the-agent-prompt), the one `ascribe diff --format prompt <page>` writes, to paste into your agent. The preview has no link that opens an agent: a file opened from a disk or a CI artifact can't tell which editor you use, so it only copies.
 
-The preview renders at most 300 changed pages; the rest are listed by name, and the preview says so at the top. Each rendered page and image is stored once, however many builds or pages share it. [Attach the HTML preview to every pull request](ci-report.md) has a GitHub Actions job that uploads it.
+The preview renders at most 300 changed pages; the rest are listed by name, and the preview says so at the top. Each rendered page and image is stored once, however many builds or pages share it. [Attach the HTML preview to every pull request](../review/ci-report.md) has a GitHub Actions job that uploads it.
 
 ### The agent prompt
 

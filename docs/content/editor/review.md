@@ -24,7 +24,7 @@ With review on, the preview's header shows the base, how many changes the page h
 
 ## The Review view
 
-While review is on for the active page's project, a **Review** view is second in the Ascribe sidebar, after Project, and it's gone once review stops. It lists the same pages as Changed Pages, the ones [`ascribe diff`](../review/diff.md#cli-diff) lists for the same base, under **Added**, **Changed**, and **Removed**. Each page shows:
+While review is on for the active page's project, a **Review** view is second in the Ascribe sidebar, after Project, and it's gone once review stops. It lists the same pages as Changed Pages, the ones [`ascribe diff`](../command/diff.md#cli-diff) lists for the same base, under **Added**, **Changed**, and **Removed**. Each page shows:
 
 - Its title, and its counts.
 - What it changed through when its own file didn't change, such as "via _fragments/requirements.md".

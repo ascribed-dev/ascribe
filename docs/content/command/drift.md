@@ -4,7 +4,7 @@ title: "`ascribe drift`"
 description: "List the pages whose code examples changed while the words around them didn't: options, groups, exit codes, and JSON."
 ---
 
-`ascribe drift` lists the pages whose code examples changed between a git revision and the working tree. [Report the pages whose examples changed](drift.md) is the task it's used in, and its JSON schema is in the [JSON report contract](../contracts/json-reports/diff.md#ascribe-drift).
+`ascribe drift` lists the pages whose code examples changed between a git revision and the working tree. [Report the pages whose examples changed](../examples/drift.md) is the task it's used in, and its JSON schema is in the [JSON report contract](../contracts/json-reports/diff.md#ascribe-drift).
 
 @include: ../_fragments/command-options.md
 
@@ -16,7 +16,7 @@ Lists the pages whose code examples changed between a git revision and the worki
 
 @include: ../_generated/cli-drift-options.md
 
-The base is found as [`ascribe diff`](../review/diff.md#cli-diff) finds it, and the other side is the working tree. A snippet's region is taken from its file on both sides and compared as text, dedented, with trailing spaces trimmed, so an edit elsewhere in the file, a region that only moved, or a change of indent isn't a change. A renamed file is followed. A region the file didn't have at the base is a new example, not a changed one.
+The base is found as [`ascribe diff`](diff.md#cli-diff) finds it, and the other side is the working tree. A snippet's region is taken from its file on both sides and compared as text, dedented, with trailing spaces trimmed, so an edit elsewhere in the file, a region that only moved, or a change of indent isn't a change. A renamed file is followed. A region the file didn't have at the base is a new example, not a changed one.
 
 Then, for each page with a changed example, it compares the page itself as `ascribe diff` does, apart from its snippets. The page changed when its own file did, or when anything else it uses did, such as a fragment it includes or a phrase in `ascribe.toml`.
 
@@ -28,7 +28,7 @@ An example **no longer resolves** when it did at the base and doesn't now: its r
 
 A changed example isn't always a changed behavior. The report says what changed and how much, and leaves the judgment to you.
 
-It reads little: one `git diff` listing of the change, and at the base only the files that listing names that a snippet uses. The base's pages are read only when an example changed. Like `ascribe diff`, it needs `git` on the path and nothing else, and [runs it the same way](../review/diff.md#what-it-runs).
+It reads little: one `git diff` listing of the change, and at the base only the files that listing names that a snippet uses. The base's pages are read only when an example changed. Like `ascribe diff`, it needs `git` on the path and nothing else, and [runs it the same way](diff.md#what-it-runs).
 
 ### The summary
 
@@ -52,7 +52,7 @@ It reads little: one `git diff` listing of the change, and at the base only the 
 |---|---|---|
 | `schema_version` | number | `1` |
 | `ascribe_version` | string | The release of `ascribe` that wrote the report, such as {version} |
-| `base` | object | As in the [diff JSON](../review/diff-json.md): `requested`, `commit`, and `merge_base` |
+| `base` | object | As in the [diff JSON](diff-json.md): `requested`, `commit`, and `merge_base` |
 | `repository` | object | As in the diff JSON: `root` and `project_prefix` |
 | `pages` | array | Every page with an example that changed or no longer resolves, in path order |
 

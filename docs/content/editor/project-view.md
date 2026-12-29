@@ -80,7 +80,7 @@ A count of problems has a tooltip that says it in words, such as "2 errors and 1
 
 The view never checks every build by itself, since that can take a few seconds on a large project. Each group goes out of date by its own rule:
 
-- **Every build** goes out of date on any change to a file of the project, saved or not: a page, `ascribe.toml`, `ascribe.nav`, `ascribe.permalinks`, a memo, a template, or a file in one of its [sources](../examples/sources.md)' folders. A check that read files with unsaved changes says so: it reads files as they're saved.
+- **Every build** goes out of date on any change to a file of the project, saved or not: a page, `ascribe.toml`, `ascribe.nav`, `ascribe.permalinks`, a memo, a template, or a file in one of its [sources](../command/sources.md)' folders. A check that read files with unsaved changes says so: it reads files as they're saved.
 - **Rechecks overdue** counts for the day the check ran, so it depends on the day as well as the files. When the check is current but from another day, that count alone is a dash, with its own note, such as "checked on 20 October; rechecks fall due by the day", and **Check Every Build** beside it.
 - **As you type** comes from the language server, which reads your unsaved text, so its counts are current as you type. **Pages nothing links to** is its list of orphans, as Pages' **Orphans Only** has it, and **Unused model entries** its count of each content model entry's uses, as Content model's **Unused Only** has it. While the server is starting, or isn't running, they show a dash.
 - **At the last save**: agent files are made from the content model and the pages, so most saves can change them. The view checks them when it first shows the project, and again after each save of a file of the project while it's showing, at most once every few seconds and never as you type. A change on disk that isn't a save, such as a `git checkout`, makes the count out of date, with **Check Agent Files** at the group's head.
@@ -99,7 +99,7 @@ Only names and modification times are compared, so a file put back with its old 
 
 - Its content root.
 - Its builds, with the editor build marked, and the release lines of each versioned build.
-- Its [sources](../examples/sources.md), with those that have tested examples marked.
+- Its [sources](../command/sources.md), with those that have tested examples marked.
 - Its page types, each with how many pages have it.
 
 Its builds and page types are the language server's, so they're known once it runs. Its sources are what `ascribe model` says.

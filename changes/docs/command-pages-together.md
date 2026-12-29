@@ -1,0 +1,1 @@
+- **The `diff`, `drift`, `sources`, `observe`, and `lsp` reference pages moved to the command section.** Their old addresses redirect to the new ones, and their how-tos stay with their feature. See [the command reference](docs/content/command/index.md).

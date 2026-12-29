@@ -90,7 +90,7 @@ Retiring a page that entries lead to retires them with it, for the same reason, 
 ## The base
 @id {permalink=true}: addresses-base
 
-The base is what the docs published before: the merge base of the repository's default branch and `HEAD`, as a pull request shows its changes, or the revision `--base` names. `--base-exact` compares with that revision itself. It's read as [`ascribe diff`](../review/diff.md) reads it, so the checkout needs the history: in CI, `fetch-depth: 0`, as [Check pull requests in CI](../checks/ci.md#keep-the-addresses-youve-published) sets up.
+The base is what the docs published before: the merge base of the repository's default branch and `HEAD`, as a pull request shows its changes, or the revision `--base` names. `--base-exact` compares with that revision itself. It's read as [`ascribe diff`](../command/diff.md) reads it, so the checkout needs the history: in CI, `fetch-depth: 0`, as [Check pull requests in CI](../checks/ci.md#keep-the-addresses-youve-published) sets up.
 
 The base can't be read when:
 

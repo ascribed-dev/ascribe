@@ -56,7 +56,7 @@ Each request names a document by its URI, as `textDocument`, and the server answ
 { "base": "main" }
 ```
 
-`base` is a branch, a tag, or a commit, compared from its merge base with `HEAD`, as [`ascribe diff`](../review/diff.md#cli-diff) compares. Without `base`, the default branch, as `ascribe diff` finds it. `null` stops comparing and frees the base. Nothing runs `git` until a base is set.
+`base` is a branch, a tag, or a commit, compared from its merge base with `HEAD`, as [`ascribe diff`](../command/diff.md#cli-diff) compares. Without `base`, the default branch, as `ascribe diff` finds it. `null` stops comparing and frees the base. Nothing runs `git` until a base is set.
 
 ### `ascribe/review/changes`
 

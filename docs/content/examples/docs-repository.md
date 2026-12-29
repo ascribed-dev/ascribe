@@ -37,9 +37,9 @@ Everything else reads the copies: `ascribe check`, `ascribe build`, the editor, 
 
 ## Tested examples
 
-When the code's repository has [tested examples](tested.md), its `ascribe.examples.toml` and observations stay there, beside the examples, and `ascribe observe` runs there. [`ascribe sources fetch`](sources.md#cli-sources-fetch) copies both into `sources/<name>/` with the files your snippets use, whatever the source's `include` says, and `ascribe.lock` lists them as it does every copy. The pages then say what each example was tested with, as they do for a folder in the same repository.
+When the code's repository has [tested examples](tested.md), its `ascribe.examples.toml` and observations stay there, beside the examples, and `ascribe observe` runs there. [`ascribe sources fetch`](../command/sources.md#cli-sources-fetch) copies both into `sources/<name>/` with the files your snippets use, whatever the source's `include` says, and `ascribe.lock` lists them as it does every copy. The pages then say what each example was tested with, as they do for a folder in the same repository.
 
-- **An update says what changed.** When [`ascribe sources update`](sources.md#cli-sources-update) moves a pin, its summary names the examples that went stale (the file changed and its observation didn't follow), the ones the new observation doesn't list, and the ones tested again. [The update pull request](#the-update-pull-request) carries the same lines.
+- **An update says what changed.** When [`ascribe sources update`](../command/sources.md#cli-sources-update) moves a pin, its summary names the examples that went stale (the file changed and its observation didn't follow), the ones the new observation doesn't list, and the ones tested again. [The update pull request](#the-update-pull-request) carries the same lines.
 - **The fix is in the code's repository.** `example-stale` and `example-unobserved` say so: run `ascribe observe` there and commit, and the next update brings the observation here.
 - **Nothing here runs the config.** Its `test` and commands are read as text and never run, and `ascribe observe` refuses to run in `sources/<name>/`.
 
@@ -75,4 +75,4 @@ This repository runs this workflow on a pair of made-up repositories, built by [
 ## See also
 
 - [A source in another repository](../content-model/sources.md#a-source-in-another-repository): its keys.
-- [`ascribe sources`](sources.md#cli-sources): fetching, updating, and showing a source in another repository.
+- [`ascribe sources`](../command/sources.md#cli-sources): fetching, updating, and showing a source in another repository.

@@ -256,7 +256,7 @@ See [the site preview](editor/preview.md#site-preview).
 
 A folder or repository outside the content, declared in `[sources.<name>]`, that pages take code examples from with `@snippet`.
 
-See [`[sources.<name>]`](content-model/sources.md#20-sourcesname) and [`ascribe sources`](examples/sources.md#cli-sources). A page's source file, the Markdown it's written in, is the ordinary sense: a source file, as against what a build writes from it.
+See [`[sources.<name>]`](content-model/sources.md#20-sourcesname) and [`ascribe sources`](command/sources.md#cli-sources). A page's source file, the Markdown it's written in, is the ordinary sense: a source file, as against what a build writes from it.
 
 ## Target
 @term {aliases=targets, match=marked}

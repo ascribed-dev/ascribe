@@ -20,7 +20,7 @@ Prints a named prompt for an agent, in the same form as [What a prompt says](#wh
 |---|---|---|
 | `new-page` | `type`, `title`, and `path` | Write a new page of that type: first, search for its subject with `ascribe search` and edit the page that covers it instead, when there is one; then where its file goes, the type's `guide` to read first, the type's template with the title set, or, for a type with no template, the frontmatter to start it with, and the type's fields |
 | `fix` | `path` | Fix what `ascribe check` reports: the prompt `ascribe check --format prompt` writes when there are problems, else the loop of checking and fixing |
-| `review` | `path` and `base` | Review what the branch does to its pages, as readers see them: the prompt [`ascribe diff --format prompt`](../review/diff.md#cli-diff) writes, or a line saying no page changed |
+| `review` | `path` and `base` | Review what the branch does to its pages, as readers see them: the prompt [`ascribe diff --format prompt`](../command/diff.md#cli-diff) writes, or a line saying no page changed |
 
 `type` is one of the project's own page types, as its `ascribe.toml` names them: a type the project doesn't have is refused, with the types it has: ``the content model has no page type `how-to`; its types are `page` ``.
 

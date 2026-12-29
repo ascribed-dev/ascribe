@@ -165,7 +165,7 @@ query = "html preview artifact in ci"
 pages = ["review/ci-report.md"]
 [[question]]
 query = "what changed since last tag"
-pages = ["review/diff.md"]
+pages = ["command/diff.md"]
 [[question]]
 query = "claude code setup"
 pages = ["agents/claude-code.md"]

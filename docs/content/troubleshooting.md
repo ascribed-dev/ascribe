@@ -62,7 +62,7 @@ error: this clone doesn't have enough history to find where the branch left `mai
 error: `main` and HEAD share no history, so there's no merge base to compare with; pass --base-exact to compare with `main` itself
 ```
 
-**Cause.** `ascribe diff` compares with the point where your branch left the base, its merge base. A shallow clone doesn't have that commit, and two unrelated histories have none ([Exit codes](review/diff.md#diff-exit-codes)).
+**Cause.** `ascribe diff` compares with the point where your branch left the base, its merge base. A shallow clone doesn't have that commit, and two unrelated histories have none ([Exit codes](command/diff.md#diff-exit-codes)).
 
 **Solution.** Do what the message says:
 
@@ -154,7 +154,7 @@ The agent writes a page with an error, and never hears about it.
 
 - [Install](install.md): the platforms, and every way to install `ascribe`.
 - [Checks in CI](checks/ci.md): the workflow, and why it fetches the history.
-- [`ascribe diff`](review/diff.md#cli-diff): what it compares.
+- [`ascribe diff`](command/diff.md#cli-diff): what it compares.
 - [The Astro integration](astro/reference.md): its options, and what it checks.
 - [Set up the MCP server](agents/mcp.md) and [Check an agent's edits with hooks](agents/hooks.md): Ascribe for agents.
 - [Troubleshooting review](review/troubleshooting.md): the page preview, the site preview, and the HTML preview.
