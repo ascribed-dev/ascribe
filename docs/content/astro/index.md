@@ -9,7 +9,7 @@ permalink: astro-guide
 
 It supports Astro 7.5 and later 7.x releases.
 
-This guide sets a site up, in an Astro project you have. [The `@ascribed/astro` reference](reference.md) has its options, its components, and everything it does in `astro build` and `astro dev`.
+This guide sets a site up, in an Astro project you have. [The `@ascribed/astro` integration](reference.md) has its options and everything it does in `astro build` and `astro dev`, and [the layout's components and functions](layout.md) what a layout draws a page with.
 
 ## Ways to publish
 @id: ways-to-publish
@@ -32,7 +32,7 @@ Ascribe checks and builds a project's pages; a site generator publishes them. Th
 - The [navigation contract](../contracts/navigation.md) gives the sidebar.
 - A page's address is the one the `astro` profile gives it, the only [consumer profile](../content-model/output.md#consumer) there is, so the generator's routes follow it.
 
-What the integration does beyond rendering is the generator's to do, from the same files: [the head, sitemap, and `robots.txt`](../publishing/site.md), [the permalinks' pages](reference.md#permalinks), and the outputs for agents, copied from the plain Markdown output ([`[consumer]`](../content-model/output.md#consumer)).
+What the integration does beyond rendering is the generator's to do, from the same files: [the head, sitemap, and `robots.txt`](../publishing/site.md), [the permalinks' pages](one-site.md#permalinks), and the outputs for agents, copied from the plain Markdown output ([`[consumer]`](../content-model/output.md#consumer)).
 
 **`ascribe preview`** renders the pages as HTML with a sidebar and search, to read them as a site without Astro ([`ascribe preview`](../checks/check.md#cli-preview)). It isn't for a published site: it serves only the computer it runs on, renders a page with errors as far as it goes, and writes none of what a site tells search engines and agents.
 
@@ -136,7 +136,7 @@ A layout loads the element library, and shows the sidebar, the page's availabili
 
 @snippet {title=src/layouts/Docs.astro}: code:packages/astro/starter/src/layouts/Docs.astro
 
-`<Elements />` loads the element library, and `<Head entry={entry} />` writes the page's head from its record. The layout is yours: replace any part of it with your own components; the table of contents is `headings` from `render`. [The components](reference.md#components) lists what `@ascribed/astro` gives a layout, and what each entry's data has for it.
+`<Elements />` loads the element library, and `<Head entry={entry} />` writes the page's head from its record. The layout is yours: replace any part of it with your own components; the table of contents is `headings` from `render`. [The components](layout.md#components) lists what `@ascribed/astro` gives a layout, and what each entry's data has for it.
 
 #### The stylesheet
 
@@ -146,7 +146,7 @@ It's a starting point, not a theme: change it as you like. To style the site fro
 
 #### The sidebar
 
-The layout draws the sidebar from the project's [navigation](../navigation/index.md), with [`sidebar()`](reference.md#sidebar), and the links at the page's foot with [`neighbors()`](reference.md#neighbors), so the site keeps no list of its own. It lists a nested section's pages in their top section's group, each `<li>` with a `data-depth` for your stylesheet to indent:
+The layout draws the sidebar from the project's [navigation](../navigation/index.md), with [`sidebar()`](layout.md#sidebar), and the links at the page's foot with [`neighbors()`](layout.md#neighbors), so the site keeps no list of its own. It lists a nested section's pages in their top section's group, each `<li>` with a `data-depth` for your stylesheet to indent:
 
 ![The starter's sidebar in three groups, Start, Guides, and Reference, with Share a loom, the page being read, in bold and indented under Work in teams.](../images/starter-sidebar-light.png){scheme=light}
 ![The starter's sidebar in three groups, Start, Guides, and Reference, with Share a loom, the page being read, in bold and indented under Work in teams.](../images/starter-sidebar-dark.png){scheme=dark}
@@ -168,5 +168,7 @@ npx astro build
 - [Put the docs in a site with more than the docs](more-than-docs.md): a home page of your own at `/`, with the docs at `/docs/`.
 - [Publish for AI agents](agents.md): `llms.txt` and each page's Markdown, with the site.
 - [Serve the Markdown versions](serve-markdown.md): what your host does for agents.
-- [The `@ascribed/astro` reference](reference.md): the options, the components, and everything the integration does in `astro build` and `astro dev`, with [versions](reference.md#versions) and [permalinks](reference.md#permalinks).
+- [The `@ascribed/astro` integration](reference.md): the options, everything the integration does in `astro build` and `astro dev`, and what the package exports.
+- [The layout's components and functions](layout.md): the components, the sidebar, previous and next, and versions, for a layout.
+- [Several projects, versions, and permalinks in one site](one-site.md): what the integration serves for each.
 - [Element library reference](elements.md): styling the elements.

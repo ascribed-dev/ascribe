@@ -114,6 +114,8 @@ pages = [
   "agents.md",
   "serve-markdown.md",
   "reference.md",
+  "layout.md",
+  "one-site.md",
   "elements.md",
 ]
 

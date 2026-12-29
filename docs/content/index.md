@@ -69,7 +69,7 @@ Give the agents that write your docs the project's rules and checks, and the age
 1. [Write the agent files](agents/instructions.md): `ascribe agents sync` writes your project's rules where agents read them on their own.
 2. [Set up the MCP server](agents/mcp.md) and [check an agent's edits with hooks](agents/hooks.md): the checks as tools, and run after each edit.
 3. [Publish for AI agents](astro/agents.md): `llms.txt` and a Markdown version of every page, for the agents that read the docs.
-4. [Help entries](astro/reference.md#help-entries): each permalink's section as JSON, for an agent in your product.
+4. [Help entries](astro/one-site.md#help-entries): each permalink's section as JSON, for an agent in your product.
 
 ## Start
 

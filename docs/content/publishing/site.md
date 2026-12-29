@@ -58,7 +58,7 @@ The layout keeps the character set, the viewport, icons, theme colors, styles, t
 </script>
 ```
 
-`pageRecord(entry)`, from `@ascribed/astro/content`, gives a layout the record itself, for anything else it writes from it.
+[`pageRecord(entry)`](../astro/layout.md#functions), from `@ascribed/astro/content`, gives a layout the record itself, for anything else it writes from it.
 
 ## The sitemap
 
@@ -69,7 +69,7 @@ The layout keeps the character set, the viewport, icons, theme colors, styles, t
 
 `astro dev` knows only the routes of the site's own that have no parameters, so a page of the site's own that a route's `getStaticPaths` lists is in the built sitemap only.
 
-Of a [versioned build](../astro/reference.md#versions), a page is listed only when its canonical address is its own, so an older line adds only the pages the current line has nothing in the place of, and each current page is listed once.
+Of a [versioned build](../astro/one-site.md#versions), a page is listed only when its canonical address is its own, so an older line adds only the pages the current line has nothing in the place of, and each current page is listed once.
 
 A sitemap needs absolute addresses, so it needs the site's address: `[consumer] site`, which the integration gives Astro when Astro's own `site` isn't set, or Astro's `site`. A site with neither gets none, and the build warns. Canonical links are different: they come from the page records, so they need `[consumer] site` itself. A site with its own `sitemap.xml` in `public/` keeps it, the integration writes none, and `robots.txt` points to the site's.
 
