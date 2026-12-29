@@ -165,6 +165,22 @@
             "label": "The sidebar and the status bar"
           },
           {
+            "href": "/docs/editor/project-view/",
+            "label": "The Project view"
+          },
+          {
+            "href": "/docs/editor/this-page/",
+            "label": "The This page view"
+          },
+          {
+            "href": "/docs/editor/pages-and-model/",
+            "label": "The Pages and Content model views"
+          },
+          {
+            "href": "/docs/editor/status-bar/",
+            "label": "The status bar and Switch Project"
+          },
+          {
             "href": "/docs/editor/review/",
             "label": "Review in the page preview"
           },
@@ -293,7 +309,11 @@
           },
           {
             "href": "/docs/review/diff/",
-            "label": "ascribe diff and drift"
+            "label": "ascribe diff"
+          },
+          {
+            "href": "/docs/review/diff-json/",
+            "label": "The diff JSON"
           },
           {
             "href": "/docs/review/troubleshooting/",
@@ -319,6 +339,10 @@
           {
             "href": "/docs/examples/drift/",
             "label": "Report the pages whose examples changed"
+          },
+          {
+            "href": "/docs/examples/drift-command/",
+            "label": "ascribe drift"
           },
           {
             "href": "/docs/examples/tested/",
@@ -646,6 +670,31 @@
           {
             "href": "/docs/contracts/output-layout/",
             "label": "Output-layout contract"
+          },
+          {
+            "href": "/docs/contracts/output-layout/addresses/",
+            "label": "Permalinks and redirects",
+            "nested": true
+          },
+          {
+            "href": "/docs/contracts/output-layout/pages/",
+            "label": "Page records and navigation",
+            "nested": true
+          },
+          {
+            "href": "/docs/contracts/output-layout/host/",
+            "label": "Headers and the host's files",
+            "nested": true
+          },
+          {
+            "href": "/docs/contracts/output-layout/versions/",
+            "label": "The versions file",
+            "nested": true
+          },
+          {
+            "href": "/docs/contracts/output-layout/help/",
+            "label": "The help file",
+            "nested": true
           },
           {
             "href": "/docs/contracts/assets/",

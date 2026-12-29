@@ -34,5 +34,5 @@ This repository runs this job on these docs, in [`.github/workflows/drift.yml`](
 
 ## See also
 
-- [`ascribe drift`](../review/diff.md#cli-drift): its options and JSON.
+- [`ascribe drift`](drift-command.md#cli-drift): its options and JSON.
 - [Keep the docs in another repository](docs-repository.md#the-update-pull-request): the pull request that moves a source's pin lists the same pages.

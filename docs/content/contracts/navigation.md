@@ -4,7 +4,7 @@ title: The navigation contract
 description: "What `_ascribe/nav.json` in a build's site output holds, the project's sections and pages in order with their labels, and how a site draws a sidebar from it."
 ---
 
-Each build's site output has its share of the project's [navigation](../navigation/index.md) (SPEC §7.8) as `_ascribe/nav.json`, beside the page records ([output-layout contract §1.6](output-layout.md#16-the-navigation)). `@ascribed/astro`'s `sidebar()` and `neighbors()` read it; a site built another way can too. The JSON output has the same file at the same path, with each formatted label in that output's form. This contract says what the file holds and what a reader can rely on.
+Each build's site output has its share of the project's [navigation](../navigation/index.md) (SPEC §7.8) as `_ascribe/nav.json`, beside the page records ([output-layout contract §1.6](output-layout/pages.md#16-the-navigation)). `@ascribed/astro`'s `sidebar()` and `neighbors()` read it; a site built another way can too. The JSON output has the same file at the same path, with each formatted label in that output's form. This contract says what the file holds and what a reader can rely on.
 
 | Who | Uses this contract to |
 |---|---|
@@ -62,7 +62,7 @@ Each build's site output has its share of the project's [navigation](../navigati
 | `sections` | A section's nested sections that keep a page in the build, in order. |
 | `after` | In `root` only: how many of its `sections` come before its own group, its `page` and its other `pages`, because `ascribe.nav` lists them before `folder = ""` (§2). Absent when none do, so `root`'s group comes first. |
 | `parts` | In `root` only, when `ascribe.nav` has [parts](../navigation/index.md#parts): each part the build keeps a group in, in order, as `{ "label", "groups" }`, where `groups` is how many of the sidebar's groups it holds, counted off in order: `root`'s `sections`, with `root`'s own group in its place when it has a page (§2). Absent when the file has none. A reader that ignores it draws the same groups, in the same order. |
-| `source` | A page's path from the content root, with `/`: the `source` of its record in `_ascribe/pages.json` ([output-layout contract §1.3](output-layout.md#13-the-page-records)), which is keyed by route, and its path in the site output, so a collection entry's file joins to it. Routes aren't repeated here: a page's route is its record's. |
+| `source` | A page's path from the content root, with `/`: the `source` of its record in `_ascribe/pages.json` ([output-layout contract §1.3](output-layout/pages.md#13-the-page-records)), which is keyed by route, and its path in the site output, so a collection entry's file joins to it. Routes aren't repeated here: a page's route is its record's. |
 | `type` | The page's type. Absent for a page whose type isn't declared, which `ascribe check` reports. |
 
 ## 2. Placing a nested section

@@ -112,7 +112,7 @@ Each build writes `_ascribe/redirects.json` in its site output, from `ascribe.ad
 - For each `[former]` value, a `301` from each address under it to today's, as [Change a routing setting](routing-settings.md#what-the-build-forwards) says.
 - For each `[retired]` entry, its addresses and the reason.
 
-The base isn't read, so a redirect stays once the base has moved past the move. Its format is in the [output-layout contract](../contracts/output-layout.md#18-the-redirects).
+The base isn't read, so a redirect stays once the base has moved past the move. Its format is in the [output-layout contract](../contracts/output-layout/addresses.md#18-the-redirects).
 
 ```console
 $ ascribe addresses list
@@ -157,10 +157,10 @@ With `host = "netlify"`, the `_redirects` the build writes forwards each permali
 - **A retired permalink's address** serves its page, which says why it was removed, with a `410`, which tells a fetcher it's gone on purpose.
 - **`!`** forces each rule past the forwarding page at the address, which Netlify would serve otherwise.
 
-The lines come after the moves and the retired addresses, and the [output-layout contract](../contracts/output-layout.md#19-the-hosts-files) has their format. On another host, read `_ascribe/permalinks.json` and write the same rules for it.
+The lines come after the moves and the retired addresses, and the [output-layout contract](../contracts/output-layout/host.md#19-the-hosts-files) has their format. On another host, read `_ascribe/permalinks.json` and write the same rules for it.
 
 ## See also
 
 - [Keep the addresses you've published](redirects.md): turning it on, recording a move, and fixing a lost address.
 - [`ascribe addresses`](addresses.md): each command's options and output.
-- [The redirects](../contracts/output-layout.md#18-the-redirects), in the output-layout contract: the format of `_ascribe/redirects.json`.
+- [The redirects](../contracts/output-layout/addresses.md#18-the-redirects), in the output-layout contract: the format of `_ascribe/redirects.json`.
