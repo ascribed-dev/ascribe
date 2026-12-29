@@ -280,13 +280,16 @@ describe("the registry", () => {
   });
 
   it("has an action for every ascribe/edit operation", () => {
-    // The operations are listed with the requests' parameters, on the docs page.
+    // The operations are listed with the requests' parameters, on the docs page,
+    // in a table for each kind of thing they apply to.
     const page = readFileSync(
-      new URL("../../../../docs/content/editor/language-server.md", import.meta.url),
+      new URL("../../../../docs/content/editor/lsp-protocol.md", import.meta.url),
       "utf8",
     );
-    const start = page.indexOf("| Action | Applies to |");
-    const table = page.slice(start, page.indexOf("\n\n", start));
+    const start = page.indexOf("\n### `ascribe/edit`\n");
+    expect(start).toBeGreaterThan(-1);
+    const end = page.indexOf("\n### ", start + 1);
+    const table = page.slice(start, end === -1 ? undefined : end);
     // Two aren't actions: New Page and Go to Next Placeholder are commands
     // of their own (src/actions/newPage.ts), since neither is about a place in a page.
     // The navigation's, and a page's label, are the Pages view's drags and menu (src/ui/sidebarViews.ts).

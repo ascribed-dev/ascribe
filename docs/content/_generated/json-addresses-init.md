@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/addresses-init.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/addresses-init.schema.json`]({repo}/blob/v{version}/schemas/addresses-init.schema.json):
 
-**`AddressesInitReport`**: What `ascribe addresses init --format json` writes.
+### The document
+@id: addresses-init-document
+
+What `ascribe addresses init --format json` writes.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |

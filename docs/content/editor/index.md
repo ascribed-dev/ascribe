@@ -5,9 +5,9 @@ description: "Installing the VS Code extension, which `ascribe` it runs, and a p
 permalink: editor-guide
 ---
 
-The Ascribe extension for VS Code checks pages as you type, previews them as the site shows them, and writes directives for you. Its features come from the [language server](language-server.md), `ascribe lsp`, which runs the same checks as `ascribe check` for the editor's build. A few problems only **Check Every Build** or `ascribe check` reports: see [The Problems panel](problems.md#the-problems-panel).
+The Ascribe extension for VS Code checks pages as you type, previews them as the site shows them, and writes directives for you. Its features come from the [language server](other-editors.md), `ascribe lsp`, which runs the same checks as `ascribe check` for the editor's build. A few problems only **Check Every Build** or `ascribe check` reports: see [The Problems panel](problems.md#the-problems-panel).
 
-On these pages, the editor is VS Code with the extension. For any other editor, see [The language server](language-server.md).
+On these pages, the editor is VS Code with the extension. For any other editor, see [Set up another editor](other-editors.md).
 
 ## Install
 
@@ -45,4 +45,5 @@ Each of the extension's features is on the page for what you're doing with it:
 - [Review in the page preview](review.md): what changed against a base, the Review view, and a pull request's comments.
 - [Agents in the editor](agents.md): prompting your agent to fix a problem, and the tools and skill an agent in VS Code gets.
 - [Workspaces, settings, tasks, and commands](settings.md): several projects in one workspace, Project Settings, the tasks, and every setting and command.
-- [The language server](language-server.md): `ascribe lsp`, for an editor other than VS Code.
+- [Set up another editor](other-editors.md): `ascribe lsp`, for an editor other than VS Code.
+- [The language server's protocol](lsp-protocol.md): the requests of its own the server answers, for writing a client.

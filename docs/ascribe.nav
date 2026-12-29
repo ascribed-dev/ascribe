@@ -55,7 +55,8 @@ pages = [
   "review.md",
   "agents.md",
   "settings.md",
-  "language-server.md",
+  "other-editors.md",
+  "lsp-protocol.md",
 ]
 
 [[sections]]

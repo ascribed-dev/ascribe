@@ -27,7 +27,7 @@ Each command links to its section, with its options, output, and exit codes, on 
 | [`ascribe fmt`](../checks/check.md#cli-fmt) | Rewrites Ascribe constructs into canonical form. |
 | [`ascribe init`](init.md#cli-init) | Starts a project: writes its first `ascribe.toml`, and makes the folder its pages go in. |
 | [`ascribe link`](references.md#cli-link) | Says whether a link works, written on a given page, and the destination to write there. |
-| [`ascribe lsp`](../editor/language-server.md#cli-lsp) | Runs the language server, for an editor. |
+| [`ascribe lsp`](../editor/other-editors.md#cli-lsp) | Runs the language server, for an editor. |
 | [`ascribe mcp`](../agents/mcp-command.md#cli-mcp) | Runs an MCP server, for an agent that has no shell, or a host that approves tools one by one. |
 | [`ascribe model`](questions.md#cli-model) | Shows the content model as `ascribe` reads it, with the defaults filled in. |
 | [`ascribe new`](../templates/command.md#cli-new) | Starts a page from its type's template, with its type and title set. |
@@ -89,7 +89,7 @@ A command with nothing to find, such as `ascribe init` or `ascribe new`, has no 
 A few don't follow the pattern:
 
 - [`ascribe agents hook`](../agents/prompt-and-hook.md#cli-agents-hook) exits with `1` when its input isn't JSON, a failure an agent shows to you and not to the model, and with `0` whatever its checks find.
-- [`ascribe lsp`](../editor/language-server.md#cli-lsp) exits with `1` when the editor stops it without asking it to shut down first, as the Language Server Protocol says, and with `0` when it shuts down.
+- [`ascribe lsp`](../editor/other-editors.md#cli-lsp) exits with `1` when the editor stops it without asking it to shut down first, as the Language Server Protocol says, and with `0` when it shuts down.
 - [`ascribe preview`](../checks/check.md#cli-preview) runs until you stop it, so it has no `0` or `1`: it exits with `2` only when it couldn't start.
 
 ## Environment variables
@@ -103,7 +103,7 @@ The `ascribe` binary, and the tools that run it, read these. Each is for a test,
 | `ASCRIBE_HOOK_SERVER` | [`ascribe agents hook`](../agents/prompt-and-hook.md#cli-agents-hook) | `off` checks in the hook's own process every time, instead of starting a check server that keeps the project loaded. | A check server |
 | `ASCRIBE_LINKS_RETRY_WAIT` | [`ascribe report links`](../checks/external-links.md#a-servers-error) | How many seconds to wait before asking again about a link that answered with a server error, such as `0` in a test. | `30` |
 | `ASCRIBE_PATH` | [The Claude Code plugin](../agents/claude-code.md#the-plugin) | The `ascribe` binary the plugin runs. | The project's `node_modules/.bin/ascribe`, then `ascribe` on your path |
-| `ASCRIBE_TODAY` | Every command that checks, the [language server](../editor/language-server.md#cli-lsp), and the hook's check server | The day, written `YYYY-MM-DD`, the checks that depend on the date [check as of](../checks/check.md#checking-as-of-another-day). A value that isn't a date is reported, and today's is used. | Today's date in UTC |
+| `ASCRIBE_TODAY` | Every command that checks, the [language server](../editor/other-editors.md#cli-lsp), and the hook's check server | The day, written `YYYY-MM-DD`, the checks that depend on the date [check as of](../checks/check.md#checking-as-of-another-day). A value that isn't a date is reported, and today's is used. | Today's date in UTC |
 | `NO_COLOR` | Every command, with `--color auto` | Set to anything, it turns color off at a terminal too. | Color when writing to a terminal |
 
 `ASCRIBE_BLESS`, which rewrites generated files, is for the tests of Ascribe's own repository, and no command reads it.

@@ -1,0 +1,1 @@
+- **Setting up another editor and the server's protocol are two pages.** The setups for Neovim and Helix no longer sit above the protocol, and `ascribe/edit`'s actions are grouped by what they change. See [Set up another editor](docs/content/editor/other-editors.md).

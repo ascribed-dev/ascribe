@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/resolve.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/resolve.schema.json`]({repo}/blob/v{version}/schemas/resolve.schema.json):
 
-**`ResolveReport`**: What `ascribe resolve <PAGE> --format json` answers.
+### The document
+@id: resolve-document
+
+What `ascribe resolve <PAGE> --format json` answers.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -15,7 +18,12 @@ The fields of [`schemas/resolve.schema.json`]({repo}/blob/v{version}/schemas/res
 | `text` | `string` | yes | no | The page as the output `emit` names writes it: with its frontmatter first when asked for. For one section, the section alone. |
 | `id` | `string` | no | no | For one section of the page (`<page>#<id>`), the id of its heading as asked for; `text` is then the section, in the plain form. Absent for the whole page. |
 
-**`Emit`**: Which output a page is written as, by the name `ascribe build --emit` gives it. One of:
+### `Emit`
+@id: resolve-emit
+
+Which output a page is written as, by the name `ascribe build --emit` gives it.
+
+One of:
 
 | Value | Description |
 | --- | --- |

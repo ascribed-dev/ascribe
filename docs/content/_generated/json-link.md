@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/link.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/link.schema.json`]({repo}/blob/v{version}/schemas/link.schema.json):
 
-**`LinkReport`**: What `ascribe link <TARGET> --from <PAGE>` answers.
+### The document
+@id: link-document
+
+What `ascribe link <TARGET> --from <PAGE>` answers.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -17,16 +20,40 @@ The fields of [`schemas/link.schema.json`]({repo}/blob/v{version}/schemas/link.s
 | `href` | `string` | yes | yes | The destination to write on that page, when the target exists. |
 | `problem` | `string` | yes | yes | Why it doesn't work, when it doesn't. |
 | `closest` | `object[]` | yes | no | The closest targets that exist, best first, when it doesn't. |
+| `lines` | `object[]` | no | no | Where a link to a page goes in each line of each versioned build, newest first; absent when the target isn't a page or no build is versioned. |
+| `operation` | `object` | no | no | The operation a link to a declared API's spec names, when the spec has it; absent for any other target. |
+
+### `closest[]`
+@id: link-document-closest
+
+The closest targets that exist, best first, when it doesn't.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `closest[].href` | `string` | yes | no | The destination to write. |
 | `closest[].path` | `string` | yes | no | The page, as a path from the content root. |
 | `closest[].id` | `string` | yes | yes | The heading id, if it's a heading. |
 | `closest[].title` | `string` | yes | yes | The page's title, or the heading's text. |
-| `lines` | `object[]` | no | no | Where a link to a page goes in each line of each versioned build, newest first; absent when the target isn't a page or no build is versioned. |
+
+### `lines[]`
+@id: link-document-lines
+
+Where a link to a page goes in each line of each versioned build, newest first; absent when the target isn't a page or no build is versioned.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `lines[].build` | `string` | yes | no | The line's build: the declared build for the current line, and `<build>@<line>` for each other. |
 | `lines[].line` | `string` | yes | no | The line, as `[releases.<target>]` writes it. |
 | `lines[].page` | `string` | yes | yes | The page it lands on, as a path from the content root: the target, or the page that takes its place in the line. `null` when no live line publishes the target, which is `link-page-dropped`. |
 | `lines[].leads_to` | `string` | yes | yes | For a link out of the line, the line it leads to. |
-| `operation` | `object` | no | no | The operation a link to a declared API's spec names, when the spec has it; absent for any other target. |
+
+### `operation`
+@id: link-document-operation
+
+The operation a link to a declared API's spec names, when the spec has it; absent for any other target.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `operation.api` | `string` | yes | no | The API's name. |
 | `operation.operation_id` | `string` | yes | yes | Its `operationId`; `null` for an operation with none, which a link names by its method and path. |
 | `operation.method` | `string` | yes | no | Its method, in lowercase. |
@@ -36,7 +63,12 @@ The fields of [`schemas/link.schema.json`]({repo}/blob/v{version}/schemas/link.s
 | `operation.deprecated` | `boolean` | yes | no | Whether the spec marks it `deprecated`. |
 | `operation.address` | `string` | yes | yes | Its address in the published reference, as the editor's build writes the link; `null` when the reference has none for it: an operation with no id, under an address pattern. |
 
-**`LinkKind`**: What a link target is. One of:
+### `LinkKind`
+@id: link-link-kind
+
+What a link target is.
+
+One of:
 
 | Value | Description |
 | --- | --- |
