@@ -24,7 +24,7 @@ What's fetched is someone else's repository, so it's only ever read as text: `gi
 
 Makes the copies match `ascribe.lock`: at each source's pin, it copies the files snippets name that have no copy or a wrong one, and removes the copies no snippet names. It's what you run after writing a new `@snippet` from a source in another repository, or after cloning if the copies were left out. It never moves a pin; a source with no pin yet is pinned to the head of its branch.
 
-Beside the files snippets name, it copies the repository's [tested examples](tested.md#when-the-code-is-in-another-repository) config, `ascribe.examples.toml`, and every file in its `examples.observations/`, whatever the source's `include` says, and the lock lists them as it does every copy. They're read as text, and nothing in them is run. A source whose copies are all in order is left alone, without reaching its repository, so a pin made by an `ascribe` that didn't copy them gets them with the next `update`, or the next time a copy is fetched.
+Beside the files snippets name, it copies the repository's [tested examples](docs-repository.md#tested-examples) config, `ascribe.examples.toml`, and every file in its `examples.observations/`, whatever the source's `include` says, and the lock lists them as it does every copy. They're read as text, and nothing in them is run. A source whose copies are all in order is left alone, without reaching its repository, so a pin made by an `ascribe` that didn't copy them gets them with the next `update`, or the next time a copy is fetched.
 
 @include: ../_generated/cli-sources-fetch-options.md
 
@@ -48,7 +48,7 @@ Moves each source's pin to the head of its `branch` (or to `--to`), copies the f
 
 - The commits between the old pin and the new: how many, and the first lines of the newest 20, or that the pin moved back.
 - The copies that changed.
-- The [tested examples](tested.md#when-the-code-is-in-another-repository) whose status changed.
+- The [tested examples](docs-repository.md#tested-examples) whose status changed.
 - The pages whose examples changed, grouped as [`ascribe drift`](drift-command.md#cli-drift) groups them.
 
 With nothing to move, it changes no file and says so.

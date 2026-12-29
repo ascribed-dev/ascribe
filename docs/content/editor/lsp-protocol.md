@@ -56,7 +56,7 @@ Each request names a document by its URI, as `textDocument`, and the server answ
 { "base": "main" }
 ```
 
-`base` is a branch, a tag, or a commit, compared from its merge base with `HEAD`, as [`ascribe diff`](../review/diff.md#cli-diff) compares. Without `base`, the default branch: the first of `origin/HEAD`, `origin/main`, `origin/master`, `main`, and `master`. `null` stops comparing and frees the base. Nothing runs `git` until a base is set.
+`base` is a branch, a tag, or a commit, compared from its merge base with `HEAD`, as [`ascribe diff`](../review/diff.md#cli-diff) compares. Without `base`, the default branch, as `ascribe diff` finds it. `null` stops comparing and frees the base. Nothing runs `git` until a base is set.
 
 ### `ascribe/review/changes`
 
@@ -142,6 +142,8 @@ Names, types, keys, pages, and the rest are checked against the project, and `as
 
 #### Insertions
 
+These write at an insertable line, except `nextPlaceholder`, which writes nothing: it moves the selection to the next placeholder, such as one an insertion left.
+
 | Action | Applies to | Its arguments | What it writes |
 |---|---|---|---|
 | `insertNote` | An insertable line | `type?`, `text?` | A note; without `text`, a placeholder |
@@ -183,7 +185,7 @@ These change a file other than the page. An action that applies to any of the pr
 |---|---|---|---|
 | `addGlossaryTerm` | Anywhere in a page | `term`, `definition`, `aliases?` (a list) | A section at the end of the first page `[glossary] pages` lists: the term as its heading, `@term` with the aliases, and the definition as its paragraph |
 | `promoteFeature` | Anywhere in a page | `key`, `spec` | The feature's `available` in `[features.<key>]` |
-| `newPage` | Any of the project's files | `type`, `title`, `folder?` (a folder in the content root, as a `file:` URI) | A new page, made by `ascribe_templates::start`: the type's template with its `title` set, or its frontmatter when it has none, with `type:` first. It's written in `folder` or the content root, named for the title, never over a file. `select` is the first thing the template left to fill in |
+| `newPage` | Any of the project's files | `type`, `title`, `folder?` (a folder in the content root, as a `file:` URI) | A new page, made by `ascribe_templates::start`: the type's template with its `title` set, or its frontmatter when it has none, with `type:` first in its frontmatter. It's written in `folder` or the content root, named for the title, never over a file. `select` is the first thing the template left to fill in |
 | `moveSection` | Any of the project's files | `folder` (a section's folder from the content root, ending in `/`), `before?` (a sibling section's folder; none for the end) | `ascribe.nav`'s `[[sections]]` with the section before `before` among its siblings: the siblings it didn't list are listed in the order they had, so nothing else moves |
 | `movePage` | Any of the project's files | `page` (a content path), `before?` (a page of the same section; none for the end) | The section's `pages`, listing its pages as they stood with `page` before `before`; its table is added, and its siblings', when the file doesn't list it |
 | `placePage` | Any of the project's files | `page` | `page` at the end of its section's `pages`, which leaves it out |

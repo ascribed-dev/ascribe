@@ -18,10 +18,12 @@ In the source's folder, the one `[sources.<name>]` in `ascribe.toml` names with 
 
 @snippet {lang=toml}: code:examples/tested/code/ascribe.examples.toml
 
-- **`include`** lists the files that are examples, by the same patterns as a source's `include`, from this folder. **`ignore`** takes back files `include` matches.
-- **`test`** is a line of shell that tests them. It runs in this folder, as written, with `sh`, or `cmd` on Windows.
-- **`[environment]`** names what a reader wants to know about where the test ran. Each entry has a `command` whose first line is kept, and a `label`, the key when it has none. The page shows the label and the first dotted number in the line: `node --version` prints `v24.9.0`, shown as "Node 24.9.0". The operating system and architecture are always recorded, and only the system is shown.
-- **`show-os = false`** leaves the operating system out of the page, for examples whose output is the same on every platform: "Tested with Node 24.9.0". The observation still records it. With no `[environment]` entries either, the page says "Tested".
+- **`include`** lists the files that are examples, and **`ignore`** takes some back.
+- **`test`** is the line of shell that tests them, run in this folder.
+- **`[environment]`** names what the page says the test ran with: `node --version` prints `v24.9.0`, shown as "Node 24.9.0".
+- **`show-os = false`** leaves the operating system out of what the page says.
+
+[The config's keys](../contracts/tested-examples.md#2-ascribeexamplestoml) has the rules for each.
 
 An expected output is an example like any other: show it with a second `@snippet`, and have the test compare the program's output with it.
 
@@ -34,7 +36,7 @@ A config below a source's root is read by no source, and [`examples-config-unrea
 
 ## 2. Run the test and commit what it records
 
-In the same folder, run [`ascribe observe`](sources.md#cli-observe). It names the commands it will run, asks before running them, runs them, and when the test passes, writes `examples.observations/default.toml`: where the test ran, and a hash of every example.
+In the same folder, run [`ascribe observe`](sources.md#cli-observe). It names the commands it will run, asks before running them, and when the test passes, writes `examples.observations/default.toml`: where the test ran, and a hash of every example.
 
 ```console
 $ ascribe observe
@@ -46,13 +48,9 @@ node --test test/greet.test.mjs passed.
 Wrote examples.observations/default.toml: 2 files, Node 24.9.0 on Linux.
 ```
 
-The config is a list of commands for your machine to run, so `ascribe observe` asks first: type `y` to run them, and anything else, or nothing, runs nothing and writes nothing. It asks only when its input is a terminal. With `--yes` it doesn't ask. In CI, a hook, or an agent's shell, where nobody is there to answer, it lists the commands and runs nothing unless given `--yes`, so pass it once you've read them.
+Type `y` to run them. Where nobody is there to answer, as in CI or an agent's shell, pass `--yes` once you've read them. Commit the observation with the code, as you would a lockfile.
 
-Commit the observation with the code, as you would a lockfile. When the test fails, nothing is written, and the old observation stays. When it replaces one, it says what changed since: the files added, removed, and changed, and the environment values that differ.
-
-Like [every command that writes](../command/index.md#commands-that-write), `ascribe observe` won't replace an observation git couldn't put back, one not committed yet, unless given `--force`, and says so before it runs anything. With `--dry-run`, it runs the test and says what it would write, and writes nothing.
-
-`ascribe observe` runs where the code is, so `ascribe` has to be installed there: with npm, or [without Node](../install.md#without-node) from Homebrew or the install script. Run it on a clean tree: the files are hashed after the test, as they are then.
+`ascribe observe` runs where the code is, so `ascribe` has to be installed there. [Its reference](sources.md#cli-observe) says what it does when the test fails, when it replaces an observation, and without a terminal.
 
 ## 3. Show the example
 
@@ -80,14 +78,14 @@ to = "docs/output/set-refused.txt"
 status = 1
 ```
 
-- **`command`** is a line of shell, run in this folder as `test` is. Only what it prints to standard output is saved. To save what it prints to standard error too, as a tool refusing something usually does, add `2>&1`, which works in `sh` and `cmd`. What it prints to standard error without that goes to the terminal.
-- **`to`** is the file it's saved to, from this folder. It's an example whatever `include` says, so the observation lists it, and a page that shows it says what it was tested with.
-- **`status`** is the exit status the command should end with, `0` when it's left out. Write `status = 1` for a command a page shows failing on purpose.
-- **`from`** lists the files the output depends on, by the same patterns as `include`: the part of a `@snippet` address after `<source>:`. The observation records their hashes, so when one changes, the saved output is stale without anything being run.
+- **`command`** is the line of shell to run. Add `2>&1` to save what it prints to standard error too, as a tool refusing something usually does.
+- **`to`** is the file it's saved to. It's an example, so a page that shows it says what it was tested with.
+- **`status`** is the exit status it should end with: write `status = 1` for a command a page shows failing on purpose.
+- **`from`** lists the files the output is made from, so a change to one makes it stale without anything being run.
 
-A config that only saves outputs needs neither `include` nor `test`.
+A config that only saves outputs needs neither `include` nor `test`. [`[[output]]`](../contracts/tested-examples.md#2-ascribeexamplestoml) has the rules for each key.
 
-`ascribe observe` lists the output commands with the others, and asks before running any of them. It runs each after the test, and saves what it printed only once every command has ended as expected: a command that ends with another status, or prints nothing, fails the run, and no output or observation is written. Then it says what it saved:
+`ascribe observe` runs the output commands after the test, and writes nothing unless each ends as expected. Then it says what it saved:
 
 ```console
 $ ascribe observe --yes
@@ -121,41 +119,17 @@ A saved output goes stale two ways, and each is caught a different way:
 
 ## Test under more than one environment
 
-Run `ascribe observe --name` once in each environment, and commit each observation. `--name node-22` writes `examples.observations/node-22.toml`; a name is lowercase words of letters and digits joined by `-`. Each observation is whole and separate, with its own environment and its own hashes, and running one doesn't touch another.
-
-```console
-$ ascribe observe --name node-22
-…
-Wrote examples.observations/node-22.toml: 2 files, Node 22.4.0 on Linux.
-```
-
-A page names every environment whose observation lists the file as it is: "Tested with Node 22.4.0 and 24.9.0 on Linux". Each entry is said once, with each of its values in version order, and the operating systems are merged the same way, "on Linux and macOS". Past three values, the line says how many there are and the lowest and highest: "Node, 5 versions from 18.20.0 to 24.9.0". The [JSON output](../contracts/tested-examples.md#6-in-the-json-output) has every one.
-
-`examples/tested` has two observations, `default` with the Node in the repository's `.nvmrc` and `node-22` with Node 22, and CI writes both again on every platform to compare their files with the committed ones.
-
-An observation nothing writes any more stays until you delete its file. It goes stale like any other, and a page doesn't name it.
+Run `ascribe observe --name node-22` in another environment, and commit each observation: a page names every environment whose observation is current, "Tested with Node 22.4.0 and 24.9.0 on Linux". [The tested line](../contracts/tested-examples.md#5-the-tested-line) says how they're merged. `ascribe model --section sources` says how many of each observation's files are as it found them.
 
 ## When an example changes
 
-An edit to an example, anywhere in the file, makes its observations out of date. A change to a file an example only calls, such as a library, doesn't: only the example files are compared. The page then drops the tested line, and `ascribe check` reports [`example-stale`](../checks/diagnostics/output-checks.md#ASC199) at each `@snippet` of the file, naming the folder to run `ascribe observe` in. It's a warning, so the pages still build, and `ascribe check --deny-warnings`, as [CI](../checks/ci.md#keep-tested-examples-tested) runs it, fails until the example is tested again. An example no observation lists reports `example-unobserved`, advice: it was never tested, so no tested line went missing. Run `ascribe observe` again and commit, and both clear.
+An edit to an example drops its tested line, though a change to a file it only calls, such as a library, doesn't, and `ascribe check` reports [`example-stale`](../checks/diagnostics/output-checks.md#ASC199) until you run `ascribe observe` again and commit. [An example's status](../contracts/tested-examples.md#4-an-examples-status) has each status and what reports it, and [CI](../checks/ci.md#keep-tested-examples-tested) has the checks to run.
 
-A project that wants a stale example to pass CI can set `example-stale = "advice"` in [`[checks]`](../content-model/checks.md#22-checks). With two observations, running one again brings the page back with that one's environment, and the other is still out of date until it's run again too: `ascribe model --section sources` says how many of each observation's files are as it found them.
-
-An example that's deleted or renamed without a second run leaves its observation listing a file that isn't there. `ascribe check` reports [`observation-file-missing`](../checks/diagnostics/output-checks.md#ASC202) at that line of the observation, naming the command that writes it again.
-
-In VS Code, both are on the `@snippet` line as you write, and a hover on the address says what the file was tested with, or why it says nothing, and which observations say so. The quick fix **Copy the command** copies the line that runs `ascribe observe` in the example's folder. The Project view's **Observe Examples**, a [task](../editor/settings.md#tasks) in a trusted workspace, runs it in the folder of each source with tested examples, where it asks in the terminal before running anything. When an observation is written, they follow without the page being edited. See [the editor](../editor/writing.md#hover).
-
-In the example itself, a code lens over each region a page shows says how many pages show it, "Shown in 1 page", and lists them, so you know which pages a change will change before you make it. See [Code files a page shows](../editor/writing.md#code-files-a-page-shows).
-
-To check before a commit that an observation still matches the folder, run `ascribe observe --check`, with `--name` for one other than `default`. It runs nothing, not the test and not the environment commands, and exits 1 when the observation is stale or missing, so a pre-commit hook can run it. A stale one's hashes are printed as a unified diff of the observation. It's stricter than the pages: a file the config's `include` no longer matches, or one that's gone, counts as a change, though the files still in the observation stay current until the next run.
+In VS Code, the problem is on the `@snippet` line as you write, and [a hover](../editor/writing.md#hover) on the address says what the file was tested with. Its quick fix [**Copy the command**](../editor/problems.md) copies the line that runs `ascribe observe` in the example's folder.
 
 ## When the code is in another repository
 
-For a [source in another repository](docs-repository.md), the config and the observation stay in the code's repository, beside the examples, and `ascribe observe` runs there. [`ascribe sources fetch`](sources.md#cli-sources-fetch) copies both into `sources/<name>/` with the files your snippets use, whatever the source's `include` says, and `ascribe.lock` lists them as it does every copy. The pages then say what each example was tested with, as they do for a folder in the same repository.
-
-- **An update says what changed.** When [`ascribe sources update`](sources.md#cli-sources-update) moves a pin, its summary names the examples that went stale (the file changed and its observation didn't follow), the ones the new observation doesn't list, and the ones tested again. The [update pull request](docs-repository.md#the-update-pull-request) carries the same lines.
-- **The fix is in the code's repository.** `example-stale` and `example-unobserved` say so: run `ascribe observe` there and commit, and the next update brings the observation here.
-- **Nothing here runs the config.** Its `test` and commands are read as text and never run, and `ascribe observe` refuses to run in `sources/<name>/`.
+The config and its observations stay in the code's repository, and `ascribe observe` runs there; the docs' copies bring them here. See [Tested examples in another repository](docs-repository.md#tested-examples).
 
 ## What it doesn't do yet
 
