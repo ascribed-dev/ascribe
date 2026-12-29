@@ -2128,6 +2128,9 @@ fn page_types() {
     const TEAM: &str = "team = { type = \"enum(docs, platform, support)\", role = \"owner\" }\n";
     const TYPES: &str = "\n[types.how-to.frontmatter]\n\
         audience = { type = \"enum(admin, developer)\", default = \"developer\" }\n\n[types.reference]\n";
+    // `team:` goes after `title:`, where the guide's step 4 adds it, so the
+    // line numbers in the snippets are the ones a reader gets.
+    let with_team = |page: &str, team: &str| page.replacen('\n', &format!("\nteam: {team}\n"), 1);
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     let check = |name: &str, code: i32| {
@@ -2158,19 +2161,19 @@ fn page_types() {
     write(
         root,
         "docs/install.md",
-        &format!("---\ntype: how-to\nteam: platform\n{INSTALL}"),
+        &format!("---\ntype: how-to\n{}", with_team(INSTALL, "platform")),
     );
     write(
         root,
         "docs/api.md",
-        &format!("---\ntype: reference\nteam: writers\n{API}"),
+        &format!("---\ntype: reference\n{}", with_team(API, "writers")),
     );
     check("page-types-not-listed.txt", 1);
 
     write(
         root,
         "docs/api.md",
-        &format!("---\ntype: reference\nteam: docs\n{API}"),
+        &format!("---\ntype: reference\n{}", with_team(API, "docs")),
     );
     check("page-types-checked.txt", 0);
     expect(

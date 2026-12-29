@@ -271,7 +271,7 @@
 
 **Fix:** Remove the field from the type. Every page accepts it already, with the meaning the specification gives it. Every page type has `title` as a required string: declare it only to set `inline` or `phrases`.
 
-**Read more:** [Page types](../content-model/index.md#41-page-types) in the `ascribe.toml` reference.
+**Read more:** [Page types](../content-model/types.md#41-page-types) in the `ascribe.toml` reference.
 
 ### ASC075 `model-type-syntax`
 @id {permalink=true}: ASC075
@@ -285,7 +285,7 @@
 
 **Fix:** Fix the type. The types are `string`, `number`, `boolean`, `date`, `enum(a, b)`, `list(T)`, and, for attributes, `set(T)`; a `?` at the end makes one optional.
 
-**Read more:** [Short form](../content-model/index.md#51-short-form) in the `ascribe.toml` reference.
+**Read more:** [Short form](../content-model/types.md#51-short-form) in the `ascribe.toml` reference.
 
 ### ASC076 `model-type-fields`
 @id {permalink=true}: ASC076
@@ -299,7 +299,7 @@
 
 **Fix:** Give an `object` field its `fields`, or remove `fields` from a field that isn't an object.
 
-**Read more:** [Table form](../content-model/index.md#52-table-form) in the `ascribe.toml` reference.
+**Read more:** [Table form](../content-model/types.md#52-table-form) in the `ascribe.toml` reference.
 
 ### ASC077 `model-enum-values`
 @id {permalink=true}: ASC077
@@ -313,7 +313,7 @@
 
 **Fix:** List the enumeration's values once each, in `enum(a, b)` or in `values`, not both.
 
-**Read more:** [Short form](../content-model/index.md#51-short-form) in the `ascribe.toml` reference.
+**Read more:** [Short form](../content-model/types.md#51-short-form) in the `ascribe.toml` reference.
 
 ### ASC078 `model-set-token`
 @id {permalink=true}: ASC078
@@ -327,7 +327,7 @@
 
 **Fix:** Remove spaces and the characters `,` `|` `{` `}` `=` `"` from the value, or make the attribute a single value instead of a set.
 
-**Read more:** [Short form](../content-model/index.md#51-short-form) in the `ascribe.toml` reference.
+**Read more:** [Short form](../content-model/types.md#51-short-form) in the `ascribe.toml` reference.
 
 ### ASC079 `model-default-type`
 @id {permalink=true}: ASC079
@@ -341,7 +341,7 @@
 
 **Fix:** Give a default of the field's type.
 
-**Read more:** [Table form](../content-model/index.md#52-table-form) in the `ascribe.toml` reference.
+**Read more:** [Table form](../content-model/types.md#52-table-form) in the `ascribe.toml` reference.
 
 ### ASC080 `model-phrases-field-type`
 @id {permalink=true}: ASC080
@@ -397,7 +397,7 @@
 
 **Fix:** Remove `inline`, or set it to "code" on a string field of a page type's `frontmatter`.
 
-**Read more:** [Code in a field](../content-model/index.md#53-code-in-a-field) in the `ascribe.toml` reference.
+**Read more:** [Code in a field](../content-model/types.md#53-code-in-a-field) in the `ascribe.toml` reference.
 
 ### ASC148 `model-field-role`
 @id {permalink=true}: ASC148
@@ -411,7 +411,7 @@
 
 **Fix:** Give `role = "description"` to one string field of a page type's `frontmatter`, `role = "recheck-date"` to one date field, and `role = "owner"` to one string or enum field, or remove `role`. A type has at most one field with each role, and only a page type's top-level fields have roles.
 
-**Read more:** [Field roles](../content-model/index.md#54-field-roles) in the `ascribe.toml` reference.
+**Read more:** [Field roles](../content-model/types.md#54-field-roles) in the `ascribe.toml` reference.
 
 ### ASC193 `model-type-file`
 @id {permalink=true}: ASC193
@@ -425,7 +425,7 @@
 
 **Fix:** Name a file by its path from the folder ascribe.toml is in, with its name's case as it is on disk, outside the output folder: `template = "templates/how-to.md"`. A template goes outside the content root too, since it would be read as a page there and its placeholders would fail the check; in the content root, a file in a folder whose name starts with `.`, such as `docs/.templates/`, or one `[project] exclude` leaves out isn't read as a page, so a type can name it. A guide, a type's or `[project]`'s, may be a page in the content root, checked and published as any other, but not a fragment, a file whose name or a folder's on the way starts with `_` or that `[fragments]` matches, since a guide is read whole: name a page, or leave the guide out with `[project] exclude`.
 
-**Read more:** [Page types](../content-model/index.md#41-page-types) in the `ascribe.toml` reference.
+**Read more:** [Page types](../content-model/types.md#41-page-types) in the `ascribe.toml` reference.
 
 ### ASC194 `model-type-template`
 @id {permalink=true}: ASC194
@@ -439,7 +439,7 @@
 
 **Fix:** Fix the template so it reads as a page: valid YAML between its `---` lines, and no error in its Ascribe syntax. A template is read when the content model loads, so a problem in it is reported once, here, and not on every page made from it. A type that names no `template` and no `guide` takes them from `templates/templates.lock`, which `ascribe templates eject` writes: put back a file it gives (`ascribe templates status` says what's changed), or name the type's own `template` and `guide`.
 
-**Read more:** [Page types](../content-model/index.md#41-page-types) in the `ascribe.toml` reference.
+**Read more:** [Page types](../content-model/types.md#41-page-types) in the `ascribe.toml` reference.
 
 ## Dimensions, names, lifecycle states, notes, and features
 

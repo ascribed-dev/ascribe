@@ -104,6 +104,10 @@
             "label": "Define your page types and fields"
           },
           {
+            "href": "/docs/content-model/types/",
+            "label": "Page types and fields"
+          },
+          {
             "href": "/docs/content-model/content/",
             "label": "What pages hold"
           },
@@ -469,6 +473,14 @@
           {
             "href": "/docs/publishing/redirects/",
             "label": "Keep the addresses you've published"
+          },
+          {
+            "href": "/docs/publishing/routing-settings/",
+            "label": "Change a routing setting"
+          },
+          {
+            "href": "/docs/publishing/addresses-file/",
+            "label": "ascribe.addresses and the address check"
           },
           {
             "href": "/docs/publishing/addresses/",
