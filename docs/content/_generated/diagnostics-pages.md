@@ -343,7 +343,7 @@
 
 **Fix:** Fix the key's spelling or remove it, or declare the field in the page type's `frontmatter` (`[fragments.frontmatter]` for a fragment).
 
-**Read more:** [Frontmatter values](../content-model/index.md#42-frontmatter-values) in the `ascribe.toml` reference.
+**Read more:** [Frontmatter values](../content-model/types.md#42-frontmatter-values) in the `ascribe.toml` reference.
 
 ### ASC048 `frontmatter-missing-field`
 @id {permalink=true}: ASC048
@@ -357,7 +357,7 @@
 
 **Fix:** Add the field to the page's frontmatter, or give it a default in the page type. A page with no `title` that opens with a level-1 heading has a fix that makes the heading its title; a heading with code marks has it only when `title` reads them (`inline = "code"`), and one with emphasis or a link has none.
 
-**Read more:** [Frontmatter values](../content-model/index.md#42-frontmatter-values) in the `ascribe.toml` reference.
+**Read more:** [Frontmatter values](../content-model/types.md#42-frontmatter-values) in the `ascribe.toml` reference.
 
 ### ASC049 `frontmatter-type-mismatch`
 @id {permalink=true}: ASC049
@@ -371,7 +371,7 @@
 
 **Fix:** Give a value of the field's type. Quote a string that YAML would read as something else: `version: "3.10"`.
 
-**Read more:** [Frontmatter values](../content-model/index.md#42-frontmatter-values) in the `ascribe.toml` reference.
+**Read more:** [Frontmatter values](../content-model/types.md#42-frontmatter-values) in the `ascribe.toml` reference.
 
 ### ASC050 `frontmatter-reserved-in-fragment`
 @id {permalink=true}: ASC050
@@ -385,7 +385,7 @@
 
 **Fix:** Remove the key from the fragment's frontmatter. Use `@available` or `@variant` in the fragment's content, or set the key on the pages that include it. If the file was meant to be a page of its own, make it one: a file is a fragment because its name, or a folder's, starts with `_`, or because a `[fragments]` pattern matches it, and the message says which. A page with `listing: unlisted` is kept out of the sidebar and the lists, if that's why it was made a fragment.
 
-**Read more:** [Fragments](../content-model/index.md#43-fragments) in the `ascribe.toml` reference.
+**Read more:** [Fragments](../content-model/types.md#43-fragments) in the `ascribe.toml` reference.
 
 ### ASC122 `frontmatter-syntax`
 @id {permalink=true}: ASC122
@@ -427,7 +427,7 @@
 
 **Fix:** Add `type:` to the page's frontmatter, naming one of the page types `ascribe.toml` declares, such as `type: how-to`. A page's type says which fields its frontmatter has, and which template and guide it's written from. In the editor, a quick fix adds each type.
 
-**Read more:** [Page types](../content-model/index.md#41-page-types) in the `ascribe.toml` reference.
+**Read more:** [Page types](../content-model/types.md#41-page-types) in the `ascribe.toml` reference.
 
 ### ASC197 `content-type-unknown`
 @id {permalink=true}: ASC197
@@ -441,7 +441,7 @@
 
 **Fix:** Name one of the page types `ascribe.toml` declares, spelled as it is there, or declare the type in `[types.<name>]`. A project that declares no types has no `type` on its pages: remove it.
 
-**Read more:** [Page types](../content-model/index.md#41-page-types) in the `ascribe.toml` reference.
+**Read more:** [Page types](../content-model/types.md#41-page-types) in the `ascribe.toml` reference.
 
 ### ASC216 `replaces-not-a-page`
 @id {permalink=true}: ASC216
@@ -525,7 +525,7 @@
 
 **Fix:** Narrow the patterns so each page matches the `paths` of one type, or give the page `type:` in its frontmatter, which a type's `paths` never replace. Until then the page has no type, and its fields aren't checked.
 
-**Read more:** [A page's type by path](../content-model/index.md#a-pages-type-by-path) in the `ascribe.toml` reference.
+**Read more:** [A page's type by path](../content-model/types.md#a-pages-type-by-path) in the `ascribe.toml` reference.
 
 ## Lists
 

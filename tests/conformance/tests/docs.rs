@@ -912,7 +912,7 @@ const SETTINGS_TABLES: &[SettingsTable] = &[
     },
     SettingsTable {
         name: "content-model-fields.md",
-        page: "content-model/index.md",
+        page: "content-model/types.md",
         table: ascribe_model::settings::FIELD_TABLE,
         keys: &[],
         releases: false,

@@ -11,7 +11,7 @@ description: "The This page view in the Ascribe sidebar in VS Code: what's known
 
 Only About starts open. The other headers say whether to open them: Health's count of the rows that warn, such as "2 rows warn", Connections' heading, and Memos' "none". The view's badge shows Health's count, so you see it with This page collapsed or Health closed. Its badge goes when you move to another page while the view is collapsed, until you open it again.
 
-The head at the top shows the page's title, its type ("fragment" for a fragment), and its path, so About doesn't say them again. The title draws its code spans as code where its type's `title` field reads them ([`inline = "code"`](../content-model/index.md#53-code-in-a-field)).
+The head at the top shows the page's title, its type ("fragment" for a fragment), and its path, so About doesn't say them again. The title draws its code spans as code where its type's `title` field reads them ([`inline = "code"`](../content-model/types.md#53-code-in-a-field)).
 
 ## Which page it shows
 
@@ -65,7 +65,7 @@ Each row says its state first, in the warning color, and only when there's somet
 
 - **Problems** is VS Code's problems for the page, counted as the status bar counts them, leaving out a severity there's none of. Its filter's **Show Active File Only** keeps the Problems panel to the page. Its tooltip says the count in words, such as "2 errors and 1 warning" or "1 warning and advice on 2 lines", and so does a screen reader.
 - **Description** is shown "missing" where [`page-description-missing`](../checks/diagnostics/content-checks.md#ASC150) reports the page. Its length is its field's default's when the page leaves the field out or empty. It's measured against the 300 characters its line in `llms.txt` reads best under, when the project publishes one, and led by "too long", with a warning, only where [`description-too-long`](../checks/diagnostics/output-checks.md#ASC163) reports it.
-- **Recheck** comes from the field with the [`recheck-date` role](../content-model/index.md#54-field-roles), as [`recheck-overdue`](../checks/diagnostics/content-checks.md#ASC153) compares it with today, with a warning only where that check reports the page.
+- **Recheck** comes from the field with the [`recheck-date` role](../content-model/types.md#54-field-roles), as [`recheck-overdue`](../checks/diagnostics/content-checks.md#ASC153) compares it with today, with a warning only where that check reports the page.
 - **Size** is the page's Markdown in the build where it's largest, measured as [`page-size`](../content-model/checks.md#22-checks) measures it. It's shown always, so a page is seen growing toward the limit, and led by "too large" once it reaches it.
 - **Example** is each tested example a `@snippet` of the page shows: its state first, tested, changed since it was tested, or not tested, then its address, what it was tested with, and the heading it's under.
 

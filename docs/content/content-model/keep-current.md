@@ -11,7 +11,7 @@ This guide adds the two fields, shows where an overdue page is reported, and run
 ## Add the two fields
 
 @steps
-1. In `ascribe.toml`, add an `owner` field and a `recheck-date` field to the frontmatter of the page types you want to keep current. A field named for its [role](index.md#54-field-roles) has it, so these names need nothing more:
+1. In `ascribe.toml`, add an `owner` field and a `recheck-date` field to the frontmatter of the page types you want to keep current. A field named for its [role](types.md#54-field-roles) has it, so these names need nothing more:
 
    ```toml
    [types.page.frontmatter]
@@ -34,7 +34,7 @@ This guide adds the two fields, shows where an overdue page is reported, and run
    ---
    ```
 
-A field of another name, such as one your pages already have, takes the role with `role`: `team = { type = "string?", role = "owner" }`. [Field roles](index.md#54-field-roles) has the rules.
+A field of another name, such as one your pages already have, takes the role with `role`: `team = { type = "string?", role = "owner" }`. [Field roles](types.md#54-field-roles) has the rules.
 
 ## See the overdue pages
 
@@ -130,6 +130,6 @@ jobs:
 
 ## See also
 
-- [Field roles](index.md#54-field-roles): the rules for `owner`, `recheck-date`, and `description`.
+- [Field roles](types.md#54-field-roles): the rules for `owner`, `recheck-date`, and `description`.
 - [`recheck-overdue`](../checks/diagnostics/content-checks.md#ASC153): the check, and acknowledging it on a page that's meant to stay as it is.
 - [The project report](../checks/report.md): every section of `ascribe report`, and acting on each.

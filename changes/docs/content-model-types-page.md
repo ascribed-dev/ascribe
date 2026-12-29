@@ -1,0 +1,1 @@
+- **The page types and field types have a page of their own.** `[types.<name>]`, `[fragments]`, and the field types moved off the `ascribe.toml` reference, with a heading for each part of a page type. See [`ascribe.toml`: page types and fields](docs/content/content-model/types.md).

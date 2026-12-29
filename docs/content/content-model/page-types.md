@@ -6,7 +6,7 @@ description: Turn a project's pages into kinds of page, each with the frontmatte
 
 A page type says what a kind of page has in its frontmatter: a how-to names the team that owns it and who it's for, a reference only the team. Once `ascribe.toml` declares the types, every page names its own, and `ascribe check` reports each page that's missing a field its type needs, or has a value its type doesn't allow. The editor reads the same types, so it offers them when you write a page's `type:`, and reports the same problems as you type.
 
-This guide takes a project from the one type every project starts with to two types that share some of their fields. It's for whoever decides what a project's pages hold, in a project that has pages already, as [Getting started](../getting-started.md) or [Bring existing docs to Ascribe](../existing-docs.md) sets one up. Every key it uses is in the [`ascribe.toml` reference](index.md#4-typesname-and-fragments).
+This guide takes a project from the one type every project starts with to two types that share some of their fields. It's for whoever decides what a project's pages hold, in a project that has pages already, as [Getting started](../getting-started.md) or [Bring existing docs to Ascribe](../existing-docs.md) sets one up. Every key it uses is in the [`ascribe.toml` reference](types.md#4-typesname-and-fragments).
 
 ## Where a project starts
 
@@ -162,7 +162,7 @@ In VS Code, hovering a frontmatter key in a page says the same for that field. `
 
 ## See also
 
-- [`[types.<name>]` and `[fragments]`](index.md#4-typesname-and-fragments): every key a type has, and the rules.
-- [Field and attribute types](index.md#5-field-and-attribute-types): every type a field can have, and the [field roles](index.md#54-field-roles).
+- [`[types.<name>]` and `[fragments]`](types.md#4-typesname-and-fragments): every key a type has, and the rules.
+- [Field and attribute types](types.md#5-field-and-attribute-types): every type a field can have, and the [field roles](types.md#54-field-roles).
 - [Page templates](../templates/index.md): a template and a guide for each type, and starting a page from one.
 - [Frontmatter](../writing/frontmatter.md): what a page writes at its top.
