@@ -61,7 +61,7 @@ Only pages the build publishes are written (SPEC §9.3); fragments never are.
 
 A folder's `index.md`, whose entry id is the folder's, is written as the folder's name with `.md` (`tips/index.md` is `tips.md`), and the root `index.md` stays `index.md`.
 
-Each of these pages opens with a blockquote pointing at `llms.txt`. After the page's title, and its availability line when it has one, comes a blockquote saying what the page is for: its page type with its first letter capitalized, then ` · ` and its description, the field its type marks `role = "description"`, as plain text on one line, as `llms.txt` shows it: `> Reference · Every option of ascribe.toml.` A page of the implicit `page` type, in a project that declares no types, has the description alone, a page without a description the type alone, and a page with neither no blockquote (decision #1028).
+Each of these pages opens with the blockquote `> For the complete documentation index, see [llms.txt](<url>).` and a blank line, `<url>` being `llms.txt`'s absolute URL. After the page's title, and its availability line when it has one, comes a blockquote saying what the page is for: its page type with its first letter capitalized, then ` · ` and its description, the field its type marks `role = "description"`, as plain text on one line, as `llms.txt` shows it: `> Reference · Every option of ascribe.toml.` A page of the implicit `page` type, in a project that declares no types, has the description alone, a page without a description the type alone, and a page with neither no blockquote (decision #1028).
 
 For a project with `[releases]`, the opening blockquote, and the summary of each `llms.txt`, ends with the releases the build describes, each target by its label. A project without `[releases]` writes neither.
 
@@ -76,7 +76,17 @@ A link in these pages to a page the build publishes, a glossary link included:
 
 A link out of a line of a versioned build, a link to an operation, and the sections in `_ascribe/help.json` ([§1.7](output-layout/help.md#17-the-help-file)) keep the HTML address, as the `plain` output without agents does (decision #1023).
 
-Beside the pages it holds `llms.txt`, and one `<folder>/llms.txt` per section when the index is split ([content-model.md §15](content-model/output.md#15-consumer)); both are `generated` in the manifest. Every asset the pages use is under `_ascribe/files/`, mirroring its source path, with its `url` in the manifest. The `site` and `json` roots don't change.
+Beside the pages it holds `llms.txt`, and one `<folder>/llms.txt` per section when the index is split; both are `generated` in the manifest. `llms.txt` is the index of every page the build publishes and offers, in the sections of the build's navigation (the [navigation contract](navigation.md)):
+
+- It's `# <name>`, a blank line, `> <summary>`, then a section each, `## <heading>` followed by a line per page, `- [<title>](<url>)` or `- [<title>](<url>): <description>`, with `<url>` the absolute URL of the page's Markdown.
+- `<name>` and `<summary>` are the title and description of the page whose entry id is `index`; without one, the site's host and a fixed sentence.
+- `<title>` is the page's title, never its `nav-label`. A page's description is the field its type marks `role = "description"` ([content-model.md §5.4](content-model.md#54-field-roles)), as plain text on one line (its Markdown's text: a link is its text).
+- The first section is the content root's own page and its pages, in order, headed by the root's label, "Start" unless `ascribe.nav` gives another; a page beside a top folder with its name isn't among them, but first in that folder's section.
+- Then each top section, in order, with its own page first and its nested sections' pages folded in, in reading order, headed by its `label` from `ascribe.nav`, else its own page's title, else the folder's name with `-` and `_` as spaces and its first letter capitalized. A section with no page to list is left out.
+
+When `llms.txt` would be longer than 50,000 characters, it's split: the root file keeps the header and the root's section, and adds `## Sections` with a line per top section linking to `<segment>/llms.txt`, `<segment>` being the first segment of its pages' entry ids, described by its own page's description or "N pages". Each `<segment>/llms.txt` is a whole index of its own: the section's heading as its name, its own page's description (or a sentence naming the site and the section) as its summary, and the section. A file still over the limit is written, and `ascribe check` reports it (`llms-section-large`).
+
+Every asset the pages use is under `_ascribe/files/`, mirroring its source path, linked by absolute URL, with its `url` in the manifest. The `site` and `json` roots don't change.
 
 Assets go where the [asset contract §3](assets.md#3-where-copies-go) puts them: at their mirrored path, or, for links in the site output, under `_ascribe/files/`.
 

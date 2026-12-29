@@ -20,12 +20,7 @@ Each page's document is a JSON object, whose schema is [`schemas/json-page.schem
 
 ## 2. Rules
 
-The [JSON report contract](json-reports.md)'s rules hold here too:
-
-- `schema_version`, `2`, changes only when a field is removed or changes meaning. Fields can be added without a new version, so **ignore fields you don't know**. The schema allows fields it doesn't list.
-- A field whose values are a fixed set of names, such as a block's `type`, may gain a value without a new version. A reader skips a block or an inline whose `type` it doesn't know.
-- A field the schema doesn't list as required is left out when it has no value. A required field that can be `null` is always written.
-- Keys are snake_case, and so are the names a field's values are.
+The [JSON report contract](json-reports.md)'s rules hold here too, and its `schema_version` is `2`. One rule says more here: a reader skips a block or an inline whose `type` it doesn't know, since a block's `type` may gain a value without a new version.
 
 A **span** is `[start, end]`, counted in UTF-8 bytes from the start of the file, frontmatter included. **Lines** count from 1. Every `file` is a path relative to the content root, so a tool can point back at the source.
 

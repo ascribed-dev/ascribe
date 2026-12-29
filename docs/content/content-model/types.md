@@ -17,19 +17,9 @@ These sections of `ascribe.toml` say what pages are: the page types and the fron
 
 Every page type has `title`, a required `string` field, whether it declares it or not. It's the page's title everywhere Ascribe needs one: an empty link to the page shows it as its text, for one ([SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)). Declaring it, in `[frontmatter]` or in a type's own `frontmatter`, changes only how it's read: it can accept [phrases](content.md#phrases), and code spans (§5.3). A declared `title` that's optional, has a default, or isn't a string is an error at the field (`model-field-reserved`).
 
-**Reserved keys.** These are reserved frontmatter keys. Any page can use them, whatever its type says, and each means what the table says; a type, or `[frontmatter]`, that declares one is an error (`model-field-reserved`).
+**Reserved keys.** These are reserved frontmatter keys. Any page can use them, whatever its type says, and each means what the table says ([SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)); a type, or `[frontmatter]`, that declares one is an error (`model-field-reserved`).
 
-| Key | What it is |
-|---|---|
-| `type` | The page's [page type](#4-typesname-and-fragments) |
-| `available` | Where the page applies, and its lifecycle state, as [`@available`](../writing/directives/available.md) says for a section ([SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)) |
-| `variant` | The dimension values a [whole-page variant](../writing/frontmatter.md#whole-page-variants) is for ([SPEC §4.3]({repo}/blob/main/SPEC.md#43-variant)) |
-| `permalink` | A page's [permalink](../writing/frontmatter.md#a-pages-permalink) ([SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)) |
-| `listing` | [Listing a page](#listing-a-page), below |
-| `replaces` | The page [a page replaces](../writing/frontmatter.md#a-page-that-replaces-another) ([SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)) |
-| `nav-label` | A page's name in the sidebar and the previous and next links ([SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)) |
-| `draft` | Whether the page is a [draft](../writing/frontmatter.md#a-draft), which no build publishes ([SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)) |
-| `intended` | [Acknowledges a check's problem](../writing/directives/intended.md) ([SPEC §4.9]({repo}/blob/main/SPEC.md#49-intended)), on a page or a fragment |
+@include: ../_fragments/reserved-keys.md
 
 A page type can't declare `formatted`, where the site output writes the formatted form of fields that set `inline` (§5.3), or `source`, where it writes each page's path for a layout's edit link (`model-field-reserved`). With the `astro` profile, it can't declare `slug` either, which Astro keeps for itself. Which of these keys a site's generated schemas include is in the [format contract](../contracts/content-model.md#4-typesname-and-fragments).
 

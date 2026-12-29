@@ -32,7 +32,7 @@ pnpm exec ascribe --version
 
 `@ascribed/cli` installs the `ascribe` binary for your platform, and pins its version for everyone who works on the project, and for CI. The latest release is {version}. To install it another way, such as without Node, see [Install Ascribe](install.md).
 
-@note: The docs write every command as `ascribe`. With `@ascribed/cli` in your project, as here, run it as `npx ascribe` (`pnpm exec ascribe` with pnpm); with the binary on your path, as `ascribe`.
+@include: _fragments/commands-as-ascribe.md
 
 ## Install the editor
 

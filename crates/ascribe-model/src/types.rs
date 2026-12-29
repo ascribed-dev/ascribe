@@ -210,10 +210,9 @@ pub(crate) fn is_calendar_date(s: &str) -> bool {
 ///   field is close;
 /// - `frontmatter-missing-field`;
 /// - `frontmatter-type-mismatch`;
-/// - `frontmatter-reserved-in-fragment`, for a page's reserved keys
-///   (`available`, `variant`, `permalink`, `listing`, `replaces`, `type`,
-///   and `nav-label`) in a fragment. On a page, those keys are accepted here; their values are
-///   checked elsewhere (SPEC §4.3).
+/// - `frontmatter-reserved-in-fragment`, for a key SPEC §2.1 reserves, other
+///   than `intended`, in a fragment (SPEC §2.2). On a page, the reserved keys
+///   are accepted here; their values are checked elsewhere.
 ///
 /// Choosing which schema applies to a page is [`crate::ContentModel::type_of`].
 pub fn validate_frontmatter(schema: &FrontmatterSchema, value: &Value, at: Location) -> Vec<Issue> {

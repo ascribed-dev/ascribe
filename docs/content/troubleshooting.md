@@ -31,7 +31,7 @@ On Linux, `ascribe` stops before it runs, with a message that a version of `GLIB
 
 **Cause.** Ascribe's Linux binaries need glibc {glibc} or later, and the system is older. A distribution built on musl, such as Alpine, has no glibc at all.
 
-**Solution.** Run `ascribe` on a system with glibc {glibc} or later. In CI or a container, use a newer image, such as a current Debian or Ubuntu one. The build images of Netlify, Vercel, Cloudflare Pages, and AWS Amplify all have it ([Platforms](install.md#platforms)).
+**Solution.** Run `ascribe` on a system with glibc {glibc} or later. In CI or a container, use a newer image, such as a current Debian or Ubuntu one. [Platforms](install.md#platforms) names the hosts whose build images have it.
 
 ## ASC257 in CI: the addresses weren't compared
 @id: addresses-base-unreadable

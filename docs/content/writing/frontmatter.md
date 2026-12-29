@@ -4,7 +4,7 @@ title: Frontmatter
 description: "Pages and fragments, and the keys a file's frontmatter takes: the reserved ones, and those its page type declares."
 ---
 
-A file may start with YAML frontmatter between `---` lines. Its page type in `ascribe.toml` says which keys it takes, and every page takes a `title` ([`[types.<name>]`](../content-model/types.md#4-typesname-and-fragments)). Nine keys more are reserved: every page takes them, whatever its type, and no type can declare them. The [Ascribe specification]({repo}/blob/main/SPEC.md#21-files) has the exact rules.
+A file may start with YAML frontmatter between `---` lines. Its page type in `ascribe.toml` says which keys it takes, and every page takes a `title` ([`[types.<name>]`](../content-model/types.md#4-typesname-and-fragments)). Every page also takes the [reserved keys](#reserved-keys), whatever its type, and no type can declare them. The [Ascribe specification]({repo}/blob/main/SPEC.md#21-files) has the exact rules.
 
 ```markdown
 ---
@@ -29,17 +29,7 @@ A file still in a merge conflict, with the `<<<<<<<`, `=======`, and `>>>>>>>` l
 
 ## Reserved keys
 
-| Key | Its value | Says |
-|---|---|---|
-| `type` | A page type's name | [What type the page is](frontmatter.md#a-pages-type) |
-| `available` | An availability spec | Where the page applies, as [`@available`](directives/available.md) does for a section |
-| `variant` | A mapping of dimensions to values | Which [variant](frontmatter.md#whole-page-variants) of a page it is |
-| `permalink` | A name | The page's [permalink](frontmatter.md#a-pages-permalink) |
-| `listing` | `listed`, `unquoted`, or `unlisted` | Whether readers that aren't people are offered the page: [how a page is listed](../publishing/index.md#how-a-page-is-listed) |
-| `replaces` | A link to a page | The page [it takes the place of](frontmatter.md#a-page-that-replaces-another) |
-| `nav-label` | A string on one line | The page's [name in the sidebar](../navigation/index.md#a-page-s-label) and the previous and next links, when it's shorter than the title |
-| `draft` | `true` or `false` | Whether the page is a [draft](frontmatter.md#a-draft), which no build publishes |
-| `intended` | A list of `check` and `reason` | A check's problem in the page or fragment that's [intended](directives/intended.md) |
+@include: ../_fragments/reserved-keys.md
 
 ## A page's type
 

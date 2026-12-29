@@ -142,7 +142,7 @@ Once the file reads, `ascribe check` and the editor hold it to the project. Each
 | Problem | Severity | When |
 |---|---|---|
 | [`nav-page-unknown`](../checks/diagnostics/sources.md#ASC231) | error | A `pages` entry isn't a page in the section's folder. |
-| [`nav-folder-unknown`](../checks/diagnostics/sources.md#ASC232) | error | A `folder` is close to a section's folder, or is a folder of fragments. |
+| [`nav-folder-unknown`](../checks/diagnostics/sources.md#ASC232) | error | A `folder` isn't a section, but is close to one's name, or is a folder of fragments. |
 | [`nav-section-empty`](../checks/diagnostics/project-checks.md#ASC319) | advice | A `folder` has no pages, so builds leave the section out. |
 | [`nav-duplicate`](../checks/diagnostics/sources.md#ASC233) | error | A folder is listed twice, or a page named twice in one `pages`; only the first counts. |
 | [`nav-part-unknown`](../checks/diagnostics/sources.md#ASC323) | error | A `part` names no part's `label`. |
