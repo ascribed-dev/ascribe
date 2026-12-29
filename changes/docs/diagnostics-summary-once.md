@@ -1,0 +1,1 @@
+- **The diagnostics reference writes each entry's summary once.** Its **When** paragraph is the summary now, and the longest **Fix** texts, which `ascribe explain` prints too, start with what to do. See [Diagnostics](docs/content/checks/diagnostics.md).

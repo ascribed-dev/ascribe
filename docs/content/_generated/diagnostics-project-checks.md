@@ -3,10 +3,10 @@
 
 ### ASC154 `page-orphan`
 @id {permalink=true}: ASC154
-@summary: No other page the build publishes links to the page or includes it. Index pages (`index.md`), and a build's only page, aren't reported. The message says what reaches the page: only the sidebar, or, for a page that's `unlisted`, nothing but its address.
 
 [Advice](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) in the page's `intended` frontmatter · [SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)
 
+@summary
 **When:** No other page the build publishes links to the page or includes it. Index pages (`index.md`), and a build's only page, aren't reported. The message says what reaches the page: only the sidebar, or, for a page that's `unlisted`, nothing but its address.
 
 **Message:** no other page links to this page or includes it, so readers reach it only through the sidebar
@@ -17,10 +17,10 @@
 
 ### ASC155 `fragment-unused`
 @id {permalink=true}: ASC155
-@summary: No file includes the fragment.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) in the page's `intended` frontmatter · [SPEC §4.2]({repo}/blob/main/SPEC.md#42-include)
 
+@summary
 **When:** No file includes the fragment.
 
 **Message:** no file includes this fragment, so nothing publishes it
@@ -31,10 +31,10 @@
 
 ### ASC156 `phrase-unused`
 @id {permalink=true}: ASC156
-@summary: No file writes the phrase, in its text or in a frontmatter field that takes phrases.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) in `[[intended]]` · [SPEC §5.1]({repo}/blob/main/SPEC.md#51-phrases)
 
+@summary
 **When:** No file writes the phrase, in its text or in a frontmatter field that takes phrases.
 
 **Message:** no file uses the phrase `{key}`
@@ -45,10 +45,10 @@
 
 ### ASC157 `feature-unused`
 @id {permalink=true}: ASC157
-@summary: No availability spec names the feature: no `@available`, table row's `available`, or page's `available`.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) in `[[intended]]` · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
+@summary
 **When:** No availability spec names the feature: no `@available`, table row's `available`, or page's `available`.
 
 **Message:** no file uses the feature `{key}`
@@ -59,10 +59,10 @@
 
 ### ASC158 `glossary-term-unused`
 @id {permalink=true}: ASC158
-@summary: The term, and each of its aliases, appears in no other page's prose, and no link names its heading.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) with `@intended` above the block, or under the heading for a heading · [SPEC §5.4]({repo}/blob/main/SPEC.md#54-glossary-terms)
 
+@summary
 **When:** The term, and each of its aliases, appears in no other page's prose, and no link names its heading.
 
 **Message:** the glossary term `{term}` appears in no other file's prose, and no link names its heading, so it's never linked
@@ -87,10 +87,10 @@
 
 ### ASC160 `image-large`
 @id {permalink=true}: ASC160
-@summary: An image file under the content root is larger than the limit: 500 KB, or `[checks.image-large] limit`.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) in `[[intended]]` · [SPEC §5.3]({repo}/blob/main/SPEC.md#53-images)
 
+@summary
 **When:** An image file under the content root is larger than the limit: 500 KB, or `[checks.image-large] limit`.
 
 **Message:** `{path}` is \{size}, over the \{limit} limit for an image
@@ -101,10 +101,10 @@
 
 ### ASC161 `title-duplicate`
 @id {permalink=true}: ASC161
-@summary: Two pages the build publishes have the same title, ignoring case.
 
 [Advice](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §2.2]({repo}/blob/main/SPEC.md#22-pages-and-fragments)
 
+@summary
 **When:** Two pages the build publishes have the same title, ignoring case.
 
 **Message:** `{title}` is also the title of \{others}, so readers can't tell the pages apart in search results or a list of pages
@@ -115,10 +115,10 @@
 
 ### ASC172 `availability-left-behind`
 @id {permalink=true}: ASC172
-@summary: A feature's availability names a version for every target, each target lists its lines in `[releases]`, and no version is later than its target's current line.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [review](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [acknowledged](../glossary.md#acknowledgement) in `[[intended]]` · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
+@summary
 **When:** A feature's availability names a version for every target, each target lists its lines in `[releases]`, and no version is later than its target's current line.
 
 **Message:** feature `{key}` names releases up to \{version}, and the current line of `{target}` is \{current}, so what it marks has shipped
@@ -129,10 +129,10 @@
 
 ### ASC191 `description-duplicate`
 @id {permalink=true}: ASC191
-@summary: Two pages the build publishes have the same description, ignoring case.
 
 [Advice](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §9.4]({repo}/blob/main/SPEC.md#94-outputs)
 
+@summary
 **When:** Two pages the build publishes have the same description, ignoring case.
 
 **Message:** this is also the description of \{others}, so a search result, a link preview, and `llms.txt` say the same of each page, and a reader can't tell which one they want
@@ -143,10 +143,10 @@
 
 ### ASC211 `available-line-undeclared`
 @id {permalink=true}: ASC211
-@summary: A version is in a line between two of its target's declared lines, and that line isn't declared.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
+@summary
 **When:** A version is in a line between two of its target's declared lines, and that line isn't declared.
 
 **Message:** `{version}` is in the line `{line}`, which `[releases.{target}]` doesn't declare; declare it, or correct the number to `{older}` or `{newer}`
@@ -165,18 +165,16 @@
 
 **Message:** `{entry}` names versions every live line of `{target}` has, the oldest being `{oldest}`, so no output shows them; write `{simpler}`
 
-**Fix:** Write the mark without its versions, keeping its state: `self-managed 3.1` becomes `self-managed`, and `self-managed deprecated 3.2` becomes `self-managed deprecated`. Every live line has the content, and a line's output leaves out a version at or before the oldest live line, so where no output shows the versions nothing a reader sees changes. When the mark would be its target alone, generally available, the target is the only value of its dimension, no build filters for another target, and the mark names nothing else, the fix removes the mark instead: the `@available` line, the page's `available` key, or the row's `{available=…}`.
-
-Content with no mark reads as the scope around it, so a mark is removed only when no mark around it says something, as a page that's deprecated or a section in preview does, and never in a fragment, which reads as where it's included; there, as everywhere else, the fix rewrites it. In a build that badges availability, which is reported only for versions before the oldest live line, the badge's version goes, or the whole badge with the mark, which changes the page, so the fix isn't safe; a project that keeps such badges, as "new in 0.2", turns the check off in `[checks]`.
+**Fix:** Write the mark without its versions, keeping its state: `self-managed 3.1` becomes `self-managed`, and `self-managed deprecated 3.2` becomes `self-managed deprecated`. Every live line has the content, so a reader sees no change. A mark that would be its target alone, generally available, the fix removes instead, but only where the target is its dimension's only value, no build filters for another, no mark around it says something, as a deprecated page does, and it isn't in a fragment. Where a build badges availability, the fix changes the page, so it isn't safe; a project that keeps such badges, as "new in 0.2", turns the check off in `[checks]`.
 
 **Read more:** [`[releases.<target>]`](../content-model/variation.md#121-releasestarget) in the `ascribe.toml` reference.
 
 ### ASC213 `available-in-no-line`
 @id {permalink=true}: ASC213
-@summary: Every build that publishes a mark's content is versioned by its target, or filtered for it at a version in the window or after it, and the content is in no live or planned line of the target.
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
+@summary
 **When:** Every build that publishes a mark's content is versioned by its target, or filtered for it at a version in the window or after it, and the content is in no live or planned line of the target.
 
 **Message:** `{entry}` leaves the content out of every live and planned line of `{target}`, the oldest being `{oldest}`, so no output has it
@@ -187,10 +185,10 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 
 ### ASC214 `release-line-ended`
 @id {permalink=true}: ASC214
-@summary: A live line's date in `[releases.<target>.ends]` is before the day the check runs as: today in UTC, or `ASCRIBE_TODAY`.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** A live line's date in `[releases.<target>.ends]` is before the day the check runs as: today in UTC, or `ASCRIBE_TODAY`.
 
 **Message:** support for `{target}` \{line} ended on \{date}, and the line is still live
@@ -201,10 +199,10 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 
 ### ASC227 `memo-outdated`
 @id {permalink=true}: ASC227
-@summary: No block of what a memo file's `about` names holds its `quote`.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.7]({repo}/blob/main/SPEC.md#77-memo-files)
 
+@summary
 **When:** No block of what a memo file's `about` names holds its `quote`.
 
 **Message:** no block of `{about}` has the words this memo quotes, so it's on the \{place} and no block
@@ -215,10 +213,10 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 
 ### ASC228 `memo-long`
 @id {permalink=true}: ASC228
-@summary: A memo file's body is longer than the limit: 2,000 characters, or `[checks.memo-long] limit`.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.7]({repo}/blob/main/SPEC.md#77-memo-files)
 
+@summary
 **When:** A memo file's body is longer than the limit: 2,000 characters, or `[checks.memo-long] limit`.
 
 **Message:** this memo is \{length} characters, over the \{limit} limit
@@ -257,10 +255,10 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 
 ### ASC243 `baseline-entry-unmatched`
 @id {permalink=true}: ASC243
-@summary: `ascribe.baseline` has an entry that no problem of the project matches any more: the problem was fixed, or the text it was about changed. Reported at the entry's line, when `ascribe check` reads the baseline and checks the whole project for every build.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [outside](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · Ascribe's own, not in SPEC
 
+@summary
 **When:** `ascribe.baseline` has an entry that no problem of the project matches any more: the problem was fixed, or the text it was about changed. Reported at the entry's line, when `ascribe check` reads the baseline and checks the whole project for every build.
 
 **Message:** ascribe.baseline holds back `{check}` in `{file}`, and nothing there matches it any more; run `ascribe baseline prune`
@@ -271,10 +269,10 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 
 ### ASC244 `frontmatter-field-repeated`
 @id {permalink=true}: ASC244
-@summary: A type's own `frontmatter` declares a field exactly as `[frontmatter]` does, key for key, so the type's copy changes nothing. Reported at the type's field.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** A type's own `frontmatter` declares a field exactly as `[frontmatter]` does, key for key, so the type's copy changes nothing. Reported at the type's field.
 
 **Message:** the type `{type}` declares `{field}` exactly as `[frontmatter]` does, so this copy changes nothing; delete it, and the type has `[frontmatter]`'s
@@ -293,16 +291,16 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 
 **Message:** the addresses weren't compared with the base: \{reason}
 
-**Fix:** Give the check a base it can read. In CI, fetch the history (`fetch-depth: 0` on actions/checkout), and pass the branch a pull request targets, `--base origin/$GITHUB_BASE_REF`, or, on a push, the commit before it, `--base ${{ github.event.before }} --base-exact`. A base with no project, as a migration's first pull request has, published nothing, so there's nothing to compare: it's reported, as advice, so a check that compared nothing never passes silently; on a branch, it stays until the project reaches the base. Docs that are never published don't need `ascribe.addresses`: delete it, or start such a project with `ascribe init --local`, which writes none. See [The base](../publishing/redirects.md#addresses-base).
+**Fix:** Give the check a base it can read. In CI, fetch the history (`fetch-depth: 0` on actions/checkout), and pass the branch a pull request targets, `--base origin/$GITHUB_BASE_REF`, or, on a push, the commit before it, `--base ${{ github.event.before }} --base-exact`. A base with no project, as a migration's first pull request has, published nothing; it's reported, as advice, so a check that compared nothing never passes silently, until the project reaches the base. Docs that are never published don't need `ascribe.addresses`: delete it, or start the project with `ascribe init --local`. See [The base](../publishing/redirects.md#addresses-base).
 
 **Read more:** [The base](../publishing/redirects.md#addresses-base) in the guide to keeping addresses.
 
 ### ASC282 `api-operation-unreferenced`
 @id {permalink=true}: ASC282
-@summary: An operation of a declared spec, not marked `deprecated`, that no link names, by its id or by its method and path.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.11]({repo}/blob/main/SPEC.md#711-apis)
 
+@summary
 **When:** An operation of a declared spec, not marked `deprecated`, that no link names, by its id or by its method and path.
 
 **Message:** no page links to `{operation}` (\{method} \{route}) in \{path}
@@ -313,10 +311,10 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 
 ### ASC283 `build-filter-line-undeclared`
 @id {permalink=true}: ASC283
-@summary: A build's filter names a version of a target `[releases]` declares lines for, and the version is older than every line declared, so it's in no live, planned, or archived line.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §9.3]({repo}/blob/main/SPEC.md#93-build-modes)
 
+@summary
 **When:** A build's filter names a version of a target `[releases]` declares lines for, and the version is older than every line declared, so it's in no live, planned, or archived line.
 
 **Message:** build `{build}` filters for `{target} {version}`, which is older than every line `[releases.{target}]` declares, so `ascribe versions` doesn't list it; declare its line in `archived`, or make the build one output for each live line with `versions = "{target}"`
@@ -327,10 +325,10 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 
 ### ASC315 `project-exclude-unmatched`
 @id {permalink=true}: ASC315
-@summary: A pattern in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)
 
+@summary
 **When:** A pattern in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out.
 
 **Message:** `{pattern}` in `[project] exclude` matches no `.md` file under the content root, so it leaves nothing out
@@ -355,10 +353,10 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 
 ### ASC320 `type-paths-unmatched`
 @id {permalink=true}: ASC320
-@summary: A pattern in a type's `paths` matches no page under the content root, so it gives no page the type.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** A pattern in a type's `paths` matches no page under the content root, so it gives no page the type.
 
 **Message:** `{pattern}` in the `paths` of `{type}` matches no page under the content root, so it gives no page the type
@@ -397,10 +395,10 @@ Content with no mark reads as the scope around it, so a mark is removed only whe
 
 ### ASC328 `check-skip-unmatched`
 @id {permalink=true}: ASC328
-@summary: A pattern in a check's `skip` in `[checks]` matches no file under the content root, so it puts the check off nowhere.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [configurable](../checks/diagnostics.md#setting-a-checks-level) in `[checks]` · Ascribe's own, not in SPEC
 
+@summary
 **When:** A pattern in a check's `skip` in `[checks]` matches no file under the content root, so it puts the check off nowhere.
 
 **Message:** `{pattern}` in the `skip` of `{check}` matches no file under the content root, so it puts the check off nowhere

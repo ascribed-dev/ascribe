@@ -3,10 +3,10 @@
 
 ### ASC254 `addresses-file-invalid`
 @id {permalink=true}: ASC254
-@summary: `ascribe.addresses` isn't valid TOML, or doesn't have the shape §7.10 gives it.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
+@summary
 **When:** `ascribe.addresses` isn't valid TOML, or doesn't have the shape §7.10 gives it.
 
 **Message:** ascribe.addresses can't be read: \{detail}
@@ -17,24 +17,24 @@
 
 ### ASC255 `address-lost`
 @id {permalink=true}: ASC255
-@summary: A page's address, or its Markdown version's, that the base published and nothing accounts for.
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
+@summary
 **When:** A page's address, or its Markdown version's, that the base published and nothing accounts for.
 
 **Message:** \{source} was published at \{addresses}, and nothing publishes them now\{builds}
 
-**Fix:** Decide what a reader who follows an old link should get. When the content is somewhere else now, forward it: `ascribe addresses move <old> <new>` records where it went, and the build writes the redirect. When it's gone on purpose, retire it: `ascribe addresses retire <old> --reason "…"`. When it was deleted by mistake, restore the file. Moving a page with `ascribe rename`, or in the editor, records the move for you. When a routing setting moved them, as `base-path`, `permalink-path`, `agents`, or a build's name, `ascribe check --fix` records the old value in `[former]`, and the build forwards every address it moved. The base is the default branch, or `--base`; see [Keep the addresses you've published](../publishing/redirects.md).
+**Fix:** Forward the old address, retire it, or restore its page. When the content is somewhere else now, `ascribe addresses move <old> <new>` records where it went, and the build writes the redirect. When it's gone on purpose, `ascribe addresses retire <old> --reason "…"`. When it was deleted by mistake, restore the file. `ascribe rename`, and moving a page in the editor, record the move for you. When a routing setting such as `base-path`, `permalink-path`, `agents`, or a build's name moved them, `ascribe check --fix` records the old value in `[former]`, and the build forwards them. See [Keep the addresses you've published](../publishing/redirects.md).
 
 **Read more:** [What the check reports](../publishing/redirects.md#what-the-check-reports) in the guide to keeping addresses.
 
 ### ASC256 `anchor-lost`
 @id {permalink=true}: ASC256
-@summary: A heading's explicit id that the base published on a page still published, and nothing accounts for.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
+@summary
 **When:** A heading's explicit id that the base published on a page still published, and nothing accounts for.
 
 **Message:** the id `{id}` in \{path} was published at \{addresses}, and the page doesn't have it now\{builds}
@@ -45,10 +45,10 @@
 
 ### ASC258 `addresses-build-gone`
 @id {permalink=true}: ASC258
-@summary: A build the base has and the working tree doesn't, other than a line archived now.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [outside](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
+@summary
 **When:** A build the base has and the working tree doesn't, other than a line archived now.
 
 **Message:** the base has the build `{build}`, and ascribe.toml doesn't now, so its \{count} addresses aren't compared
@@ -59,10 +59,10 @@
 
 ### ASC265 `addresses-entry-not-a-page`
 @id {permalink=true}: ASC265
-@summary: A `[moved]` value that isn't a page, or a heading on one, in every build that published its key, or, for a permalink, a permalink the content declares.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
+@summary
 **When:** A `[moved]` value that isn't a page, or a heading on one, in every build that published its key, or, for a permalink, a permalink the content declares.
 
 **Message:** `{key}` is forwarded to `{value}`, which isn't a page of the project, so no build writes its redirect
@@ -73,10 +73,10 @@
 
 ### ASC266 `addresses-entry-live`
 @id {permalink=true}: ASC266
-@summary: A key of `[moved]` or `[retired]` whose source is back: a page, a heading's `@id`, or a permalink the content declares.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
+@summary
 **When:** A key of `[moved]` or `[retired]` whose source is back: a page, a heading's `@id`, or a permalink the content declares.
 
 **Message:** `{key}` is a source of the project again, so its entry in [\{table}] does nothing; remove it
@@ -87,10 +87,10 @@
 
 ### ASC267 `addresses-entry-taken`
 @id {permalink=true}: ASC267
-@summary: A key of `[moved]` or `[retired]` whose address another source publishes now.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
+@summary
 **When:** A key of `[moved]` or `[retired]` whose address another source publishes now.
 
 **Message:** \{address}, an address of `{key}`, is published by \{source} now, so a reader who follows an old link to `{key}` lands on another page
@@ -101,10 +101,10 @@
 
 ### ASC268 `addresses-entry-unpublished`
 @id {permalink=true}: ASC268
-@summary: An entry the base's `ascribe.addresses` doesn't have, whose key the base never published.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
+@summary
 **When:** An entry the base's `ascribe.addresses` doesn't have, whose key the base never published.
 
 **Message:** the base never published `{key}`, so its entry in [\{table}] keeps no address; remove it
@@ -115,10 +115,10 @@
 
 ### ASC269 `addresses-key-twice`
 @id {permalink=true}: ASC269
-@summary: A key written twice in a table, in both `[moved]` and `[retired]`, or in a build's table and either.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
+@summary
 **When:** A key written twice in a table, in both `[moved]` and `[retired]`, or in a build's table and either.
 
 **Message:** `{key}` is in ascribe.addresses twice: \{first}, and \{second}
@@ -129,10 +129,10 @@
 
 ### ASC270 `addresses-chain`
 @id {permalink=true}: ASC270
-@summary: A `[moved]` value that's another entry's key.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
+@summary
 **When:** A `[moved]` value that's another entry's key.
 
 **Message:** `{key}` is forwarded to `{value}`, which is forwarded to `{next}`
@@ -143,10 +143,10 @@
 
 ### ASC271 `addresses-anchor-collision`
 @id {permalink=true}: ASC271
-@summary: An `#id` entry from a page that's gone whose id is live on the page its page's addresses lead to.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
+@summary
 **When:** An `#id` entry from a page that's gone whose id is live on the page its page's addresses lead to.
 
 **Message:** `{key}` is forwarded to `{value}`, and a link to `#{id}` follows its page's redirect to \{page}, which has its own heading with the id `{id}`, so the link lands there
@@ -157,10 +157,10 @@
 
 ### ASC272 `addresses-file-deleted`
 @id {permalink=true}: ASC272
-@summary: `ascribe.addresses` deleted while the base has it.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
+@summary
 **When:** `ascribe.addresses` deleted while the base has it.
 
 **Message:** ascribe.addresses was deleted, and the base has it, with \{count}: the build no longer writes their redirects, and the check no longer compares the addresses
@@ -171,10 +171,10 @@
 
 ### ASC273 `addresses-soft-404`
 @id {permalink=true}: ASC273
-@summary: Many addresses forwarded to one index page or the home page.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
+@summary
 **When:** Many addresses forwarded to one index page or the home page.
 
 **Message:** \{count} addresses are forwarded to \{value}, \{what}, so a reader who followed a link to one of them lands on a page without what they were looking for
@@ -185,10 +185,10 @@
 
 ### ASC289 `addresses-build-unknown`
 @id {permalink=true}: ASC289
-@summary: A build's table of `[moved]`, `[moved.<build>]`, naming a build `ascribe.toml` doesn't declare.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file)
 
+@summary
 **When:** A build's table of `[moved]`, `[moved.<build>]`, naming a build `ascribe.toml` doesn't declare.
 
 **Message:** `[moved.{build}]` names a build ascribe.toml doesn't declare, so no build writes its redirects; the builds are \{builds}
@@ -201,10 +201,10 @@
 
 ### ASC261 `api-spec-unreadable`
 @id {permalink=true}: ASC261
-@summary: A declared spec that doesn't exist, can't be read, or isn't YAML or JSON.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.11]({repo}/blob/main/SPEC.md#711-apis)
 
+@summary
 **When:** A declared spec that doesn't exist, can't be read, or isn't YAML or JSON.
 
 **Message:** the spec of API `{api}`, `{path}`, can't be read: \{reason}
@@ -215,10 +215,10 @@
 
 ### ASC262 `api-spec-empty`
 @id {permalink=true}: ASC262
-@summary: A declared spec with no operations.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [outside](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.11]({repo}/blob/main/SPEC.md#711-apis)
 
+@summary
 **When:** A declared spec with no operations.
 
 **Message:** the spec of API `{api}`, `{path}`, has no operations, so no link can name one
@@ -231,10 +231,10 @@
 
 ### ASC277 `api-example-schema-mismatch`
 @id {permalink=true}: ASC277
-@summary: A marked example that disagrees with its body's schema.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.11]({repo}/blob/main/SPEC.md#711-apis)
 
+@summary
 **When:** A marked example that disagrees with its body's schema.
 
 **Message:** \{found}; \{body} says \{expected}
@@ -245,10 +245,10 @@
 
 ### ASC278 `api-example-not-json`
 @id {permalink=true}: ASC278
-@summary: A marked example that isn't JSON, or isn't a `json` block.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.11]({repo}/blob/main/SPEC.md#711-apis)
 
+@summary
 **When:** A marked example that isn't JSON, or isn't a `json` block.
 
 **Message:** the example of \{body} isn't JSON: \{reason}
@@ -259,10 +259,10 @@
 
 ### ASC279 `api-example-body-missing`
 @id {permalink=true}: ASC279
-@summary: A marked example whose operation has no body it names.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.11]({repo}/blob/main/SPEC.md#711-apis)
 
+@summary
 **When:** A marked example whose operation has no body it names.
 
 **Message:** `{operation}` has no request body in `{path}`
@@ -273,10 +273,10 @@
 
 ### ASC280 `api-example-schema-unsupported`
 @id {permalink=true}: ASC280
-@summary: A marked example whose schema can't all be checked.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [outside](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.11]({repo}/blob/main/SPEC.md#711-apis)
 
+@summary
 **When:** A marked example whose schema can't all be checked.
 
 **Message:** the schema of \{body} has a pattern the validator can't read, `{pattern}`, so it's left out, and the rest of the schema is checked
@@ -289,10 +289,10 @@
 
 ### ASC293 `table-address`
 @id {permalink=true}: ASC293
-@summary: Address that isn't `<source>:<path>`, optionally with `#<pointer>`, or that names a source the content model doesn't declare.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
 
+@summary
 **When:** Address that isn't `<source>:<path>`, optionally with `#<pointer>`, or that names a source the content model doesn't declare.
 
 **Message:** `{address}` isn't a table's address: \{detail}; write `<source>:<path>`, optionally with `#` and a JSON Pointer, as `#/options`
@@ -303,10 +303,10 @@
 
 ### ASC294 `table-file`
 @id {permalink=true}: ASC294
-@summary: File doesn't exist, its source doesn't include it, or it isn't JSON.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
 
+@summary
 **When:** File doesn't exist, its source doesn't include it, or it isn't JSON.
 
 **Message:** `{path}` doesn't exist in source `{source}`
@@ -317,10 +317,10 @@
 
 ### ASC295 `table-pointer-missing`
 @id {permalink=true}: ASC295
-@summary: Pointer that names nothing in the file.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
 
+@summary
 **When:** Pointer that names nothing in the file.
 
 **Message:** `{pointer}` names nothing in `{file}`: \{detail}
@@ -331,10 +331,10 @@
 
 ### ASC296 `table-not-rows`
 @id {permalink=true}: ASC296
-@summary: What the address names isn't an array of objects.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
 
+@summary
 **When:** What the address names isn't an array of objects.
 
 **Message:** \{at} is \{found}, not an array of objects: a table has a row for each object
@@ -345,10 +345,10 @@
 
 ### ASC297 `table-column-missing`
 @id {permalink=true}: ASC297
-@summary: Column that no row has.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
 
+@summary
 **When:** Column that no row has.
 
 **Message:** no row of \{at} has the key `{column}`; the keys its rows have are: \{keys}
@@ -359,10 +359,10 @@
 
 ### ASC298 `table-cell`
 @id {permalink=true}: ASC298
-@summary: Cell whose value is an object, or a list holding an object or a list.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
 
+@summary
 **When:** Cell whose value is an object, or a list holding an object or a list.
 
 **Message:** the `{column}` of row \{row} in \{at} is an object, which a table can't show in a cell; show it in a table of its own, with `#{pointer}`
@@ -373,10 +373,10 @@
 
 ### ASC299 `table-columns`
 @id {permalink=true}: ASC299
-@summary: `columns` with an empty entry or a key named twice, or `markdown` or `code` naming a column `columns` doesn't list.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
 
+@summary
 **When:** `columns` with an empty entry or a key named twice, or `markdown` or `code` naming a column `columns` doesn't list.
 
 **Message:** `{attribute}` names `{column}`, which `columns` doesn't list; the columns are: \{columns}
@@ -387,10 +387,10 @@
 
 ### ASC300 `table-pointer-position`
 @id {permalink=true}: ASC300
-@summary: Pointer that steps into an array by position.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
 
+@summary
 **When:** Pointer that steps into an array by position.
 
 **Message:** `{pointer}` steps into an array by position, at `{step}`, so an item added before it changes which rows the table shows; key the data by name, and name it in the pointer
@@ -401,10 +401,10 @@
 
 ### ASC313 `table-cell-shown-as-text`
 @id {permalink=true}: ASC313
-@summary: Markdown cell of a data file from a source in another repository that holds raw HTML, or a link or an image with a scheme other than `http`, `https`, or `mailto` that isn't a link to a file through a source.
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [outside](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.14]({repo}/blob/main/SPEC.md#414-table)
 
+@summary
 **When:** Markdown cell of a data file from a source in another repository that holds raw HTML, or a link or an image with a scheme other than `http`, `https`, or `mailto` that isn't a link to a file through a source.
 
 **Message:** the `{column}` of row \{row} in `{file}` comes from another repository, so it shows \{shown} as text

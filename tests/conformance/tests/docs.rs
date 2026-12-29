@@ -155,7 +155,7 @@ fn the_diagnostics_reference_is_current() {
     let missing: Vec<&str> = fragments
         .iter()
         .flat_map(|(_, text)| text.split("\n### ").skip(1))
-        .filter(|entry| !entry.contains("\n@summary: "))
+        .filter(|entry| entry_summary(entry).is_none())
         .map(|entry| entry.lines().next().unwrap_or_default())
         .collect();
     assert!(missing.is_empty(), "no @summary: {missing:?}");
@@ -165,10 +165,8 @@ fn the_diagnostics_reference_is_current() {
         .iter()
         .flat_map(|(_, text)| text.split("\n### ").skip(1))
         .filter(|entry| {
-            entry
-                .lines()
-                .find_map(|line| line.strip_prefix("@summary: "))
-                .is_some_and(|s| s.replace(['`', '\\'], "").chars().count() >= 300)
+            entry_summary(entry)
+                .is_some_and(|s| s.replace(['`', '\\', '*'], "").chars().count() >= 300)
         })
         .map(|entry| entry.lines().next().unwrap_or_default())
         .collect();
@@ -176,6 +174,21 @@ fn the_diagnostics_reference_is_current() {
         long.is_empty(),
         "a summary of 300 characters or more; give the entry a shorter `summary`: {long:?}"
     );
+}
+
+/// An entry's summary, as the generator writes it: the text of its
+/// `@summary:` line, or the paragraph a bare `@summary` marks, the next line.
+fn entry_summary(entry: &str) -> Option<&str> {
+    let mut lines = entry.lines();
+    while let Some(line) = lines.next() {
+        if let Some(text) = line.strip_prefix("@summary: ") {
+            return Some(text);
+        }
+        if line == "@summary" {
+            return lines.next();
+        }
+    }
+    None
 }
 
 /// The `ascribe.toml` format contract's validation rules, §25, by section:
@@ -1536,13 +1549,17 @@ fn write_entry(out: &mut String, entry: &Entry, condition: Option<&str>, pages: 
         .and_then(place_words)
         .map(|words| format!(" · [acknowledged](../glossary.md#acknowledgement) {words}"))
         .unwrap_or_default();
+    // An entry whose summary is its `when` marks the **When** paragraph
+    // with a bare `@summary`, so the sentence is written once; one with a
+    // `summary` of its own gives it at the top of the section.
+    let own = entry.summary.as_deref();
     let _ = write!(
         out,
         "\n### {} `{}`\n@id {{permalink=true}}: {}\n{}\n[{}]({REFERENCE}#severity) · [{} level]({REFERENCE}#file-level-and-page-level) · next step: [{}]({REFERENCE}#what-to-do-next){configurable}{acknowledged} · {section}\n\n",
         entry.code,
         entry.slug,
         entry.code,
-        summary(entry.summary.as_deref().or(condition)),
+        summary(own),
         shown_severity(entry),
         level(entry.level).to_lowercase(),
         next(entry),
@@ -1550,7 +1567,8 @@ fn write_entry(out: &mut String, entry: &Entry, condition: Option<&str>, pages: 
     if let Some(condition) = condition {
         let _ = write!(
             out,
-            "**When:** {}.\n\n",
+            "{}**When:** {}.\n\n",
+            if own.is_none() { "@summary\n" } else { "" },
             escape_braces(&sentence(condition))
         );
     }
@@ -1579,13 +1597,12 @@ fn write_entry(out: &mut String, entry: &Entry, condition: Option<&str>, pages: 
     }
 }
 
-/// The `@summary` line of an entry, and the blank line after it: when it's
-/// reported, so a product's help for the diagnostic says that (SPEC §4.12),
-/// or the entry's `summary`, for one whose `when` is too long for a summary.
-/// Just the blank line for an entry with nothing to say.
-fn summary(condition: Option<&str>) -> String {
-    match condition {
-        Some(condition) => format!("@summary: {}.\n", escape_braces(&sentence(condition))),
+/// The `@summary` line at the top of an entry: the entry's `summary`, for
+/// one whose `when` is too long for a summary (SPEC §4.12). Nothing for any
+/// other entry, whose **When** paragraph is marked as its summary instead.
+fn summary(own: Option<&str>) -> String {
+    match own {
+        Some(own) => format!("@summary: {}.\n", escape_braces(&sentence(own))),
         None => String::new(),
     }
 }

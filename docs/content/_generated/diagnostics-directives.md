@@ -3,10 +3,10 @@
 
 ### ASC001 `attribute-unknown-key`
 @id {permalink=true}: ASC001
-@summary: Unknown key for the directive, image, or table row.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.3]({repo}/blob/main/SPEC.md#33-attributes)
 
+@summary
 **When:** Unknown key for the directive, image, or table row.
 
 **Message:** `@{name}` has no attribute `{key}`; its attributes are: \{keys}
@@ -17,10 +17,10 @@
 
 ### ASC002 `attribute-type-mismatch`
 @id {permalink=true}: ASC002
-@summary: Value doesn't match the key's declared type.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.3]({repo}/blob/main/SPEC.md#33-attributes)
 
+@summary
 **When:** Value doesn't match the key's declared type.
 
 **Message:** `{key}` must be \{expected}, but it's "\{value}"
@@ -31,10 +31,10 @@
 
 ### ASC003 `attribute-bare-key`
 @id {permalink=true}: ASC003
-@summary: Bare key without a value.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.3]({repo}/blob/main/SPEC.md#33-attributes)
 
+@summary
 **When:** Bare key without a value.
 
 **Message:** `{key}` needs a value, such as `{key}=<value>`; booleans are written out too: `{key}=true`
@@ -45,10 +45,10 @@
 
 ### ASC004 `attribute-unquoted-reserved`
 @id {permalink=true}: ASC004
-@summary: Unquoted value containing a reserved character.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.3]({repo}/blob/main/SPEC.md#33-attributes)
 
+@summary
 **When:** Unquoted value containing a reserved character.
 
 **Message:** the value of `{key}` contains `{character}`, so it must be quoted: `{key}="{value}"`
@@ -59,10 +59,10 @@
 
 ### ASC055 `attribute-syntax`
 @id {permalink=true}: ASC055
-@summary: Attribute block that doesn't parse (such as an unclosed quote or brace, or `=` with no value).
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.3]({repo}/blob/main/SPEC.md#33-attributes)
 
+@summary
 **When:** Attribute block that doesn't parse (such as an unclosed quote or brace, or `=` with no value).
 
 **Message:** this attribute block isn't valid: \{detail}
@@ -73,10 +73,10 @@
 
 ### ASC056 `attribute-duplicate-key`
 @id {permalink=true}: ASC056
-@summary: The same key given more than once.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.3]({repo}/blob/main/SPEC.md#33-attributes)
 
+@summary
 **When:** The same key given more than once.
 
 **Message:** `{key}` is given more than once; give each attribute once
@@ -87,10 +87,10 @@
 
 ### ASC284 `info-pair-malformed`
 @id {permalink=true}: ASC284
-@summary: A word after a fenced code block's language that starts like a pair a processor reads (its key in any case, then optional spaces and `=`) but isn't one.
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · SPEC §3.3.1
 
+@summary
 **When:** A word after a fenced code block's language that starts like a pair a processor reads (its key in any case, then optional spaces and `=`) but isn't one.
 
 **Message:** `{written}` starts like the pair `{key}` but isn't one, so it isn't read; write `{key}=` with nothing around `=`, then the value, in double quotes if it has a space or a quote
@@ -103,10 +103,10 @@
 
 ### ASC005 `directive-unknown`
 @id {permalink=true}: ASC005
-@summary: Directive-shaped line (`@word` followed by `{`, `:`, or end of line) with an unknown name.
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.2]({repo}/blob/main/SPEC.md#32-recognition)
 
+@summary
 **When:** Directive-shaped line (`@word` followed by `{`, `:`, or end of line) with an unknown name.
 
 **Message:** `@{name}` isn't a known directive, so this line is text; write `\@{name}` if that's what you mean
@@ -117,10 +117,10 @@
 
 ### ASC006 `directive-primary`
 @id {permalink=true}: ASC006
-@summary: Primary given to a directive that takes none, or a required primary missing.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.4]({repo}/blob/main/SPEC.md#34-the-primary)
 
+@summary
 **When:** Primary given to a directive that takes none, or a required primary missing.
 
 **Message:** `@{name}` doesn't take a primary; remove the text after its colon
@@ -131,10 +131,10 @@
 
 ### ASC120 `directive-extra-text`
 @id {permalink=true}: ASC120
-@summary: Text on a directive line that fits no part of it: after the name or attributes, after `@end`, or after an identifier primary.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.1]({repo}/blob/main/SPEC.md#31-syntax)
 
+@summary
 **When:** Text on a directive line that fits no part of it: after the name or attributes, after `@end`, or after an identifier primary.
 
 **Message:** `@{name}`'s primary is a single word, so `{extra}` isn't part of it; remove it
@@ -147,10 +147,10 @@
 
 ### ASC007 `container-unclosed`
 @id {permalink=true}: ASC007
-@summary: Container not closed before its enclosing block ends.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.5]({repo}/blob/main/SPEC.md#35-forms)
 
+@summary
 **When:** Container not closed before its enclosing block ends.
 
 **Message:** the `@{name}` container opened here isn't closed before \{end}; add `@end` where it should end
@@ -161,10 +161,10 @@
 
 ### ASC008 `container-colon-unexpected`
 @id {permalink=true}: ASC008
-@summary: Trailing `:` on a directive with no container form.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.5]({repo}/blob/main/SPEC.md#35-forms)
 
+@summary
 **When:** Trailing `:` on a directive with no container form.
 
 **Message:** `@{name}` has no container form, so its line can't end in a colon; remove the trailing `:`
@@ -175,10 +175,10 @@
 
 ### ASC009 `container-colon-missing`
 @id {permalink=true}: ASC009
-@summary: Container-only directive without a trailing `:`.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.5]({repo}/blob/main/SPEC.md#35-forms)
 
+@summary
 **When:** Container-only directive without a trailing `:`.
 
 **Message:** `@{name}` is always a container; end its line with a colon to open it
@@ -189,10 +189,10 @@
 
 ### ASC010 `container-open-at-arm`
 @id {permalink=true}: ASC010
-@summary: Container still open when the next arm of its group begins (reported at that arm's opener).
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.6]({repo}/blob/main/SPEC.md#36-groups)
 
+@summary
 **When:** Container still open when the next arm of its group begins (reported at that arm's opener).
 
 **Message:** the `@{name}` container opened on line \{line} is still open where this `@{group}` arm begins; close it with `@end` first
@@ -203,10 +203,10 @@
 
 ### ASC011 `end-unmatched`
 @id {permalink=true}: ASC011
-@summary: End line with no open container.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.5]({repo}/blob/main/SPEC.md#35-forms)
 
+@summary
 **When:** End line with no open container.
 
 **Message:** this `@end` has no open container to close; if a directive above should be a container, end its line with a colon
@@ -217,10 +217,10 @@
 
 ### ASC012 `end-indent-mismatch`
 @id {permalink=true}: ASC012
-@summary: End line indented differently from its opener.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.9]({repo}/blob/main/SPEC.md#39-directives-inside-lists-and-blockquotes)
 
+@summary
 **When:** End line indented differently from its opener.
 
 **Message:** this `@end` is indented differently from the `@{name}` it would close; indent them the same
@@ -231,10 +231,10 @@
 
 ### ASC013 `container-nesting-deep`
 @id {permalink=true}: ASC013
-@summary: Nesting deeper than two levels.
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.10]({repo}/blob/main/SPEC.md#310-nesting)
 
+@summary
 **When:** Nesting deeper than two levels.
 
 **Message:** containers are nested \{depth} levels deep here; more than two is hard to follow, so flatten them, for example with a following-block form
@@ -247,10 +247,10 @@
 
 ### ASC014 `binding-no-block`
 @id {permalink=true}: ASC014
-@summary: Following-block directive with no following block in its container.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.8]({repo}/blob/main/SPEC.md#38-binding)
 
+@summary
 **When:** Following-block directive with no following block in its container.
 
 **Message:** `@{name}` applies to the block after it, but nothing follows it in this \{container}
@@ -261,10 +261,10 @@
 
 ### ASC015 `binding-heading`
 @id {permalink=true}: ASC015
-@summary: Following-block directive bound to a heading.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.8]({repo}/blob/main/SPEC.md#38-binding)
 
+@summary
 **When:** Following-block directive bound to a heading.
 
 **Message:** `@{name}` applies to the next block, and the next block here is a heading; a directive can't be bound to a heading
@@ -275,10 +275,10 @@
 
 ### ASC016 `binding-blank-line`
 @id {permalink=true}: ASC016
-@summary: Blank line between a following-block directive and its block.
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.8]({repo}/blob/main/SPEC.md#38-binding)
 
+@summary
 **When:** Blank line between a following-block directive and its block.
 
 **Message:** a blank line separates `@{name}` from the block it applies to; remove it so the directive touches its block
@@ -289,10 +289,10 @@
 
 ### ASC017 `binding-not-section-top`
 @id {permalink=true}: ASC017
-@summary: Heading-bound directive that isn't at the top of its section.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.8]({repo}/blob/main/SPEC.md#38-binding)
 
+@summary
 **When:** Heading-bound directive that isn't at the top of its section.
 
 **Message:** `@{name}` applies to its heading's section, so it must come directly under the heading, before any other content
@@ -305,10 +305,10 @@
 
 ### ASC018 `title-not-accepted`
 @id {permalink=true}: ASC018
-@summary: Title given to a directive that doesn't accept one.
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.7]({repo}/blob/main/SPEC.md#37-titles)
 
+@summary
 **When:** Title given to a directive that doesn't accept one.
 
 **Message:** this line looks like a title, but `@{name}` below it doesn't take one, so it's text; if that's intended, start it with `\.` to silence this
@@ -319,10 +319,10 @@
 
 ### ASC019 `title-dot-space`
 @id {permalink=true}: ASC019
-@summary: A `. ` line (dot and space) directly above a directive that accepts a title.
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.7]({repo}/blob/main/SPEC.md#37-titles)
 
+@summary
 **When:** A `. ` line (dot and space) directly above a directive that accepts a title.
 
 **Message:** a title line has no space after its dot; write `.{title}` to make this the title of the `@{name}` below
@@ -335,10 +335,10 @@
 
 ### ASC020 `id-duplicate`
 @id {permalink=true}: ASC020
-@summary: Duplicate id on a page, including ids from included content.
 
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.1]({repo}/blob/main/SPEC.md#41-id)
 
+@summary
 **When:** Duplicate id on a page, including ids from included content.
 
 **Message:** the id `{id}` is used more than once on this page; every id on a page must be unique
@@ -349,10 +349,10 @@
 
 ### ASC058 `id-invalid`
 @id {permalink=true}: ASC058
-@summary: Id, or a page's `permalink`, containing characters other than letters, digits, hyphens, underscores, and periods.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.1]({repo}/blob/main/SPEC.md#41-id)
 
+@summary
 **When:** Id, or a page's `permalink`, containing characters other than letters, digits, hyphens, underscores, and periods.
 
 **Message:** `{id}` isn't a valid id: use only letters, digits, hyphens, underscores, and periods
@@ -363,10 +363,10 @@
 
 ### ASC173 `permalink-duplicate`
 @id {permalink=true}: ASC173
-@summary: Permalink published by one build in more than one place, names compared ignoring case: on two pages, or as a page's own and a heading's.
 
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.1]({repo}/blob/main/SPEC.md#41-id)
 
+@summary
 **When:** Permalink published by one build in more than one place, names compared ignoring case: on two pages, or as a page's own and a heading's.
 
 **Message:** the permalink `{name}` is also on `{page}`; a build can publish each permalink in one place only
@@ -379,10 +379,10 @@
 
 ### ASC021 `include-target-missing`
 @id {permalink=true}: ASC021
-@summary: Target file doesn't exist.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.2]({repo}/blob/main/SPEC.md#42-include)
 
+@summary
 **When:** Target file doesn't exist.
 
 **Message:** the included file `{path}` doesn't exist
@@ -393,10 +393,10 @@
 
 ### ASC022 `include-id-missing`
 @id {permalink=true}: ASC022
-@summary: Target id doesn't exist in the target file.
 
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.2]({repo}/blob/main/SPEC.md#42-include)
 
+@summary
 **When:** Target id doesn't exist in the target file.
 
 **Message:** `{path}` has no heading with the id `{id}`
@@ -407,10 +407,10 @@
 
 ### ASC023 `include-cycle`
 @id {permalink=true}: ASC023
-@summary: Include cycle.
 
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.2]({repo}/blob/main/SPEC.md#42-include)
 
+@summary
 **When:** Include cycle.
 
 **Message:** including `{path}` here creates a cycle: \{cycle}
@@ -421,10 +421,10 @@
 
 ### ASC125 `include-heading-without-id`
 @id {permalink=true}: ASC125
-@summary: `{heading=false}` without an `#id`, which has no effect.
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.2]({repo}/blob/main/SPEC.md#42-include)
 
+@summary
 **When:** `{heading=false}` without an `#id`, which has no effect.
 
 **Message:** `heading=false` only applies to an include of a section (`file.md#id`), so it does nothing here; remove it, or name the section
@@ -435,10 +435,10 @@
 
 ### ASC182 `include-limit`
 @id {permalink=true}: ASC182
-@summary: A page's includes expand it past the processor's limit.
 
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.2]({repo}/blob/main/SPEC.md#42-include)
 
+@summary
 **When:** A page's includes expand it past the processor's limit.
 
 **Message:** including `{path}` here takes this page past \{limit}, the most a page's includes may expand it to; it isn't expanded, and no include after it is
@@ -451,10 +451,10 @@
 
 ### ASC024 `variant-no-arm-survives`
 @id {permalink=true}: ASC024
-@summary: No arm of a group survives a build's selection.
 
 [Warning](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.3]({repo}/blob/main/SPEC.md#93-build-modes)
 
+@summary
 **When:** No arm of a group survives a build's selection.
 
 **Message:** build `{build}` removes every arm of this `@variant` group, so none of its content is published in that build
@@ -465,10 +465,10 @@
 
 ### ASC025 `variant-unknown`
 @id {permalink=true}: ASC025
-@summary: Unknown dimension or value.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.3]({repo}/blob/main/SPEC.md#43-variant)
 
+@summary
 **When:** Unknown dimension or value.
 
 **Message:** `{dimension}` isn't a declared dimension; the dimensions are: \{dimensions}
@@ -479,10 +479,10 @@
 
 ### ASC026 `variant-mixed-arms`
 @id {permalink=true}: ASC026
-@summary: Group mixes labeled and dimensional arms.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.3]({repo}/blob/main/SPEC.md#43-variant)
 
+@summary
 **When:** Group mixes labeled and dimensional arms.
 
 **Message:** this group mixes labeled and dimensional arms; give every arm attributes, or every arm a title
@@ -493,10 +493,10 @@
 
 ### ASC027 `variant-arm-kind`
 @id {permalink=true}: ASC027
-@summary: Arm has both a title and attributes, or neither.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.3]({repo}/blob/main/SPEC.md#43-variant)
 
+@summary
 **When:** Arm has both a title and attributes, or neither.
 
 **Message:** this `@variant` arm has both a title and attributes; use one or the other
@@ -507,10 +507,10 @@
 
 ### ASC028 `variant-no-shared-dimension`
 @id {permalink=true}: ASC028
-@summary: Dimensional arms share no dimension key.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.3]({repo}/blob/main/SPEC.md#43-variant)
 
+@summary
 **When:** Dimensional arms share no dimension key.
 
 **Message:** the arms of this group have no dimension in common; every arm must name at least one of the same dimensions
@@ -523,10 +523,10 @@
 
 ### ASC029 `available-unknown`
 @id {permalink=true}: ASC029
-@summary: Unknown target or state.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
+@summary
 **When:** Unknown target or state.
 
 **Message:** `{name}` isn't a declared dimension value, dimension, or feature key
@@ -537,10 +537,10 @@
 
 ### ASC030 `available-history-order`
 @id {permalink=true}: ASC030
-@summary: History out of chronological order.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
+@summary
 **When:** History out of chronological order.
 
 **Message:** the history for `{target}` must be in chronological order, but \{later} comes before \{earlier}
@@ -551,10 +551,10 @@
 
 ### ASC031 `available-versionless`
 @id {permalink=true}: ASC031
-@summary: Versions given for a versionless target.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
+@summary
 **When:** Versions given for a versionless target.
 
 **Message:** `{target}` is versionless, so it takes a state but no version
@@ -565,10 +565,10 @@
 
 ### ASC032 `available-exceeds-scope`
 @id {permalink=true}: ASC032
-@summary: Spec exceeds its enclosing scope.
 
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
+@summary
 **When:** Spec exceeds its enclosing scope.
 
 **Message:** this availability includes `{target}`, which the enclosing \{scope} doesn't
@@ -579,10 +579,10 @@
 
 ### ASC057 `available-syntax`
 @id {permalink=true}: ASC057
-@summary: Spec that doesn't parse, in a directive or in `available` frontmatter.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
+@summary
 **When:** Spec that doesn't parse, in a directive or in `available` frontmatter.
 
 **Message:** "\{spec}" isn't a valid availability spec: \{detail}
@@ -593,10 +593,10 @@
 
 ### ASC210 `available-version-ahead`
 @id {permalink=true}: ASC210
-@summary: Version newer than every release line its target declares.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
+@summary
 **When:** Version newer than every release line its target declares.
 
 **Message:** `{version}` is newer than every line `[releases.{target}]` declares, and the newest is `{newest}`
@@ -607,10 +607,10 @@
 
 ### ASC245 `available-planned-line`
 @id {permalink=true}: ASC245
-@summary: `planned` for a target with no planned line, or more than one.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
+@summary
 **When:** `planned` for a target with no planned line, or more than one.
 
 **Message:** `{target}` has no planned line, so `planned` names no version; declare one in `[releases.{target}] planned`, or write the version
@@ -623,10 +623,10 @@
 
 ### ASC033 `steps-not-ordered-list`
 @id {permalink=true}: ASC033
-@summary: Bound block isn't an ordered list.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.6]({repo}/blob/main/SPEC.md#46-steps)
 
+@summary
 **When:** Bound block isn't an ordered list.
 
 **Message:** `@steps` must be followed by an ordered list (`1.`, `2.`, …), but the next block is \{found}
@@ -639,10 +639,10 @@
 
 ### ASC034 `details-title-missing`
 @id {permalink=true}: ASC034
-@summary: Missing title.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.7]({repo}/blob/main/SPEC.md#47-details)
 
+@summary
 **When:** Missing title.
 
 **Message:** `@details` needs a title line directly above it: the text readers see while the content is collapsed
@@ -655,10 +655,10 @@
 
 ### ASC035 `widget-schema`
 @id {permalink=true}: ASC035
-@summary: Violates its declared schema.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §6]({repo}/blob/main/SPEC.md#6-project-widgets)
 
+@summary
 **When:** Violates its declared schema.
 
 **Message:** `@{name}` doesn't match its declaration in ascribe.toml: \{detail}

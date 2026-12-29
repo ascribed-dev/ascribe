@@ -3,10 +3,10 @@
 
 ### ASC060 `model-toml-syntax`
 @id {permalink=true}: ASC060
-@summary: `ascribe.toml` isn't valid TOML.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.1]({repo}/blob/main/SPEC.md#71-role)
 
+@summary
 **When:** `ascribe.toml` isn't valid TOML.
 
 **Message:** ascribe.toml isn't valid TOML: \{detail}
@@ -17,24 +17,24 @@
 
 ### ASC061 `model-unknown-key`
 @id {permalink=true}: ASC061
-@summary: A table of `ascribe.toml` has a key this version of Ascribe doesn't know.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.1]({repo}/blob/main/SPEC.md#71-role)
 
+@summary
 **When:** A table of `ascribe.toml` has a key this version of Ascribe doesn't know.
 
 **Message:** unknown key `{key}` in `[{table}]`; this is ascribe \{version}, and the project may need a newer one
 
-**Fix:** Fix the key's spelling, or remove it. A key added in a later version of Ascribe is unknown to an older one: when the project was written for a newer Ascribe, install it. A page type has no `files` or `default`: each page names its type in its frontmatter, as `type: how-to`, so remove them and add `type:` to the type's pages. The glossary has no `terms`: write each term as a heading marked `@term` on a glossary page, with its definition as the paragraph under it, and list the page in `[glossary] pages`. `[[intended]]` has no `term`: acknowledge a term's problem with `@intended` under its heading. `[consumer]` has no `headers`: write `host = "netlify"`, which writes Netlify's `_headers` as `headers` did, and `_redirects` beside it. `ascribe.toml` has no `[permalinks]`: `ascribe addresses init` moves its retired permalinks and aliases into `ascribe.addresses`, as `go:<name>` keys of `[retired]` and `[moved]`.
+**Fix:** Fix the key's spelling, or remove it; a key from a later version of Ascribe needs that version installed. Keys that moved: a page type has no `files` or `default`, since each page names its type in its frontmatter, as `type: how-to`. The glossary's `terms` are headings marked `@term` on a page listed in `[glossary] pages`. `[[intended]]`'s `term` is `@intended` under the term's heading. `[consumer] headers` is `host = "netlify"`, which writes `_headers` and `_redirects`. `[permalinks]` is `ascribe.addresses`: `ascribe addresses init` moves its retired permalinks and aliases there, as `go:<name>` keys of `[retired]` and `[moved]`.
 
 **Read more:** [The file](../content-model/index.md#11-the-file) in the `ascribe.toml` reference.
 
 ### ASC062 `model-missing-key`
 @id {permalink=true}: ASC062
-@summary: A table of `ascribe.toml` is missing a key it requires.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.1]({repo}/blob/main/SPEC.md#71-role)
 
+@summary
 **When:** A table of `ascribe.toml` is missing a key it requires.
 
 **Message:** `[{table}]` is missing the required key `{key}`
@@ -45,10 +45,10 @@
 
 ### ASC063 `model-wrong-type`
 @id {permalink=true}: ASC063
-@summary: A key's value is of the wrong type, such as a number where a string is required.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.1]({repo}/blob/main/SPEC.md#71-role)
 
+@summary
 **When:** A key's value is of the wrong type, such as a number where a string is required.
 
 **Message:** `{key}` must be \{expected}, but it's \{found}
@@ -59,10 +59,10 @@
 
 ### ASC064 `model-invalid-value`
 @id {permalink=true}: ASC064
-@summary: A key's value isn't one of the values the key allows.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.1]({repo}/blob/main/SPEC.md#71-role)
 
+@summary
 **When:** A key's value isn't one of the values the key allows.
 
 **Message:** `{key}` can't be "\{value}"; use one of: \{values}
@@ -73,10 +73,10 @@
 
 ### ASC065 `model-spec-unsupported`
 @id {permalink=true}: ASC065
-@summary: `spec` names a specification version this version of Ascribe doesn't implement.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §11]({repo}/blob/main/SPEC.md#11-versioning)
 
+@summary
 **When:** `spec` names a specification version this version of Ascribe doesn't implement.
 
 **Message:** ascribe.toml targets spec version "\{spec}", but this processor implements \{supported}
@@ -87,10 +87,10 @@
 
 ### ASC066 `model-invalid-name`
 @id {permalink=true}: ASC066
-@summary: A name the content model declares, such as a dimension, a value, or a page type, breaks the rules for that kind of name.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** A name the content model declares, such as a dimension, a value, or a page type, breaks the rules for that kind of name.
 
 **Message:** `{name}` isn't a valid \{role} name: \{rule}
@@ -101,10 +101,10 @@
 
 ### ASC067 `model-empty-text`
 @id {permalink=true}: ASC067
-@summary: A key that holds text is empty.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** A key that holds text is empty.
 
 **Message:** `{key}` can't be empty
@@ -115,10 +115,10 @@
 
 ### ASC246 `model-from-file`
 @id {permalink=true}: ASC246
-@summary: The file `[from]` takes from doesn't exist, can't be read, or is outside the project's repository or the folder that was opened.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.9]({repo}/blob/main/SPEC.md#79-taking-from-another-project)
 
+@summary
 **When:** The file `[from]` takes from doesn't exist, can't be read, or is outside the project's repository or the folder that was opened.
 
 **Message:** `{path}`, the file `[from]` takes from, doesn't exist
@@ -129,10 +129,10 @@
 
 ### ASC247 `model-from-take`
 @id {permalink=true}: ASC247
-@summary: `take` names a key the other file doesn't have, one of this project's own, one taken twice, or something that isn't a dotted path of keys.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.9]({repo}/blob/main/SPEC.md#79-taking-from-another-project)
 
+@summary
 **When:** `take` names a key the other file doesn't have, one of this project's own, one taken twice, or something that isn't a dotted path of keys.
 
 **Message:** `{file}` has no `{key}` to take
@@ -143,10 +143,10 @@
 
 ### ASC248 `model-from-written`
 @id {permalink=true}: ASC248
-@summary: A key is taken with `[from]` and written in `ascribe.toml` too.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.9]({repo}/blob/main/SPEC.md#79-taking-from-another-project)
 
+@summary
 **When:** A key is taken with `[from]` and written in `ascribe.toml` too.
 
 **Message:** `{key}` is taken from `{file}` and written here too; a key has one home
@@ -159,10 +159,10 @@
 
 ### ASC068 `model-path-absolute`
 @id {permalink=true}: ASC068
-@summary: A path in `ascribe.toml` is absolute, where it must be relative to `ascribe.toml`.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §2.2]({repo}/blob/main/SPEC.md#22-pages-and-fragments)
 
+@summary
 **When:** A path in `ascribe.toml` is absolute, where it must be relative to `ascribe.toml`.
 
 **Message:** `{key}` must be a path relative to ascribe.toml, not an absolute path
@@ -173,10 +173,10 @@
 
 ### ASC069 `model-content-root-missing`
 @id {permalink=true}: ASC069
-@summary: The content root doesn't exist, or isn't a folder.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §2.2]({repo}/blob/main/SPEC.md#22-pages-and-fragments)
 
+@summary
 **When:** The content root doesn't exist, or isn't a folder.
 
 **Message:** content root `{path}` doesn't exist
@@ -187,10 +187,10 @@
 
 ### ASC070 `model-output-overlaps-content`
 @id {permalink=true}: ASC070
-@summary: The output folder and the content root are the same, or one is inside the other where a build would read it.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)
 
+@summary
 **When:** The output folder and the content root are the same, or one is inside the other where a build would read it.
 
 **Message:** output directory `{output}` is inside content root `{content}`; move it outside, or builds will read their own output as source
@@ -203,10 +203,10 @@
 
 ### ASC133 `model-source-path-missing`
 @id {permalink=true}: ASC133
-@summary: A source's `path` doesn't exist, or isn't a folder.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.3]({repo}/blob/main/SPEC.md#73-sources)
 
+@summary
 **When:** A source's `path` doesn't exist, or isn't a folder.
 
 **Message:** the folder of source `{source}`, `{path}`, doesn't exist
@@ -217,10 +217,10 @@
 
 ### ASC134 `model-source-outside-repository`
 @id {permalink=true}: ASC134
-@summary: A source's folder is outside the project's repository, or, with no repository, outside the folder that was opened.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.3]({repo}/blob/main/SPEC.md#73-sources)
 
+@summary
 **When:** A source's folder is outside the project's repository, or, with no repository, outside the folder that was opened.
 
 **Message:** the folder of source `{source}`, `{path}`, is outside the git repository the project is in
@@ -231,10 +231,10 @@
 
 ### ASC135 `model-source-remote`
 @id {permalink=true}: ASC135
-@summary: A source has both `path` and `git`, or neither, a `branch` without `git`, a URL or a branch `git` can't take, or copies that would go inside the content root.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.4]({repo}/blob/main/SPEC.md#74-sources-in-another-repository)
 
+@summary
 **When:** A source has both `path` and `git`, or neither, a `branch` without `git`, a URL or a branch `git` can't take, or copies that would go inside the content root.
 
 **Message:** source `{source}` has both `path` and `git`: a source is a folder in this repository or another repository, not both
@@ -245,10 +245,10 @@
 
 ### ASC310 `model-source-scheme`
 @id {permalink=true}: ASC310
-@summary: A source's name is a URL scheme links use, such as `https` or `mailto`.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.3]({repo}/blob/main/SPEC.md#73-sources)
 
+@summary
 **When:** A source's name is a URL scheme links use, such as `https` or `mailto`.
 
 **Message:** source `{source}` is named like the URL scheme `{source}:`, so a link to `{source}:…` would read both as a URL and as a file through the source; give the source another name
@@ -261,10 +261,10 @@
 
 ### ASC074 `model-field-reserved`
 @id {permalink=true}: ASC074
-@summary: A page type, or the fragments' frontmatter, declares a field the specification or an output reserves.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)
 
+@summary
 **When:** A page type, or the fragments' frontmatter, declares a field the specification or an output reserves.
 
 **Message:** `{field}` is reserved by the Ascribe spec and every page accepts it; remove it from `[{table}]`
@@ -275,10 +275,10 @@
 
 ### ASC075 `model-type-syntax`
 @id {permalink=true}: ASC075
-@summary: A field's or an attribute's type isn't one Ascribe knows, or isn't written correctly.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** A field's or an attribute's type isn't one Ascribe knows, or isn't written correctly.
 
 **Message:** "\{type}" isn't a valid \{kind} type: \{detail}
@@ -289,10 +289,10 @@
 
 ### ASC076 `model-type-fields`
 @id {permalink=true}: ASC076
-@summary: An `object` field has no `fields`, or a field that isn't an object has them.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** An `object` field has no `fields`, or a field that isn't an object has them.
 
 **Message:** field `{field}` is an object, so it needs `fields`
@@ -303,10 +303,10 @@
 
 ### ASC077 `model-enum-values`
 @id {permalink=true}: ASC077
-@summary: An enumeration is empty, lists a value twice, gives its values in both places, or gives none.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** An enumeration is empty, lists a value twice, gives its values in both places, or gives none.
 
 **Message:** `{field}` has an empty enumeration
@@ -317,10 +317,10 @@
 
 ### ASC078 `model-set-token`
 @id {permalink=true}: ASC078
-@summary: A value of a set-valued attribute has a space or a reserved character.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.3]({repo}/blob/main/SPEC.md#33-attributes)
 
+@summary
 **When:** A value of a set-valued attribute has a space or a reserved character.
 
 **Message:** "\{value}" can't be in a value set: members can't contain spaces or any of , | \{ } = "
@@ -331,10 +331,10 @@
 
 ### ASC079 `model-default-type`
 @id {permalink=true}: ASC079
-@summary: A field's default isn't of the field's type, or isn't one of its values.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** A field's default isn't of the field's type, or isn't one of its values.
 
 **Message:** default for `{field}` must be \{type}, but it's \{found}
@@ -345,10 +345,10 @@
 
 ### ASC080 `model-phrases-field-type`
 @id {permalink=true}: ASC080
-@summary: `phrases = true` is on a field that isn't a `string` or a `list(string)`.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.1]({repo}/blob/main/SPEC.md#51-phrases)
 
+@summary
 **When:** `phrases = true` is on a field that isn't a `string` or a `list(string)`.
 
 **Message:** phrases = true only works on string and list(string) fields, and `{field}` is "\{type}"
@@ -359,10 +359,10 @@
 
 ### ASC081 `model-pattern-syntax`
 @id {permalink=true}: ASC081
-@summary: A pattern isn't valid, starts with `/`, or has a `..` segment.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §2.2]({repo}/blob/main/SPEC.md#22-pages-and-fragments)
 
+@summary
 **When:** A pattern isn't valid, starts with `/`, or has a `..` segment.
 
 **Message:** "\{pattern}" isn't a valid pattern: \{detail}
@@ -373,10 +373,10 @@
 
 ### ASC119 `model-attribute-reserved`
 @id {permalink=true}: ASC119
-@summary: An image's or a widget's attribute has a name that HTML or the site output already uses on its element.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** An image's or a widget's attribute has a name that HTML or the site output already uses on its element.
 
 **Message:** `{key}` can't be an image attribute: HTML already uses it on the \<img> element
@@ -387,10 +387,10 @@
 
 ### ASC141 `model-inline-field`
 @id {permalink=true}: ASC141
-@summary: `inline` is on a field that isn't a page type's top-level string field, or isn't `"code"`.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** `inline` is on a field that isn't a page type's top-level string field, or isn't `"code"`.
 
 **Message:** inline = "code" only works on string fields, and `{field}` is "\{type}"
@@ -401,10 +401,10 @@
 
 ### ASC148 `model-field-role`
 @id {permalink=true}: ASC148
-@summary: A field's `role` isn't one Ascribe knows, is on a field of the wrong type or below a page type's top level, or is on two fields of one type.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** A field's `role` isn't one Ascribe knows, is on a field of the wrong type or below a page type's top level, or is on two fields of one type.
 
 **Message:** role = "\{role}" only works on a \{expected} field, and `{field}` is "\{type}"
@@ -415,24 +415,24 @@
 
 ### ASC193 `model-type-file`
 @id {permalink=true}: ASC193
-@summary: A page type's `template` or `guide`, or `[project] guide`, doesn't exist, or is in the output folder, or outside the project's folder; or a template is inside the content root, where it would be read as a page; or a guide is a fragment in the content root.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** A page type's `template` or `guide`, or `[project] guide`, doesn't exist, or is in the output folder, or outside the project's folder; or a template is inside the content root, where it would be read as a page; or a guide is a fragment in the content root.
 
 **Message:** `{path}`, the \{key} of content type `{type}`, doesn't exist
 
-**Fix:** Name a file by its path from the folder ascribe.toml is in, with its name's case as it is on disk, outside the output folder: `template = "templates/how-to.md"`. A template goes outside the content root too, since it would be read as a page there and its placeholders would fail the check; in the content root, a file in a folder whose name starts with `.`, such as `docs/.templates/`, or one `[project] exclude` leaves out isn't read as a page, so a type can name it. A guide, a type's or `[project]`'s, may be a page in the content root, checked and published as any other, but not a fragment, a file whose name or a folder's on the way starts with `_` or that `[fragments]` matches, since a guide is read whole: name a page, or leave the guide out with `[project] exclude`.
+**Fix:** Name a file that exists, by its path from the folder ascribe.toml is in, with its name's case as on disk, outside the output folder: `template = "templates/how-to.md"`. A template goes outside the content root too, where it would be read as a page and its placeholders would fail the check; in the root, a folder whose name starts with `.`, such as `docs/.templates/`, or one `[project] exclude` leaves out, isn't read as pages. A guide may be a page in the content root, but not a fragment, since a guide is read whole.
 
 **Read more:** [Page types](../content-model/index.md#41-page-types) in the `ascribe.toml` reference.
 
 ### ASC194 `model-type-template`
 @id {permalink=true}: ASC194
-@summary: A page type's template can't be read, or isn't a page Ascribe can read.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · Ascribe's own, not in SPEC
 
+@summary
 **When:** A page type's template can't be read, or isn't a page Ascribe can read.
 
 **Message:** can't read `{path}`, the template of content type `{type}`: \{reason}
@@ -445,10 +445,10 @@
 
 ### ASC082 `model-name-multiple-roles`
 @id {permalink=true}: ASC082
-@summary: A name used in more than one role (dimension name, dimension value, lifecycle state, or feature key), or a dimension value in more than one dimension.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** A name used in more than one role (dimension name, dimension value, lifecycle state, or feature key), or a dimension value in more than one dimension.
 
 **Message:** `{name}` is used as both \{role-a} and \{role-b}; a name can have only one role, so availability specs stay unambiguous
@@ -459,10 +459,10 @@
 
 ### ASC083 `model-name-case`
 @id {permalink=true}: ASC083
-@summary: Two names the content model declares differ only in case.
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** Two names the content model declares differ only in case.
 
 **Message:** `{a}` and `{b}` differ only in case; names are case-sensitive, so they're easy to confuse
@@ -473,10 +473,10 @@
 
 ### ASC084 `model-dimension-empty`
 @id {permalink=true}: ASC084
-@summary: A dimension has no values.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** A dimension has no values.
 
 **Message:** dimension `{dimension}` has no values
@@ -487,10 +487,10 @@
 
 ### ASC085 `model-dimension-value-duplicate`
 @id {permalink=true}: ASC085
-@summary: A dimension lists a value twice.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** A dimension lists a value twice.
 
 **Message:** `{value}` appears twice in dimensions.\{dimension}.values
@@ -501,10 +501,10 @@
 
 ### ASC086 `model-dimension-value-shared`
 @id {permalink=true}: ASC086
-@summary: A value is in more than one dimension.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** A value is in more than one dimension.
 
 **Message:** `{value}` is a value of both `{a}` and `{b}`; a value can belong to only one dimension
@@ -515,10 +515,10 @@
 
 ### ASC087 `model-label-undeclared`
 @id {permalink=true}: ASC087
-@summary: A dimension's `labels` gives a label for a value the dimension doesn't have.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** A dimension's `labels` gives a label for a value the dimension doesn't have.
 
 **Message:** dimensions.\{dimension}.labels has a label for `{value}`, which isn't one of its values: \{values}
@@ -529,10 +529,10 @@
 
 ### ASC088 `model-versionless-undeclared`
 @id {permalink=true}: ASC088
-@summary: A dimension's `versionless` lists a value the dimension doesn't have.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** A dimension's `versionless` lists a value the dimension doesn't have.
 
 **Message:** dimensions.\{dimension}.versionless lists `{value}`, which isn't one of its values: \{values}
@@ -543,10 +543,10 @@
 
 ### ASC089 `model-lifecycle-available-required`
 @id {permalink=true}: ASC089
-@summary: A lifecycle state the project adds doesn't say whether it counts as available.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** A lifecycle state the project adds doesn't say whether it counts as available.
 
 **Message:** new lifecycle state `{state}` must set available = true or available = false
@@ -557,10 +557,10 @@
 
 ### ASC090 `model-lifecycle-ga-unavailable`
 @id {permalink=true}: ASC090
-@summary: `[lifecycle.ga]` doesn't count as available.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
+@summary
 **When:** `[lifecycle.ga]` doesn't count as available.
 
 **Message:** `ga` must count as available: content with no lifecycle state is ga
@@ -571,10 +571,10 @@
 
 ### ASC091 `model-note-label-required`
 @id {permalink=true}: ASC091
-@summary: A note type the project adds has no `label`.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.5]({repo}/blob/main/SPEC.md#45-note)
 
+@summary
 **When:** A note type the project adds has no `label`.
 
 **Message:** new note type `{type}` needs a label, such as label = "\{Type}"
@@ -585,10 +585,10 @@
 
 ### ASC092 `model-availability-syntax`
 @id {permalink=true}: ASC092
-@summary: A feature's `available` isn't a valid availability spec.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
+@summary
 **When:** A feature's `available` isn't a valid availability spec.
 
 **Message:** feature `{key}`: "\{spec}" isn't a valid availability spec: \{detail}
@@ -599,10 +599,10 @@
 
 ### ASC093 `model-availability-unknown-name`
 @id {permalink=true}: ASC093
-@summary: A feature's `available` names a target or a state the content model doesn't declare.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
+@summary
 **When:** A feature's `available` names a target or a state the content model doesn't declare.
 
 **Message:** feature `{key}`: `{name}` isn't a declared dimension value or dimension name
@@ -613,10 +613,10 @@
 
 ### ASC094 `model-availability-versionless`
 @id {permalink=true}: ASC094
-@summary: A feature's `available` gives a version to a versionless target or a dimension name.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
+@summary
 **When:** A feature's `available` gives a version to a versionless target or a dimension name.
 
 **Message:** feature `{key}`: `{target}` is versionless, so it takes a state but no version
@@ -627,10 +627,10 @@
 
 ### ASC095 `model-availability-history-order`
 @id {permalink=true}: ASC095
-@summary: A feature's history for a target isn't in chronological order.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
+@summary
 **When:** A feature's history for a target isn't in chronological order.
 
 **Message:** feature `{key}`: the history for `{target}` must be in chronological order, but \{later} comes before \{earlier}
@@ -641,10 +641,10 @@
 
 ### ASC096 `model-feature-nested`
 @id {permalink=true}: ASC096
-@summary: A feature's `available` names another feature.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.4]({repo}/blob/main/SPEC.md#44-available)
 
+@summary
 **When:** A feature's `available` names another feature.
 
 **Message:** feature `{key}`: available must be an availability spec, not another feature (`{other}`)
