@@ -21,4 +21,4 @@ An older line's pages point their canonical links at the current line's, so a se
 
 A `default` stricter than `listed` is for a site that isn't public yet: no page in it can be listed until the default changes, and a page that says otherwise is the same error.
 
-Each page's record, in `_ascribe/pages.json`, says where its listing came from: the page, the rule's level and its line in `ascribe.toml`, or neither ([output-layout contract](../../contracts/output-layout.md) §1.3).
+Each page's record, in `_ascribe/pages.json`, says where its listing came from: the page, the rule's level and its line in `ascribe.toml`, or neither ([output-layout contract §1.3](../../contracts/output-layout/pages.md#13-the-page-records)).

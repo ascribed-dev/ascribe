@@ -1,0 +1,5 @@
+---
+section: The docs and the site
+---
+
+**The output-layout contract is split into the layout and five pages of data-file formats, with no change to what it promises.** `contracts/output-layout.md` keeps the layout, who owns what, the manifest, and how a build replaces its output, with a table naming each file and the page that defines it. §1.2 and §1.8 (permalinks and redirects), §1.3 and §1.6 (page records and navigation), §1.4 and §1.9 (headers and the host's files), §1.5 (the versions file), and §1.7 (the help file) move to pages under `contracts/output-layout/`, each keeping its number and anchor, so a code comment citing "output-layout contract §1.3" still names the right section. Paragraphs of over about 120 words become lists of the same rules. Links into the moved sections are updated, and the one heading with a published id, §1.2's, is recorded in `docs/ascribe.addresses`. _Why:_ the page was 6,800 words, and a reader who wanted one file's format got the whole layout. _From:_ Kyle, [#1656](https://github.com/ascribed-dev/ascribe/issues/1656), 28 December 2026, from the docs review of that day.

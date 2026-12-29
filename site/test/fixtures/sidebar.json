@@ -616,6 +616,31 @@
             "label": "Output-layout contract"
           },
           {
+            "href": "/docs/contracts/output-layout/addresses/",
+            "label": "Permalinks and redirects",
+            "nested": true
+          },
+          {
+            "href": "/docs/contracts/output-layout/pages/",
+            "label": "Page records and navigation",
+            "nested": true
+          },
+          {
+            "href": "/docs/contracts/output-layout/host/",
+            "label": "Headers and the host's files",
+            "nested": true
+          },
+          {
+            "href": "/docs/contracts/output-layout/versions/",
+            "label": "The versions file",
+            "nested": true
+          },
+          {
+            "href": "/docs/contracts/output-layout/help/",
+            "label": "The help file",
+            "nested": true
+          },
+          {
             "href": "/docs/contracts/assets/",
             "label": "Asset contract"
           },

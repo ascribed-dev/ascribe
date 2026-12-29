@@ -162,6 +162,10 @@ folder = "contracts/content-model/"
 pages = ["content.md", "variation.md", "output.md", "sources.md", "checks.md", "validation.md"]
 
 [[sections]]
+folder = "contracts/output-layout/"
+pages = ["addresses.md", "pages.md", "host.md", "versions.md", "help.md"]
+
+[[sections]]
 folder = "contracts/json-output/"
 pages = ["schema.md"]
 

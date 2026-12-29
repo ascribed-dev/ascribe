@@ -1,0 +1,1 @@
+- **Each `_ascribe/` data file's format is on a page of its own, under the output-layout contract.** The contract keeps the layout, with a table naming each file and its page. See [the output-layout contract](docs/content/contracts/output-layout.md).
