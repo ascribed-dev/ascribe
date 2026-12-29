@@ -55,7 +55,8 @@ pages = [
   "review.md",
   "agents.md",
   "settings.md",
-  "language-server.md",
+  "other-editors.md",
+  "lsp-protocol.md",
 ]
 
 [[sections]]
@@ -90,6 +91,8 @@ pages = [
   "whats-sent.md",
   "measuring.md",
   "commands.md",
+  "prompt-and-hook.md",
+  "mcp-command.md",
 ]
 
 [[sections]]

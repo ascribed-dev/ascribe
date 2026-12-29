@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/agents-index.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/agents-index.schema.json`]({repo}/blob/v{version}/schemas/agents-index.schema.json):
 
-**`AgentsIndexReport`**: What `ascribe agents index --format json` answers.
+### The document
+@id: agents-index-document
+
+What `ascribe agents index --format json` answers.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -19,6 +22,14 @@ The fields of [`schemas/agents-index.schema.json`]({repo}/blob/v{version}/schema
 | `written` | `boolean` | yes | no | Whether the file and the pages were written: false when the index was printed, or with `--dry-run`. |
 | `folder` | `string` | yes | yes | The folder the pages were copied into, from the folder the command ran in; `null` without `--pages`. |
 | `pages` | `object[]` | yes | no | The pages copied into the folder: every offered page, with `--pages`. |
+| `text` | `string` | yes | no | The index's Markdown. |
+
+### `pages[]`
+@id: agents-index-document-pages
+
+The pages copied into the folder: every offered page, with `--pages`.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `pages[].source` | `string` | yes | no | The page, as a path from the content root. |
 | `pages[].path` | `string` | yes | no | Its Markdown version's path in the folder. |
-| `text` | `string` | yes | no | The index's Markdown. |

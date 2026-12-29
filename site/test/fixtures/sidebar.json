@@ -173,8 +173,12 @@
             "label": "Workspaces, settings, tasks, and commands"
           },
           {
-            "href": "/docs/editor/language-server/",
-            "label": "The language server"
+            "href": "/docs/editor/other-editors/",
+            "label": "Set up another editor"
+          },
+          {
+            "href": "/docs/editor/lsp-protocol/",
+            "label": "The language server's protocol"
           }
         ]
       },
@@ -375,7 +379,15 @@
           },
           {
             "href": "/docs/agents/commands/",
-            "label": "ascribe agents and mcp"
+            "label": "ascribe agents"
+          },
+          {
+            "href": "/docs/agents/prompt-and-hook/",
+            "label": "ascribe agents prompt and hook"
+          },
+          {
+            "href": "/docs/agents/mcp-command/",
+            "label": "ascribe mcp"
           }
         ]
       }
