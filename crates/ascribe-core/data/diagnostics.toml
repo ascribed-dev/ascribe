@@ -33,10 +33,11 @@
 #             processor's docs define.
 #   reference The section of the docs written for the person who meets the
 #             problem: a heading of docs/content/writing/directives.md,
-#             syntax.md, frontmatter.md, or inline.md,
-#             or of a page in docs/content/content-model/, written from the
-#             content root, as `writing/inline.md#links`. The entry in
-#             the diagnostics reference links to it.
+#             syntax.md, frontmatter.md, or inline.md, of a directive's own
+#             page in docs/content/writing/directives/, or of a page in
+#             docs/content/content-model/, written from the content root, as
+#             `writing/inline.md#links`. The entry in the diagnostics
+#             reference links to it.
 #   next      The kind of next step (docs/content/checks/diagnostics.md):
 #             "fix" when every instance has a fix Ascribe can apply, as a
 #             diagnostic's fix or the editor's quick fix; "choose" when the

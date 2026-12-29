@@ -73,7 +73,7 @@ For each source with an `ascribe.examples.toml`, it counts the snippets that sho
   Examples from code: 4 snippets, 2 current, 1 stale, 1 unobserved.
 ```
 
-For each API in `[apis]`, it counts the spec's operations, how many of them a link names, and how many a checked example claims; [Find the operations no guide links to](../openapi/coverage.md) says what counts.
+For each API in `[apis]`, it counts the spec's operations, how many of them a link names, and how many a checked example claims; [Operations no guide links to](../openapi/coverage.md) says what counts.
 
 ```text
   APIs: public: 24 operations, 19 linked, 6 with a checked example.

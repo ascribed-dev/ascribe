@@ -78,6 +78,9 @@ With `--format json`, it writes the document its [schema](../contracts/json-repo
 
 Releases a line: rewrites each mark's [`planned`](../writing/directives/available.md#availability-specs) for its target to the line's version, makes the line live, and archives the old current line where no build is versioned by the target. [When a line ships](index.md#release-day) has each step.
 
+#### What it rewrites
+@id: cli-versions-release-what-it-rewrites
+
 It edits `ascribe.toml` in place, keeping its comments and order, and each mark where it's written. A feature's spec names its versions, so `planned` in one is left as it is.
 
 In a copy of `examples/quill` that plans 3.6, with a section marked `@available: self-managed planned`, `ascribe versions release "self-managed 3.6" --next 3.7 --dry-run` says what it would do, `--next` adding 3.7 to `planned` so that `planned` names it from then on. Its site is versioned, so 3.5 stays live, with an output of its own, `site@3.5`:
@@ -88,17 +91,32 @@ When it archives the old current line, the marks that name a version in it say n
 
 The text lists each with its file and line, and the JSON as `cleared` and `cleared_features`, so after it `ascribe check` reports no `available-same-in-every-line` for the archived line. A mark that said nothing before the release, naming an older line, is left for `ascribe check` to report. A badge build showed what these marks said, so the pages it drew a badge on are among the outputs the release changes.
 
+#### When it refuses
+@id: cli-versions-release-when-it-refuses
+
 It builds the project in memory before and after, and refuses when rewriting the marks or archiving the old line would change what a reader sees: both are meant to change nothing, so a change there is a mark the rewrite got wrong. What the release itself changes, each page whose content was planned and is now live, it lists by build. It writes nothing when it refuses, and `--dry-run` says what it would do and writes nothing.
 
 It writes only files git can put back as they were: `ascribe.toml` and each page it rewrites must be tracked, and unchanged since the last commit. So the release is one commit to read, and `git checkout` undoes it. With `--force` it writes them anyway, as it must outside a repository.
 
+It refuses a line that's live or archived already, so running it twice changes nothing the second time, and a planned line with an older one planned before it. A mark it can't rewrite where it's written, such as a frontmatter `available:` that spans lines, is named with its file and line, to write on one line first.
+
+#### With lines `[from]` another project
+@id: cli-versions-release-with-lines-from-another-project
+
 In a project whose [`[from]`](../content-model/index.md) takes the target's lines from another project's `ascribe.toml`, the release is made where they're written: in that project, its `ascribe.toml`, its pages' marks, and its outputs. The text says so first, and the JSON's `from` names the file, from the current folder; `files` are then from that project's root. The lines move for every project that takes them, from the one release. A mark on a page of a project that takes them isn't rewritten.
+
+#### A patch release
+@id: cli-versions-release-a-patch-release
 
 A line that isn't planned can be released too, as long as it falls between the current line and the oldest planned one: a patch release, `3.5.1` when the lines are written as patches, needs no entry first. `planned` keeps naming the planned line, so no mark is rewritten.
 
-It refuses a line that's live or archived already, so running it twice changes nothing the second time, and a planned line with an older one planned before it. A mark it can't rewrite where it's written, such as a frontmatter `available:` that spans lines, is named with its file and line, to write on one line first.
+#### Options
+@id: cli-versions-release-options
 
 @include: ../_generated/cli-versions-release-options.md
+
+#### JSON and exit codes
+@id: cli-versions-release-json-and-exit-codes
 
 With `--format json`, it writes the document its [schema](../contracts/json-reports/versions.md#ascribe-versions-release) describes:
 
@@ -157,7 +175,13 @@ Takes the oldest live line out of the window once its archive is hosted. In one 
 
 @snippet {lang=text}: code:crates/ascribe-cli/tests/output/versions-retire.txt
 
+#### What it rewrites
+@id: cli-versions-retire-what-it-rewrites
+
 The line's `ended` is its date in `ends`, which goes, or, when it had none, [the day the checks run as](../checks/check.md#checking-as-of-another-day). Its address is `--url`, the one its archive is read at.
+
+#### When it refuses
+@id: cli-versions-retire-when-it-refuses
 
 It builds the project in memory before and after, and refuses when a live line's output changes: a line's output never showed a version from before the window, so the rewrite is meant to change none. A build that isn't a line of the target can change what it shows: a badge build shows those versions, and a filter build for an older version gains the content a mark no longer limits to later ones. So it names each such build's pages, as those it adds, removes, and changes, and the rewrite needs `--force` to go ahead.
 
@@ -170,15 +194,30 @@ It refuses:
 - A line with no `--url`: after the clean-up the source no longer holds what the line needs, so [`ascribe versions export`](#cli-versions-export) comes first.
 - A target no build is versioned by, whose list `release` already keeps to one live line.
 
+#### With lines `[from]` another project
+@id: cli-versions-retire-with-lines-from-another-project
+
 Like `release`, it's made in the project that writes the lines, when `[from]` takes them from there.
 
+#### What it deletes
+@id: cli-versions-retire-what-it-deletes
+
 It deletes nothing unless it's told to. A page, section, block, or table row that no live or planned line has is listed with its file, line, and first line, and so is a mark that says nothing once rewritten. Such a mark is one for every target its scope allows, generally available, with nothing inside it relying on it. It still draws a badge, so the rewrite keeps it. `--show-unused` lists each, and `--remove-unused` deletes them, along with the `replaces` line of a page that replaced one it deletes. Both work on a line retired already.
+
+#### Where the line's addresses go
+@id: cli-versions-retire-where-the-lines-addresses-go
 
 Each address the line published goes to the same page in the current line, to the page that replaces it there, or to its page in the archive when the current line has neither. The text names the replaced pages, and the JSON lists every address.
 
 In a project with [`ascribe.addresses`](../publishing/redirects.md), each address that goes to a page in the current line is recorded there as a `[moved]` entry keyed by the address, so the build writes its redirect, and the text says how many. The JSON's `recorded` says whether they were. The archive's addresses aren't recorded, since an entry leads to a page of the project, and without the file nothing is: those are yours to add to the host's redirects.
 
+#### Options
+@id: cli-versions-retire-options
+
 @include: ../_generated/cli-versions-retire-options.md
+
+#### JSON and exit codes
+@id: cli-versions-retire-json-and-exit-codes
 
 With `--format json`, it writes the document its [schema](../contracts/json-reports/versions.md#ascribe-versions-retire) describes, here as of 16 October 2026:
 

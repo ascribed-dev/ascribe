@@ -45,7 +45,17 @@ ascribe templates eject how-to
 
 @include: ../_generated/cli-templates-eject-options.md
 
-For each template, it writes the template, its guide, and Ascribe's notes on the type into `templates/`, beside `ascribe.toml`, or into `--to`'s folder, which is a path from the current folder. The folder must be inside the folder `ascribe.toml` is in, and outside the output folder and the content root, where no type can name a file, unless its name, or a folder's on the way, starts with `.`, which the content root's pages skip, or [`[project] exclude`](../content-model/index.md#leaving-files-out) leaves out every file it writes there, as `exclude = ["templates/"]` does for `templates/`. Then it adds the type at the end of `ascribe.toml`, changing nothing above it, so its comments and order stay as they are:
+#### Where it writes
+
+For each template, it writes the template, its guide, and Ascribe's notes on the type into `templates/`, beside `ascribe.toml`, or into `--to`'s folder, which is a path from the current folder. The folder must be:
+
+- Inside the folder `ascribe.toml` is in.
+- Outside the output folder.
+- Outside the content root, where no type can name a file, unless its name, or a folder's on the way, starts with `.`, which the content root's pages skip, or [`[project] exclude`](../content-model/index.md#leaving-files-out) leaves out every file it writes there, as `exclude = ["templates/"]` does for `templates/`.
+
+#### The type it adds
+
+Then it adds the type at the end of `ascribe.toml`, changing nothing above it, so its comments and order stay as they are:
 
 ```toml
 [types.how-to]
@@ -70,6 +80,8 @@ Its frontmatter has the fields the template's has, apart from `type`, each a str
 
 A project that declares types has each page name one, so its pages that named none, which were of `page`, now need `type: page`: `eject` lists them, and `ascribe check` reports each with a fix that adds it.
 
+#### `templates.lock`
+
 Beside the templates, it writes `templates.lock`, with an entry for each template:
 
 - The files written, with a hash of each as written: their template and guide under `files`, and Ascribe's notes under `ascribe-files`.
@@ -78,6 +90,8 @@ Beside the templates, it writes `templates.lock`, with an entry for each templat
 - The version of Ascribe that wrote it.
 
 A later `eject` adds to it. Commit it with the templates, and don't edit it: the types take their templates from it, and a file it names that isn't there is the type's error, `model-type-template`.
+
+#### `--keep-type`
 
 A project that declares a template's type already, with its own frontmatter, takes the template for it with `--keep-type`:
 
@@ -93,7 +107,11 @@ With `--keep-type`, it refuses three kinds of type, naming the field for the thi
 - A type that names a `template` or a `guide` already, or takes them from the lock.
 - A type whose frontmatter doesn't declare each field the template's frontmatter has as a string, since no page started from the template would check.
 
+#### What it refuses
+
 It checks everything before it writes anything. A type `ascribe.toml` declares already, without `--keep-type`, a file where one would be written, and a name the set doesn't have are each named, on standard error, and then nothing is written. So is an `ascribe.toml` or a `templates.lock` git couldn't put back, as every [command that writes](../command/index.md#commands-that-write) does, unless you pass `--force`. With `--dry-run`, it says what it would write, and writes nothing. Without `ascribe.toml`, it says so, and that `ascribe init --templates` starts a project with the templates.
+
+#### Output
 
 It lists what it did, then how to start a page:
 
@@ -112,6 +130,8 @@ With `--format json`, it writes the document its [schema](../contracts/json-repo
 @details:
 @snippet {lang=json}: code:crates/ascribe-cli/tests/output/templates-eject.json
 @end
+
+#### Exit codes
 
 | Code | Meaning |
 |---|---|

@@ -5,7 +5,13 @@ description: "The page preview and the site preview in VS Code, the build you're
 permalink: preview
 ---
 
+VS Code has two previews of the page you're editing: the page preview, which shows the page alone, and the site preview, which shows it in the running site. Both show the build you're looking at, which the build lens follows too.
+
+## Page preview
+
 **Ascribe: Open Page Preview to the Side** (also the preview button in a Markdown editor's title bar), or **Ascribe: Open Page Preview** in the editor's own column, shows the current page as the published site shows it, with the same elements, including unsaved changes. It follows the editor: it updates as you type, keeps its scroll position, and opens a page or file you click in the editor. Its **Build** picker (also **Ascribe: Select Preview Build**) shows the page as any build publishes it, starting with the editor's build: it changes the [build you're looking at](#the-build-youre-looking-at).
+
+### Scrolling with the editor
 
 It scrolls with the editor by block, both ways:
 
@@ -16,6 +22,8 @@ It scrolls with the editor by block, both ways:
 
 A block from a fragment follows the line of its `@include`. Turn off `ascribe.preview.scrollPreviewWithEditor` or `ascribe.preview.scrollEditorWithPreview` to stop one direction.
 
+### What the preview won't show
+
 A fragment isn't a page, so the preview names the pages that include it instead. A page a build doesn't publish says which build drops it, and why.
 
 Two kinds of file have nothing to preview:
@@ -24,6 +32,8 @@ Two kinds of file have nothing to preview:
 - A file in a project's folder but outside its content root, which the preview names with both: "handbook/README.md is in the project handbook, but outside its content root (handbook/pages), so there is no page to preview."
 
 The preview shows images and files from the content root, and from folders elsewhere in the project that a page uses. For safety, it runs no inline scripts, loads nothing remote, and submits no forms, so raw HTML that needs any of these looks different in the preview than on the site. What the preview's page asks the extension to do is checked first: it opens only files in the project, or ones the preview itself linked to, and only the **Pull**, **Push**, and **Fetch** git commands it has buttons for.
+
+### When it redraws
 
 A [`@snippet`](../writing/directives/snippet.md) follows its code file on disk: when the file is saved, created, or deleted, by you or by a branch switch, every page that shows it, directly or through a fragment, is checked again, and the preview of one redraws. An unsaved edit to the code file isn't read until it's saved: a snippet shows the file as a build reads it. A file no snippet shows starts nothing.
 

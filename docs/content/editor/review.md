@@ -6,15 +6,21 @@ description: "Reviewing a change in the VS Code preview: what changed against a 
 
 The preview can mark what changed against a git revision, the **base**: the [change marks](../review/how-it-works.md#the-marks) that review shows in every place, on the page you're editing. It's for reading a change as a page, your own before you push it or someone else's on a checkout of their branch. [Review a pull request](../review/index.md) walks through reviewing a pull request, start to finish, and [How review works](../review/how-it-works.md) says what's compared and how comments map to the pull request; this page is the reference for the editor's part.
 
+## Start and stop review
+
 **Ascribe: Start Review** turns it on for the active page's project. It asks for [the base](../review/how-it-works.md#what-review-compares): the base of your branch's pull request, when it has one, the default branch, or a branch, tag, or commit you type. The status bar shows **Review: off**, or the base, while an Ascribe page or the preview is active; click it to start review, or to list the changed pages once it's on.
 
 While review is off, the preview has no review header and looks as it always does; its title bar has a **Start Review** button, which becomes **Changed Pages** once review is on. Review stays on for the project until **Ascribe: Stop Review**, also in the [Review view](#the-review-view)'s title bar, or until the window closes. The tooltips on the base, in the header and the status bar, give the commit compared with. When that point moves (you pull, rebase, or fetch a newer base branch), review follows it the next time the preview regains focus, and says so.
 
+A project that isn't in a git repository, a revision that doesn't exist, or `git` missing from the path stops review from starting, with a message that says which; the preview works as before, and [Review won't start](../review/troubleshooting.md#review-wont-start) says what to do about each. Starting review reads the project as it was at the base, which takes about as much memory again as the project; stopping review frees it.
+
+## The review header
+
 With review on, the preview's header shows the base, how many changes the page has (click it for the breakdown), **Changes / As it will be / As it was**, and next and previous change. A page that changed only through something it uses, such as a fragment, says so and links to the file. When the project has errors, the header [says how many](../review/how-it-works.md#when-the-project-has-errors), with **Show problems** to open the Problems panel. Clicking a mark's label opens the block's source with its lines selected. The marks follow your edits as you type, saved or not.
 
-**Ascribe: Changed Pages**, also the list button in the preview's title bar, lists the pages the change touches in the preview's build, by title, each with its counts and, when its own file didn't change, what it changed through. A title with [code](../content-model/types.md#53-code-in-a-field) shows it between backticks, as in "`` `loom.yaml` options ``"; the preview's heading shows it as code. Choosing one opens it and its preview, or, for a removed page, the preview of the page as it was.
+## Changed pages
 
-A project that isn't in a git repository, a revision that doesn't exist, or `git` missing from the path stops review from starting, with a message that says which; the preview works as before. Starting review reads the project as it was at the base, which takes about as much memory again as the project; stopping review frees it.
+**Ascribe: Changed Pages**, also the list button in the preview's title bar, lists the pages the change touches in the preview's build, by title, each with its counts and, when its own file didn't change, what it changed through. A title with [code](../content-model/types.md#53-code-in-a-field) shows it between backticks, as in "`` `loom.yaml` options ``"; the preview's heading shows it as code. Choosing one opens it and its preview, or, for a removed page, the preview of the page as it was.
 
 ## The Review view
 

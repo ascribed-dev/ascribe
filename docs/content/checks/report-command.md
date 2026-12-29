@@ -27,14 +27,20 @@ Reports what state a project is in, section by section: what's too slow, needs t
 
 With no section named, it runs the first three; `pages` lists every page rather than saying what state the project is in, so it runs when it's named. Each section is independent: one that can't run, because its program isn't installed or `--site` is missing, says why and what would let it, and the others still run. `ascribe report` makes no request itself: `links` and `delivery` run the programs the project installs, which do.
 
-**`problems`** says, after its counts, how many of its problems are new since the last report and how many that report listed are gone, and lists the new ones; [What's new](report.md#whats-new-since-the-last-report) says how a problem is told from another. A first run and a run on other builds than the last one's say nothing about what's new. The last report's findings are kept in `.ascribe/history/report.json`; `--no-history` neither reads nor writes it.
+### The `problems` section
 
-**`pages`** lists, for each build, the record of every page it publishes: what every reader that isn't a person is told about the page, as the site output's [`_ascribe/pages.json`](../contracts/output-layout/pages.md#13-the-page-records) holds it. It's read from the build's resolved pages, so nothing is built and nothing is fetched.
+`problems` says, after its counts, how many of its problems are new since the last report and how many that report listed are gone, and lists the new ones; [What's new](report.md#whats-new-since-the-last-report) says how a problem is told from another. A first run and a run on other builds than the last one's say nothing about what's new. The last report's findings are kept in `.ascribe/history/report.json`; `--no-history` neither reads nor writes it.
+
+### The `pages` section
+
+`pages` lists, for each build, the record of every page it publishes: what every reader that isn't a person is told about the page, as the site output's [`_ascribe/pages.json`](../contracts/output-layout/pages.md#13-the-page-records) holds it. It's read from the build's resolved pages, so nothing is built and nothing is fetched.
 
 - As text, a table of each page's address, its listing, where that comes from, its title, and its description, cut at `--limit`, with what's left out counted. The listing comes from `default` when nothing sets it, `page` for the page's own `listing`, or a rule of [`[listing]`](../content-model/output.md#17-listing) and its line in `ascribe.toml`. The line above the table gives the site's address, how many pages the build publishes, and how many of them aren't `listed`. `--not-listed` lists only those, `unquoted` and `unlisted`: what a site keeps out of search, and why.
 - As JSON, each build's `records`, sorted by `route`, each with the fields of its entry in `_ascribe/pages.json`, by the same names, and `route`, the key it's under there.
 
-**`links`** lists every `http` and `https` link of the project's sources, those in a `@table`'s Markdown cells among them, and hands the addresses to lychee once each. It reports at the link each one lychee says is:
+### The `links` section
+
+`links` lists every `http` and `https` link of the project's sources, those in a `@table`'s Markdown cells among them, and hands the addresses to lychee once each. It reports at the link each one lychee says is:
 
 - Broken: `link-external-broken`, to review.
 - Moved permanently, with a `301` or `308`: `link-external-moved`, with a fix that writes the new address.
@@ -50,7 +56,9 @@ It keeps a history of what each address answered, so a run asks about less and r
 - A link that answered on an earlier run and fails now, other than with a 404 or a 410, is listed as unconfirmed, not reported, until it has kept failing for `[checks.links] confirm-days`, 3 by default. An unconfirmed link isn't counted, doesn't fail `--exit-code`, and is left out of `--format prompt`.
 - The section says how many of its problems are new since the last run, and how many that run reported are gone. `--no-history` reports every failure, as a first run does.
 
-**`delivery`** runs the delivery spec's checker on `--site` and reports each check that fails or warns by who changes what it checks: the hosting (`delivery-hosting`, with the setting to change), or what Ascribe writes for agents (`delivery-output`, a bug to report). A check about the pages, such as their size, is `ascribe check`'s to report, so it's named and not repeated. Nothing here asks you to edit a page.
+### The `delivery` section
+
+`delivery` runs the delivery spec's checker on `--site` and reports each check that fails or warns by who changes what it checks: the hosting (`delivery-hosting`, with the setting to change), or what Ascribe writes for agents (`delivery-output`, a bug to report). A check about the pages, such as their size, is `ascribe check`'s to report, so it's named and not repeated. Nothing here asks you to edit a page.
 
 From its second run on the same site, it says how many checks are failing since the last report and names them, and how many that failed then no longer do; [Delivery to agents](report.md#the-site-and-agents) says how a check is told from another. What it found is kept in `.ascribe/history/report.json` too, and `--no-history` neither reads nor writes it.
 

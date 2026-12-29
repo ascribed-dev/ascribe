@@ -82,7 +82,7 @@ When `ascribe check` later reports a memo file as outdated or detached, read it 
 
 A memo for you alone, such as what you were told and haven't confirmed, goes in `.ascribe/memos/` instead of `memos/`, in the same format, and stays on your machine. **Ascribe: Add a personal memo** writes one. [Personal memos](memo-files.md#personal-memos) says what reads it.
 
-An agent reads a memo before it changes the page: [Agent instructions](../agents/instructions.md) and [Memos in a prompt](../agents/prompts.md#memos-in-a-prompt) say how it's told.
+An agent reads a memo before it changes the page: [Write the agent files](../agents/instructions.md) and [Memos in a prompt](../agents/prompts.md#memos-in-a-prompt) say how it's told.
 
 ## See also
 
