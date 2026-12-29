@@ -7,9 +7,9 @@ permalink: permalinks
 
 A heading marked as a [permalink](../writing/directives.md#permalinks), `@id {permalink=true}: weave-config`, gets an address of its own, `go/weave-config` under the base path, which sends the reader to the heading wherever it is now. A page with `permalink: options` in its frontmatter gets `go/options`, which leads to the top of the page. Link to that address from outside the docs, such as from your product's interface or its error messages, and the link keeps working when the page moves.
 
-This guide keeps a product's links to the docs working: linking to permalinks from the product, checking those links in the product's CI, and what to do in the docs when a section moves, gets a second name, or goes away. The site publishes each address: with Astro, [`@ascribed/astro` does](../astro/reference.md#permalinks).
+This guide keeps a product's links to the docs working: linking to permalinks from the product, checking those links in the product's CI, and what to do in the docs when a section moves, gets a second name, or goes away. The site publishes each address: with Astro, [`@ascribed/astro` does](../astro/one-site.md#permalinks).
 
-In VS Code, the sidebar's [This page](../editor/sidebar.md#this-page) lists the permalinks a page declares, its own and its headings', and each opens its line.
+In VS Code, the sidebar's [This page](../editor/this-page.md) lists the permalinks a page declares, its own and its headings', and each opens its line.
 
 ## 1. Link from your product
 @id: linking-from-a-product
@@ -30,7 +30,7 @@ function docsLink(name: string, reader: Record<string, string> = {}): string {
 docsLink("weave-config", { pm: "pnpm" });
 ```
 
-A parameter that names a dimension, with one of its values, sets the reader's choice, as if they'd picked the tab: this link opens the section with the `pnpm` tab showing. Anything else is ignored, so send what the product knows, without checking what the docs accept ([the parameters](../astro/reference.md#permalinks)).
+A parameter that names a dimension, with one of its values, sets the reader's choice, as if they'd picked the tab: this link opens the section with the `pnpm` tab showing. Anything else is ignored, so send what the product knows, without checking what the docs accept ([the parameters](../astro/one-site.md#permalinks)).
 
 ## 2. Check the links in the product's CI
 @id: checking-a-products-links
@@ -90,4 +90,4 @@ Retire rather than delete the line from the list: a deleted line makes the addre
 - [`ascribe.addresses`](../publishing/addresses-file.md#ascribeaddresses): the moved and retired names, with the rest of where the docs' addresses went.
 - [`ascribe permalinks`](command.md): `sync`, `list`, `verify`, and `retire`, their options, and their output.
 - [The permalinks list](../contracts/permalinks-list.md): the file a product's CI checks against.
-- [Permalinks](../astro/reference.md#permalinks), in the `@ascribed/astro` reference: the page at each address, its parameters, and [`MissingPermalink`](../astro/reference.md#a-permalink-that-isnt-here) for the site's 404 page.
+- [Permalinks](../astro/one-site.md#permalinks), in the `@ascribed/astro` reference: the page at each address, its parameters, and [`MissingPermalink`](../astro/one-site.md#a-permalink-that-isnt-here) for the site's 404 page.

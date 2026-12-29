@@ -21,7 +21,7 @@ Each command links to its section, with its options, output, and exit codes, on 
 | [`ascribe build`](build.md#cli-build) | Checks the project, then writes each build's outputs. |
 | [`ascribe check`](../checks/check.md#cli-check) | Checks every source file for problems, without building anything. |
 | [`ascribe diff`](../review/diff.md#cli-diff) | Shows what changed between a git revision and the working tree, as readers will see it. |
-| [`ascribe drift`](../review/diff.md#cli-drift) | Lists the pages whose code examples changed, and whether the words around them changed too. |
+| [`ascribe drift`](../examples/drift-command.md#cli-drift) | Lists the pages whose code examples changed, and whether the words around them changed too. |
 | [`ascribe explain`](questions.md#cli-explain) | Says what a diagnostic means, and how to fix it. |
 | [`ascribe export`](preview.md#cli-export) | Renders a build into a folder of HTML that needs nothing else, to read from a disk. |
 | [`ascribe fmt`](fmt.md#cli-fmt) | Rewrites Ascribe constructs into canonical form. |

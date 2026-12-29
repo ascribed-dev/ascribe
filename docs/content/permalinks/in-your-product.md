@@ -28,7 +28,7 @@ One entry for each permalink the build publishes, and for each alias of one, key
 - **`address`:** the permalink's address, which a "Read more" link opens.
 - **`source`:** the page the section is on.
 
-A heading's section runs to the next heading at its level or above, or to the end of the note or variant arm the heading is in. A page's own permalink has the page's opening, before its first heading. A retired permalink has no entry. The [output-layout contract](../contracts/output-layout.md#17-the-help-file) has the format.
+A heading's section runs to the next heading at its level or above, or to the end of the note or variant arm the heading is in. A page's own permalink has the page's opening, before its first heading. A retired permalink has no entry. The [output-layout contract](../contracts/output-layout/help.md#17-the-help-file) has the format.
 
 ## Write the summaries
 @id: writing-summaries
@@ -120,7 +120,7 @@ Set [`[consumer] site`](../content-model/output.md#consumer) in the docs' `ascri
 ## Fetch your line's entry
 @id: fetching-the-entry
 
-A site built with [`@ascribed/astro`](../astro/reference.md#help-entries) serves each entry at an address of its own, as JSON:
+A site built with [`@ascribed/astro`](../astro/one-site.md#help-entries) serves each entry at an address of its own, as JSON:
 
 - **The current line's** beside the permalink's address: `https://docs.quill.dev/go/connect.json`.
 - **An older line's** under the line's number: `https://docs.quill.dev/3.4/go/connect.json`. A permalink's own address always leads to the current line, whose text may describe what a product on 3.4 doesn't do, so a product fetches from its own line's folder.
@@ -139,7 +139,7 @@ The program above does all three when it's given its line's folder:
 node examples/quill/product/help.ts examples/quill/.ascribe/build/site/site/_ascribe/help.json prerequisites https://docs.quill.dev/go/
 ```
 
-A docs site built another way can serve the entries the same way: the [output-layout contract](../contracts/output-layout.md#17-the-help-file) says at which addresses, and the build's [headers list](../publishing/site.md#response-headers) has the rule that lets any origin read them.
+A docs site built another way can serve the entries the same way: the [output-layout contract](../contracts/output-layout/help.md#17-the-help-file) says at which addresses, and the build's [headers list](../publishing/site.md#response-headers) has the rule that lets any origin read them.
 
 ## Check the names in the product's CI
 @id: checking-the-names

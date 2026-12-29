@@ -3,11 +3,11 @@
 
 ### ASC036 `link-target-missing`
 @id {permalink=true}: ASC036
-@summary: Target file doesn't exist.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)
 
-**When:** Target file doesn't exist.
+@summary
+Target file doesn't exist.
 
 **Message:** `{path}` doesn't exist
 
@@ -17,11 +17,11 @@
 
 ### ASC037 `link-id-missing`
 @id {permalink=true}: ASC037
-@summary: Target id doesn't exist in the target file.
 
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)
 
-**When:** Target id doesn't exist in the target file.
+@summary
+Target id doesn't exist in the target file.
 
 **Message:** `{path}` has no heading with the id `{id}`
 
@@ -31,11 +31,11 @@
 
 ### ASC038 `link-to-fragment`
 @id {permalink=true}: ASC038
-@summary: Target is a fragment.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.2]({repo}/blob/main/SPEC.md#42-include)
 
-**When:** Target is a fragment.
+@summary
+Target is a fragment.
 
 **Message:** `{path}` is a fragment, which isn't published on its own; link to a page that includes it
 
@@ -45,11 +45,11 @@
 
 ### ASC040 `link-id-removed`
 @id {permalink=true}: ASC040
-@summary: Target id is removed by a build.
 
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.3]({repo}/blob/main/SPEC.md#93-build-modes)
 
-**When:** Target id is removed by a build.
+@summary
+Target id is removed by a build.
 
 **Message:** build `{build}` removes the heading `{id}` from `{path}`, so this link would be broken in that build
 
@@ -59,11 +59,11 @@
 
 ### ASC041 `link-route`
 @id {permalink=true}: ASC041
-@summary: Destination is a route rather than a file path.
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)
 
-**When:** Destination is a route rather than a file path.
+@summary
+Destination is a route rather than a file path.
 
 **Message:** this looks like the published route of `{page}`; link to the file instead: `{suggestion}`
 
@@ -73,11 +73,11 @@
 
 ### ASC121 `link-page-dropped`
 @id {permalink=true}: ASC121
-@summary: Target page isn't published by a build.
 
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)
 
-**When:** Target page isn't published by a build.
+@summary
+Target page isn't published by a build.
 
 **Message:** build `{build}` doesn't publish `{path}`, so this link would be broken in that build; move the link into a `@variant` arm the build removes
 
@@ -87,11 +87,11 @@
 
 ### ASC263 `link-operation-missing`
 @id {permalink=true}: ASC263
-@summary: Target is an operation the declared spec doesn't have.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)
 
-**When:** Target is an operation the declared spec doesn't have.
+@summary
+Target is an operation the declared spec doesn't have.
 
 **Message:** `{path}` has no operation `{id}`
 
@@ -101,11 +101,11 @@
 
 ### ASC264 `link-spec-outside-project`
 @id {permalink=true}: ASC264
-@summary: Target is a declared spec outside the project's folder, with no operation.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.4]({repo}/blob/main/SPEC.md#94-outputs)
 
-**When:** Target is a declared spec outside the project's folder, with no operation.
+@summary
+Target is a declared spec outside the project's folder, with no operation.
 
 **Message:** `{path}` is the spec of API `{api}`, outside the project's folder, which no output can copy; link to one of its operations, or to the published reference
 
@@ -115,11 +115,11 @@
 
 ### ASC274 `link-operation-form-unsupported`
 @id {permalink=true}: ASC274
-@summary: Target is an operation with no id, by its method and path, and the API's reference is an address pattern.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)
 
-**When:** Target is an operation with no id, by its method and path, and the API's reference is an address pattern.
+@summary
+Target is an operation with no id, by its method and path, and the API's reference is an address pattern.
 
 **Message:** `#{operation}` names an operation with no id by its method and path, and the reference of API `{api}` is an address pattern, which has no address for it; a link by method and path needs `renderer = "redoc"`
 
@@ -129,11 +129,11 @@
 
 ### ASC275 `link-operation-by-path`
 @id {permalink=true}: ASC275
-@summary: Target is an operation that has an id, by its method and path.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)
 
-**When:** Target is an operation that has an id, by its method and path.
+@summary
+Target is an operation that has an id, by its method and path.
 
 **Message:** `#{operation}` names the operation `{id}` of `{path}` by its method and path; link to it by its id, `#{id}`
 
@@ -143,11 +143,11 @@
 
 ### ASC276 `link-operation-deprecated`
 @id {permalink=true}: ASC276
-@summary: Target is an operation the spec marks deprecated.
 
 [Advice](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)
 
-**When:** Target is an operation the spec marks deprecated.
+@summary
+Target is an operation the spec marks deprecated.
 
 **Message:** `#{operation}` names an operation `{path}` marks deprecated
 
@@ -157,11 +157,11 @@
 
 ### ASC281 `operation-link-not-operation`
 @id {permalink=true}: ASC281
-@summary: An `@operation`'s link isn't to an operation of a declared API.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.13]({repo}/blob/main/SPEC.md#413-operation)
 
-**When:** An `@operation`'s link isn't to an operation of a declared API.
+@summary
+An `@operation`'s link isn't to an operation of a declared API.
 
 **Message:** `{link}` isn't a link to an operation; `@operation` takes a declared API's spec, `#`, and an operation's `operationId`
 
@@ -171,11 +171,11 @@
 
 ### ASC307 `link-source-file-missing`
 @id {permalink=true}: ASC307
-@summary: Target named through a source doesn't exist, or isn't an address.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)
 
-**When:** Target named through a source doesn't exist, or isn't an address.
+@summary
+Target named through a source doesn't exist, or isn't an address.
 
 **Message:** `{path}` doesn't exist in source `{source}`
 
@@ -185,11 +185,11 @@
 
 ### ASC308 `link-source-file-not-included`
 @id {permalink=true}: ASC308
-@summary: Target named through a source isn't one its patterns make readable, or is in another repository.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)
 
-**When:** Target named through a source isn't one its patterns make readable, or is in another repository.
+@summary
+Target named through a source isn't one its patterns make readable, or is in another repository.
 
 **Message:** `{path}` is in source `{source}`'s folder, but the source's `include` and `ignore` patterns don't make it readable
 
@@ -199,11 +199,11 @@
 
 ### ASC309 `link-source-id-missing`
 @id {permalink=true}: ASC309
-@summary: Target id doesn't exist in the Markdown file named through a source.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.2]({repo}/blob/main/SPEC.md#52-links)
 
-**When:** Target id doesn't exist in the Markdown file named through a source.
+@summary
+Target id doesn't exist in the Markdown file named through a source.
 
 **Message:** `{path}` in source `{source}` has no heading with the id `{id}`; its headings' ids are: \{ids}
 
@@ -215,11 +215,11 @@
 
 ### ASC042 `image-source-missing`
 @id {permalink=true}: ASC042
-@summary: Local source doesn't exist.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.3]({repo}/blob/main/SPEC.md#53-images)
 
-**When:** Local source doesn't exist.
+@summary
+Local source doesn't exist.
 
 **Message:** the image `{path}` doesn't exist
 
@@ -229,11 +229,11 @@
 
 ### ASC043 `image-alt-missing`
 @id {permalink=true}: ASC043
-@summary: Missing alt text.
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.3]({repo}/blob/main/SPEC.md#53-images)
 
-**When:** Missing alt text.
+@summary
+Missing alt text.
 
 **Message:** this image has no alt text; describe it between the brackets for readers who can't see it
 
@@ -243,11 +243,11 @@
 
 ### ASC059 `image-attribute-missing`
 @id {permalink=true}: ASC059
-@summary: Required image attribute missing.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.3]({repo}/blob/main/SPEC.md#53-images)
 
-**When:** Required image attribute missing.
+@summary
+Required image attribute missing.
 
 **Message:** this image is missing the required attribute `{key}`
 
@@ -259,11 +259,11 @@
 
 ### ASC044 `phrase-undeclared`
 @id {permalink=true}: ASC044
-@summary: `{key}` in prose whose key isn't declared.
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.1]({repo}/blob/main/SPEC.md#51-phrases)
 
-**When:** `{key}` in prose whose key isn't declared.
+@summary
+`{key}` in prose whose key isn't declared.
 
 **Message:** `{key}` isn't a declared phrase, so its braces are literal text; declare it in [phrases], or write `\{` to keep it literal
 
@@ -273,11 +273,11 @@
 
 ### ASC126 `phrase-double-braces`
 @id {permalink=true}: ASC126
-@summary: A declared `{key}` directly between two more braces (`{{key}}`), usually a substitution left over from another tool.
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.1]({repo}/blob/main/SPEC.md#51-phrases)
 
-**When:** A declared `{key}` directly between two more braces (`{{key}}`), usually a substitution left over from another tool.
+@summary
+A declared `{key}` directly between two more braces (`{{key}}`), usually a substitution left over from another tool.
 
 **Message:** `{key}` is a declared phrase between two more braces, so its value appears between literal braces; remove the outer braces, or write `\{` to keep them
 
@@ -289,11 +289,11 @@
 
 ### ASC045 `heading-phrase-without-id`
 @id {permalink=true}: ASC045
-@summary: No `@id`, and the heading contains a phrase.
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.5]({repo}/blob/main/SPEC.md#55-heading-ids)
 
-**When:** No `@id`, and the heading contains a phrase.
+@summary
+No `@id`, and the heading contains a phrase.
 
 **Message:** this heading contains a phrase, so its id changes whenever the phrase's value does; give it a stable id with `@id`
 
@@ -303,11 +303,11 @@
 
 ### ASC046 `heading-duplicate-without-id`
 @id {permalink=true}: ASC046
-@summary: No `@id`, and the heading's slug is the same as another heading's on the page, so its id is numbered.
 
 [Warning](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.5]({repo}/blob/main/SPEC.md#55-heading-ids)
 
-**When:** No `@id`, and the heading's slug is the same as another heading's on the page, so its id is numbered.
+@summary
+No `@id`, and the heading's slug is the same as another heading's on the page, so its id is numbered.
 
 **Message:** this heading's text gives the same slug as another heading on the page, so its id is numbered and can change when headings move; give it a stable id with `@id`
 
@@ -317,11 +317,11 @@
 
 ### ASC124 `heading-empty-slug`
 @id {permalink=true}: ASC124
-@summary: No `@id`, and the heading's slug is empty (its text is only punctuation or emoji).
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §5.5]({repo}/blob/main/SPEC.md#55-heading-ids)
 
-**When:** No `@id`, and the heading's slug is empty (its text is only punctuation or emoji).
+@summary
+No `@id`, and the heading's slug is empty (its text is only punctuation or emoji).
 
 **Message:** this heading's text gives it an empty id, so nothing can link to it reliably; give it an `@id`
 
@@ -333,11 +333,11 @@
 
 ### ASC047 `frontmatter-unknown-key`
 @id {permalink=true}: ASC047
-@summary: Key the file's content type or the fragment schema doesn't declare, other than a reserved key on a page or `intended` on a fragment.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
-**When:** Key the file's content type or the fragment schema doesn't declare, other than a reserved key on a page or `intended` on a fragment.
+@summary
+Key the file's content type or the fragment schema doesn't declare, other than a reserved key on a page or `intended` on a fragment.
 
 **Message:** `{key}` isn't a field of the content type `{type}`
 
@@ -347,11 +347,11 @@
 
 ### ASC048 `frontmatter-missing-field`
 @id {permalink=true}: ASC048
-@summary: Required field missing.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
-**When:** Required field missing.
+@summary
+Required field missing.
 
 **Message:** the required field `{field}` is missing; the content type `{type}` needs it
 
@@ -361,11 +361,11 @@
 
 ### ASC049 `frontmatter-type-mismatch`
 @id {permalink=true}: ASC049
-@summary: Value doesn't match the field's declared type.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
-**When:** Value doesn't match the field's declared type.
+@summary
+Value doesn't match the field's declared type.
 
 **Message:** `{field}` must be \{expected}, but it's \{found}
 
@@ -375,11 +375,11 @@
 
 ### ASC050 `frontmatter-reserved-in-fragment`
 @id {permalink=true}: ASC050
-@summary: Reserved key (`available`, `variant`, `permalink`, `listing`, `replaces`, `type`, `nav-label`) on a fragment.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §2.2]({repo}/blob/main/SPEC.md#22-pages-and-fragments)
 
-**When:** Reserved key (`available`, `variant`, `permalink`, `listing`, `replaces`, `type`, `nav-label`) on a fragment.
+@summary
+Reserved key (`available`, `variant`, `permalink`, `listing`, `replaces`, `type`, `nav-label`) on a fragment.
 
 **Message:** `{key}` is reserved for pages, and fragments can't use it
 
@@ -389,11 +389,11 @@
 
 ### ASC122 `frontmatter-syntax`
 @id {permalink=true}: ASC122
-@summary: Frontmatter that isn't valid YAML.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)
 
-**When:** Frontmatter that isn't valid YAML.
+@summary
+Frontmatter that isn't valid YAML.
 
 **Message:** the frontmatter isn't valid YAML: \{detail}
 
@@ -403,11 +403,11 @@
 
 ### ASC188 `listing-loosened`
 @id {permalink=true}: ASC188
-@summary: `listing` looser than a rule of the content model the page is under.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [fix](../checks/diagnostics.md#what-to-do-next) · [SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)
 
-**When:** `listing` looser than a rule of the content model the page is under.
+@summary
+`listing` looser than a rule of the content model the page is under.
 
 **Message:** this page is `{listing}`, looser than `{rule}` on line \{line} of ascribe.toml, which it's under; a page can only be as strict as its rule, or stricter
 
@@ -417,11 +417,11 @@
 
 ### ASC196 `content-type-missing`
 @id {permalink=true}: ASC196
-@summary: Page names no content type, and no content type's paths match it, in a project that declares types.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
-**When:** Page names no content type, and no content type's paths match it, in a project that declares types.
+@summary
+Page names no content type, and no content type's paths match it, in a project that declares types.
 
 **Message:** this page doesn't say what type it is; give it `type:` in its frontmatter, with one of: \{values}
 
@@ -431,11 +431,11 @@
 
 ### ASC197 `content-type-unknown`
 @id {permalink=true}: ASC197
-@summary: Page's `type` names no declared content type.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
-**When:** Page's `type` names no declared content type.
+@summary
+Page's `type` names no declared content type.
 
 **Message:** `{type}` isn't a content type; the types are: \{values}
 
@@ -445,11 +445,11 @@
 
 ### ASC216 `replaces-not-a-page`
 @id {permalink=true}: ASC216
-@summary: `replaces` that doesn't name a page.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)
 
-**When:** `replaces` that doesn't name a page.
+@summary
+`replaces` that doesn't name a page.
 
 **Message:** `replaces` names `{path}`, which doesn't exist
 
@@ -459,11 +459,11 @@
 
 ### ASC217 `replaces-cycle`
 @id {permalink=true}: ASC217
-@summary: A page that `replaces` itself, or a chain of `replaces` that comes back to where it started.
 
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)
 
-**When:** A page that `replaces` itself, or a chain of `replaces` that comes back to where it started.
+@summary
+A page that `replaces` itself, or a chain of `replaces` that comes back to where it started.
 
 **Message:** `replaces` comes back to this page: \{chain}; a page replaces an older page, and the chain ends
 
@@ -473,11 +473,11 @@
 
 ### ASC218 `replaces-overlap`
 @id {permalink=true}: ASC218
-@summary: A page and the page it `replaces`, both published by one line of a versioned build.
 
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.3]({repo}/blob/main/SPEC.md#93-build-modes)
 
-**When:** A page and the page it `replaces`, both published by one line of a versioned build.
+@summary
+A page and the page it `replaces`, both published by one line of a versioned build.
 
 **Message:** `{build}` publishes both `{path}` and `{replaced}`, which it replaces; give the two pages availability that no line shares
 
@@ -487,11 +487,11 @@
 
 ### ASC219 `replaces-same-page`
 @id {permalink=true}: ASC219
-@summary: Two pages that `replaces` the same page, both published by one line of a versioned build.
 
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §9.3]({repo}/blob/main/SPEC.md#93-build-modes)
 
-**When:** Two pages that `replaces` the same page, both published by one line of a versioned build.
+@summary
+Two pages that `replaces` the same page, both published by one line of a versioned build.
 
 **Message:** `{build}` publishes both `{path}` and `{other}`, which each replace `{replaced}`; one page takes its place in a line
 
@@ -501,11 +501,11 @@
 
 ### ASC222 `listing-loosened-in-line`
 @id {permalink=true}: ASC222
-@summary: `listing` looser than `[listing] older-lines`, on a page an older line of a versioned build publishes.
 
 [Error](../checks/diagnostics.md#severity) · [page level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §2.1]({repo}/blob/main/SPEC.md#21-files)
 
-**When:** `listing` looser than `[listing] older-lines`, on a page an older line of a versioned build publishes.
+@summary
+`listing` looser than `[listing] older-lines`, on a page an older line of a versioned build publishes.
 
 **Message:** this page is `{listing}`, and `{rule}` on line \{line} of ascribe.toml makes every page of an older line at least `{strict}`, so it can't be `{listing}` there
 
@@ -515,11 +515,11 @@
 
 ### ASC321 `type-paths-overlap`
 @id {permalink=true}: ASC321
-@summary: Page that names no content type, matched by the paths of two content types.
 
 [Error](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [choose](../checks/diagnostics.md#what-to-do-next) · [SPEC §7.2]({repo}/blob/main/SPEC.md#72-declarations)
 
-**When:** Page that names no content type, matched by the paths of two content types.
+@summary
+Page that names no content type, matched by the paths of two content types.
 
 **Message:** `{page}` matches the `paths` of both `{first}` and `{second}`, so it has no type
 
@@ -531,11 +531,11 @@
 
 ### ASC052 `list-ended-by-directive`
 @id {permalink=true}: ASC052
-@summary: Unindented directive line ends a list.
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.9]({repo}/blob/main/SPEC.md#39-directives-inside-lists-and-blockquotes)
 
-**When:** Unindented directive line ends a list.
+@summary
+Unindented directive line ends a list.
 
 **Message:** this unindented `@{name}` ends the list above it; indent it to the list item's content to keep it in the item
 
@@ -545,11 +545,11 @@
 
 ### ASC053 `directive-indented-code`
 @id {permalink=true}: ASC053
-@summary: Directive line over-indented into an indented code block.
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §3.9]({repo}/blob/main/SPEC.md#39-directives-inside-lists-and-blockquotes)
 
-**When:** Directive line over-indented into an indented code block.
+@summary
+Directive line over-indented into an indented code block.
 
 **Message:** this `@{name}` is indented four or more spaces past its container's content, so it's part of an indented code block, not a directive
 
@@ -559,11 +559,11 @@
 
 ### ASC054 `steps-numbering-continued`
 @id {permalink=true}: ASC054
-@summary: An ordered list continues the numbering of a list bound by `@steps` right after it ends (usually an unindented directive split the list).
 
 [Warning](../checks/diagnostics.md#severity) · [file level](../checks/diagnostics.md#file-level-and-page-level) · next step: [write](../checks/diagnostics.md#what-to-do-next) · [SPEC §4.6]({repo}/blob/main/SPEC.md#46-steps)
 
-**When:** An ordered list continues the numbering of a list bound by `@steps` right after it ends (usually an unindented directive split the list).
+@summary
+An ordered list continues the numbering of a list bound by `@steps` right after it ends (usually an unindented directive split the list).
 
 **Message:** this list continues the numbering of the `@steps` list above it, which usually means an unindented line split that list; indent the line to keep one list
 

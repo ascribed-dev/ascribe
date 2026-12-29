@@ -1,0 +1,1 @@
+- **The Astro reference is three pages: the integration, the layout's API, and one site.** The layout page lists every function `@ascribed/astro/content` exports, and each component's import path. See [the layout's components and functions](docs/content/astro/layout.md).

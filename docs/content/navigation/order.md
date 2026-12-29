@@ -11,7 +11,7 @@ A section is a folder, and a page is in its folder's section. To put a page in a
 ## Write `ascribe.nav`
 
 @steps
-1. Run `ascribe model --section navigation` to see the navigation as it is now: each section with its label and folder, and its pages in the order the sidebar has them, each with its label and file. The editor's [**Pages** view](../editor/sidebar.md#pages) shows the same.
+1. Run `ascribe model --section navigation` to see the navigation as it is now: each section with its label and folder, and its pages in the order the sidebar has them, each with its label and file. The editor's [**Pages** view](../editor/pages-and-model.md#pages) shows the same.
 2. Add `ascribe.nav` beside `ascribe.toml`, and list the sections in the order you want them, each a `[[sections]]` table with its `folder`, from the content root, ending in `/`; `""` is the content root. A nested folder is a section of its own, with its own table.
 3. For a section whose pages you want in another order, list its file names in `pages`, without the section's own `index.md`:
 
@@ -37,7 +37,7 @@ A section is a folder, and a page is in its folder's section. To put a page in a
 
 ## Or drag them in the editor
 
-In VS Code, the Ascribe sidebar's [**Pages** view](../editor/sidebar.md#pages) shows the navigation. Drag a page or a section to where you want it, and the view writes `ascribe.nav` for you as typing does, keeping its comments: the file opens with the change unsaved, and **Undo** takes it back, the file too when the drag made it.
+In VS Code, the Ascribe sidebar's [**Pages** view](../editor/pages-and-model.md#pages) shows the navigation. Drag a page or a section to where you want it, and the view writes `ascribe.nav` for you as typing does, keeping its comments: the file opens with the change unsaved, and **Undo** takes it back, the file too when the drag made it.
 
 - **Drag a section** onto another beside it, and it's put before it when you drag it up and after it when you drag it down. The sections beside it are listed in the file in the order they had, so nothing else moves.
 - A section whose own page sits beside its folder is drawn [where that page sits](index.md#a-nested-section-s-place), and dragging it moves that page in the parent's `pages`.
@@ -54,5 +54,5 @@ A page that's [`listing: unlisted`](../content-model/types.md#listing-a-page) is
 
 - [Navigation](index.md), the file's keys, the default order, and its problems
 - [Move a site's own list to the navigation](site-list.md), for a site an earlier `init` started with a list of its own
-- [The sidebar](../astro/reference.md#sidebar), `sidebar()` and `neighbors()` in `@ascribed/astro`
+- [The sidebar](../astro/layout.md#sidebar), `sidebar()` and `neighbors()` in `@ascribed/astro`
 - [The navigation contract](../contracts/navigation.md), `_ascribe/nav.json` in the site output

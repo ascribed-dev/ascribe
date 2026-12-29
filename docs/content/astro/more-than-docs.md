@@ -29,7 +29,7 @@ trailing-slash = "never"
 
 ### 2. List the project in `projects`
 
-List the project in [`projects`](reference.md#several-projects), even alone, and leave Astro's `base` out, so it stays at the site's root. With `build`, the integration gives Astro's `base` the docs' base path, which would put your home page under it; with `projects`, `base` stays the site's:
+List the project in [`projects`](one-site.md#several-projects), even alone, and leave Astro's `base` out, so it stays at the site's root. With `build`, the integration gives Astro's `base` the docs' base path, which would put your home page under it; with `projects`, `base` stays the site's:
 
 ```js
 // astro.config.mjs: `site` and `trailingSlash` come from [consumer].
@@ -105,9 +105,9 @@ One integration can build several Ascribe projects into one site, each under its
    ```
 
 3. Give each collection a route under its project's base path: `src/pages/[...slug].astro` for `home`, and `src/pages/docs/[...slug].astro` for `docs`.
-4. Build. The integration fails the build, naming the entries, when the projects disagree about what they share, such as two with one base path or one permalink: [several projects](reference.md#several-projects) lists each, and what fixes it.
+4. Build. The integration fails the build, naming the entries, when the projects disagree about what they share, such as two with one base path or one permalink: [several projects](one-site.md#several-projects) lists each, and what fixes it.
 
 ## See also
 
-- [Several projects](reference.md#several-projects), in the `@ascribed/astro` reference: an entry's name, and what the projects must agree on.
+- [Several projects](one-site.md#several-projects), in the `@ascribed/astro` reference: an entry's name, and what the projects must agree on.
 - [`[consumer]`](../content-model/output.md#consumer): `base-path`, `permalink-path`, and the site's other routing.

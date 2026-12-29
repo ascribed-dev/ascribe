@@ -150,4 +150,4 @@ import { choose } from "@ascribed/elements";
 choose("pm", "pnpm");
 ```
 
-A permalink's page uses it to carry a choice in its address; see [permalinks](reference.md#permalinks).
+A permalink's page uses it to carry a choice in its address; see [permalinks](one-site.md#permalinks).

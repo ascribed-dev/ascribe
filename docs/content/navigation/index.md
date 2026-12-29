@@ -55,7 +55,7 @@ An archive, and `ascribe preview` and `ascribe export`, head Start's pages with 
 ## Parts
 @id: parts
 
-A large doc set can sort its top sections one level higher, into **parts**: by product, by workflow, or by role. A sidebar can show the parts above its groups, as Ascribe's own docs show Write, Publish, and Reference, with each part's groups under it: [`sidebarParts()`](../astro/reference.md#sidebar-parts) in `@ascribed/astro` gives them. One drawn with `sidebar()` gets every group, in part order. List the parts in `[[parts]]` tables, each with a `label`, in the order they come, and give each top section's table, and the root's, the part it's in:
+A large doc set can sort its top sections one level higher, into **parts**: by product, by workflow, or by role. A sidebar can show the parts above its groups, as Ascribe's own docs show Write, Publish, and Reference, with each part's groups under it: [`sidebarParts()`](../astro/layout.md#sidebar-parts) in `@ascribed/astro` gives them. One drawn with `sidebar()` gets every group, in part order. List the parts in `[[parts]]` tables, each with a `label`, in the order they come, and give each top section's table, and the root's, the part it's in:
 
 ```toml
 version = 1

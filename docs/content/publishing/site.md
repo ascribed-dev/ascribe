@@ -5,7 +5,7 @@ description: "What `@ascribed/astro` writes from the page records for search eng
 permalink: search-engines
 ---
 
-`@ascribed/astro` writes what a search engine reads about each page from the page records, so the head, the sitemap, `robots.txt`, and `llms.txt` can't disagree about a page. This page says what it writes in each. Each build writes a record of every page, `_ascribe/pages.json` ([output-layout contract](../contracts/output-layout.md#13-the-page-records)), with its title, description, canonical address, and [`listing`](index.md#how-a-page-is-listed), whether the page set it or a rule of [`[listing]`](../content-model/output.md#17-listing) did, and what the project says to crawlers in [`[crawlers]`](../content-model/output.md#18-crawlers). Another generator reads the same records, and `_ascribe/headers.json`, to write its own. [Search engines and crawlers](index.md) says what a project tells search engines and agents, and why.
+`@ascribed/astro` writes what a search engine reads about each page from the page records, so the head, the sitemap, `robots.txt`, and `llms.txt` can't disagree about a page. This page says what it writes in each. Each build writes a record of every page, `_ascribe/pages.json` ([output-layout contract](../contracts/output-layout/pages.md#13-the-page-records)), with its title, description, canonical address, and [`listing`](index.md#how-a-page-is-listed), whether the page set it or a rule of [`[listing]`](../content-model/output.md#17-listing) did, and what the project says to crawlers in [`[crawlers]`](../content-model/output.md#18-crawlers). Another generator reads the same records, and `_ascribe/headers.json`, to write its own. [Search engines and crawlers](index.md) says what a project tells search engines and agents, and why.
 
 ## The head
 
@@ -58,7 +58,7 @@ The layout keeps the character set, the viewport, icons, theme colors, styles, t
 </script>
 ```
 
-`pageRecord(entry)`, from `@ascribed/astro/content`, gives a layout the record itself, for anything else it writes from it.
+[`pageRecord(entry)`](../astro/layout.md#functions), from `@ascribed/astro/content`, gives a layout the record itself, for anything else it writes from it.
 
 ## The sitemap
 
@@ -69,7 +69,7 @@ The layout keeps the character set, the viewport, icons, theme colors, styles, t
 
 `astro dev` knows only the routes of the site's own that have no parameters, so a page of the site's own that a route's `getStaticPaths` lists is in the built sitemap only.
 
-Of a [versioned build](../astro/reference.md#versions), a page is listed only when its canonical address is its own, so an older line adds only the pages the current line has nothing in the place of, and each current page is listed once.
+Of a [versioned build](../astro/one-site.md#versions), a page is listed only when its canonical address is its own, so an older line adds only the pages the current line has nothing in the place of, and each current page is listed once.
 
 A sitemap needs absolute addresses, so it needs the site's address: `[consumer] site`, which the integration gives Astro when Astro's own `site` isn't set, or Astro's `site`. A site with neither gets none, and the build warns. Canonical links are different: they come from the page records, so they need `[consumer] site` itself. A site with its own `sitemap.xml` in `public/` keeps it, the integration writes none, and `robots.txt` points to the site's.
 
@@ -100,7 +100,7 @@ It writes a group for each purpose a project disallows, such as `training = "dis
 
 ## Response headers
 
-A page's Markdown version has no head, so the rule its page's head gives is a [response header](index.md#the-markdown-versions-headers), which the host sends. Each build lists what each Markdown version needs in `_ascribe/headers.json` ([output-layout contract](../contracts/output-layout.md#14-the-headers)):
+A page's Markdown version has no head, so the rule its page's head gives is a [response header](index.md#the-markdown-versions-headers), which the host sends. Each build lists what each Markdown version needs in `_ascribe/headers.json` ([output-layout contract](../contracts/output-layout/host.md#14-the-headers)):
 
 - `X-Robots-Tag: noindex` for a page that's `unlisted`, and `nosnippet` for one that's `unquoted`, the same rule as its head.
 - `Link: <https://docs.example.com/docs/guides/install/>; rel="canonical"` on every one, naming the page, so a search engine lists the page and not its Markdown copy, while an agent can still fetch either.
@@ -128,7 +128,7 @@ Each rule is for one exact path, never a pattern, so a rule for a page can't rea
 
 ## The host's files
 
-`[consumer] host` names the host the site is deployed to. With it, each build writes that host's own files in its site output, in `_ascribe/host/` ([output-layout contract](../contracts/output-layout.md#19-the-hosts-files)), and `@ascribed/astro` places them at the root of the built site, where the host reads them. `"netlify"` is the one host Ascribe writes for, and Cloudflare Pages reads part of what it writes, as [on Cloudflare Pages](#on-cloudflare-pages) says:
+`[consumer] host` names the host the site is deployed to. With it, each build writes that host's own files in its site output, in `_ascribe/host/` ([output-layout contract](../contracts/output-layout/host.md#19-the-hosts-files)), and `@ascribed/astro` places them at the root of the built site, where the host reads them. `"netlify"` is the one host Ascribe writes for, and Cloudflare Pages reads part of what it writes, as [on Cloudflare Pages](#on-cloudflare-pages) says:
 
 ```toml
 [consumer]
