@@ -73,7 +73,7 @@ Every page of every line but the current one is then `unlisted`: it asks not to 
 
 ## What the lines know about each other
 
-Each `ascribe build` of a project with `[releases]` writes `.ascribe/build/_ascribe/versions.json`: for each versioned build, the target's label, its lines, and for each page the lines that publish it, with its route in each, and the page it replaces or that replaces it. The [output layout contract](../contracts/output-layout.md#15-the-versions-file) has its format.
+Each `ascribe build` of a project with `[releases]` writes `.ascribe/build/_ascribe/versions.json`: for each versioned build, the target's label, its lines, and for each page the lines that publish it, with its route in each, and the page it replaces or that replaces it. The [output layout contract](../contracts/output-layout/versions.md#15-the-versions-file) has its format.
 
 A site that isn't built with Astro has all a banner and a list of versions need in it and in each line's page records (`_ascribe/pages.json`):
 

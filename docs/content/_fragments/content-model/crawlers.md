@@ -1,4 +1,4 @@
-What the project says to the crawlers that read its site: search engines, AI assistants, and anything else that fetches pages without a person. Each build writes it into its page records, `_ascribe/pages.json` in the site output ([output-layout contract](../../contracts/output-layout.md) §1.3), for a site to write its `robots.txt` from; `@ascribed/astro` writes it ([`robots.txt`](../../publishing/site.md#robotstxt)).
+What the project says to the crawlers that read its site: search engines, AI assistants, and anything else that fetches pages without a person. Each build writes it into its page records, `_ascribe/pages.json` in the site output ([output-layout contract §1.3](../../contracts/output-layout/pages.md#13-the-page-records)), for a site to write its `robots.txt` from; `@ascribed/astro` writes it ([`robots.txt`](../../publishing/site.md#robotstxt)).
 
 ```toml
 [crawlers]
