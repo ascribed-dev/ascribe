@@ -24,7 +24,7 @@ A dimension is an axis your content varies along, with the values it takes. Decl
 
 - `values` are what a page names in its alternatives and availability marks, in the order the site shows them.
 - `labels` and `label` are what readers see: a tab reads **macOS**, not `macos`.
-- `versionless` says the platforms have no versions of their own, so an availability mark names a platform and nothing more. A product whose releases matter leaves it out, and marks content with the version it arrived in, such as `self-managed 3.3`. See [availability specs](directives.md#availability-specs).
+- `versionless` says the platforms have no versions of their own, so an availability mark names a platform and nothing more. A product whose releases matter leaves it out, and marks content with the version it arrived in, such as `self-managed 3.3`. See [availability specs](directives/available.md#availability-specs).
 
 See [`[dimensions.<name>]`](../content-model/variation.md#dimensions) for every key.
 
@@ -34,7 +34,7 @@ See [`[dimensions.<name>]`](../content-model/variation.md#dimensions) for every 
 
 **The variant group** is the three `@variant` **arms** under "Install the CLI", one alternative for each platform. Each arm opens with the value it's for, and its content runs to the next arm; one `@end` closes the group. An arm can hold anything a page can: paragraphs, lists, notes, more code. An arm can be for several values (`{platform=linux|macos}`), and a group doesn't need an arm for every value, though `ascribe check` warns when a build would leave a group with no arm at all. See [`@variant`](directives.md#variant).
 
-**The availability mark** is `@available: linux, macos` under "Start it at login". Directly under a heading, it applies to the whole section; anywhere else, to the block it touches. Unlike a variant, it doesn't choose between alternatives: it says where the content applies, and every reader of a build that keeps it sees the mark. See [`@available`](directives.md#available).
+**The availability mark** is `@available: linux, macos` under "Start it at login". Directly under a heading, it applies to the whole section; anywhere else, to the block it touches. Unlike a variant, it doesn't choose between alternatives: it says where the content applies, and every reader of a build that keeps it sees the mark. See [`@available`](directives/available.md).
 
 "Sign in" has neither, so it's the same everywhere.
 
@@ -93,5 +93,5 @@ You declared a dimension, wrote a page with a variant group and an availability 
 - **A whole page that differs.** When most of a page is different, write a page for each value, with `variant` in its frontmatter. A build that selects another value leaves the page out. See [whole-page variants](frontmatter.md#whole-page-variants).
 - **Alternatives that aren't a dimension.** For a one-off choice, such as two ways to do the same thing, give each arm a title instead of a value. See [`@variant`](directives.md#variant).
 - **A word that differs.** `@variant` varies whole blocks, and a [phrase](../content-model/content.md#phrases) is the same for every reader. For a word that differs by reader, put the sentence in a `@variant` arm. For a version that differs by release line, use a phrase whose value is a target's `line`.
-- **Versions and lifecycle.** Availability can say when content arrived and what state it's in, such as `self-managed preview 3.4`, and a feature can be named once in `[features]` so going GA is one edit. See [availability specs](directives.md#availability-specs), [`[lifecycle.<state>]`](../content-model/variation.md#13-lifecyclestate), and [`[features.<key>]`](../content-model/variation.md#14-featureskey).
-- **A table row.** A row takes `{available=...}` at the end of its first cell. See [table rows](directives.md#table-rows).
+- **Versions and lifecycle.** Availability can say when content arrived and what state it's in, such as `self-managed preview 3.4`, and a feature can be named once in `[features]` so going GA is one edit. See [availability specs](directives/available.md#availability-specs), [`[lifecycle.<state>]`](../content-model/variation.md#13-lifecyclestate), and [`[features.<key>]`](../content-model/variation.md#14-featureskey).
+- **A table row.** A row takes `{available=...}` at the end of its first cell. See [table rows](directives/available.md#table-rows).

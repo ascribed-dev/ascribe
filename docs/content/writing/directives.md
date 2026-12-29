@@ -22,7 +22,7 @@ Most pages need only these six:
 
 ## Every directive
 
-The rest of the page has each built-in directive in the order of the [Ascribe specification]({repo}/blob/main/SPEC.md#4-built-in-directives), and each section ends with a link to its part of it.
+The rest of the page has each built-in directive in the order of the [Ascribe specification]({repo}/blob/main/SPEC.md#4-built-in-directives), and each section ends with a link to its part of it. Five have a page of their own, which the section here sums up and links: [`@available`](directives/available.md), [`@snippet`](directives/snippet.md), [`@intended`](directives/intended.md), [`@memo`](directives/memo.md), and [`@table`](directives/table.md).
 
 @include: ../_generated/directives-builtins.md
 
@@ -123,79 +123,9 @@ Specification: [§4.3]({repo}/blob/main/SPEC.md#43-variant).
 
 ## `@available`
 
-Says where content applies and its lifecycle state. Unlike `@variant`, it doesn't select content: every reader sees it, marked with its availability.
+Says where content applies and its lifecycle state, such as `cloud, self-managed preview 3.4`. Unlike `@variant`, it doesn't select content: every reader sees it, marked with its availability.
 
-```markdown
-@available: cloud, self-managed preview 3.4
-```
-
-- At the top of a section, it applies to the section, and anywhere else to the block it touches ([binding](syntax.md#binding-what-a-directive-applies-to)).
-- For a whole page, use the frontmatter key [`available`](frontmatter.md#reserved-keys), with the same spec.
-- Several `@available` lines on one heading or block all apply: the content is available only where all of them allow it.
-
-Specification: [§4.4]({repo}/blob/main/SPEC.md#44-available).
-
-### Availability specs
-@id {permalink=true}: availability-specs
-
-A spec is a comma-separated list of [targets](../glossary.md#target), each with an optional lifecycle:
-
-| Spec | Meaning |
-|---|---|
-| `cloud` | Generally available on `cloud` |
-| `self-managed 3.3` | Generally available on `self-managed` since version 3.3 |
-| `self-managed preview 3.4` | In preview on `self-managed` since version 3.4 |
-| `self-managed (preview 3.3, ga 3.5, deprecated 4.0)` | A history: each state lasts until the next begins |
-| `cloud, self-managed preview 3.3` | Two targets |
-| `self-managed preview planned` | In preview on `self-managed` from its planned line |
-
-- A target is a dimension value, or a dimension's name, which stands for all its values. A dimension name takes a state but no version: `deployment beta`.
-- A state is a lifecycle state: `preview`, `beta`, `ga`, `deprecated`, `removed`, or one the project declares. No state means `ga`.
-- A history is in chronological order. A versionless target (declared in `ascribe.toml`) takes one state and no version.
-- There are no ranges, alternatives, or negation. Commas separate targets; `|` belongs to `@variant`.
-
-**Scope.** A section or block's spec can't go beyond the page or section around it: it can't add a target the enclosing scope doesn't list, or name an earlier version. Content with no spec inherits its enclosing scope's availability.
-
-**Feature keys.** A spec that is a single word matching a key in `[features]` stands for that feature's declared spec, so a feature going GA takes one edit in `ascribe.toml`:
-
-```markdown
-@available: streaming-sync
-```
-
-Each build decides what happens to availability: `badge` keeps everything and marks it, and a filter such as `{ filter = "self-managed 3.3" }` removes what isn't available there.
-
-### The planned line
-
-Where a version goes, `planned` means the target's planned line in [`[releases]`](../content-model/variation.md#121-releasestarget), so content for a release that hasn't shipped is marked without its number:
-
-```markdown
-@available: self-managed planned
-```
-
-- It reads as the line's version does, in a filter, a badge, and the checks: with 3.6 planned, `self-managed preview planned` is `self-managed preview 3.6`. Each target says its own, as `self-managed planned, edge beta planned`, and a history can end in one, `self-managed (preview 3.5, ga planned)`.
-- The target needs exactly one planned line. With none, or with two, `planned` names no version, and it's an error at the word, [`available-planned-line`](../checks/diagnostics/directives.md#ASC245): write the version, or declare the line. A versionless target or a dimension name takes no version, `planned` included.
-- [`ascribe versions release`](../versions/release.md#cli-versions-release) rewrites each `planned` for the target to the released line's version, so the availability marks say which release the content came in.
-- It's a word, not a feature key: a feature's spec names its versions, and no state, dimension, value, or feature can be named `planned`.
-- The editor offers `planned` after a target or a state when the target has one planned line, and its hover on a spec names the line.
-
-### Table rows
-
-A table row takes a spec from an attribute block at the end of its first cell, with the key `available`. Quote a spec that has spaces or commas:
-
-```markdown
-| Option | Meaning |
-|---|---|
-| `timeout` | Seconds to wait for the agent. |
-| `stream` {available="self-managed preview 3.4"} | Streams results as they arrive. |
-| `sync` {available=streaming-sync} | Keeps the local copy in sync. |
-```
-
-- The block goes last in the row's first cell, after a space, and isn't part of the cell's text. The header row can't have one.
-- `available` is the only key a row takes. Its spec is checked like an `@available` line's, and can't go beyond the table's own availability.
-- A `badge` build marks the row at the end of its first cell, and a filter build removes the row where it isn't available.
-
-@intended {check=phrase-text-written}: An example of prose that says each release's value, which stays as written.
-There's no form for part of a sentence: a filter would break the sentence, and a badge in the middle of one gets in the way. Write a value that differs by release as prose, such as "glibc 2.28 or later (2.39 for 0.1.1 and earlier)".
+[`@available`](directives/available.md) has its specs, the planned line, and a table row's availability.
 
 ## `@note`
 
@@ -263,106 +193,21 @@ Specification: [§4.7]({repo}/blob/main/SPEC.md#47-details).
 
 ## `@snippet`
 
-Takes a code example from a file outside the content, and puts it in the page as a fenced code block. There's no copy: Ascribe reads the file whenever it checks, builds, or diffs, so changing the file changes every page that uses it.
+Takes a code example from a file outside the content, or one region of it, and puts it in the page as a fenced code block: `@snippet: code:examples/quill/ascribe.toml#dimensions`. Ascribe reads the file whenever it checks, builds, or diffs.
 
-```markdown
-@snippet: code:examples/quill/ascribe.toml#dimensions
-@snippet {lang=shell, title="Install"}: code:scripts/install.sh
-```
-
-- **The address** is `<source>:<path>`, optionally followed by `#<region>`. `<source>` is a [source](../glossary.md#source) declared in `ascribe.toml` ([`[sources.<name>]`](../content-model/sources.md#20-sourcesname)), and `<path>` is the file's path relative to the source's folder (for a [source in another repository](../content-model/sources.md#a-source-in-another-repository), its path in that repository), with `/` on every platform. There's no relative form: an address doesn't depend on where the page is.
-- The file must exist with exactly that name, the source's `include` and `ignore` must take it in, and it must be text. A symbolic link is followed, but only to a file in the source's folder that `include` and `ignore` take in.
-- **When the file isn't found,** the message says why, and when `ascribe check` can tell which file was meant, it offers that address:
-  - The path is relative to the source's folder, so it doesn't repeat it: with `path = "src"`, `src/config.js` is `code:config.js`.
-  - A file the source's patterns leave out needs a pattern in `include` that matches it, or to come out of `ignore`.
-  - A symbolic link that leads out of the source is named by the file it leads to, through a source that includes it.
-  - A file of a source in another repository is copied by `ascribe sources fetch`. When it isn't in the repository at the pinned commit, because it was moved or deleted there, name it where it is now, or change the code and move the pin with `ascribe sources update`.
-- Without `#<region>`, the snippet is the whole file.
-- **Attributes:**
-  - `lang` sets the code block's language. Without it, the language is the file's extension (`toml` for `ascribe.toml`), or, for a file known by its name, the language of its name (`dockerfile` for `Dockerfile`, `makefile` for `Makefile`).
-  - `title` gives the code block a title.
-  - `phrases=true` substitutes phrases in the code, as in a fence that opts in ([phrases](inline.md#phrases)).
-- It's a block, allowed wherever a code block is: in a list item, a note, or a variant's arm. A following-block directive directly above it applies to it: `@note`, `@details`, `@available`, `@intended`, `@memo`, or a widget.
-
-A region is marked in the code with [Bluehawk](https://github.com/mongodb-university/Bluehawk)'s tags in comments, `:snippet-start: <name>` and `:snippet-end:`: [mark a region in the code](../examples/snippets.md#2-mark-a-region-in-the-code) has the tags and the comments they're read in.
-
-Every problem is reported at the `@snippet` line ([source files](../checks/diagnostics/directives.md), in the diagnostics reference).
-
-In VS Code, a code file says which pages show it: see [code files a page shows](../editor/writing.md#code-files-a-page-shows).
-
-Specification: [§4.8]({repo}/blob/main/SPEC.md#48-snippet).
+[`@snippet`](directives/snippet.md) has its address, its attributes, and what happens when the file isn't found.
 
 ## `@intended`
-@id {permalink=true}: intended
 
-Says that a problem a check reports is intended: you've looked at it and are keeping it. Write the check's name and why.
+Says that a problem a review check reports is intended, with the check's name and why: `@intended {check=link-external-broken}: help.example.com refuses link checkers.`
 
-```markdown
-@intended {check=link-external-broken}: help.example.com refuses link checkers; checked by hand.
-Read the [vendor's deployment notes](https://help.example.com/deploy) first.
-```
-
-- **Only review checks,** whose next step is *review*, since what they report may be fine as it is, such as a page nothing links to. A problem that's always wrong is fixed instead. A review check the project raises to an error in [`[checks]`](../content-model/checks.md#22-checks) can still be acknowledged. The [diagnostics reference](../checks/diagnostics.md) says where each review check is acknowledged, and [Quieting a problem](../checks/check.md#quieting-a-problem) compares `@intended` with the other ways to set one aside.
-- **The names are Ascribe's.** A check is named as the diagnostics reference names it. The specification names no checks, so another tool that reads Ascribe may name its checks differently, and reports a name it doesn't know as an error, as Ascribe does ([`intended-check`](../checks/diagnostics/sources.md#ASC143)).
-- **Where it's written** depends on the check, which reports its problems at one kind of place:
-  - **A block:** `@intended` directly above it, as above. It covers the check's problems anywhere in the block, including inside a container. Above a block of a fragment, it covers that block in every page that includes it.
-  - **A heading:** `@intended` at the top of its section, among the directives under the heading. It covers the check's problems at the heading, and, when no blank line comes between, in the block directly under the `@intended` line, so a section's first block is acknowledged as any other block is. It covers nothing else in the section. An unused glossary term is acknowledged this way:
-
-    ```markdown
-    ## Workspace
-    @term
-    @intended {check=glossary-term-unused}: Linked from the product's own screens.
-
-    The space a team's projects are in.
-    ```
-  - **A page or a fragment:** the [`intended`](frontmatter.md#reserved-keys) frontmatter key, a list of entries with a `check` and a `reason`:
-
-    ```yaml
-    intended:
-      - check: page-orphan
-        reason: Linked from the site's sidebar, which Ascribe can't see.
-    ```
-
-  - **A content model entry or an image:** an [`[[intended]]` table](../content-model/checks.md#intended-acknowledgements) in `ascribe.toml`.
-- **The reason is required,** and is the rest of the line: `ascribe check` lists it with the problem it covers.
-- **It changes no output.** Nothing renders for `@intended`, and the `intended` key isn't in any output's frontmatter.
-
-An acknowledged problem isn't reported, but `ascribe check` and `ascribe build` count it in their summary (`1 acknowledged`), and list it, with its reason, in their [JSON report](../command/index.md). When an acknowledgement covers nothing in any build, because the problem was fixed or the check changed, `ascribe check` reports it as advice, `intended-unused`, with a fix that removes it. That's reported only when every build is checked: not with `--build` or `--editor-build`, and not in the editor.
-
-In the editor, a review check's problem has a quick fix, **Mark as intended, and write why**, that writes the acknowledgement in the right place for you to fill in the reason. Its placeholder reason is reported as an error until you replace it, so the fix alone silences nothing.
-
-Specification: [§4.9]({repo}/blob/main/SPEC.md#49-intended).
+[`@intended`](directives/intended.md) has which checks it takes, where it's written for each, and how it's reported.
 
 ## `@memo`
 
-Keeps a note for the people and agents who maintain the page, such as why a section comes first, beside what it's about. It's never published. [Leave a memo for whoever edits next](memos.md) says when to write one, when a [memo file](memo-files.md) is better, and when a pull request comment is.
+Keeps a note for the people and agents who maintain the page, beside what it's about, and is never published: `@memo: Kept to one sentence; the support macro quotes it.` [Leave a memo for whoever edits next](memos.md) says when to write one.
 
-```markdown
-## Rotate a key
-@memo:
-Rotation comes before revocation: support found that people who revoke
-first lock out their own agents. See [the incident](notes/2026-08.md).
-@end
-
-Generate a new key, then restart the agent.
-
-@memo: Kept to one sentence; the support macro quotes it.
-Revoke the old key once every agent uses the new one.
-```
-
-- **What it's about** is decided as for `@available` ([binding](syntax.md#binding-what-a-directive-applies-to)). A container memo touches the block that starts on the line after its `@end`. Several memos stack, in either form, and `ascribe fmt` removes a blank line between a memo and its block.
-- **A line memo** is the rest of its line, and needs some text. **A container memo** is every line up to a line that's only `@end` at the memo's own indent, as written. It takes no attributes. A container memo with nothing in it, or only blank lines, is almost always a slip: `ascribe check` reports it as advice, [`memo-empty`](../checks/diagnostics/content-checks.md#ASC224), whose fix removes it.
-- **Nothing resolves or publishes a memo,** nor a [memo file](memo-files.md)'s text. Ascribe reads only the words that say a page is generated (below), and a memo file's `quote`, which places it. A link in one isn't checked and isn't a use of the page it names, a `{key}` isn't a phrase, an `@include` isn't followed, a `#` line isn't a heading, and Vale isn't given the text. A code fence that doesn't close, or a line such as `@note:`, doesn't change the page around it. The one line a container memo can't hold is the `@end` that closes it.
-- **A memo can say its page is generated.** A memo among the page's top-level blocks whose text begins `Generated from` or `Generated by` says another program writes the file. Its text says what to change instead, and the command that writes it again, as in `` @memo: Generated from options.toml by scripts/options.ts; edit the options, then run `node scripts/options.ts` to rewrite it. `` For such a page:
-  - Each problem `ascribe check` and the editor report in the file names the memo as a related place.
-  - The [agent prompt](../agents/prompts.md) says to change what the file is generated from rather than the file.
-  - No quick fix or `ascribe check --fix` edits it.
-
-  Nothing else reads the memo's text.
-- **It changes no output.** No build, preview, or report shows a memo, in a page, a fragment, or a memo file, and a change to one alone isn't a change to [`ascribe diff`](../review/diff.md) or to review.
-- **An HTML comment isn't a memo:** [`html-comment`](../checks/diagnostics/content-checks.md#ASC223) says why, and how to rewrite one as a memo.
-
-Specification: [§4.10]({repo}/blob/main/SPEC.md#410-memo).
+[`@memo`](directives/memo.md) has its two forms, what reads it, and a memo that says its page is generated.
 
 ## `@term`
 
@@ -440,29 +285,9 @@ Specification: [§4.13]({repo}/blob/main/SPEC.md#413-operation).
 
 ## `@table`
 
-Shows a table of rows from a JSON file outside the content: one row for each object of an array, and one column for each key you name. As with [`@snippet`](#snippet), there's no copy: Ascribe reads the file whenever it checks, builds, or diffs, so a reference table made from data, such as a command's options or a list of error codes, changes when the data does.
+Shows a table of rows from a JSON file outside the content: one row for each object of an array, and one column for each key you name, as `@table {columns="name: Option, help: What it does"}: code:data/options.json#/commands/build/options`.
 
-```markdown
-@table {columns="name: Option, default: Default, help: What it does", code=name|default, markdown=help}: code:data/options.json#/commands/build/options
-```
-
-- **The address** is a [snippet's](#snippet), `<source>:<path>`, then `#` and a [JSON Pointer](https://www.rfc-editor.org/info/rfc6901/) to the array of rows: `#/commands/build/options` is the `options` of `build` in `commands`. Without a pointer, the whole file is the array. In a key, write `~1` for `/` and `~0` for `~`.
-- The file must be JSON, with a name that ends in `.json`, and the source's `include` must take it in. Data a command prints has to be saved to a file first.
-- **Point at names, not positions.** A step such as `#/commands/3/options` takes the fourth command, so a command added above it makes the page show another command's options, and every check still passes. `ascribe check` reports a step by position as advice. Key the data by name, as `"commands": {"build": {...}}`, and name it in the pointer.
-- **Attributes:**
-  - `columns`, required, lists the keys to show, in order, separated by commas. A key followed by a colon and a header shows that header, and a key alone is its own header: `columns="name: Option, default"`. A header can't hold a comma.
-  - `markdown` names the columns whose cells are read as inline Markdown, with [phrases](inline.md#phrases): `markdown=help`, or `markdown=help|summary` for two. A cell read this way can hold HTML, as any Markdown can: `<id>` in it is a tag, so write `\<id>` or put it in a code span.
-  - `code` names the columns whose cells are written as code: `code=name|default`.
-- **What a cell shows.** Every other cell is literal text: `<id>`, `*`, and `|` in the data show as they are. A number shows as the file writes it, so `995.0` stays `995.0`, and a list of plain values is joined with commas; in a `code` column, each item is its own code span. A key a row doesn't have, or `null`, is an empty cell.
-- **A link in a Markdown cell** is checked and resolved as a link in the page is: write a path relative to the page with the `@table`, not to the data file, such as `[Rotate keys](guide/keys.md#rotate-keys)`, or `#id` for a heading of the page itself. A broken one is reported at the `@table` line. An image in a Markdown cell is written as it is, not checked or resolved, so give it a full URL. Glossary terms aren't linked in a table's cells.
-- **Data from another repository.** When the data file comes through a [source in another repository](../content-model/sources.md#a-source-in-another-repository), someone else wrote it, so a Markdown cell can't put HTML or a script on your page. In those cells, HTML shows as its text, and a link or an image whose address starts with anything but `http:`, `https:`, or `mailto:`, such as `javascript:` or `data:`, shows as its text or alt text. Links to pages, headings, and files through a source work as usual. `ascribe check` warns at the `@table` line for each cell this changes, naming the row and column. Data in your own repository is read as the page is.
-- **What's an error:** the file missing or not JSON, a pointer that names nothing or something other than an array of objects, a key in `columns` that no row has, a key named twice, `markdown` or `code` naming a column `columns` doesn't list, and a cell whose value is an object, or a list holding one; the message says which pointer shows that value in a table of its own. A table with an error shows nothing.
-- It's a block, so a following-block directive directly above it, such as `@note` or `@available`, applies to it.
-- **In the outputs,** it's an ordinary table: a Markdown table in the site and plain Markdown outputs, with `|` escaped in a cell, and a block of type `table` in the JSON output.
-
-In VS Code, Go to Definition on the address opens the data file at the rows, and a hover says how many rows and columns the table has.
-
-Specification: [§4.14]({repo}/blob/main/SPEC.md#414-table).
+[`@table`](directives/table.md) has its address, its attributes, what a cell shows, and what's an error.
 
 ## Project widgets
 

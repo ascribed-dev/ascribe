@@ -110,5 +110,7 @@ version = 1
 "review/diff.md#drift-exit-codes" = "examples/drift-command.md#drift-exit-codes"
 "templates/index.md#cli-new" = "templates/command.md#cli-new"
 "versions/release.md#cli-versions-archive" = "versions/release.md#cli-versions-export"
+"writing/directives.md#availability-specs" = "writing/directives/available.md#availability-specs"
+"writing/directives.md#intended" = "writing/directives/intended.md"
 
 [retired]

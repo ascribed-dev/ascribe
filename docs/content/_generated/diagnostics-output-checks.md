@@ -161,7 +161,7 @@ The project has `[checks.vale]`, and Vale couldn't be run, failed, or didn't fin
 
 **Fix:** Run `ascribe observe` in the folder named, where `ascribe.examples.toml` is, and commit the observation it writes. It runs the folder's test command, and writes the observation only when the command passes. An observation covers a whole file, so an edit anywhere in it, even outside the region a page shows, needs a new run; a saved output, an `[[output]]`'s file, is stale too when a file its `from` names changed. For a source in another repository, run it in the code's repository, and `ascribe sources update` copies the new observation here.
 
-**Read more:** [`@snippet`](../writing/directives.md#snippet) in the directive reference.
+**Read more:** [`@snippet`](../writing/directives/snippet.md) in the directive reference.
 
 ### ASC200 `example-unobserved`
 @id {permalink=true}: ASC200
@@ -175,7 +175,7 @@ A `@snippet` shows a file that its source's `ascribe.examples.toml` makes an exa
 
 **Fix:** Run `ascribe observe` in the folder named, where `ascribe.examples.toml` is, and commit the observation it writes. When the file isn't meant to be an example, add it to the config's `ignore`, or narrow its `include`. For a source in another repository, both are done in the code's repository, and `ascribe sources update` copies the result here.
 
-**Read more:** [`@snippet`](../writing/directives.md#snippet) in the directive reference.
+**Read more:** [`@snippet`](../writing/directives/snippet.md) in the directive reference.
 
 ### ASC201 `examples-config-invalid`
 @id {permalink=true}: ASC201

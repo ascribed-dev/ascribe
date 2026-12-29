@@ -40,7 +40,7 @@ Each line of a versioned build is an entry of its own in `builds`, such as `site
 A page's `because` lists, in this order:
 
 1. The content files its change comes from, relative to the content root: fragments it includes, and pages its links take their text or a heading id from. A link to a page that changed otherwise isn't a cause.
-2. The [snippets](../writing/directives.md#snippet) whose code changed, by address: `code:service/client.py#connect`.
+2. The [snippets](../writing/directives/snippet.md) whose code changed, by address: `code:service/client.py#connect`.
 3. The operations of a [declared API](../openapi/index.md) whose spec changed what the page writes for them: an [`@operation`](../openapi/operation.md)'s method, path, summary, or deprecation, or a link's address. Each is named by its spec's path from the project root, `#`, and the fragment the page names it by: `api/openapi.yaml#createWidget`. A spec change the page doesn't show, such as a schema or a description, isn't a cause.
 4. `ascribe.toml`, when a change to the content model, such as a phrase's value, a label, or a build's settings, is a cause.
 

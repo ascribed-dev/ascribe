@@ -63,7 +63,7 @@ client = Client(host, port)
 client.open()
 ```
 
-Leave out `#connect` to show the whole file. The [directive reference](../writing/directives.md#snippet) has every attribute.
+Leave out `#connect` to show the whole file. The [directive reference](../writing/directives/snippet.md) has every attribute.
 
 ## See also
 

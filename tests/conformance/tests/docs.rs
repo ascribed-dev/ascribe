@@ -1649,7 +1649,8 @@ struct Pages {
     /// SPEC.md's section anchors, by number.
     spec: BTreeMap<String, String>,
     /// Each heading of the reference pages, by `<file>#<id>`: its text,
-    /// without a section number, and the page's name.
+    /// without a section number, and the page's name. A part, such as a
+    /// directive's own page, is there by `<file>` too, with its title.
     sections: BTreeMap<String, (String, &'static str)>,
 }
 
@@ -1658,6 +1659,11 @@ impl Pages {
         let mut sections = BTreeMap::new();
         for (file, page) in reference_files() {
             let text = expanded(&format!("docs/content/{file}"));
+            if !REFERENCES.iter().any(|(first, _)| *first == file)
+                && let Some(title) = title(&text)
+            {
+                sections.insert(file.clone(), (title, page));
+            }
             for (id, heading) in headings(&text) {
                 sections.insert(format!("{file}#{id}"), (heading, page));
             }
@@ -1667,6 +1673,20 @@ impl Pages {
             sections,
         }
     }
+}
+
+/// A page's `title` from its frontmatter, unquoted.
+fn title(page: &str) -> Option<String> {
+    let frontmatter = page.strip_prefix("---\n")?.split("\n---\n").next()?;
+    let title = frontmatter
+        .lines()
+        .find_map(|l| l.strip_prefix("title: "))?
+        .trim();
+    let unquoted = title
+        .strip_prefix('"')
+        .and_then(|t| t.strip_suffix('"'))
+        .unwrap_or(title);
+    Some(unquoted.to_owned())
 }
 
 /// A page's text with each `@include` of a whole file, outside fenced code,
