@@ -186,14 +186,14 @@ See [Phrases](writing/inline.md#phrases).
 
 The output a build writes in `plain/`: each page as ordinary Markdown with every directive resolved and no HTML, for search indexes, agents, and export.
 
-See [`ascribe build`](checks/check.md#cli-build). With the outputs for agents on, a site publishes it beside its pages.
+See [`ascribe build`](command/build.md#cli-build). With the outputs for agents on, a site publishes it beside its pages.
 
 ## Preview
 @term {aliases=previews, match=marked}
 
 Pages shown before they're published. These docs always say which of the four: the page preview, the site preview, the HTML preview, or `ascribe preview`.
 
-The [page preview](#page-preview) is in the editor; the [site preview](#site-preview) is the project's own dev server; the [HTML preview](#html-preview) is a pull request's, from `ascribe diff --format html`; and [`ascribe preview`](checks/check.md#cli-preview) renders a build as a plain site and serves it on this computer with the command alone. None of them is the published site.
+The [page preview](#page-preview) is in the editor; the [site preview](#site-preview) is the project's own dev server; the [HTML preview](#html-preview) is a pull request's, from `ascribe diff --format html`; and [`ascribe preview`](command/preview.md#cli-preview) renders a build as a plain site and serves it on this computer with the command alone. None of them is the published site.
 
 ## Primary
 @term {aliases=primaries, match=marked}

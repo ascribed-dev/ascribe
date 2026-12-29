@@ -18,13 +18,13 @@ Each command links to its section, with its options, output, and exit codes, on 
 | [`ascribe addresses`](../publishing/addresses.md#cli-addresses) | Keeps `ascribe.addresses`, the record of where the addresses you published went: makes it, records a move or a retired address, and lists the redirects each build writes. |
 | [`ascribe agents`](../agents/commands.md#cli-agents) | Sets a repository up for agents: writes the project's rules and the skill where agents read them, indexes the docs for a product's agents, and runs an agent's hook. |
 | [`ascribe baseline`](../checks/baseline.md#cli-baseline) | Puts a project's existing advice off for now, so `ascribe check` reports only what's new. |
-| [`ascribe build`](../checks/check.md#cli-build) | Checks the project, then writes each build's outputs. |
+| [`ascribe build`](build.md#cli-build) | Checks the project, then writes each build's outputs. |
 | [`ascribe check`](../checks/check.md#cli-check) | Checks every source file for problems, without building anything. |
 | [`ascribe diff`](../review/diff.md#cli-diff) | Shows what changed between a git revision and the working tree, as readers will see it. |
 | [`ascribe drift`](../examples/drift-command.md#cli-drift) | Lists the pages whose code examples changed, and whether the words around them changed too. |
 | [`ascribe explain`](questions.md#cli-explain) | Says what a diagnostic means, and how to fix it. |
-| [`ascribe export`](../checks/check.md#cli-export) | Renders a build into a folder of HTML that needs nothing else, to read from a disk. |
-| [`ascribe fmt`](../checks/check.md#cli-fmt) | Rewrites Ascribe constructs into canonical form. |
+| [`ascribe export`](preview.md#cli-export) | Renders a build into a folder of HTML that needs nothing else, to read from a disk. |
+| [`ascribe fmt`](fmt.md#cli-fmt) | Rewrites Ascribe constructs into canonical form. |
 | [`ascribe init`](init.md#cli-init) | Starts a project: writes its first `ascribe.toml`, and makes the folder its pages go in. |
 | [`ascribe link`](references.md#cli-link) | Says whether a link works, written on a given page, and the destination to write there. |
 | [`ascribe lsp`](../editor/other-editors.md#cli-lsp) | Runs the language server, for an editor. |
@@ -34,7 +34,7 @@ Each command links to its section, with its options, output, and exit codes, on 
 | [`ascribe observe`](../examples/sources.md#cli-observe) | Runs the test of a folder of tested examples, and records what it passed with. |
 | [`ascribe outline`](questions.md#cli-outline) | Shows a page's title and type, and the headings a link to it can name. |
 | [`ascribe permalinks`](../permalinks/command.md#cli-permalinks) | Keeps the list of permalinks, checks a product's names against it, and retires a permalink. |
-| [`ascribe preview`](../checks/check.md#cli-preview) | Renders a build's pages as a site, serves it on this computer, and renders it again as you edit. |
+| [`ascribe preview`](preview.md#cli-preview) | Renders a build's pages as a site, serves it on this computer, and renders it again as you edit. |
 | [`ascribe refs`](references.md#cli-refs) | Lists the places that use a page, a fragment, a heading, an image, or an entry of the content model. |
 | [`ascribe rename`](references.md#cli-rename) | Renames a phrase, a dimension's value, a heading's id, or a page, and changes everything that uses it. |
 | [`ascribe report`](../checks/report-command.md#cli-report) | Reports what state a project is in, section by section. |
@@ -90,7 +90,7 @@ A few don't follow the pattern:
 
 - [`ascribe agents hook`](../agents/prompt-and-hook.md#cli-agents-hook) exits with `1` when its input isn't JSON, a failure an agent shows to you and not to the model, and with `0` whatever its checks find.
 - [`ascribe lsp`](../editor/other-editors.md#cli-lsp) exits with `1` when the editor stops it without asking it to shut down first, as the Language Server Protocol says, and with `0` when it shuts down.
-- [`ascribe preview`](../checks/check.md#cli-preview) runs until you stop it, so it has no `0` or `1`: it exits with `2` only when it couldn't start.
+- [`ascribe preview`](preview.md#cli-preview) runs until you stop it, so it has no `0` or `1`: it exits with `2` only when it couldn't start.
 
 ## Environment variables
 

@@ -4,7 +4,7 @@ title: Archive and export contract
 description: "What `ascribe versions export` and `ascribe export` write into a folder, how they record what they wrote, and what each page holds."
 ---
 
-This contract says what two commands write: a build rendered by Ascribe alone into a folder of HTML that needs nothing else. [`ascribe versions export`](../versions/release.md#cli-versions-export) writes one line of a versioned build, an archive, to keep once the line has left; [`ascribe export`](../checks/check.md#cli-export) writes any build, an export, for documentation that's read from a disk and never published. A folder like this is a file format people keep for years, so what's here changes only by a recorded decision. [Export and retire a line](../versions/archive.md) is the archive's guide.
+This contract says what two commands write: a build rendered by Ascribe alone into a folder of HTML that needs nothing else. [`ascribe versions export`](../versions/release.md#cli-versions-export) writes one line of a versioned build, an archive, to keep once the line has left; [`ascribe export`](../command/preview.md#cli-export) writes any build, an export, for documentation that's read from a disk and never published. A folder like this is a file format people keep for years, so what's here changes only by a recorded decision. [Export and retire a line](../versions/archive.md) is the archive's guide.
 
 Everything here holds for both, but for what this table says differs. Where a section says "the archive" or "the line", an export's folder and build are meant too.
 

@@ -34,9 +34,9 @@ Ascribe checks and builds a project's pages; a site generator publishes them. Th
 
 What the integration does beyond rendering is the generator's to do, from the same files: [the head, sitemap, and `robots.txt`](../publishing/site.md), [the permalinks' pages](one-site.md#permalinks), and the outputs for agents, copied from the plain Markdown output ([`[consumer]`](../content-model/output.md#consumer)).
 
-**`ascribe preview`** renders the pages as HTML with a sidebar and search, to read them as a site without Astro ([`ascribe preview`](../checks/check.md#cli-preview)). It isn't for a published site: it serves only the computer it runs on, renders a page with errors as far as it goes, and writes none of what a site tells search engines and agents.
+**`ascribe preview`** renders the pages as HTML with a sidebar and search, to read them as a site without Astro ([`ascribe preview`](../command/preview.md#cli-preview)). It isn't for a published site: it serves only the computer it runs on, renders a page with errors as far as it goes, and writes none of what a site tells search engines and agents.
 
-**`ascribe export`** is the way to publish without a host, for documentation that never goes online, such as a handbook on a file share or docs shipped inside a release's archive ([`ascribe export`](../checks/check.md#cli-export)). It renders the same HTML as `ascribe preview`, once, into a folder you name: every link in it is relative, so it works opened from a disk, and every page asks not to be listed. [`ascribe versions export`](../versions/archive.md) does the same for a release line that's leaving the live versions, as its archive.
+**`ascribe export`** is the way to publish without a host, for documentation that never goes online, such as a handbook on a file share or docs shipped inside a release's archive ([`ascribe export`](../command/preview.md#cli-export)). It renders the same HTML as `ascribe preview`, once, into a folder you name: every link in it is relative, so it works opened from a disk, and every page asks not to be listed. [`ascribe versions export`](../versions/archive.md) does the same for a release line that's leaving the live versions, as its archive.
 
 ## Set up a site
 

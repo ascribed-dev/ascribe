@@ -6,7 +6,7 @@ Everything a person or an agent touches, read from where the code declares it. I
 
 ## The command line
 
-For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `docs/content/_generated/cli-global-options.md`, `docs/content/command/index.md`, `docs/content/agents/commands.md`, `docs/content/agents/mcp-command.md`, `docs/content/agents/prompt-and-hook.md`, `docs/content/checks/baseline.md`, `docs/content/checks/check.md`, `docs/content/checks/report-command.md`, `docs/content/checks/vale-command.md`, `docs/content/command/init.md`, `docs/content/command/questions.md`, `docs/content/command/references.md`, `docs/content/command/search.md`, `docs/content/editor/other-editors.md`, `docs/content/examples/drift-command.md`, `docs/content/examples/sources.md`, `docs/content/permalinks/command.md`, `docs/content/publishing/addresses.md`, `docs/content/review/diff.md`, `docs/content/templates/command.md`, `docs/content/versions/release.md`.
+For people and agents. Read from `docs/content/_generated/cli-synopsis.md`, `docs/content/_generated/cli-global-options.md`, `docs/content/command/index.md`, `docs/content/agents/commands.md`, `docs/content/agents/mcp-command.md`, `docs/content/agents/prompt-and-hook.md`, `docs/content/checks/baseline.md`, `docs/content/checks/check.md`, `docs/content/checks/report-command.md`, `docs/content/checks/vale-command.md`, `docs/content/command/build.md`, `docs/content/command/fmt.md`, `docs/content/command/init.md`, `docs/content/command/preview.md`, `docs/content/command/questions.md`, `docs/content/command/references.md`, `docs/content/command/search.md`, `docs/content/editor/other-editors.md`, `docs/content/examples/drift-command.md`, `docs/content/examples/sources.md`, `docs/content/permalinks/command.md`, `docs/content/publishing/addresses.md`, `docs/content/review/diff.md`, `docs/content/templates/command.md`, `docs/content/versions/release.md`.
 
 | Command | What it's for | Arguments and options | `--format` |
 |---|---|---|---|
@@ -961,7 +961,7 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `astro/reference.md` | The `@ascribed/astro` integration | reference |
 | `astro/serve-markdown.md` | Serve the Markdown versions | how-to |
 | `checks/baseline.md` | The baseline | reference |
-| `checks/check.md` | `ascribe check`, `build`, `preview`, `export`, and `fmt` | reference |
+| `checks/check.md` | `ascribe check` | reference |
 | `checks/ci.md` | Check pull requests in CI | how-to |
 | `checks/diagnostics.md` | Diagnostics | reference |
 | `checks/diagnostics/content-checks.md` | Diagnostics: content checks | reference |
@@ -976,10 +976,14 @@ Pages of the site. Each command's `--help` is the same text as its options in th
 | `checks/external-links.md` | Check external links | how-to |
 | `checks/report-command.md` | `ascribe report` | reference |
 | `checks/report.md` | Act on the project report | how-to |
+| `checks/set-aside.md` | Set a problem aside | reference |
 | `checks/vale-command.md` | `ascribe vale` | reference |
 | `checks/vale.md` | Check prose with Vale | how-to |
+| `command/build.md` | `ascribe build` | reference |
+| `command/fmt.md` | `ascribe fmt` | reference |
 | `command/index.md` | Command reference | reference |
 | `command/init.md` | `ascribe init` | reference |
+| `command/preview.md` | `ascribe preview` and `export` | reference |
 | `command/project-files.md` | Files Ascribe writes | reference |
 | `command/questions.md` | `ascribe explain`, `model`, `outline`, and `resolve` | reference |
 | `command/references.md` | `ascribe link`, `refs`, and `rename` | reference |

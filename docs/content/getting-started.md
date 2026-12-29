@@ -139,7 +139,7 @@ Each build writes three outputs to `.ascribe/build/<build>/`:
 - `plain/`: plain Markdown with everything resolved, for search indexes and LLMs.
 - `json/`: the resolved pages as JSON, for your own tools, in the format the [JSON output contract](contracts/json-output.md) gives.
 
-See [`ascribe build`](checks/check.md#cli-build) for its options, and the [command reference](command/index.md) for the rest.
+See [`ascribe build`](command/build.md#cli-build) for its options, and the [command reference](command/index.md) for the rest.
 
 ## See it
 
@@ -153,7 +153,7 @@ npx ascribe preview
 previewing build `site` at http://127.0.0.1:4880/
 ```
 
-Open it in a browser to see the home page as a reader does, its note, its alternatives by package manager, and its steps. As you edit a page or `ascribe.toml`, it renders the pages again; reload to see the change. It needs nothing but the command: no Node, no editor, and no Astro. Ctrl-C stops it. The published site has its own look, which the next step gives it. See [`ascribe preview`](checks/check.md#cli-preview).
+Open it in a browser to see the home page as a reader does, its note, its alternatives by package manager, and its steps. As you edit a page or `ascribe.toml`, it renders the pages again; reload to see the change. It needs nothing but the command: no Node, no editor, and no Astro. Ctrl-C stops it. The published site has its own look, which the next step gives it. See [`ascribe preview`](command/preview.md#cli-preview).
 
 ## Publish it with Astro
 
