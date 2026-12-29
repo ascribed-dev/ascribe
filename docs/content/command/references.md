@@ -129,6 +129,6 @@ With `--format json`, it writes what it changed as one document, instead of a li
 - `moved`: the page's `from` and `to`, when one moved.
 - `recorded`: each entry of `ascribe.addresses`'s `[moved]` it recorded, as a `key` and a `value`, as [`ascribe addresses move`](../publishing/addresses.md#cli-addresses-move) writes one.
 - `unchanged_links`: each data file with a link it left, as the warning names it: the `data` file, the `tables` that read it, each a `file` and a `line`, the `links`, and, for a data file from another repository, its `repository`.
-- `written`: `true`, and `false` with `--dry-run`. The MCP server's [`ascribe_rename`](../agents/commands.md#cli-mcp) gives the same document with `written` false, and writes nothing.
+- `written`: `true`, and `false` with `--dry-run`. The MCP server's [`ascribe_rename`](../agents/mcp-command.md#cli-mcp) gives the same document with `written` false, and writes nothing.
 
 Its [schema](../contracts/json-reports/questions.md#ascribe-rename) has every field.
