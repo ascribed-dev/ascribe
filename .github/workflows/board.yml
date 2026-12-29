@@ -56,8 +56,17 @@ permissions:
   issues: write
   pull-requests: read
 
+# A run that moves cards gets a group of its own, so no other run cancels it.
+# GitHub keeps one run waiting in a group and cancels the waiting one when
+# another is queued; `cancel-in-progress: false` protects only the running
+# run. With every run in one group, a move queued behind a run and a waiting
+# run was cancelled without an error, and its card stayed where it was: eight
+# moves on 28 December 2026. Reads still share `board`, where a newer read
+# replacing a waiting one loses nothing, and reads don't pile up against the
+# GraphQL limit. Two runs can still write `board.json` at once, so the last
+# step retries its push on top of the other's.
 concurrency:
-  group: board
+  group: ${{ inputs.issue == '' && 'board' || format('board-move-{0}', github.run_id) }}
   cancel-in-progress: false
 
 env:
@@ -178,17 +187,30 @@ jobs:
           git init -q -b board snapshot
           cd snapshot
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
-          # The branch starts with the first run; after that, each run builds on it.
-          if git -c http.extraheader="$auth" fetch -q --depth 1 origin board; then
-            git checkout -q -B board FETCH_HEAD
-          fi
-          cp ../board.json .
-          git add board.json
-          if git diff --cached --quiet && git rev-parse -q --verify HEAD > /dev/null; then
-            echo "The board hasn't changed since the last run." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          git -c user.name="github-actions[bot]" \
-            -c user.email="41898283+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "The board, from $RUN"
-          git -c http.extraheader="$auth" push -q origin board
+          # A move runs beside other runs, so another run can push `board`
+          # between this one's fetch and its push. Then the push is rejected,
+          # and this run commits its board.json again on the branch as it is
+          # now. The last write wins: each is a whole read, and the next read
+          # corrects an older one.
+          for attempt in 1 2 3 4 5; do
+            # The branch starts with the first run; after that, each run builds on it.
+            if git -c http.extraheader="$auth" fetch -q --depth 1 origin board; then
+              git checkout -q -f -B board FETCH_HEAD
+            fi
+            cp ../board.json .
+            git add board.json
+            if git diff --cached --quiet && git rev-parse -q --verify HEAD > /dev/null; then
+              echo "The board hasn't changed since the last run." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            git -c user.name="github-actions[bot]" \
+              -c user.email="41898283+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "The board, from $RUN"
+            if git -c http.extraheader="$auth" push -q origin board; then
+              exit 0
+            fi
+            echo "::warning::Another run pushed \`board\` first (attempt $attempt); writing board.json on top of it."
+            sleep $((attempt * 3))
+          done
+          echo "::error::Couldn't push \`board\` after 5 attempts."
+          exit 1
