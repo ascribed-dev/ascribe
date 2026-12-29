@@ -27,7 +27,7 @@
 
 **Fix:** Add the field the page type marks with `role = "description"` to the page's frontmatter: a sentence or two saying what the page covers and who it's for.
 
-**Read more:** [Field roles](../content-model/index.md#54-field-roles) in the `ascribe.toml` reference.
+**Read more:** [Field roles](../content-model/types.md#54-field-roles) in the `ascribe.toml` reference.
 
 ### ASC151 `heading-level-skipped`
 @id {permalink=true}: ASC151
@@ -69,7 +69,7 @@
 
 **Fix:** Read the page against what it describes and correct what has changed, then set its recheck date to when it's next due. If the page is right as it is, moving the date is the whole fix. The check compares with today's date in UTC (or `ASCRIBE_TODAY`), so it can start reporting without a change to the project.
 
-**Read more:** [Field roles](../content-model/index.md#54-field-roles) in the `ascribe.toml` reference.
+**Read more:** [Field roles](../content-model/types.md#54-field-roles) in the `ascribe.toml` reference.
 
 ### ASC192 `title-heading-differs`
 @id {permalink=true}: ASC192
@@ -97,7 +97,7 @@
 
 **Fix:** Write the page's own text where the template's placeholder is, the text in braces. The template's instructions are memos, which are never published: follow each, then delete it or keep it. A field the template fills in, such as `title`, gets the page's own value. The check finds only what was never touched: a placeholder with a word changed isn't reported, so read the page through before publishing it.
 
-**Read more:** [Page types](../content-model/index.md#41-page-types) in the `ascribe.toml` reference.
+**Read more:** [Page types](../content-model/types.md#41-page-types) in the `ascribe.toml` reference.
 
 ### ASC198 `description-link`
 @id {permalink=true}: ASC198
@@ -111,7 +111,7 @@
 
 **Fix:** Keep the link's text and remove the brackets and the destination; for a description that isn't quoted, the editor's quick fix does it. Link to the page from the page's body instead, where it's a link that's checked and kept up to date.
 
-**Read more:** [Field roles](../content-model/index.md#54-field-roles) in the `ascribe.toml` reference.
+**Read more:** [Field roles](../content-model/types.md#54-field-roles) in the `ascribe.toml` reference.
 
 ### ASC220 `link-into-older-line`
 @id {permalink=true}: ASC220
@@ -181,7 +181,7 @@
 
 **Fix:** Write the section's text under its heading. The template gives it only memos, its instructions to the writer, which are never published, so left as it is the section builds as a heading with nothing under it. Follow each memo, then delete it or keep it. If the page doesn't need the section, remove its heading and its memos.
 
-**Read more:** [Page types](../content-model/index.md#41-page-types) in the `ascribe.toml` reference.
+**Read more:** [Page types](../content-model/types.md#41-page-types) in the `ascribe.toml` reference.
 
 ### ASC237 `nav-label-long`
 @id {permalink=true}: ASC237
@@ -251,7 +251,7 @@
 
 **Fix:** Write the page's own text where the template's placeholder is, the text in braces, and the page's own value in each field the template fills in, such as `title`. A placeholder in a page that publishes is never meant: readers see the template's words. While the page isn't ready, mark it `draft: true` in its frontmatter: no build publishes it, and what's left to fill in is advice. `ascribe new` starts a page that way.
 
-**Read more:** [Page types](../content-model/index.md#41-page-types) in the `ascribe.toml` reference.
+**Read more:** [Page types](../content-model/types.md#41-page-types) in the `ascribe.toml` reference.
 
 ### ASC287 `github-alert`
 @id {permalink=true}: ASC287

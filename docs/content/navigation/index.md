@@ -13,7 +13,7 @@ To choose the order and the labels, see [Put your pages in order](order.md).
 
 | Term | What it is |
 |---|---|
-| Section | The content root, or a folder under it with a page at any depth. Fragments aren't pages, so a folder of fragments isn't a section: one whose name starts with `_`, or where a pattern in [`[fragments]`](../content-model/index.md#4-typesname-and-fragments) makes a page a fragment. A page is in its folder's section, and only there: to move it to another, move the file. |
+| Section | The content root, or a folder under it with a page at any depth. Fragments aren't pages, so a folder of fragments isn't a section: one whose name starts with `_`, or where a pattern in [`[fragments]`](../content-model/types.md#4-typesname-and-fragments) makes a page a fragment. A page is in its folder's section, and only there: to move it to another, move the file. |
 | A section's own page | Its `index.md`, or else the page beside the folder with the folder's name, such as `checks/diagnostics.md` for `checks/diagnostics/`. A page beside its folder is also one of the parent section's pages, which decides [where the section sits](#a-nested-section-s-place). The content root's own page is its `index.md`, the home page. |
 | Label | A section's `label` in the file, else its own page's title, else its folder's name with `-` and `_` as spaces and its first letter capitalized. The content root's is **Start** unless the file gives it another. A page's label is its [`nav-label`](#a-page-s-label), else its title. |
 | Reading order | A section's own page, then its pages and nested sections in order, each nested section [where it sits](#a-nested-section-s-place); from the content root, depth first: the home page first, then the sidebar's groups in order, each top section from its own page and Start's other pages [where Start sits](#where-start-sits). It's the order of previous and next, an archive, and a section's pages in `llms.txt`. The home page has no previous. |
@@ -159,7 +159,7 @@ The fixes keep the file's comments and layout. `nav-page-unplaced` and `nav-sect
 
 ## What a build shows
 
-The navigation is the project's, and each build shows its share: the pages it publishes and offers, and the sections left with one, in the parts left with a group. A page that's [`listing: unlisted`](../content-model/index.md#listing-a-page) is published at its address and left out of the navigation, so out of the sidebar too. A section the file lists with no pages in its folder is left out, and its table counts again once the folder has one. A build with no pages has an empty navigation.
+The navigation is the project's, and each build shows its share: the pages it publishes and offers, and the sections left with one, in the parts left with a group. A page that's [`listing: unlisted`](../content-model/types.md#listing-a-page) is published at its address and left out of the navigation, so out of the sidebar too. A section the file lists with no pages in its folder is left out, and its table counts again once the folder has one. A build with no pages has an empty navigation.
 
 Each build's site output has its share as `_ascribe/nav.json`, beside the page records, and so does its JSON output, with each formatted label in its own form. In a [versioned build](../versions/index.md), each line has its own: a page a newer line adds isn't in an older line's navigation.
 

@@ -23,7 +23,7 @@ A phrase and a fragment are the same for every reader on every page; a variant i
 ## 1. Make a fragment
 @id: make-a-fragment
 
-A file is a **fragment** when any part of its path starts with `_`, so every file in a folder named `_fragments/` is one. A fragment isn't published on its own, has no `type`, and its frontmatter takes only `intended` and the fields [`[fragments.frontmatter]`](../content-model/index.md#4-typesname-and-fragments) declares, so it usually has none. [Files](frontmatter.md#files) has the rest of the rule, and `ascribe.toml`'s [`[fragments]`](../content-model/index.md#4-typesname-and-fragments) can name other files fragments by pattern.
+A file is a **fragment** when any part of its path starts with `_`, so every file in a folder named `_fragments/` is one. A fragment isn't published on its own, has no `type`, and its frontmatter takes only `intended` and the fields [`[fragments.frontmatter]`](../content-model/types.md#4-typesname-and-fragments) declares, so it usually has none. [Files](frontmatter.md#files) has the rest of the rule, and `ascribe.toml`'s [`[fragments]`](../content-model/types.md#4-typesname-and-fragments) can name other files fragments by pattern.
 
 Create `docs/_fragments/prerequisites.md`:
 

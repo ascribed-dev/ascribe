@@ -433,6 +433,6 @@ ASC181 = "ASC265"
 cli-versions-archive = "cli-versions-export"
 
 [moved]
-ASC073 = "content-model/index.md#41-page-types"
+ASC073 = "content-model/types.md#41-page-types"
 ASC178 = "content-model/output.md#19-permalinks"
 cli-render = "command/questions.md#cli-resolve"
