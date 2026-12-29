@@ -4,7 +4,8 @@
 //
 //   node scripts/ci/change-record.ts --base <rev> [--description <file>]
 //
-// - A contract changed (SPEC.md, docs/content/contracts/,
+// - A contract changed (SPEC.md, docs/content/contracts/, the contract's
+//   validation rules generated into docs/content/_generated/validation-*,
 //   packages/elements/CONTRACT.md) with no decision added or changed in
 //   project-docs/decisions/: an error, and it exits 1. A contract changes
 //   only by a recorded decision.
@@ -39,8 +40,13 @@ export interface Changed {
  */
 export const NOT_USER_VISIBLE = "Not user-visible:";
 
-/** The contracts, which change only with a decision. */
-const CONTRACT = /^(SPEC\.md|docs\/content\/contracts\/.+|packages\/elements\/CONTRACT\.md)$/;
+/**
+ * The contracts, which change only with a decision. The `ascribe.toml`
+ * contract's validation rules are generated from the diagnostics registry
+ * into `docs/content/_generated/validation-*.md` (#1647), so they count too.
+ */
+const CONTRACT =
+  /^(SPEC\.md|docs\/content\/contracts\/.+|docs\/content\/_generated\/validation-.+|packages\/elements\/CONTRACT\.md)$/;
 
 /** A file of a crate's or a package's source. */
 const SOURCE = /^(crates|packages)\/[^/]+\/src\//;

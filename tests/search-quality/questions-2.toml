@@ -177,7 +177,7 @@ query = "cursor ai"
 pages = ["agents/index.md", "agents/mcp.md"]
 [[question]]
 query = "mcp tools"
-pages = ["agents/mcp.md", "agents/commands.md"]
+pages = ["agents/mcp.md", "agents/mcp-command.md"]
 [[question]]
 query = "AGENTS.md file"
 pages = ["agents/instructions.md", "agents/product-index.md"]

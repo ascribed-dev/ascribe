@@ -379,7 +379,15 @@
           },
           {
             "href": "/docs/agents/commands/",
-            "label": "ascribe agents and mcp"
+            "label": "ascribe agents"
+          },
+          {
+            "href": "/docs/agents/prompt-and-hook/",
+            "label": "ascribe agents prompt and hook"
+          },
+          {
+            "href": "/docs/agents/mcp-command/",
+            "label": "ascribe mcp"
           }
         ]
       }
@@ -506,24 +514,28 @@
             "label": "Link to your API reference"
           },
           {
-            "href": "/docs/openapi/examples/",
-            "label": "Check a JSON example against its schema"
+            "href": "/docs/openapi/editor/",
+            "label": "OpenAPI operations in the editor"
           },
           {
             "href": "/docs/openapi/coverage/",
-            "label": "Find the operations no guide links to"
+            "label": "Operations no guide links to"
+          },
+          {
+            "href": "/docs/openapi/examples/",
+            "label": "Check a JSON example against its schema"
           },
           {
             "href": "/docs/openapi/no-id/",
             "label": "Link to an operation with no id"
           },
           {
-            "href": "/docs/openapi/editor/",
-            "label": "Link to operations in the editor"
-          },
-          {
             "href": "/docs/openapi/operation/",
             "label": "Show an operation in a page"
+          },
+          {
+            "href": "/docs/openapi/spec-changes/",
+            "label": "When the OpenAPI spec changes"
           }
         ]
       }
