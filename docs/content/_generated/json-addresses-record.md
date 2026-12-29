@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/addresses-record.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/addresses-record.schema.json`]({repo}/blob/v{version}/schemas/addresses-record.schema.json):
 
-**`AddressesRecordReport`**: What `ascribe addresses move` and `retire` write with `--format json`.
+### The document
+@id: addresses-record-document
+
+What `ascribe addresses move` and `retire` write with `--format json`.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -14,12 +17,23 @@ The fields of [`schemas/addresses-record.schema.json`]({repo}/blob/v{version}/sc
 | `changed` | `boolean` | yes | no | Whether the file changed: an entry already the same changes nothing. |
 | `written` | `boolean` | yes | no | Whether the change was written: the MCP server's tools write nothing, and give the edits to apply. |
 | `edits` | `object[]` | yes | no | The edits that make the change, each replacing the text of its range in the file as it was; none when nothing changed. |
+
+### `edits[]`
+@id: addresses-record-document-edits
+
+The edits that make the change, each replacing the text of its range in the file as it was; none when nothing changed.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `edits[].range` | `object` | yes | no | The text it replaces. |
 | `edits[].range.start` | `Pos` | yes | no | Its first character. |
 | `edits[].range.end` | `Pos` | yes | no | Just past its last character. |
 | `edits[].new_text` | `string` | yes | no | The text that replaces it. |
 
-**`Pos`**: A position in a file.
+### `Pos`
+@id: addresses-record-pos
+
+A position in a file.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |

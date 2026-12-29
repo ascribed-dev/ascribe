@@ -40,7 +40,7 @@ label = "Page templates"
 folder = "content-model/"
 part = "Write"
 label = "The content model"
-pages = ["page-types.md", "content.md", "variation.md", "output.md", "sources.md", "checks.md", "glossary.md", "keep-current.md"]
+pages = ["page-types.md", "types.md", "content.md", "variation.md", "output.md", "sources.md", "checks.md", "glossary.md", "keep-current.md"]
 
 [[sections]]
 folder = "editor/"
@@ -55,7 +55,8 @@ pages = [
   "review.md",
   "agents.md",
   "settings.md",
-  "language-server.md",
+  "other-editors.md",
+  "lsp-protocol.md",
 ]
 
 [[sections]]
@@ -90,6 +91,8 @@ pages = [
   "whats-sent.md",
   "measuring.md",
   "commands.md",
+  "prompt-and-hook.md",
+  "mcp-command.md",
 ]
 
 [[sections]]
@@ -114,7 +117,7 @@ pages = [
 folder = "publishing/"
 part = "Publish"
 label = "Publishing"
-pages = ["site.md", "redirects.md", "addresses.md"]
+pages = ["site.md", "redirects.md", "routing-settings.md", "addresses-file.md", "addresses.md"]
 
 [[sections]]
 folder = "versions/"

@@ -1,21 +1,49 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/diff.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/diff.schema.json`]({repo}/blob/v{version}/schemas/diff.schema.json):
 
-**`DiffReport`**: The whole report, as `ascribe diff --format json` writes it.
+### The document
+@id: diff-document
+
+The whole report, as `ascribe diff --format json` writes it.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
 | `schema_version` | `integer` | yes | no | The version of this schema. It changes only when a field is removed or changes meaning. |
 | `ascribe_version` | `string` | yes | no | The release of Ascribe that wrote it, as `0.4.5`. |
 | `base` | `object` | yes | no | What was compared with. |
+| `repository` | `object` | yes | no | Where the project is. |
+| `working_tree_errors` | `integer` | yes | no | How many errors `ascribe check` finds in the working tree, for the builds compared. The comparison runs regardless, but a page with an error may not render as it will once it's fixed, so a reviewer should know. `diff_project` sets it; `Report::new` leaves it zero. |
+| `builds` | `object[]` | yes | no | What changed, per build, in the order asked for. |
+| `blocks_omitted` | `boolean` | no | no | Whether every page's `changes` was left empty, as `ascribe diff --pages-only` leaves them: its `counts` still count them. Only there when it's `true`. |
+
+### `base`
+@id: diff-document-base
+
+What was compared with.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `base.requested` | `string` | yes | no | The revision asked for, or the default branch used. |
 | `base.commit` | `string` | yes | no | The commit it names. |
 | `base.merge_base` | `string` | yes | yes | The merge base of that commit and `HEAD`, which the comparison reads; `null` with `--base-exact`, which reads `commit`. |
-| `repository` | `object` | yes | no | Where the project is. |
+
+### `repository`
+@id: diff-document-repository
+
+Where the project is.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `repository.root` | `string` | yes | no | The repository's top-level folder, as git prints it. |
 | `repository.project_prefix` | `string` | yes | no | The project's folder inside it, with a trailing `/`, or empty when the project is at the repository's root. |
-| `working_tree_errors` | `integer` | yes | no | How many errors `ascribe check` finds in the working tree, for the builds compared. The comparison runs regardless, but a page with an error may not render as it will once it's fixed, so a reviewer should know. `diff_project` sets it; `Report::new` leaves it zero. |
-| `builds` | `object[]` | yes | no | What changed, per build, in the order asked for. |
+
+### `builds[]`
+@id: diff-document-builds
+
+What changed, per build, in the order asked for.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `builds[].build` | `string` | yes | no | The build's name. |
 | `builds[].pages` | `object[]` | yes | no | The pages that changed, in path order. |
 | `builds[].pages[].path` | `string` | yes | no | The page's content path. |
@@ -45,9 +73,13 @@ The fields of [`schemas/diff.schema.json`]({repo}/blob/v{version}/schemas/diff.s
 | `builds[].pages[].moved_links` | `object[]` | no | no | The pages among `because` whose only change is that they moved, each by where it was and where it is: a link on this page leads to its new address. Absent when there's none. |
 | `builds[].pages[].moved_links[].from` | `string` | yes | no | Where it was, in the base. |
 | `builds[].pages[].moved_links[].to` | `string` | yes | no | Where it is now. |
-| `blocks_omitted` | `boolean` | no | no | Whether every page's `changes` was left empty, as `ascribe diff --pages-only` leaves them: its `counts` still count them. Only there when it's `true`. |
 
-**`PageStatus`**: Whether a page is new, gone, or different. One of:
+### `PageStatus`
+@id: diff-page-status
+
+Whether a page is new, gone, or different.
+
+One of:
 
 | Value | Description |
 | --- | --- |
@@ -55,7 +87,12 @@ The fields of [`schemas/diff.schema.json`]({repo}/blob/v{version}/schemas/diff.s
 | `"removed"` | The build published it before, and doesn't now. |
 | `"changed"` | The build publishes it in both, and it differs. |
 
-**`ChangeKind`**: The kinds of block change. One of:
+### `ChangeKind`
+@id: diff-change-kind
+
+The kinds of block change.
+
+One of:
 
 | Value | Description |
 | --- | --- |
@@ -64,7 +101,10 @@ The fields of [`schemas/diff.schema.json`]({repo}/blob/v{version}/schemas/diff.s
 | `"removed"` | The block is gone. |
 | `"moved"` | The same block is somewhere else. |
 
-**`Anchor`**: Where a block's text is written: the README's anchor grammar, the same string the rendered page carries in `data-ascribe-source` and `data-ascribe-via`.
+### `Anchor`
+@id: diff-anchor
+
+Where a block's text is written: the README's anchor grammar, the same string the rendered page carries in `data-ascribe-source` and `data-ascribe-via`.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |

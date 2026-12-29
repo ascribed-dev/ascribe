@@ -178,6 +178,121 @@ fn the_diagnostics_reference_is_current() {
     );
 }
 
+/// The `ascribe.toml` format contract's validation rules, §25, by section:
+/// each section's table, a fragment in `docs/content/_generated/`, and the
+/// groups of loader rules (the registry's `group`) it lists, in code order.
+const VALIDATION_TABLES: &[(&str, &[&str])] = &[
+    ("validation-file.md", &["file"]),
+    ("validation-project.md", &["project"]),
+    ("validation-content-types.md", &["content-types"]),
+    ("validation-names.md", &["names"]),
+    ("validation-releases-phrases.md", &["releases", "phrases"]),
+    ("validation-widgets.md", &["widgets"]),
+    ("validation-consumer.md", &["consumer"]),
+    ("validation-sources.md", &["sources"]),
+    ("validation-checks.md", &["checks"]),
+    ("validation-crawlers.md", &["crawlers"]),
+    ("validation-listing.md", &["listing"]),
+    ("validation-apis.md", &["apis"]),
+    ("validation-search.md", &["search"]),
+];
+
+/// The page of the contract with the validation rules.
+const VALIDATION_PAGE: &str = "docs/content/contracts/content-model/validation.md";
+
+/// The contract's tables of validation rules are generated from the
+/// registry: every loader rule is in one, with its `rule` and every message
+/// it can report, each table is current, and the page includes each, and
+/// lists no rule by hand.
+#[test]
+fn the_validation_rules_are_current() {
+    let registry = DiagnosticsRegistry::load(&Suite::bundled().diagnostics_path()).unwrap();
+    let rules: Vec<&Entry> = registry.entries.iter().filter(|e| is_model(e)).collect();
+    let unlisted: Vec<&str> = rules
+        .iter()
+        .filter(|e| {
+            !VALIDATION_TABLES
+                .iter()
+                .any(|(_, groups)| groups.contains(&model_group(e)))
+        })
+        .map(|e| e.slug.as_str())
+        .collect();
+    assert!(
+        unlisted.is_empty(),
+        "loader rules whose group no table of VALIDATION_TABLES lists: {unlisted:?}"
+    );
+    for (group, _) in RULE_GROUPS {
+        assert!(
+            VALIDATION_TABLES
+                .iter()
+                .any(|(_, groups)| groups.contains(group)),
+            "the group {group} is in no table of VALIDATION_TABLES"
+        );
+    }
+    let fragments: Vec<(String, String)> = VALIDATION_TABLES
+        .iter()
+        .map(|(name, groups)| {
+            let listed: Vec<&Entry> = rules
+                .iter()
+                .copied()
+                .filter(|e| groups.contains(&model_group(e)))
+                .collect();
+            assert!(!listed.is_empty(), "{name} lists no rule: remove it");
+            ((*name).to_owned(), validation_table(&listed))
+        })
+        .collect();
+    check_fragments("validation-", &fragments);
+    let page = read(VALIDATION_PAGE);
+    for (name, _) in VALIDATION_TABLES {
+        assert!(
+            page.contains(&format!("@include: ../../_generated/{name}\n")),
+            "{VALIDATION_PAGE} doesn't include _generated/{name}"
+        );
+    }
+    let by_hand: Vec<&str> = page
+        .lines()
+        .filter(|line| line.starts_with("| `model-"))
+        .collect();
+    assert!(
+        by_hand.is_empty(),
+        "{VALIDATION_PAGE} lists rules by hand; they're generated from the registry's `rule`: {by_hand:?}"
+    );
+}
+
+/// A table of validation rules: each rule's slug, marked when it's a
+/// warning, the rule, and its messages, the main one first.
+fn validation_table(rules: &[&Entry]) -> String {
+    let mut out = format!("{HEADER}| Slug | Rule | Message |\n|---|---|---|\n");
+    for entry in rules {
+        let warning = match entry.severity {
+            Severity::Error => "",
+            Severity::Warning => " (**warning**)",
+            Severity::Advice => " (**advice**)",
+        };
+        let rule = entry
+            .rule
+            .as_deref()
+            .unwrap_or_else(|| panic!("{} has no `rule`", entry.slug));
+        let messages: Vec<String> = std::iter::once(&entry.message)
+            .chain(entry.messages.values())
+            .map(|m| format!("`` {} ``", message(m)))
+            .collect();
+        let _ = writeln!(
+            out,
+            "| `{}`{warning} | {} | {} |",
+            entry.slug,
+            cell(&escape_braces(rule)),
+            cell(&messages.join("<br>")),
+        );
+    }
+    out
+}
+
+/// Text for a table's cell, its `|` escaped.
+fn cell(text: &str) -> String {
+    text.replace('|', "\\|")
+}
+
 /// The pages of the diagnostics reference, in `docs/content/checks/diagnostics/`,
 /// each with the fragment it lists the diagnostics of. The reference's own page has
 /// the index.
@@ -797,7 +912,7 @@ const SETTINGS_TABLES: &[SettingsTable] = &[
     },
     SettingsTable {
         name: "content-model-fields.md",
-        page: "content-model/index.md",
+        page: "content-model/types.md",
         table: ascribe_model::settings::FIELD_TABLE,
         keys: &[],
         releases: false,
@@ -1486,7 +1601,10 @@ const REFERENCES: [(&str, &str); 9] = [
     ("writing/memo-files.md", "memo files reference"),
     ("content-model/index.md", "`ascribe.toml` reference"),
     ("navigation/index.md", "navigation reference"),
-    ("publishing/redirects.md", "guide to keeping addresses"),
+    (
+        "publishing/addresses-file.md",
+        "`ascribe.addresses` reference",
+    ),
     ("openapi/examples.md", "guide to checked examples"),
 ];
 

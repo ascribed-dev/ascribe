@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/agents-prompt.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/agents-prompt.schema.json`]({repo}/blob/v{version}/schemas/agents-prompt.schema.json):
 
-**`AgentsPromptReport`**: What `ascribe agents prompt <NAME> --format json` writes: the prompt.
+### The document
+@id: agents-prompt-document
+
+What `ascribe agents prompt <NAME> --format json` writes: the prompt.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |

@@ -1,7 +1,7 @@
 ---
 type: how-to
 title: Keep the addresses you've published
-description: "Record where a page went when it moves or goes, so a link to its old address still leads somewhere: `ascribe.addresses`, the check that compares with the base, and the redirects the build writes."
+description: "Record where a page went when it moves or goes, so a link to its old address still leads somewhere: turn on `ascribe.addresses`, record each move, check pull requests, and fix a lost address."
 permalink: redirects
 ---
 
@@ -13,7 +13,9 @@ To keep the addresses you've published:
 1. [Turn it on](#turn-it-on): commit `ascribe.addresses` beside `ascribe.toml`.
 2. Move a page with `ascribe rename` or in the editor, which records the move ([What a move records](#what-a-move-records)). After a `git mv`, record it with [`ascribe addresses move`](addresses.md#cli-addresses-move).
 3. Check each pull request against its base, in CI as [Check pull requests in CI](../checks/ci.md#keep-the-addresses-youve-published) does, and [fix each lost address](#fix-a-lost-address) the check reports.
-4. Give your host the redirects each build writes ([What the build writes](#what-the-build-writes)).
+4. Give your host the redirects each build writes ([What the build writes](addresses-file.md#what-the-build-writes)).
+
+To change `base-path`, `permalink-path`, `agents`, or a build's name, which moves every address at once, see [Change a routing setting](routing-settings.md).
 
 ## Turn it on
 
@@ -26,42 +28,9 @@ $ ascribe addresses init
 Wrote ascribe.addresses. Moves are recorded from now on.
 ```
 
-A project without the file records nothing, and the check compares nothing, so deleting it is the decision to stop keeping the addresses.
+A project without the file records nothing, and the check compares nothing, so deleting it is the decision to stop keeping the addresses. To stop on purpose, delete the file in a pull request of its own, whose check compares with its own head, `ascribe check --base HEAD`.
 
 The editor offers it too. After you move a page of a project without the file, in the Explorer or in Pages, VS Code asks once for the project whether to **Keep the addresses you've published**. Choose it, and the extension runs `ascribe addresses init`, then `ascribe addresses move` for each page that moved, so the move that prompted it is recorded. Dismissed, it isn't asked again for the project.
-
-## `ascribe.addresses`
-
-The file says where each address the docs published went. Ascribe writes it, each table sorted, one entry per line; you edit only a retired entry's reason:
-
-```toml
-# Where addresses the docs published went. Written by `ascribe rename`, the
-# editor, `ascribe addresses`, and `ascribe check --fix`; edit only
-# [retired]'s reasons.
-version = 1
-
-[moved]
-"/docs/intro.html" = "getting-started.md"
-"guides/install.md#install-with-npm" = "guides/install.md#install-npm"
-"guides/keys.md" = "security/keys.md"
-"go:agent-settings" = "go:settings"
-"go:rotate-keys" = "security/keys.md#rotate-keys"
-
-[retired]
-"go:legacy-sync" = "The sync agent was removed in 4.0"
-"reference/legacy-sync.md" = "The sync agent was removed in 4.0"
-```
-
-- **`[moved]`:** where each key's addresses lead now. A value is a page's path, and optionally `#` and a heading's id. For a `go:` key, it can instead be `go:` and another permalink's name, which makes the key an alias of it ([when a section moves or goes away](../permalinks/index.md#moving-aliasing-and-retiring)). A key is one of:
-  - A page's path from the content root, which stands for every address the page was published at, its Markdown version's too.
-  - A file's path, `#`, and a heading's id, with the file the `@id` is written in: a fragment's, once for every page that includes it.
-  - `go:` and a [permalink](../permalinks/index.md)'s name, for one no heading or page declares any more.
-  - An address from the host's root, starting with `/`, from before the project used Ascribe.
-- **`[moved.<build>]`:** a build's own entries, as `[moved]`'s, apart from a permalink: only the builds declared with that name write them, each of a line's builds by its build's name. A build writes `[moved]`'s entries and its own table's, and no other build's. [`ascribe versions retire`](../versions/archive.md#retire-a-line) writes the addresses a retired line published there, `[moved.site]` for `site@3.4`, so a build that never published the line doesn't redirect them.
-- **`[retired]`:** the addresses removed on purpose, each key as `[moved]`'s, with why. A reader who follows an old link gets [a page that says what was removed and why](#a-retired-addresss-page), answering 404; a retired permalink's address shows the reason.
-- **`[former]`:** the routing settings the docs were published under before, each oldest first: `base-path`, `permalink-path`, and `agents`, each a list of values, and `builds`, a table from a build's old name to its new one. [`ascribe check --fix` writes it](#a-settings-change) when a setting changes.
-
-Its format is in [SPEC §7.10]({repo}/blob/main/SPEC.md#710-the-addresses-file).
 
 ## What a move records
 
@@ -79,32 +48,6 @@ recorded the move in ascribe.addresses
 ```
 
 Moving a page back to where an entry says it was removes the entry. A page moved another way, as with `git mv`, is recorded with [`ascribe addresses move`](addresses.md#cli-addresses-move), and a page removed on purpose with [`ascribe addresses retire`](addresses.md#cli-addresses-retire).
-
-## What the check reports
-
-With the file, `ascribe check` lists every address the base published, in each build, and every address the working tree publishes, and reports what the base had that nothing accounts for. A build's addresses are each page's, its Markdown version's, each heading's explicit `@id`, each [permalink](../permalinks/index.md)'s under the permalinks' path, and each `llms.txt` file's. An address is accounted for when:
-
-- The working tree still publishes it.
-- An entry of `[moved]`, or of the build's own table, leads it to a page a build publishes.
-- `[retired]` has it.
-- An availability mark takes its page out of one build while another build publishes it.
-
-- **[`address-lost`](../checks/diagnostics/project-files.md#ASC255)**, a warning: a page's address, or its Markdown version's, once for each page, listing its addresses and, when it isn't every build, the builds. Forward it with `ascribe addresses move`, or retire it with `ascribe addresses retire`.
-- **[`anchor-lost`](../checks/diagnostics/project-files.md#ASC256)**, advice: a heading's explicit `@id` the base published on a page still published, which the page doesn't have now. A link to it lands at the top of the page, so it's advice for now. A generated id isn't kept: it changes with the heading's text.
-- **[`addresses-build-gone`](../checks/diagnostics/project-files.md#ASC258)**, advice: a build the base has and `ascribe.toml` doesn't, whose addresses aren't compared. A line's build isn't reported once `[releases]` archives the line: it left on purpose, and [`ascribe versions retire`](../versions/archive.md#retire-a-line) records where its addresses go.
-
-```console
-$ git rm content/guides/teams/share-a-loom.md && ascribe check --base main --deny-warnings
-[ASC255] Warning: guides/teams/share-a-loom.md was published at /docs/guides/teams/share-a-loom and /docs/guides/teams/share-a-loom.md, and nothing publishes them now
-```
-
-Each is reported at `ascribe.addresses`. The comparison runs when `ascribe check` checks the whole project, not for a page or a file named. In the editor, see [below](#in-the-editor).
-
-## In the editor
-
-The language server compares the addresses with the base's between checks, not as you type in a page. It compares when the project loads, after a save, after a change on disk (a page deleted in the Explorer, or a `git checkout`), and as you edit `ascribe.addresses`. Delete a page, and within seconds its lost addresses are in the Problems panel at `ascribe.addresses`, as [Check Every Build](../editor/problems.md#the-problems-panel) would put them, with their quick fixes, and the Project view's Health counts them under [Against the base](../editor/sidebar.md#addresses-lost). Check Every Build replaces them with its own when it runs. The server keeps the base's addresses for each base commit and version of Ascribe, so a comparison after the first doesn't read the base again.
-
-Moving a page in the editor puts its entry in the same edit as the links it updates, unsaved in `ascribe.addresses` until you save: an entry you haven't saved counts, and **Undo** before you save takes back the move and its entry together. A page moved back after its entry is saved, as `git mv` would, leaves the entry, which [`addresses-entry-live`](../checks/diagnostics/project-files.md#ASC266) reports. On a page that old addresses lead to, This page's About lists each under [Also answers at](../editor/sidebar.md#old-addresses).
 
 ## Fix a lost address
 
@@ -127,124 +70,23 @@ Recorded 1 move git sees: guides/setup.md → start/setup.md.
 
 `--format json` lists every fix of each problem, with its edits.
 
-## The file's checks
+## In the editor
 
-With the base read, `ascribe check` also checks that each entry of `ascribe.addresses` still does what it says. Each is reported at its entry:
+The language server compares the addresses with the base's between checks, not as you type in a page. It compares:
 
-| Diagnostic | Level | When |
-|---|---|---|
-| [`addresses-entry-not-a-page`](../checks/diagnostics/project-files.md#ASC265) | Error | A `[moved]` value isn't a page, or a heading on one, or a build that published the key doesn't publish it |
-| [`addresses-entry-live`](../checks/diagnostics/project-files.md#ASC266) | Advice | The key's source is back, as after a page is restored; the fix removes the entry |
-| [`addresses-entry-taken`](../checks/diagnostics/project-files.md#ASC267) | Error | Another page publishes an address the key had, so an old link lands on it |
-| [`addresses-entry-unpublished`](../checks/diagnostics/project-files.md#ASC268) | Advice | The base never published the key, and its file doesn't have the entry, as moving a page made on the same branch leaves; the fix removes it |
-| [`addresses-key-twice`](../checks/diagnostics/project-files.md#ASC269) | Error | A key is in the file twice, as a merge can leave, or in a build's table and in `[moved]` or `[retired]`; the file isn't used until one goes |
-| [`addresses-chain`](../checks/diagnostics/project-files.md#ASC270) | Advice | A `[moved]` value is another entry's key; the build writes where the chain ends, and the fix forwards it there |
-| [`addresses-anchor-collision`](../checks/diagnostics/project-files.md#ASC271) | Error | An id from a page that's gone is live on the page its page's addresses lead to, so a link to it lands there |
-| [`addresses-file-deleted`](../checks/diagnostics/project-files.md#ASC272) | Error | `ascribe.addresses` is gone, and the base has it; read only when `--base` names the base, as CI does |
-| [`addresses-soft-404`](../checks/diagnostics/project-files.md#ASC273) | Advice | Three addresses or more are forwarded to one index page or the home page |
-| [`addresses-build-unknown`](../checks/diagnostics/project-files.md#ASC289) | Error | A build's table, `[moved.<build>]`, names a build `ascribe.toml` doesn't declare, so no build writes its redirects |
+- When the project loads.
+- After a save.
+- After a change on disk, as a page deleted in the Explorer or a `git checkout` makes.
+- As you edit `ascribe.addresses`.
 
-Retiring a page that entries lead to retires them with it, for the same reason, and moving a page takes the entries that lead to its headings with it. An entry of a build's table that led to the page keeps leading to it, so only that build shows its address as retired.
+Delete a page, and within seconds its lost addresses are in the Problems panel at `ascribe.addresses`, as [Check Every Build](../editor/problems.md#the-problems-panel) would put them, with their quick fixes, and the Project view's Health counts them under [Against the base](../editor/sidebar.md#addresses-lost). Check Every Build replaces them with its own when it runs.
 
-To stop keeping the addresses on purpose, delete the file in a pull request of its own, whose check compares with its own head, `ascribe check --base HEAD`.
+The server keeps the base's addresses for each base commit and version of Ascribe, so a comparison after the first doesn't read the base again.
 
-## A settings change
-
-Changing a setting that every address is made with moves every address at once: `base-path`, `permalink-path`, or `agents` in `[consumer]`, or a build's name. The check says so once, as `address-lost`'s settings message, naming the setting, its old and new values, and how many addresses it moved, in place of a warning for each page. Its fix records the old value in `[former]`. It's safe, since changing the setting is the decision, so `ascribe check --fix` applies it:
-
-```console
-$ ascribe check --base main
-[ASC255] Warning: base-path changed from "/docs/" to "/handbook/", so 14 addresses moved, 5 of them permalinks
-   │ Help: Record the settings change: `ascribe check --fix`
-$ ascribe check --fix && ascribe build
-```
-
-```toml
-[former]
-base-path = ["/docs/"]
-```
-
-The build then forwards every address under each former value to the same source's address today, from `ascribe.addresses` alone, so it keeps doing so once the base has moved past the change:
-
-- **`base-path`:** each page's address, its Markdown version's, each `llms.txt` file's, and each permalink's while `permalink-path` is its default, `go/` under the base path. A `[moved]` entry's old addresses are forwarded under each former base path too.
-- **`permalink-path`:** each permalink's address.
-- **`agents`,** turned off: `agents = [true]` forwards each Markdown version to its page, and each `llms.txt` file to the page at the base path.
-- **`builds`:** the build of the new name is compared with the base's build of the old one. A build is taken for renamed when the base's build is gone and a new build publishes more than half of its pages.
-
-A second change composes with the first: under `base-path = ["/docs/", "/guide/"]`, an address under either forwards straight to today's, in one step. A page lost in the same change, as one deleted with it, is still a warning of its own. So is a page whose build became an older line, under the line's folder, since no setting moved it: its address and its Markdown version's are lost together, even when `agents` was turned off in the same change. `trailing-slash` isn't kept: a host matches an address with or without its final `/`.
-
-### Before the first deploy
-@id: before-the-first-deploy
-
-The check takes what the base has as published, deployed or not. So a project that changes `base-path` after its pages' first commit, as [setting up an Astro site](../astro/index.md#from-getting-started) can, is told its addresses moved, though no site ever served them, and under `--deny-warnings` the check fails.
-
-Set the routing settings in `[consumer]` before the pages' first commit, and there's nothing to report. When a commit already has them, record the change all the same, with `ascribe check --fix`: the `[former]` value it writes only forwards addresses no one has, so it does no harm, and the check passes. Once the change is on the default branch, the base has the new value, so you can take the old one out of `[former]`, in a commit of its own, and the check still passes.
-
-## The base
-@id {permalink=true}: addresses-base
-
-The base is what the docs published before: the merge base of the repository's default branch and `HEAD`, as a pull request shows its changes, or the revision `--base` names. `--base-exact` compares with that revision itself. It's read as [`ascribe diff`](../review/diff.md) reads it, so the checkout needs the history: in CI, `fetch-depth: 0`, as [Check pull requests in CI](../checks/ci.md#keep-the-addresses-youve-published) sets up.
-
-The base can't be read when the revision isn't there, as in a shallow clone, when there's history but no default branch to compare with, or when `--base` names a base outside a repository. Then the rest of the check runs, and [`addresses-base-unreadable`](../checks/diagnostics/project-checks.md#ASC257), a warning, says why, so a check that compared nothing never passes silently. A base with no project, as a project's first pull request has, published nothing to keep, and that's advice. Before the first commit, with no `--base`, nothing can have been published: a project outside a git repository, or in one with no commit yet, compares nothing, and the check doesn't say so, so a project `ascribe init` just started there checks clean.
-
-A project started on a branch of a repository that already has commits is different: the base is the default branch, which has no project yet, so the check gives that advice until the project reaches the default branch. Docs that are read where they're written and never published have no addresses to keep: start them with [`ascribe init --local`](../command/init.md#cli-init), which writes no `ascribe.addresses`, and with no file, the check compares nothing and has nothing to advise. A project that's published later runs `ascribe addresses init` then.
-
-## What the build writes
-
-Each build writes `_ascribe/redirects.json` in its site output, from `ascribe.addresses` alone:
-
-- For each `[moved]` entry, and each of its own table's, a `301` from each address the key had, the page's and its Markdown version's, to where the value is now.
-- For each `[former]` value, a `301` from each address under it to today's, as [a settings change](#a-settings-change) says.
-- For each `[retired]` entry, its addresses and the reason.
-
-The base isn't read, so a redirect stays once the base has moved past the move. Its format is in the [output-layout contract](../contracts/output-layout.md#18-the-redirects).
-
-```console
-$ ascribe addresses list
-site:
-  /docs/guides/my-setup -> /docs/guides/setup (301, guides/my-setup.md)
-  /docs/guides/my-setup.md -> /docs/guides/setup.md (301, guides/my-setup.md)
-```
-
-**On Netlify,** with `host = "netlify"` in `[consumer]`, each build writes Netlify's `_redirects` too, and `@ascribed/astro` places it at the root of the built site, ahead of a site's own `public/_redirects` ([the host's files](site.md#the-hosts-files)):
-
-```text
-/docs/guides/my-setup /docs/guides/setup 301
-/docs/guides/my-setup.md /docs/guides/setup.md 301
-```
-
-The same file forwards each [permalink](../permalinks/index.md)'s address, as [below](#permalinks-on-netlify).
-
-**On another host,** read `_ascribe/redirects.json` after the build and give each pair to the host's own configuration.
-
-## A retired address's page
-
-A reader who follows a link to a retired address gets a page that says what was there was removed, and why, with a link to the docs' home, answering 404, so search engines drop it. `@ascribed/astro` adds one for each address in `redirects.json`'s `gone`, marked `noindex`, in `_ascribe/gone/` under the build's base path, at the address from there, and the build's Netlify `_redirects` serves it at the old address:
-
-```text
-/docs/reference/legacy-sync /docs/_ascribe/gone/reference/legacy-sync 404
-```
-
-Another site generator reads `gone` from `_ascribe/redirects.json` and makes its own page for each.
-
-## Permalinks on Netlify
-@id: permalinks-on-netlify
-
-With `host = "netlify"`, the `_redirects` the build writes forwards each permalink's address with a `301`, straight to its page and heading, so a fetcher that doesn't follow the forwarding page's refresh, as `curl` and most agents' tools don't, still lands there in one step. Netlify keeps the heading's anchor. The forwarding page stays, for a host without redirects:
-
-```text
-/docs/go/connect/ pm=:pm /docs/go/connect/ 200!
-/docs/go/connect/ /docs/install-agent/#connect 301!
-/docs/go/legacy-sync/ /docs/go/legacy-sync/ 410!
-```
-
-- **An address with a [dimension](../content-model/variation.md#dimensions)'s parameter,** such as `?pm=pnpm`, gets the forwarding page instead, whose script sets the reader's choice before it forwards: a line for each dimension, ahead of the `301`, since Netlify uses the first rule that matches.
-- **A retired permalink's address** serves its page, which says why it was removed, with a `410`, which tells a fetcher it's gone on purpose.
-- **`!`** forces each rule past the forwarding page at the address, which Netlify would serve otherwise.
-
-The lines come after the moves and the retired addresses, and the [output-layout contract](../contracts/output-layout.md#19-the-hosts-files) has their format. On another host, read `_ascribe/permalinks.json` and write the same rules for it.
+Moving a page in the editor puts its entry in the same edit as the links it updates, unsaved in `ascribe.addresses` until you save: an entry you haven't saved counts, and **Undo** before you save takes back the move and its entry together. A page moved back after its entry is saved, as `git mv` would, leaves the entry, which [`addresses-entry-live`](../checks/diagnostics/project-files.md#ASC266) reports. On a page that old addresses lead to, This page's About lists each under [Also answers at](../editor/sidebar.md#old-addresses).
 
 ## See also
 
+- [`ascribe.addresses` and the address check](addresses-file.md): the file's format, what the check reports, the base, and what the build writes.
 - [`ascribe addresses`](addresses.md): each command's options and output.
-- [The redirects](../contracts/output-layout.md#18-the-redirects), in the output-layout contract: the format of `_ascribe/redirects.json`.
+- [Change a routing setting](routing-settings.md): change `base-path`, `permalink-path`, `agents`, or a build's name and keep every address.

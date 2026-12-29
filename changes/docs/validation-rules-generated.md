@@ -1,0 +1,1 @@
+- **The `ascribe.toml` contract's validation rules list every loader rule and message.** They're generated from the diagnostics registry, and now include the rules for `[from]` and `model-source-scheme`. See [validation rules](docs/content/contracts/content-model/validation.md).

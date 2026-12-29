@@ -130,7 +130,7 @@ pages = ["editor/preview.md"]
 
 [[question]]
 query = "neovim setup"
-pages = ["editor/language-server.md"]
+pages = ["editor/other-editors.md"]
 
 [[question]]
 query = "quick fix a problem"

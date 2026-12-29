@@ -62,7 +62,7 @@ Every section path order would find is listed too: after the ranked ones, in pat
 
 ## Page types that come after
 
-A page type can come after the others. A project that keeps old pages beside its live ones, such as finished studies that speak of the same things at length, sets `search = "after"` on their type in [`[types.<name>]`](../content-model/index.md#41-page-types).
+A page type can come after the others. A project that keeps old pages beside its live ones, such as finished studies that speak of the same things at length, sets `search = "after"` on their type in [`[types.<name>]`](../content-model/types.md#41-page-types).
 
 A section of those pages comes after every section of the other types that has at least as many of the query's words, and no further, each group best first, with its own sections path order finds at its end. They're still found, and still listed when nothing else matches.
 
