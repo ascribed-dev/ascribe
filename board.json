@@ -12520,9 +12520,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Split the content model reference, which is over the size limit for agents",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1648",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1648"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-oaI",
       "labels": [
@@ -12532,7 +12530,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1688"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Split the content model reference, which is over the size limit for agents"
     },
     {
@@ -12542,9 +12540,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Split the editor's sidebar page into one page per view",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1649",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1649"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-obc",
       "labels": [
@@ -12554,7 +12550,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1685"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Split the editor's sidebar page into one page per view"
     },
     {
@@ -12626,9 +12622,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Split the Astro reference: integration, layout API, and several projects",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1653",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1653"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-ogE",
       "labels": [
@@ -12638,7 +12632,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1683"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Split the Astro reference: integration, layout API, and several projects"
     },
     {
@@ -12648,9 +12642,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Split the language server page: setting up another editor, and the protocol",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1654",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1654"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-ohM",
       "labels": [
@@ -12660,7 +12652,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1687"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Split the language server page: setting up another editor, and the protocol"
     },
     {
@@ -12670,9 +12662,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Split `review/diff.md`: the diff command, its JSON, and `ascribe drift`",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1655",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1655"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-oi8",
       "labels": [
@@ -12682,7 +12672,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1681"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Split `review/diff.md`: the diff command, its JSON, and `ascribe drift`"
     },
     {
@@ -12692,9 +12682,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Split the output layout contract: the layout, and each data file",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1656",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1656"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-okE",
       "labels": [
@@ -12704,7 +12692,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1686"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Split the output layout contract: the layout, and each data file"
     },
     {
@@ -12723,7 +12711,7 @@
         "documentation"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Give the longest directives their own reference pages"
     },
     {
@@ -12753,9 +12741,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Split the redirects page: keep your addresses, the file's reference, and changing a routing setting",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1659",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1659"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-ooY",
       "labels": [
@@ -12765,7 +12751,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1680"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Split the redirects page: keep your addresses, the file's reference, and changing a routing setting"
     },
     {
@@ -12821,8 +12807,11 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1692"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Write each fact about tested examples and review once"
     },
     {
@@ -12832,16 +12821,17 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Diagnostics reference: write each entry's summary once",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1663",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1663"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-ovQ",
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1690"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Diagnostics reference: write each entry's summary once"
     },
     {
@@ -12851,9 +12841,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "JSON reference: a heading for each object and variant, so the tables can be found",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1664",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1664"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-owM",
       "labels": [
@@ -12863,7 +12851,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1674"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "JSON reference: a heading for each object and variant, so the tables can be found"
     },
     {
@@ -12873,9 +12861,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Shorten screenshot alt text, which agents read twice",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1665",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1665"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-oxw",
       "labels": [
@@ -12885,7 +12871,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1684"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Shorten screenshot alt text, which agents read twice"
     },
     {
@@ -12915,13 +12901,14 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Board: a move dispatched while another run waits is cancelled, and the card doesn't move",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1689",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1689"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV_tpk",
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1691"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "Done",
       "title": "Board: a move dispatched while another run waits is cancelled, and the card doesn't move"
     }
   ]
