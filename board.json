@@ -12360,9 +12360,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Docs inaccuracies: writing, templates, and the content model",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1640",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1640"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-oOY",
       "labels": [
@@ -12372,7 +12370,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1676"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "Docs inaccuracies: writing, templates, and the content model"
     },
     {
@@ -12402,9 +12400,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Docs inaccuracies: the editor, review, and examples",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1642",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1642"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-oRg",
       "labels": [
@@ -12414,7 +12410,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1668"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "Docs inaccuracies: the editor, review, and examples"
     },
     {
@@ -12424,9 +12420,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Docs inaccuracies: the output, render, and archive contracts",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1643",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1643"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-oTo",
       "labels": [
@@ -12436,7 +12430,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1670"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "Docs inaccuracies: the output, render, and archive contracts"
     },
     {
@@ -12446,9 +12440,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Docs inaccuracies: publishing, navigation, and Cloudflare's `_redirects`",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1644",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1644"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-oUQ",
       "labels": [
@@ -12458,7 +12450,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1675"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "Docs inaccuracies: publishing, navigation, and Cloudflare's `_redirects`"
     },
     {
@@ -12468,9 +12460,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Agent skill: say how to run commands at a root with several projects, and what CI needs with `ascribe.addresses`",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1645",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1645"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-oVo",
       "labels": [
@@ -12480,7 +12470,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1677"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Agent skill: say how to run commands at a root with several projects, and what CI needs with `ascribe.addresses`"
     },
     {
@@ -12510,9 +12500,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Generate the content model's validation tables from `diagnostics.toml`",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1647",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1647"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-oZs",
       "labels": [
@@ -12522,7 +12510,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1678"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Generate the content model's validation tables from `diagnostics.toml`"
     },
     {
@@ -12540,8 +12528,11 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1688"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Split the content model reference, which is over the size limit for agents"
     },
     {
@@ -12559,8 +12550,11 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1685"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Split the editor's sidebar page into one page per view"
     },
     {
@@ -12578,6 +12572,9 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1682"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
       "status": "In progress",
       "title": "Split `checks/check.md` into one reference per command"
@@ -12589,9 +12586,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Split `ascribe search`'s page: how to use it, and how it ranks",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1651",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1651"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-odc",
       "labels": [
@@ -12601,7 +12596,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1672"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "Split `ascribe search`'s page: how to use it, and how it ranks"
     },
     {
@@ -12611,9 +12606,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "Split `agents/commands.md`: `agents`, `prompt` and `hook`, and `mcp`",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1652",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1652"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-ofk",
       "labels": [
@@ -12623,7 +12616,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1679"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "Done",
       "title": "Split `agents/commands.md`: `agents`, `prompt` and `hook`, and `mcp`"
     },
     {
@@ -12641,8 +12634,11 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1683"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Split the Astro reference: integration, layout API, and several projects"
     },
     {
@@ -12660,8 +12656,11 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1687"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Split the language server page: setting up another editor, and the protocol"
     },
     {
@@ -12679,8 +12678,11 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1681"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Split `review/diff.md`: the diff command, its JSON, and `ascribe drift`"
     },
     {
@@ -12698,8 +12700,11 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1686"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Split the output layout contract: the layout, and each data file"
     },
     {
@@ -12756,8 +12761,11 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1680"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Split the redirects page: keep your addresses, the file's reference, and changing a routing setting"
     },
     {
@@ -12833,7 +12841,7 @@
         "documentation"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Diagnostics reference: write each entry's summary once"
     },
     {
@@ -12855,7 +12863,7 @@
         "https://github.com/ascribed-dev/ascribe/pull/1674"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In progress",
+      "status": "In review",
       "title": "JSON reference: a heading for each object and variant, so the tables can be found"
     },
     {
@@ -12873,8 +12881,11 @@
       "labels": [
         "documentation"
       ],
+      "linked pull requests": [
+        "https://github.com/ascribed-dev/ascribe/pull/1684"
+      ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "Ready",
+      "status": "In progress",
       "title": "Shorten screenshot alt text, which agents read twice"
     },
     {
@@ -12884,9 +12895,7 @@
         "repository": "ascribed-dev/ascribe",
         "title": "OpenAPI pages: steps for the how-tos, and the reference out of the how-to",
         "type": "Issue",
-        "url": "https://github.com/ascribed-dev/ascribe/issues/1666",
-        "author": "KyleBlankRollins",
-        "approved": true
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1666"
       },
       "id": "PVTI_lADOFAMH984BmgbCzhV-ozc",
       "labels": [
@@ -12896,8 +12905,24 @@
         "https://github.com/ascribed-dev/ascribe/pull/1671"
       ],
       "repository": "https://github.com/ascribed-dev/ascribe",
-      "status": "In review",
+      "status": "Done",
       "title": "OpenAPI pages: steps for the how-tos, and the reference out of the how-to"
+    },
+    {
+      "content": {
+        "body": "**What happened, and what you expected:**\n\n`.github/workflows/board.yml` runs in one concurrency group (`group: board`, `cancel-in-progress: false`). GitHub keeps at most one run *pending* in a group: when a third run is queued while one runs and one waits, the waiting one is cancelled. `cancel-in-progress: false` protects only the running one. So when several sessions move cards within a minute or two, a move can be cancelled before it starts, and nothing tells the session that asked for it. The dispatch API returned 204, and the card stays where it was.\n\nOn 28 December 2026, between 23:29 and 23:38 UTC, five board runs were cancelled this way. Three more were cancelled at 23:00. A thread found that its card hadn't moved. Today, sessions work around it by waiting until the last run has completed before they dispatch, which still races with any other session doing the same.\n\nExpected: every move that's dispatched is made. Only a read can be superseded by a newer one.\n\n**Done looks like:**\n\n- A run that moves cards (`issue` not empty) is never cancelled by another run. For example, give it a group of its own (`board-move-${{ github.run_id }}`), and keep the shared `board` group only for read-only runs, where a newer read replaces the one that waited and nothing is lost.\n- Writing `board.json` survives two runs that write at once. If the push to `board` is rejected, fetch the branch again, recommit the run's `board.json` on top, and push, a few times. Last write wins: a read is a whole snapshot, and the next read corrects an older one.\n- A move that fails still fails the run, as now.\n- The header comment says how runs are grouped and why, and `.claude/skills/board/SKILL.md` says that a run it waits for may end `cancelled` only when it was a read that a newer read replaced. Its `board.json` is then the newer read's.\n\n**Not chosen:**\n- Dropping concurrency altogether. Each read-only run then does a full GraphQL read, and the header records running into the hourly limit on 11 October 2026.\n- Moving cards in a queue file on a branch. That's more machinery than the problem needs.\n\n**Touches:** `.github/workflows/board.yml`, `.claude/skills/board/SKILL.md`\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+        "number": 1689,
+        "repository": "ascribed-dev/ascribe",
+        "title": "Board: a move dispatched while another run waits is cancelled, and the card doesn't move",
+        "type": "Issue",
+        "url": "https://github.com/ascribed-dev/ascribe/issues/1689",
+        "author": "KyleBlankRollins",
+        "approved": true
+      },
+      "id": "PVTI_lADOFAMH984BmgbCzhV_tpk",
+      "repository": "https://github.com/ascribed-dev/ascribe",
+      "status": "Ready",
+      "title": "Board: a move dispatched while another run waits is cancelled, and the card doesn't move"
     }
   ]
 }
