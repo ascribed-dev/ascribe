@@ -4,7 +4,7 @@ title: Frontmatter
 description: "Pages and fragments, and the keys a file's frontmatter takes: the reserved ones, and those its page type declares."
 ---
 
-A file may start with YAML frontmatter between `---` lines. Its page type in `ascribe.toml` says which keys it takes, and every page takes a `title` ([`[types.<name>]`](../content-model/index.md#4-typesname-and-fragments)). Nine keys more are reserved: every page takes them, whatever its type, and no type can declare them. The [Ascribe specification]({repo}/blob/main/SPEC.md#21-files) has the exact rules.
+A file may start with YAML frontmatter between `---` lines. Its page type in `ascribe.toml` says which keys it takes, and every page takes a `title` ([`[types.<name>]`](../content-model/types.md#4-typesname-and-fragments)). Nine keys more are reserved: every page takes them, whatever its type, and no type can declare them. The [Ascribe specification]({repo}/blob/main/SPEC.md#21-files) has the exact rules.
 
 ```markdown
 ---
@@ -43,7 +43,7 @@ A file still in a merge conflict, with the `<<<<<<<`, `=======`, and `>>>>>>>` l
 
 ## A page's type
 
-A page says what type it is with `type`, the name of a [page type](../content-model/index.md#41-page-types) `ascribe.toml` declares, conventionally its first key. In a project that declares types, every page names one, wherever its file is; in a project that declares none, every page is of the implicit type `page`, and names none. A fragment has no type, and can't use `type`.
+A page says what type it is with `type`, the name of a [page type](../content-model/types.md#41-page-types) `ascribe.toml` declares, conventionally its first key. In a project that declares types, every page names one, wherever its file is; in a project that declares none, every page is of the implicit type `page`, and names none. A fragment has no type, and can't use `type`.
 
 ## A page's permalink
 

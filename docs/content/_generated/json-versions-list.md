@@ -1,13 +1,24 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/versions-list.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/versions-list.schema.json`]({repo}/blob/v{version}/schemas/versions-list.schema.json):
 
-**`VersionsListReport`**: Every target's release lines.
+### The document
+@id: versions-list-document
+
+Every target's release lines.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
 | `schema_version` | `integer` | yes | no | The version of this schema. It changes only when a field is removed or changes meaning. |
 | `ascribe_version` | `string` | yes | no | The release of Ascribe that wrote it, as `0.4.5`. |
 | `targets` | `object[]` | yes | no | Each target with a list in `[releases]`, in the order `ascribe.toml` declares them. |
+
+### `targets[]`
+@id: versions-list-document-targets
+
+Each target with a list in `[releases]`, in the order `ascribe.toml` declares them.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `targets[].target` | `string` | yes | no | The target, a versioned dimension value. |
 | `targets[].builds` | `string[]` | yes | no | The builds versioned by it, which give each live line an output. |
 | `targets[].lines` | `object[]` | yes | no | Its lines, newest first. |

@@ -81,7 +81,7 @@ Each page under the folder that names no type gets `type: reference`, and a page
    `--fix` makes only the changes that can't alter what a page says. It leaves the title for you to write when:
 
    - Something links to the opening heading, as `#configure-alerts`, since the link would lose its target. The editor offers the fix, for you to apply and then fix the link.
-   - The heading has emphasis or a link, which no title holds, or code marks the page type's `title` doesn't read ([`inline = "code"`](content-model/index.md#53-code-in-a-field)). The problem says why it has no fix.
+   - The heading has emphasis or a link, which no title holds, or code marks the page type's `title` doesn't read ([`inline = "code"`](content-model/types.md#53-code-in-a-field)). The problem says why it has no fix.
 2. Give the other pages a title. `troubleshooting.md` opens with a paragraph, so it gets frontmatter:
 
    ```markdown
@@ -108,7 +108,7 @@ Each page under the folder that names no type gets `type: reference`, and a page
 
    @snippet {lang=text}: code:crates/ascribe-cli/tests/output/init-existing-check.txt
 
-   No errors are left. The one advice, [`addresses-base-unreadable`](checks/diagnostics/project-checks.md#ASC257) (ASC257), says the check compared nothing with `ascribe.addresses`: the [base](publishing/redirects.md#addresses-base) it compares with has the pages and no project, so it published no address to keep. The base is where your branch left `main`, or, working on `main`, its last commit. Its help is about CI, where a base can't be read; here nothing is wrong.
+   No errors are left. The one advice, [`addresses-base-unreadable`](checks/diagnostics/project-checks.md#ASC257) (ASC257), says the check compared nothing with `ascribe.addresses`: the [base](publishing/addresses-file.md#addresses-base) it compares with has the pages and no project, so it published no address to keep. The base is where your branch left `main`, or, working on `main`, its last commit. Its help is about CI, where a base can't be read; here nothing is wrong.
 
    The baseline doesn't cover it: `baseline write` doesn't compare the addresses, so it never sees this advice, and doesn't record it. The advice goes once the base has the project, as the next step shows.
 6. Commit `ascribe.toml`, `ascribe.addresses`, `ascribe.baseline`, and the pages, and add `.ascribe/` to `.gitignore`. Committed on `main`, the base then has the project, and the check is clean:

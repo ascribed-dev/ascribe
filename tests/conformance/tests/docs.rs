@@ -925,7 +925,7 @@ const SETTINGS_TABLES: &[SettingsTable] = &[
     },
     SettingsTable {
         name: "content-model-fields.md",
-        page: "content-model/index.md",
+        page: "content-model/types.md",
         table: ascribe_model::settings::FIELD_TABLE,
         keys: &[],
         releases: false,
@@ -1623,7 +1623,10 @@ const REFERENCES: [(&str, &str); 9] = [
     ("writing/memo-files.md", "memo files reference"),
     ("content-model/index.md", "`ascribe.toml` reference"),
     ("navigation/index.md", "navigation reference"),
-    ("publishing/redirects.md", "guide to keeping addresses"),
+    (
+        "publishing/addresses-file.md",
+        "`ascribe.addresses` reference",
+    ),
     ("openapi/examples.md", "guide to checked examples"),
 ];
 

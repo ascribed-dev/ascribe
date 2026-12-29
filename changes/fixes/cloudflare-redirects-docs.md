@@ -1,1 +1,1 @@
-- **Fixed:** the docs said Cloudflare Pages reads all of Netlify's `_redirects`. It follows only the plain `301` lines; [On Cloudflare Pages](docs/content/publishing/site.md) lists what it ignores.
+- **Fixed:** The docs said Cloudflare Pages reads all of Netlify's `_redirects`. It follows only the plain `301` lines; [On Cloudflare Pages](docs/content/publishing/site.md) lists what it ignores.

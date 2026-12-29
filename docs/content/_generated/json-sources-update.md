@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/sources-update.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/sources-update.schema.json`]({repo}/blob/v{version}/schemas/sources-update.schema.json):
 
-**`SourcesUpdateReport`**: What `ascribe sources update --format json` writes: how each source's pin moved, and the pages whose examples the new copies change.
+### The document
+@id: sources-update-document
+
+What `ascribe sources update --format json` writes: how each source's pin moved, and the pages whose examples the new copies change.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |
@@ -10,6 +13,16 @@ The fields of [`schemas/sources-update.schema.json`]({repo}/blob/v{version}/sche
 | `changed` | `boolean` | yes | no | Whether any file changed: a copy, or the lock. With `--dry-run`, whether any would. |
 | `written` | `boolean` | yes | no | Whether the copies and the lock were written: false with `--dry-run`, which lists no pages, since it wrote no copies. |
 | `sources` | `object[]` | yes | no | What the update did for each source, in declaration order. |
+| `pages` | `object[]` | yes | yes | The pages whose examples the new copies change, as `ascribe drift --format json` lists them; `null` when nothing changed, or when that can't be told. |
+| `pages_unavailable` | `string` | yes | yes | Why there are no `pages`, when there aren't. |
+
+### `sources[]`
+@id: sources-update-document-sources
+
+What the update did for each source, in declaration order.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `sources[].name` | `string` | yes | no | The source. |
 | `sources[].git` | `string` | yes | no | Its repository. |
 | `sources[].followed` | `string` | yes | no | The revision followed: `--to`'s, the branch, or `HEAD`. |
@@ -33,7 +46,14 @@ The fields of [`schemas/sources-update.schema.json`]({repo}/blob/v{version}/sche
 | `sources[].failed[].path` | `string` | yes | no | Its path in the source. |
 | `sources[].failed[].reason` | `string` | yes | no | Why. |
 | `sources[].first_copy` | `boolean` | yes | no | Whether these are the first files copied from the source. |
-| `pages` | `object[]` | yes | yes | The pages whose examples the new copies change, as `ascribe drift --format json` lists them; `null` when nothing changed, or when that can't be told. |
+
+### `pages[]`
+@id: sources-update-document-pages
+
+The pages whose examples the new copies change, as `ascribe drift --format json` lists them; `null` when nothing changed, or when that can't be told.
+
+| Field | Type | Required | Nullable | Description |
+| --- | --- | --- | --- | --- |
 | `pages[].path` | `string` | yes | no | The page's content path. |
 | `pages[].route` | `string` | yes | no | Its route, in the first of the builds it's in. |
 | `pages[].builds` | `string[]` | yes | no | The builds that show it with a changed example, in the order asked for. |
@@ -50,9 +70,13 @@ The fields of [`schemas/sources-update.schema.json`]({repo}/blob/v{version}/sche
 | `pages[].broken[].source` | `string` | yes | no | The source the address names. |
 | `pages[].broken[].problem` | `string` | yes | no | The slug of the diagnostic `ascribe check` reports for it (`snippet-region-missing`). |
 | `pages[].broken[].reason` | `string` | yes | no | Why it doesn't resolve, in a few words. |
-| `pages_unavailable` | `string` | yes | yes | Why there are no `pages`, when there aren't. |
 
-**`FileChange`**: What happened to a copy. One of:
+### `FileChange`
+@id: sources-update-file-change
+
+What happened to a copy.
+
+One of:
 
 | Value | Description |
 | --- | --- |
@@ -60,7 +84,12 @@ The fields of [`schemas/sources-update.schema.json`]({repo}/blob/v{version}/sche
 | `"changed"` | Its contents changed. |
 | `"removed"` | It's gone. |
 
-**`ExampleState`**: Where a tested example stands against the observation copied with it. One of:
+### `ExampleState`
+@id: sources-update-example-state
+
+Where a tested example stands against the observation copied with it.
+
+One of:
 
 | Value | Description |
 | --- | --- |

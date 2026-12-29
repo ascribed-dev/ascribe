@@ -1,0 +1,1 @@
+- **`ascribe agents prompt` and `hook`, and `ascribe mcp`, have pages of their own.** They moved out of the `ascribe agents` reference, so each page is short enough to read whole. See [`ascribe mcp`](docs/content/agents/mcp-command.md).

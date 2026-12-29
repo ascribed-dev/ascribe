@@ -1,0 +1,1 @@
+- **Screenshot alt text is shorter.** Each says in about 30 words what the picture adds to the prose, so a screen reader or an agent reading both color schemes' copies isn't read a paragraph twice. See [Review in the page preview](docs/content/editor/review.md).

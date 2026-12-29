@@ -15,7 +15,7 @@ Ascribe needs:
 
 - **Node.js {node} or later, or none.** `@ascribed/cli` installs `ascribe` with npm or pnpm; Homebrew, the install script, and a release's archive put it on your path without Node ([Install Ascribe](install.md)).
 - **A platform it runs on:** macOS on Apple silicon, Linux, or Windows, and not an Intel Mac ([Platforms](install.md#platforms)).
-- **VS Code, to write and review in the editor.** The extension is for VS Code; another editor gets the checks from [the language server](editor/language-server.md), without the preview.
+- **VS Code, to write and review in the editor.** The extension is for VS Code; another editor gets the checks from [the language server](editor/other-editors.md), without the preview.
 - **GitHub, for review comments.** Comments are the pull request's own, on GitHub or GitHub Enterprise Server, so review on another host shows what changed and no comments ([Signing in to GitHub](review/how-it-works.md#signing-in-to-github)).
 - **Astro, for the site.** `@ascribed/astro` publishes it ([Ways to publish](astro/index.md#ways-to-publish)).
 

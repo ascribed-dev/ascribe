@@ -1,7 +1,10 @@
 @memo: Generated from the Rust types by crates/ascribe-cli/src/shapes.rs, with schemas/new.schema.json; change the types, then run `ASCRIBE_BLESS=1 cargo test -p ascribe-cli shapes` to rewrite it.
 The fields of [`schemas/new.schema.json`]({repo}/blob/v{version}/schemas/new.schema.json):
 
-**`NewReport`**: What `ascribe new` wrote, or with `--dry-run` would write.
+### The document
+@id: new-document
+
+What `ascribe new` wrote, or with `--dry-run` would write.
 
 | Field | Type | Required | Nullable | Description |
 | --- | --- | --- | --- | --- |

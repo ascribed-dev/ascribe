@@ -27,7 +27,7 @@ A host serves `dist/` at the root of the address it gives the site, so where the
 - **The host's files.** With `host = "netlify"`, the build writes `_headers` and `_redirects` at the root of `dist/` ([the host's files](../publishing/site.md#the-hosts-files)). `_headers` holds the response headers that keep the Markdown versions of pages that aren't listed out of search, and `_redirects` the redirects from addresses [`ascribe.addresses`](../publishing/redirects.md) recorded a move from. Netlify reads them, and Cloudflare Pages reads `_headers` and only the plain `301` lines of `_redirects` ([on Cloudflare Pages](../publishing/site.md#on-cloudflare-pages)). They're written only when Astro's `base` is `/`, since the host reads them only at its root; with another base, `astro build` prints their lines instead. A host that reads neither, such as GitHub Pages, sends no headers and forwards no moved address: [Serve the Markdown versions](serve-markdown.md) says what each needs.
 - **`robots.txt`** is read only at the host's root, so it's written only when Astro's `base` is `/` ([`robots.txt`](../publishing/site.md#robotstxt)).
 
-Permalinks work on every host: each permalink's address is a page that forwards to its section, and on Netlify a redirect does it in one step ([permalinks on Netlify](../publishing/redirects.md#permalinks-on-netlify)).
+Permalinks work on every host: each permalink's address is a page that forwards to its section, and on Netlify a redirect does it in one step ([permalinks on Netlify](../publishing/addresses-file.md#permalinks-on-netlify)).
 
 ## Deploy to GitHub Pages
 

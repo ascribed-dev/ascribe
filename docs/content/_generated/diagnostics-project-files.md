@@ -13,7 +13,7 @@
 
 **Fix:** ascribe.addresses is written by `ascribe rename`, the editor's moves, and `ascribe addresses`. Undo the change made to it by hand, other than to a retired address's reason, or, for a file from a newer version of Ascribe, update Ascribe. Don't delete the file to quiet this: it's what keeps the addresses the docs have published working, and the build writes no redirects without it.
 
-**Read more:** [`ascribe.addresses`](../publishing/redirects.md#ascribeaddresses) in the guide to keeping addresses.
+**Read more:** [`ascribe.addresses`](../publishing/addresses-file.md#ascribeaddresses) in the `ascribe.addresses` reference.
 
 ### ASC255 `address-lost`
 @id {permalink=true}: ASC255
@@ -27,7 +27,7 @@ A page's address, or its Markdown version's, that the base published and nothing
 
 **Fix:** Forward the old address, retire it, or restore its page. When the content is somewhere else now, `ascribe addresses move <old> <new>` records where it went, and the build writes the redirect. When it's gone on purpose, `ascribe addresses retire <old> --reason "…"`. When it was deleted by mistake, restore the file. `ascribe rename`, and moving a page in the editor, record the move for you. When a routing setting such as `base-path`, `permalink-path`, `agents`, or a build's name moved them, `ascribe check --fix` records the old value in `[former]`, and the build forwards them. See [Keep the addresses you've published](../publishing/redirects.md).
 
-**Read more:** [What the check reports](../publishing/redirects.md#what-the-check-reports) in the guide to keeping addresses.
+**Read more:** [What the check reports](../publishing/addresses-file.md#what-the-check-reports) in the `ascribe.addresses` reference.
 
 ### ASC256 `anchor-lost`
 @id {permalink=true}: ASC256
@@ -41,7 +41,7 @@ A heading's explicit id that the base published on a page still published, and n
 
 **Fix:** Put the `@id` back on the heading that covers it now, so links to it keep working, or record where it went: `ascribe addresses move <file>#<old> <file>#<new>`, or `ascribe addresses retire <file>#<old> --reason "…"`. A link's fragment never reaches the host, so no redirect can follow it yet; the entry is kept for when one can.
 
-**Read more:** [What the check reports](../publishing/redirects.md#what-the-check-reports) in the guide to keeping addresses.
+**Read more:** [What the check reports](../publishing/addresses-file.md#what-the-check-reports) in the `ascribe.addresses` reference.
 
 ### ASC258 `addresses-build-gone`
 @id {permalink=true}: ASC258
@@ -55,7 +55,7 @@ A build the base has and the working tree doesn't, other than a line archived no
 
 **Fix:** Nothing to do when the build was removed on purpose: its addresses aren't compared, since builds are matched by name. A line `[releases]` archives isn't reported: `ascribe versions retire` records where its addresses go. When the build was renamed, its addresses are compared under its new name once the base has it.
 
-**Read more:** [What the check reports](../publishing/redirects.md#what-the-check-reports) in the guide to keeping addresses.
+**Read more:** [What the check reports](../publishing/addresses-file.md#what-the-check-reports) in the `ascribe.addresses` reference.
 
 ### ASC265 `addresses-entry-not-a-page`
 @id {permalink=true}: ASC265
@@ -69,7 +69,7 @@ A `[moved]` value that isn't a page, or a heading on one, in every build that pu
 
 **Fix:** Forward it to a page every build that published it publishes: `ascribe addresses move <old> <new>` replaces the entry. A permalink, `go:<name>`, can also be forwarded to another permalink, `go:<other>`, that a heading's `@id {permalink=true}` or a page's `permalink` declares. When nothing replaces it, retire it instead: `ascribe addresses retire <old> --reason "…"`. A fragment, a path outside the content root, or a page a build leaves out would send a reader to nothing.
 
-**Read more:** [The file's checks](../publishing/redirects.md#the-files-checks) in the guide to keeping addresses.
+**Read more:** [The file's checks](../publishing/addresses-file.md#the-files-checks) in the `ascribe.addresses` reference.
 
 ### ASC266 `addresses-entry-live`
 @id {permalink=true}: ASC266
@@ -83,7 +83,7 @@ A key of `[moved]` or `[retired]` whose source is back: a page, a heading's `@id
 
 **Fix:** Remove the entry: the page, the heading's `@id`, or the permalink is back where its addresses lead, as after restoring a deleted page or a merge, and what the content declares wins. The quick fix and `ascribe check --fix` remove it. When the source came back by mistake, move it away again: for a permalink, remove the `@id {permalink=true}` or the page's `permalink` that declares it.
 
-**Read more:** [The file's checks](../publishing/redirects.md#the-files-checks) in the guide to keeping addresses.
+**Read more:** [The file's checks](../publishing/addresses-file.md#the-files-checks) in the `ascribe.addresses` reference.
 
 ### ASC267 `addresses-entry-taken`
 @id {permalink=true}: ASC267
@@ -97,7 +97,7 @@ A key of `[moved]` or `[retired]` whose address another source publishes now.
 
 **Fix:** Give the page that took the address another path, so old links keep leading where `ascribe.addresses` says, or, when that page is what a reader of the old address wants, remove the entry. A case or slug collision, such as `Setup.md` and `setup.md`, takes an address the same way.
 
-**Read more:** [The file's checks](../publishing/redirects.md#the-files-checks) in the guide to keeping addresses.
+**Read more:** [The file's checks](../publishing/addresses-file.md#the-files-checks) in the `ascribe.addresses` reference.
 
 ### ASC268 `addresses-entry-unpublished`
 @id {permalink=true}: ASC268
@@ -111,7 +111,7 @@ An entry the base's `ascribe.addresses` doesn't have, whose key the base never p
 
 **Fix:** Remove the entry: it records a move or a removal of something that was never published, as moving a page made on the same branch leaves. The quick fix and `ascribe check --fix` remove it. An entry the base's file has already is never reported.
 
-**Read more:** [The file's checks](../publishing/redirects.md#the-files-checks) in the guide to keeping addresses.
+**Read more:** [The file's checks](../publishing/addresses-file.md#the-files-checks) in the `ascribe.addresses` reference.
 
 ### ASC269 `addresses-key-twice`
 @id {permalink=true}: ASC269
@@ -125,7 +125,7 @@ A key written twice in a table, in both `[moved]` and `[retired]`, or in a build
 
 **Fix:** Keep one entry, and remove the other, as a merge of two branches can leave both. When both places are right for part of what the page had, keep the one most readers want, and forward the other's content's new home with `ascribe addresses move`. Until it's fixed, the file isn't used, and the build writes no redirects.
 
-**Read more:** [The file's checks](../publishing/redirects.md#the-files-checks) in the guide to keeping addresses.
+**Read more:** [The file's checks](../publishing/addresses-file.md#the-files-checks) in the `ascribe.addresses` reference.
 
 ### ASC270 `addresses-chain`
 @id {permalink=true}: ASC270
@@ -139,7 +139,7 @@ A `[moved]` value that's another entry's key.
 
 **Fix:** Forward it to where the chain ends, so each entry is one step: the quick fix and `ascribe check --fix` rewrite it, retiring it with the same reason when the chain ends at a retired entry. The build writes one redirect for each address either way. A cycle has no end: forward one of its entries to a page that's published.
 
-**Read more:** [The file's checks](../publishing/redirects.md#the-files-checks) in the guide to keeping addresses.
+**Read more:** [The file's checks](../publishing/addresses-file.md#the-files-checks) in the `ascribe.addresses` reference.
 
 ### ASC271 `addresses-anchor-collision`
 @id {permalink=true}: ASC271
@@ -153,7 +153,7 @@ An `#id` entry from a page that's gone whose id is live on the page its page's a
 
 **Fix:** A link's fragment stays the same through a redirect, and a browser can't tell the old heading's id from the live one. Rename one of the two ids with `ascribe rename <file>#<id> <new>`, which records the move, so each id names one heading, or make the live heading the one the old id leads to.
 
-**Read more:** [The file's checks](../publishing/redirects.md#the-files-checks) in the guide to keeping addresses.
+**Read more:** [The file's checks](../publishing/addresses-file.md#the-files-checks) in the `ascribe.addresses` reference.
 
 ### ASC272 `addresses-file-deleted`
 @id {permalink=true}: ASC272
@@ -167,7 +167,7 @@ An `#id` entry from a page that's gone whose id is live on the page its page's a
 
 **Fix:** Restore the file, as `git checkout <base> -- ascribe.addresses` does. To stop keeping the addresses on purpose, delete it in a pull request of its own, whose check compares with its own head (`ascribe check --base HEAD`), so the decision is in the history.
 
-**Read more:** [The file's checks](../publishing/redirects.md#the-files-checks) in the guide to keeping addresses.
+**Read more:** [The file's checks](../publishing/addresses-file.md#the-files-checks) in the `ascribe.addresses` reference.
 
 ### ASC273 `addresses-soft-404`
 @id {permalink=true}: ASC273
@@ -181,7 +181,7 @@ Many addresses forwarded to one index page or the home page.
 
 **Fix:** Forward each to the page that has what it had, with `ascribe addresses move <old> <new>`, or retire the ones nothing replaces, with `ascribe addresses retire <old> --reason "…"`. A redirect to an index or the home page is a not-found page that answers 200, which search engines treat as one.
 
-**Read more:** [The file's checks](../publishing/redirects.md#the-files-checks) in the guide to keeping addresses.
+**Read more:** [The file's checks](../publishing/addresses-file.md#the-files-checks) in the `ascribe.addresses` reference.
 
 ### ASC289 `addresses-build-unknown`
 @id {permalink=true}: ASC289
@@ -195,7 +195,7 @@ A build's table of `[moved]`, `[moved.<build>]`, naming a build `ascribe.toml` d
 
 **Fix:** Name the build whose line published the table's addresses, as it's declared in ascribe.toml: `site` for `site@3.4`. When the build was renamed, rename the table too. When the build is gone on purpose, remove the table: its addresses have nowhere to lead.
 
-**Read more:** [The file's checks](../publishing/redirects.md#the-files-checks) in the guide to keeping addresses.
+**Read more:** [The file's checks](../publishing/addresses-file.md#the-files-checks) in the `ascribe.addresses` reference.
 
 ## APIs
 
