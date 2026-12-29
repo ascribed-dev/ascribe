@@ -31,7 +31,7 @@ The view follows the file you're in, and stays on its project when you click in 
 | Write | **Format Every Page** | The language server, as one edit, left unsaved |
 | Write | **Build** | A task: `ascribe build`, in the terminal |
 | Write | **Sync Agent Files** | A task: `ascribe agents sync`, in the terminal |
-| Write | **Observe Examples** | A task: `ascribe observe`, in the terminal, in the folder of a source with [tested examples](../examples/tested.md). It lists the commands `ascribe.examples.toml` names and asks before running them. |
+| Write | **Observe Examples** | A task: `ascribe observe`, in the terminal, in the folder of a source with [tested examples](../examples/tested.md). It asks before running the commands `ascribe.examples.toml` names. |
 | Review and agents | **Start Review** | As **Ascribe: Start Review**: marks what changed in the preview, against a base it asks for. See [Review in the page preview](review.md). |
 | Review and agents | **Prompt Agent to Fix This Project** | As **Ascribe: Prompt Agent to Fix This Project**: builds a prompt about the project's problems for your agent, without sending it. See [Prompt your agent](../agents/prompts.md). |
 
