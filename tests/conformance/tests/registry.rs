@@ -102,13 +102,21 @@ fn every_spec_row_has_exactly_one_entry() {
 }
 
 #[test]
-fn loader_rules_are_file_level_and_grouped() {
+fn loader_rules_are_file_level_grouped_and_stated() {
     for e in registry().entries {
         let is_rule = e.slug.starts_with("model-");
         assert_eq!(
             e.group.is_some(),
             is_rule,
             "{}: `group` is for loader rules, which start with model-",
+            e.slug
+        );
+        // The contract's validation rules are generated from each loader
+        // rule's `rule`, so one without it would be missing from them.
+        assert_eq!(
+            e.rule.is_some(),
+            is_rule,
+            "{}: `rule` is for loader rules, which start with model-, and every one has it",
             e.slug
         );
         if is_rule {

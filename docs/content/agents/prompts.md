@@ -4,7 +4,7 @@ title: Prompt your agent
 description: "Turn a problem, a review comment, or a changed page into a prompt for your agent, in VS Code or from the command line."
 ---
 
-**Prompt agent** turns a problem Ascribe reports into a prompt for your agent: what to fix, where, what Ascribe knows about it, and how to check the result. It fills the prompt in where you send it and never sends it for you, so you read it first. [What a prompt says](commands.md#what-a-prompt-says) lists its parts.
+**Prompt agent** turns a problem Ascribe reports into a prompt for your agent: what to fix, where, what Ascribe knows about it, and how to check the result. It fills the prompt in where you send it and never sends it for you, so you read it first. [What a prompt says](prompt-and-hook.md#what-a-prompt-says) lists its parts.
 
 ## In VS Code
 
@@ -31,7 +31,7 @@ The prompt is about what the editor checks: the file's problems and its pages' p
 ascribe agents prompt new-page --arg type=how-to --arg title="Rotate keys"
 ```
 
-[`ascribe agents prompt`](commands.md#cli-agents-prompt) says where `new-page` puts the page, and what it gives the agent to start from.
+[`ascribe agents prompt`](prompt-and-hook.md#where-new-page-puts-the-page) says where `new-page` puts the page, and what it gives the agent to start from.
 
 ## Memos in a prompt
 
