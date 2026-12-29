@@ -27,11 +27,13 @@ An open issue's `content` also has `author`, its login, and `approved`, true whe
 
 A run writes `board.json` only when the board changed, so the file can be older than the run. That's expected; it's still current.
 
+Reads share one queue, and a read waiting there is replaced by a newer one: a read you wait for may end `cancelled`. Then its `board.json` is the newer read's, so wait for that run and read the file as above. No other run ends `cancelled`: each move runs on its own, so another session's run never cancels it.
+
 ## Move a card
 
 The same tool and workflow, with the issue and the Status by its name as the board shows it: `inputs: { issue: "123", status: "In review" }`.
 
-Then wait for it as above. A failed run says why in its error, for instance a Status the board doesn't have. An issue or pull request that isn't on the board yet is added. Move only cards your role owns, and only to the next column.
+Then wait for it as above, and check that it ended `success`. A failed run says why in its error, for instance a Status the board doesn't have. An issue or pull request that isn't on the board yet is added. Move only cards your role owns, and only to the next column.
 
 Several cards going to the same Status move in one run, listed with spaces or commas: `inputs: { issue: "123 124 125", status: "Ready" }`.
 
