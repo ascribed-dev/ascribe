@@ -1,1 +1,1 @@
-- **The JSON schema pages have a heading for each object, field of objects, and variant.** Each table has its own header row and link, and types are named without Rust's `Json` and `Capped_`. See [`ascribe report`](docs/content/contracts/json-reports/report.md).
+- **The JSON schema pages have a heading for each object, field of objects, and variant.** Each table has its own header row and link, and types are named without Rust's `Json` and `Capped_`. See [reading the tables](docs/content/contracts/json-reports.md#reading-the-tables).
