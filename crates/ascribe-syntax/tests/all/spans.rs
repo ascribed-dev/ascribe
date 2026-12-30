@@ -105,6 +105,16 @@ fn directives_in_every_container() {
         "> @note: a\n>     >\n",
         "- @note: a\n      >\n",
         "@note: a\n\t>\r\n  b\n",
+        // An HTML block after a block quote's `>` and a tab the marker only
+        // partly uses, with a line after it (#1699). The first is the fuzz
+        // crash, the second triage's reduction of it.
+        "---\ntitle: Tx\0\0losed note.\n@varianT {dlopyement=seei\t\t.@sni`\n@note:ve.\n>\t<?>@variant {deployment=seei\t\t,Us\t\t\t\t\t\t\t\t\t\t:\nOther.\n@end\n",
+        "# T\n\n>\t<?>@variant {deployment=a\t\t,Us\t\t\t\t\t\t\t\t\t\t:\nOther.\n@end\n",
+        ">\t<?>\nOther.\n",
+        ">\t<!-- x -->\nOther.\n",
+        ">\t<div>\n>\tx\n\nOther.\n",
+        "- >\t<?>\n  Other.\n",
+        "> >\t<?>\nOther.\n",
         // Link reference definitions: titles, several lines, containers, escapes.
         "[a]: /x\n[b]: <{api}y z> 'title'\n[c]:\n  {api}z\n  (t)\n\ntext\n",
         "- [a]: {api}x \"t\"\n  [b]: \\{x}\n\n  @note: after\n> [c]:\n> /y\n> \"z\"\n",

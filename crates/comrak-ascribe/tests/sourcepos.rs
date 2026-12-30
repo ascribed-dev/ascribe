@@ -1,4 +1,5 @@
-//! ASCRIBE: positions after link reference definitions.
+//! ASCRIBE: positions after link reference definitions, and an HTML
+//! block's end after a partly used tab.
 //!
 //! Upstream comrak takes link reference definitions from the start of a
 //! paragraph (or a setext heading's text) but leaves the node's start
@@ -9,7 +10,9 @@
 //! `finalize_borrowed` and `handle_setext_heading`, which also starts a
 //! paragraph whose definitions were all of its text at the line after them),
 //! and a lazy continuation line starts at its text, as other paragraph lines
-//! do (`add_text_to_container`).
+//! do (`add_text_to_container`). An HTML block's line offsets leave out the
+//! spaces that stand in for a partly used tab (`add_line`), so its end column
+//! is its last line's last byte.
 //! These tests fail if a merge from upstream drops that. The hunks are
 //! candidates to send upstream; see `FORK.md`.
 
@@ -143,4 +146,26 @@ fn a_paragraph_after_a_definition_starts_at_a_setext_like_lines_text() {
     assert_eq!(start("[a]:a\n -", is_paragraph), (2, 2));
     assert_eq!(start("  [a]: /x\n -\nb\n", is_paragraph), (2, 2));
     assert_eq!(start("> [a]: /x\n>   ===\n", is_paragraph), (2, 5));
+}
+
+/// The end line and column of the first HTML block.
+fn html_block_end(md: &str) -> (usize, usize) {
+    let arena = Arena::new();
+    let root = parse_document(&arena, md, &Options::default());
+    let node: Node<'_> = root
+        .descendants()
+        .find(|n| matches!(n.data().value, NodeValue::HtmlBlock(_)))
+        .expect("the document has an HTML block");
+    let end = node.data().sourcepos.end;
+    (end.line, end.column)
+}
+
+#[test]
+fn an_html_block_after_a_partly_used_tab_ends_on_its_last_byte() {
+    // The marker's space takes one column of the tab after `>`, and the
+    // spaces left of it are in the block's content, not the source; counted,
+    // they put the end past the line (#1699).
+    assert_eq!(html_block_end(">\t<?>\nOther.\n"), (1, 5));
+    assert_eq!(html_block_end(">\t<div>\n>\tx\n\nOther.\n"), (2, 3));
+    assert_eq!(html_block_end("> <?>\nOther.\n"), (1, 5));
 }
