@@ -2060,6 +2060,7 @@ where
     fn add_line(&mut self, node: Node<'a>, line: &str) {
         let mut ast = node.data_mut();
         assert!(ast.open);
+        let mut padding = 0;
         if self.partially_consumed_tab {
             self.offset += 1;
             let chars_to_tab = TAB_STOP - (self.column % TAB_STOP);
@@ -2067,12 +2068,24 @@ where
             for _ in 0..chars_to_tab {
                 ast.content.push(' ');
             }
+            padding = chars_to_tab;
         }
         if self.offset < line.len() {
             // Since whitespace is stripped off the beginning of lines, we need
             // to keep track of how much was stripped off. This allows us to
             // properly calculate inline sourcepos during inline processing.
-            ast.line_offsets.push(self.offset);
+            //
+            // ASCRIBE: an HTML block's end column is its last line's offset
+            // plus that line's length in the content, which counts the spaces
+            // standing in for a partly used tab. Its offset is taken back by
+            // them, so the end lands on the line's last byte, not past it into
+            // the next line (#1699).
+            let offset = if matches!(ast.value, NodeValue::HtmlBlock(..)) {
+                self.offset.saturating_sub(padding)
+            } else {
+                self.offset
+            };
+            ast.line_offsets.push(offset);
 
             ast.content.push_str(&line[self.offset..]);
         }
